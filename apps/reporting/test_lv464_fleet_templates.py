@@ -386,7 +386,7 @@ class TestSectionSix:
     def test_the_incident_card_says_what_happened_without_naming_anyone(self, reader):
         data = payload()
         data["incident_log"]["rows"][0]["pilot_name"] = "Nombre Ficticio Apellido"
-        data["incident_log"]["rows"][0]["pilot_rut"] = "00.000.000-0"
+        data["incident_log"]["rows"][0]["pilot_rut"] = "11111111-1"
 
         html = html_of(reader, data)
         page = fleet_page(html)
@@ -406,7 +406,7 @@ class TestSectionSix:
         )
         assert "Piloto ✕ NO INSCRITO en el padrón" in page
         assert "Investigación Incidente ficticio de prueba" in page
-        assert "Nombre Ficticio" not in html and "00.000.000-0" not in html
+        assert "Nombre Ficticio" not in html and "11111111-1" not in html
 
     def test_the_deadlines_say_pending_met_or_missed(self, reader):
         page = fleet_page(html_of(reader, payload()))
