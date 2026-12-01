@@ -35,7 +35,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
 
       {% coverage_bar payload.cost_centres "cov-bar" %}
 
-      {% comment %}LV-464: la columna «Drones con permiso» sólo si las filas traen `fleet_total`
+      {% comment %}LV-464: la columna «Operativos con permiso» sólo si las filas traen `fleet_total`
       (payloads de LV-463); sin ella la tabla se dibuja como se emitió.{% endcomment %}
       {% has_fleet_column payload.cost_centres as fleet_col %}
       <div class="rpt2-table">
@@ -46,7 +46,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
           <div class="rpt2-c">En<br>trámite</div>
           <div>Próximo<br>vencimiento</div>
           <div class="rpt2-c">Días</div>
-          {% if fleet_col %}<div class="rpt2-c">Drones con<br>permiso</div>{% endif %}
+          {% if fleet_col %}<div class="rpt2-c">Operativos<br>con permiso</div>{% endif %}
           <div>Estado</div>
         </div>
         <div class="rpt2-cov{% if fleet_col %} rpt2-cov-fleet{% endif %} rpt2-cov-body">
