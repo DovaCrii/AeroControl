@@ -171,6 +171,30 @@ def _insurance_at_cutoff(reasons, docs, cutoff):
     return adjusted
 
 
+def _single_insurance_reason(reasons, docs, cutoff):
+    """LV-466: una póliza vencida es un solo motivo, no dos.
+
+    `grounding` cuenta el seguro (`insurance_*`) y además todo documento vencido, y la
+    póliza JAC es un documento: vencida sale como `insurance_expired` **y**
+    `document_expired`. En el informe se quita `document_expired` cuando todo lo vencido
+    es de tipo seguro y ya hay motivo de seguro. `grounding` no se toca.
+    """
+    codes = {reason.code for reason in reasons}
+    if "document_expired" not in codes or not codes & {
+        "insurance_expired",
+        "insurance_missing",
+    }:
+        return reasons
+    expired = [
+        document
+        for document in docs
+        if document.expiry_date is not None and document.expiry_date < cutoff
+    ]
+    if any(not document.doc_type.is_insurance for document in expired):
+        return reasons
+    return [reason for reason in reasons if reason.code != "document_expired"]
+
+
 def collect_fleet(cutoff, permits, upcoming=()):
     """`Fleet`: el estado de cada aeronave al corte y las columnas por faena.
 
@@ -210,6 +234,7 @@ def collect_fleet(cutoff, permits, upcoming=()):
         reasons = _insurance_at_cutoff(
             reasons_by_pk[item.pk], docs[str(item.pk)], cutoff
         )
+        reasons = _single_insurance_reason(reasons, docs[str(item.pk)], cutoff)
         if item.pk in covered:
             permit = "in_force"
         elif code and item.registration in pending.get(code, ()):
@@ -381,6 +406,31 @@ def _deadlines(finding):
     }
 
 
+def incident_open_at(item, cutoff):
+    """LV-466: ¿seguía abierto el incidente al corte?
+
+    Manda `closed_at` (fecha local): abierto si es nulo o posterior al corte. Sin
+    `closed_at` —cierres antiguos, anteriores al campo— se usa `status`, que es lo único
+    que hay.
+    """
+    from apps.compliance.models import NonConformity
+
+    if item.closed_at is None:
+        return item.status != NonConformity.STATUS_CLOSED
+    return _local_date(item.closed_at) > cutoff
+
+
+def _status_at_cutoff(item, cutoff):
+    from apps.compliance.models import NonConformity
+
+    state = (
+        NonConformity.STATUS_OPEN
+        if incident_open_at(item, cutoff)
+        else NonConformity.STATUS_CLOSED
+    )
+    return state, str(dict(NonConformity.STATUS_CHOICES)[state])
+
+
 def collect_incident_log(cutoff, fleet, permits):
     """`{"rows": [...], "late": [...]}`: los incidentes del período, **sin nombres**.
 
@@ -434,8 +484,8 @@ def collect_incident_log(cutoff, fleet, permits):
                 "aircraft": _aircraft_state(item, fleet, permits),
                 "pilot": _pilot_state(item, permits, folios_of),
                 "reported_to_dgac_at": _iso(item.reported_to_dgac_at),
-                "status": item.status,
-                "status_label": item.get_status_display(),
+                "status": _status_at_cutoff(item, cutoff)[0],
+                "status_label": _status_at_cutoff(item, cutoff)[1],
                 "title": item.title,
                 "deadlines": _deadlines(item),
             }
@@ -461,8 +511,8 @@ def collect_incident_log(cutoff, fleet, permits):
                 "detected_on": item.detected_on.isoformat(),
                 "loaded_on": loaded.isoformat(),
                 "cost_centre": item.cost_center.code if item.cost_center_id else None,
-                "status": item.status,
-                "status_label": item.get_status_display(),
+                "status": _status_at_cutoff(item, cutoff)[0],
+                "status_label": _status_at_cutoff(item, cutoff)[1],
                 "title": item.title,
             }
         )
