@@ -528,6 +528,7 @@ class NonConformityDetail(
 class NonConformityCreate(ComplianceCreate):
     model = NonConformity
     form_class = NonConformityForm
+    template_name = "compliance/nonconformity_form.html"
 
 
 class NonConformityUpdate(
@@ -538,7 +539,7 @@ class NonConformityUpdate(
     tenant_include_unowned = True
     form_class = NonConformityForm
     permission_action = "change"
-    template_name = "generic/form.html"
+    template_name = "compliance/nonconformity_form.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

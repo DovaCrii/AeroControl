@@ -15717,6 +15717,103 @@ msgstr "Nivel propuesto porque el taller certifica %(months)s meses, el interval
 msgid "Confirm certificate"
 msgstr "Confirmar certificado"
 
+#: apps/compliance/forms.py
+msgid "Time of the event"
+msgstr "Hora del hecho"
+
+#: apps/compliance/forms.py
+msgid "Injuries"
+msgstr "Lesiones"
+
+#: apps/compliance/forms.py
+msgid "Property damage"
+msgstr "Daños a la propiedad"
+
+#: apps/compliance/forms.py
+msgid "Aircraft involved"
+msgstr "Aeronave involucrada"
+
+#: apps/compliance/forms.py
+msgid "External aircraft"
+msgstr "Aeronave externa"
+
+#: apps/compliance/forms.py
+msgid "Pilot involved"
+msgstr "Piloto involucrado"
+
+#: apps/compliance/forms.py
+msgid "External pilot"
+msgstr "Piloto externo"
+
+#: apps/compliance/forms.py
+msgid "Written report on"
+msgstr "Informe escrito el"
+
+#: apps/compliance/forms.py
+msgid "Only for an incident or accident."
+msgstr "Solo para un incidente o accidente."
+
+#: apps/compliance/forms.py
+msgid "Pending means it is not known yet."
+msgstr "«Pendiente» significa que aún no se sabe."
+
+#: apps/compliance/forms.py
+msgid "An aircraft of the fleet. Leave blank if it is external."
+msgstr "Una aeronave de la flota. Déjela en blanco si es externa."
+
+#: apps/compliance/forms.py
+msgid ""
+"Model and owner when the aircraft is not on the fleet (for example, on loan "
+"from a supplier)"
+msgstr ""
+"Modelo y propietario cuando la aeronave no está en la flota (por ejemplo, "
+"prestada por un proveedor)"
+
+#: apps/compliance/forms.py
+msgid "A pilot of the roster. Leave blank if it is external."
+msgstr "Un piloto del padrón. Déjelo en blanco si es externo."
+
+#: apps/compliance/forms.py
+msgid ""
+"Name or role of the pilot when not on the roster. Do not enter personal "
+"identifiers."
+msgstr ""
+"Nombre o cargo del piloto cuando no está en el padrón. No ingrese "
+"identificadores personales."
+
+#: apps/compliance/forms.py
+msgid "Date of the written report of the incident (24-hour term)."
+msgstr "Fecha del informe escrito del incidente (plazo de 24 horas)."
+
+#: apps/compliance/models.py
+msgid "Only an incident or accident can carry incident facts."
+msgstr "Solo un incidente o accidente puede llevar datos de incidente."
+
+#: apps/compliance/models.py
+msgid ""
+"Choose an aircraft from the fleet or describe an external one, not both."
+msgstr "Elija una aeronave de la flota o describa una externa, no ambas."
+
+#: apps/compliance/models.py
+msgid "Choose a pilot from the roster or write an external one, not both."
+msgstr "Elija un piloto del padrón o escriba uno externo, no ambos."
+
+#: apps/compliance/models.py
+msgid "The aircraft belongs to another company than the cost center."
+msgstr "La aeronave pertenece a otra empresa que la faena."
+
+#: apps/compliance/models.py
+msgid "The pilot belongs to another company than the cost center."
+msgstr "El piloto pertenece a otra empresa que la faena."
+
+#: templates/compliance/nonconformity_detail.html
+msgid "Not on the fleet"
+msgstr "No está en la flota"
+
+#: templates/compliance/nonconformity_detail.html
+msgid "Not on the roster"
+msgstr "No está en el padrón"
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 
