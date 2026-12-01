@@ -996,11 +996,20 @@ class NonConformityForm(AeroModelForm):
             "source",
             "cost_center",
             "detected_on",
+            "occurred_time",
+            "location",
+            "injuries",
+            "property_damage",
+            "aircraft",
+            "external_aircraft",
+            "pilot",
+            "external_pilot",
             "description",
             "root_cause_category",
             "root_cause",
             "corrective_action",
             "reported_to_dgac_at",
+            "written_report_on",
             "dgac_report_reference",
             "notes",
         ]
@@ -1009,6 +1018,15 @@ class NonConformityForm(AeroModelForm):
             "source": _("Source"),
             "cost_center": _("Cost center"),
             "detected_on": _("Detected on"),
+            "occurred_time": _("Time of the event"),
+            "location": _("Location"),
+            "injuries": _("Injuries"),
+            "property_damage": _("Property damage"),
+            "aircraft": _("Aircraft involved"),
+            "external_aircraft": _("External aircraft"),
+            "pilot": _("Pilot involved"),
+            "external_pilot": _("External pilot"),
+            "written_report_on": _("Written report on"),
             "description": _("Description"),
             "root_cause_category": _("Cause category"),
             "root_cause": _("Root cause"),
@@ -1033,7 +1051,52 @@ class NonConformityForm(AeroModelForm):
             "reported_to_dgac_at": _(
                 "Only when the event required notifying the authority."
             ),
+            "occurred_time": _("Only for an incident or accident."),
+            "injuries": _("Pending means it is not known yet."),
+            "property_damage": _("Pending means it is not known yet."),
+            "aircraft": _("An aircraft of the fleet. Leave blank if it is external."),
+            "external_aircraft": _(
+                "Model and owner when the aircraft is not on the fleet (for "
+                "example, on loan from a supplier)"
+            ),
+            "pilot": _("A pilot of the roster. Leave blank if it is external."),
+            "external_pilot": _(
+                "Name or role of the pilot when not on the roster. Do not "
+                "enter personal identifiers."
+            ),
+            "written_report_on": _(
+                "Date of the written report of the incident (24-hour term)."
+            ),
         }
+
+    INCIDENT_WIDGET_FIELDS = (
+        "occurred_time",
+        "location",
+        "injuries",
+        "property_damage",
+        "aircraft",
+        "external_aircraft",
+        "pilot",
+        "external_pilot",
+        "written_report_on",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # LV-461: sin JavaScript todos los campos siguen a la vista y son
+        # opcionales; el script solo oculta los de incidente cuando el origen
+        # no es «Incidente o accidente» (`static/js/incident-fields.js`).
+        self.fields["source"].widget.attrs["data-incident-source"] = (
+            NonConformity.SOURCE_INCIDENT
+        )
+        for name in self.INCIDENT_WIDGET_FIELDS:
+            self.fields[name].widget.attrs["data-incident-field"] = "1"
+        for name in ("injuries", "property_damage"):
+            self.fields[name].widget.choices = [
+                ("unknown", _("Pending")),
+                ("true", _("Yes")),
+                ("false", _("No")),
+            ]
 
 
 class AlertResolveForm(forms.Form):
