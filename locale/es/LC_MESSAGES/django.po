@@ -15430,7 +15430,6 @@ msgid_plural "%(n)s months"
 msgstr[0] "%(n)s mes"
 msgstr[1] "%(n)s meses"
 
-
 #: .\templates\core\start.html
 msgid "Annual efficiency questionnaire"
 msgstr "Cuestionario anual de eficiencia"
@@ -15557,7 +15556,6 @@ msgid ""
 msgstr ""
 "No hay vuelos en la bitácora digital, así que no se puede comprobar la "
 "inactividad."
-
 
 #: apps/maintenance/models.py
 msgid "The certificate number is required."
@@ -15830,23 +15828,6 @@ msgstr "No está en la flota"
 #: templates/compliance/nonconformity_detail.html
 msgid "Not on the roster"
 msgstr "No está en el padrón"
-
-#: apps/operations/readiness.py
-msgid "Registration certificate"
-msgstr "Certificado de inscripción"
-
-#: apps/operations/readiness.py
-msgid "No registration certificate is on file for this aircraft."
-msgstr "No hay certificado de inscripción cargado para esta aeronave."
-
-#: apps/operations/readiness.py
-msgid "Maintenance level"
-msgstr "Nivel de mantención"
-
-#: apps/operations/readiness.py
-#, python-format
-msgid "Overdue: %(levels)s."
-msgstr "Vencido: %(levels)s."
 
 #: apps/reporting/compare.py
 msgid "Incidents with property damage"
