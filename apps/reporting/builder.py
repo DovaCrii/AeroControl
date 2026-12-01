@@ -148,6 +148,8 @@ def collect_kpis(cutoff, cost_centres, permit_rows, upcoming=(), filed=()):
     segundas **suman al «en trámite»** y los primeros **nunca a «vigentes»**.
     """
     from apps.compliance.kpis import PERMIT_CRITICAL_DAYS, PERMIT_WARNING_DAYS
+    from django.db import models
+
     from apps.compliance.models import NonConformity
     from apps.dashboard.views import panel_readiness
 
@@ -324,7 +326,12 @@ def collect_kpis(cutoff, cost_centres, permit_rows, upcoming=(), filed=()):
                 source=NonConformity.SOURCE_INCIDENT,
                 detected_on__lte=cutoff,
             )
-            .exclude(status="closed")
+            # LV-466: abierto **al corte** (ver `fleet.incident_open_at`): sin
+            # `closed_at` manda `status`; con él, sólo cuenta cerrado si fue hasta el corte.
+            .filter(
+                models.Q(closed_at__isnull=True) & ~models.Q(status="closed")
+                | models.Q(closed_at__date__gt=cutoff)
+            )
             .count(),
             "compliance",
             cutoff,

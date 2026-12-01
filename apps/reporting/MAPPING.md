@@ -383,7 +383,7 @@ Todo se dibuja **sólo si su llave existe** (`"aircraft_not_operational" in kpis
 
 | Dónde | Llaves que lee | Regla de dibujo |
 |---|---|---|
-| Sección 3 (cobertura), columna «Drones con permiso» | `cost_centres[].fleet_total`, `fleet_covered` | «a de n» con ✕ si a < n; sin drones, guion. Sólo si **todas** las filas traen `fleet_total` |
+| Sección 3 (cobertura), columna «Operativos con permiso» (drones operativos **y** nombrados en un permiso vigente: un dron con el seguro vencido no cuenta aunque el permiso lo nombre) | `cost_centres[].fleet_total`, `fleet_covered` | «a de n» con ✕ si a < n; sin drones, guion. Sólo si **todas** las filas traen `fleet_total` |
 | Sección 6.1, una faena por bloque | `fleet_status.rows[]` agrupado por `cost_centre`; `incident_log.rows[].aircraft_external` | una pastilla por dron: ● operativo, ✕ primer motivo (+N), ○ prestado · no inscrito (equipo externo de un incidente, borde punteado); faenas con algún dron fuera primero |
 | 6.2 equipos no operativos | `fleet_status.rows[].reasons[]` | Matrícula · CC · Motivo · Desde; `since` nulo = «Pendiente»; «†» por cada motivo con `as_of == "built_on"` y la nota con `meta.built_on` |
 | 6.3 tarjeta de incidente | `incident_log.rows[]` | sin nombres; Tipo = lo que declara de lesiones y daños (no la clasificación del Anexo H); plazos ✓ en plazo / ✕ fuera de plazo / Pendiente |

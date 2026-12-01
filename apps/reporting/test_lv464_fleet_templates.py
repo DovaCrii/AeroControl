@@ -168,7 +168,7 @@ class TestTheFictitiousPayload:
         )
 
 
-# -- 1 · La columna «Drones con permiso» en la cobertura -------------------------------
+# -- 1 · La columna «Operativos con permiso» en la cobertura -------------------------------
 
 
 class TestTheCoverageColumn:
@@ -176,7 +176,7 @@ class TestTheCoverageColumn:
         html = html_of(reader, payload())
         page = page_with(html, "Cobertura por Centro de Costo")
 
-        assert "Drones con permiso" in page
+        assert "Operativos con permiso" in page
         # CC901: 3 operativos con permiso de 4; CC903: 0 de 2.
         assert "✕ 3 de 4" in page
         assert "✕ 0 de 2" in page
@@ -205,7 +205,7 @@ class TestTheCoverageColumn:
     def test_without_fleet_total_the_table_is_the_one_that_was_issued(self, reader):
         html = html_of(reader, frozen_payload())
 
-        assert "Drones con permiso" not in html
+        assert "Operativos con permiso" not in html
         assert "rpt2-cov-fleet" not in html
 
     def test_the_grid_has_one_more_column_and_the_same_row_height(self):
@@ -216,7 +216,7 @@ class TestTheCoverageColumn:
         match = re.search(r"\.rpt2-cov-fleet \{ grid-template-columns: ([^;]+);", css)
         widths = match.group(1).split()
 
-        assert len(widths) == 8  # las siete de siempre + «Drones con permiso»
+        assert len(widths) == 8  # las siete de siempre + «Operativos con permiso»
         fixed = sum(int(w[:-2]) for w in widths if w.endswith("px"))
         assert fixed < 690 - 150  # la columna del nombre conserva su ancho útil
 
