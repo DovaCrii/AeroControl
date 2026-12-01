@@ -334,3 +334,62 @@ def render_coverage_bar(rows, uid):
 @register.simple_tag
 def coverage_bar(rows, uid):
     return mark_safe(render_coverage_bar(rows, uid))  # nosec B308 B703
+
+
+# -- LV-464 · flota al corte e incidentes (sección 6, resumen y cobertura) -------------
+
+
+@register.simple_tag
+def drone_pill(row):
+    """La pastilla de un dron: símbolo + matrícula (mono) + palabra, y «+N» si hay más
+    de un motivo. HTML de servidor, sin `style=""`: los colores viven en el CSS por clase.
+
+    ● operativo; ✕ sin permiso que lo cubra, seguro vencido o sin fecha, sin certificado
+    de inscripción, mantención vencida, en taller, fuera de servicio; ○ prestado · no
+    inscrito (borde punteado). «†» si algún motivo vale a la fecha de emisión. Todo texto
+    de fuera se escapa.
+    """
+    from apps.reporting.fleet_sheet import drone_pill_parts
+
+    parts = drone_pill_parts(row)
+    tag = (
+        f'<span class="rpt2-mono">{escape(row.get("registration"))}</span>'
+        if row.get("registration")
+        else '<span class="rpt2-pill-ext-name">Equipo externo</span>'
+    )
+    extra = (
+        f' <span class="rpt2-pill-more">+{parts["extra"]}</span>'
+        if parts["extra"]
+        else ""
+    )
+    dagger = " †" if parts["dagger"] else ""
+    classes = f"rpt2-pill rpt2-pill-{parts['tone']}" + (
+        " rpt2-pill-ext" if parts["external"] else ""
+    )
+    return mark_safe(  # nosec B308 B703
+        f'<span class="{classes}"><span class="rpt2-pill-top">'
+        f'<b class="rpt2-pill-sym">{parts["symbol"]}</b> {tag}{dagger}</span>'
+        f'<span class="rpt2-pill-word">{escape(parts["word"])}{extra}</span></span>'
+    )
+
+
+@register.simple_tag
+def fleet_summary(payload):
+    """Lo que la hoja 2 suma al resumen (`fleet_sheet.fleet_summary`), o `None`."""
+    from apps.reporting.fleet_sheet import fleet_summary as build
+
+    return build(payload)
+
+
+@register.simple_tag
+def has_fleet_column(rows):
+    """¿Las filas de la cobertura traen `fleet_total`? Sólo los payloads de LV-463."""
+    return bool(rows) and all("fleet_total" in row for row in rows)
+
+
+@register.filter
+def dmy(value):
+    """`dd-mm-aaaa` desde una fecha ISO del payload (vacío si no es fecha)."""
+    from apps.reporting.fleet_sheet import fmt_date
+
+    return fmt_date(value) or ""

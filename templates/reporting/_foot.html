@@ -1,4 +1,4 @@
-{% load report_contact %}{% comment %}El pie de las cinco hojas del informe. Una sola copia.
+{% load report_contact report_svg %}{% comment %}El pie de las cinco hojas del informe. Una sola copia.
 
 Antes había cinco pies distintos y ninguno igual al otro:
 
@@ -89,6 +89,10 @@ no es interfaz, es el papel que se firma ante la DGAC.{% endcomment %}
     Fuente: AeroControl — Permisos, corte al {{ cutoff_date|date:"d-m-Y" }}; estado {% if payload.meta.early_cutoff %}al corte anticipado del {{ cutoff_date|date:"d-m" }}{% else %}al cierre del período{% endif %}. Informe: INS-096, 5.4.2 y 6.5.
     {% elif section == "manual_v2" %}
     Fuente: AeroControl — Documentos, corte al {{ cutoff_date|date:"d-m-Y" }}. En plazo: cargado a más tardar el día siguiente a la misión (Anexo B). Lo cargado después de congelar no se cuenta.
+    {% elif section == "fleet_v2" %}
+    {% comment %}LV-464: la hoja de flota e incidentes. La nota de la fecha de emisión («†») va
+    bajo la tabla de no operativos; acá sólo la fuente.{% endcomment %}
+    Fuente: AeroControl — Flota y Cumplimiento, corte al {{ cutoff_date|date:"d-m-Y" }}.
     {% elif section == "roster_v2" %}
     Registro de cada permiso al {{ cutoff_date|date:"d-m-Y" }}, como figura en el permiso. Detalle de la sección 2.
     {% endif %}
@@ -104,7 +108,7 @@ no es interfaz, es el papel que se firma ante la DGAC.{% endcomment %}
 
   Lo asigna `MonthlyReportView._sheets`, en un solo lugar.{% endcomment %}
   <div class="rpt-foot-id">
-    {{ revision_label }}{% if payload.meta.early_cutoff %} · Corte anticipado {{ cutoff_date|date:"d-m-Y" }}{% endif %} · Página {{ page }} de {{ pages }}
+    {% if payload.meta.built_on %}Corte {{ cutoff_date|date:"d-m-Y" }} · emitido {{ payload.meta.built_on|dmy }} · {% endif %}{{ revision_label }}{% if payload.meta.early_cutoff %} · Corte anticipado {{ cutoff_date|date:"d-m-Y" }}{% endif %} · Página {{ page }} de {{ pages }}
     {% if cover %}<br>Documento de gestión interna{% endif %}
   </div>
 </div>

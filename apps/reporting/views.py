@@ -358,6 +358,16 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 sheet["total"] = len(manual_rows)
             last_fixed += len(manual_sheets)
 
+        # LV-464: la sección 6 (flota al corte e incidentes), después del Manual y antes
+        # del anexo, **sólo si el payload trae las llaves de LV-463** y hay algo que
+        # decir (un equipo fuera de servicio o un incidente): sin eso no hay hoja y los
+        # informes emitidos antes conservan su paginación.
+        from .fleet_sheet import fleet_blocks
+        from .pagination import fleet_sheets
+
+        fleet_sheets_v2 = fleet_sheets(fleet_blocks(payload), first_page=last_fixed + 1)
+        last_fixed += len(fleet_sheets_v2)
+
         # El anexo lista **todos** los permisos (vigentes, en trámite y vencidos sin
         # cerrar), con o sin operadores: es el registro, y su total declarado es el de
         # la invariante I8.
@@ -382,6 +392,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             "plan_joins_coverage": plan_joins,
             "coverage_section": "coverage_plan_v2" if plan_joins else "coverage_v2",
             "manual_sheets": manual_sheets,
+            "fleet_sheets": fleet_sheets_v2,
             "roster_sheets": roster_sheets if rows else [],
             "total_pages": last_fixed + (len(roster_sheets) if rows else 0),
         }

@@ -376,3 +376,19 @@ Estados de inscripción (se calculan al construir y se congelan; fecha = la del 
 Cada motivo trae `as_of`: `"cutoff"` si se midió con datos al corte, `"built_on"` si el dato **no guarda historial** y vale el de la fecha de emisión; la hoja los marca con «†» y la nota «Estado a la fecha de emisión: la aplicación no guarda historial de este dato». Son: el **estado de la aeronave** (activa / dañada / en mantención / baja: `airframe_*`), la **faena** de la aeronave (`no_site`), el **seguro JAC cuando no hay un documento de póliza con vencimiento creado hasta el corte** (sale de `Aircraft.insurance_expiry`, el de hoy: una renovación posterior tapa un vencimiento que existía al corte; con póliza al corte manda su fecha), y el **taller** sólo si quien llama no reconstruye `workshop_at` (el informe sí lo hace). Las **horas** de los niveles son las de la bitácora al construir (ya declarado en la sección 5). Un incidente cargado después de congelar una revisión no mueve esa revisión: `checks.incident_warnings` avisa «registrado después de congelar la revisión N» y la salida es una revisión nueva (`--force`, decide la persona).
 
 Invariantes **I11** (filas de `fleet_status` = `aircraft_total`; suma de `fleet_total` por faena ≤ eso; cubiertos y pendientes ≤ total; `aircraft_not_operational` = filas con motivos) e **I12** (filas de `incident_log` = `kpis.incidents`; con daño y con lesiones = filas marcadas ≤ eso) en `invariants.py`. Costo: +3 consultas fijas en `build()` (flota, incidentes, tardíos) y, con aeronaves, un lote fijo más 3 consultas por aeronave (`level_statuses`, el mismo costo por aeronave de la sección 5); +1 en la pantalla de un informe congelado (el aviso de carga tardía).
+
+### Cómo se dibuja (LV-464)
+
+Todo se dibuja **sólo si su llave existe** (`"aircraft_not_operational" in kpis`, `"fleet_total" in row`, `fleet_status`, `meta.built_on`); un payload anterior se dibuja como se emitió. La traducción payload → hoja está en `fleet_sheet.py` (sin consultas) y el reparto en `pagination.fleet_sheets` (alturas `V2_FLEET_*`, `V2_GROUNDED_*`, `V2_INCIDENT_*`, medidas en el navegador).
+
+| Dónde | Llaves que lee | Regla de dibujo |
+|---|---|---|
+| Sección 3 (cobertura), columna «Drones con permiso» | `cost_centres[].fleet_total`, `fleet_covered` | «a de n» con ✕ si a < n; sin drones, guion. Sólo si **todas** las filas traen `fleet_total` |
+| Sección 6.1, una faena por bloque | `fleet_status.rows[]` agrupado por `cost_centre`; `incident_log.rows[].aircraft_external` | una pastilla por dron: ● operativo, ✕ primer motivo (+N), ○ prestado · no inscrito (equipo externo de un incidente, borde punteado); faenas con algún dron fuera primero |
+| 6.2 equipos no operativos | `fleet_status.rows[].reasons[]` | Matrícula · CC · Motivo · Desde; `since` nulo = «Pendiente»; «†» por cada motivo con `as_of == "built_on"` y la nota con `meta.built_on` |
+| 6.3 tarjeta de incidente | `incident_log.rows[]` | sin nombres; Tipo = lo que declara de lesiones y daños (no la clasificación del Anexo H); plazos ✓ en plazo / ✕ fuera de plazo / Pendiente |
+| 6.4 registrados tarde | `incident_log.late[]` | una línea por incidente con fecha del hecho y de carga |
+| Hoja 2, resumen | `kpis.aircraft_*`, `incidents_with_*`, `fleet_status`, `incident_log` | línea de drones (hasta 2 y «y N más»), línea del incidente, dos filas de «Dotación al corte»; semáforo ✕ lesiones / equipo o piloto no inscritos / dron que no puede operar, ▲ incidentes sin eso, ● ninguno |
+| Pie | `meta.built_on` | «Corte dd-mm-aaaa · emitido dd-mm-aaaa · Revisión N · Página…» |
+
+Sin equipos no operativos ni incidentes (ni registrados tarde) **no hay hoja 6**; con alguno, 6.2 y 6.3 se dibujan siempre («todos operativos», «sin incidentes») para que la numeración no tenga huecos. La hoja va después del Manual y antes del anexo.

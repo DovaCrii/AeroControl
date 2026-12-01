@@ -1,0 +1,2 @@
+{% comment %}LV-464 · Un ítem de la tarjeta de incidente: símbolo + (matrícula en mono) + texto.
+Sin dato es «Pendiente» punteado (`rpt-pending`), nunca un guion ni un cero.{% endcomment %}{% if item.pending %}<span class="rpt-pending">{{ item.text }}</span>{% else %}{% if item.symbol %}<b class="rpt2-sym-{{ item.tone }}">{{ item.symbol }}</b> {% endif %}{% if item.mono %}<span class="rpt2-mono">{{ item.mono }}</span> — {% endif %}{{ item.text }}{% endif %}

@@ -401,3 +401,92 @@
   color: #ffffff;
   font-weight: bold;
 }
+
+/* -- LV-464 · sección 6 · flota al corte e incidentes ------------------------------- */
+
+/* Matrículas, códigos de faena y folios nuevos en monoespaciada: se leen sin ambigüedad
+ * (RPA-T1 / RPA-TI) en papel. Sólo la sección 6 la usa; las hojas anteriores no cambian. */
+.rpt2-mono { font-family: "Courier New", Consolas, ui-monospace, monospace; font-size: 11.3px; letter-spacing: 0; }
+
+.rpt2-fu {
+  border: 1px solid var(--rpt2-rule);
+  border-left-width: 4px;
+  padding: 5px 10px 6px;
+  margin-bottom: 5px;
+  color: var(--rpt2-ink);
+  font-size: 11.5px;
+  line-height: 1.35;
+  break-inside: avoid;
+}
+.rpt2-fu-critical { border-left-color: var(--rpt2-crit-ink); }
+.rpt2-fu-nominal { border-left-color: var(--rpt2-ok-ink); }
+.rpt2-fu-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.rpt2-fu-cc strong { color: var(--rpt2-navy); }
+.rpt2-fu-count { text-align: right; white-space: nowrap; }
+.rpt2-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 6px; margin-top: 5px; }
+.rpt2-pill {
+  display: block;
+  padding: 2px 7px 3px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  line-height: 1.3;
+  white-space: nowrap;
+  min-width: 0;
+}
+.rpt2-pill-top { display: block; font-weight: bold; }
+.rpt2-pill-word { display: block; font-size: 11.3px; }
+.rpt2-pill-nominal { background: var(--rpt2-ok-bg); color: var(--rpt2-ok-ink); }
+.rpt2-pill-critical { background: var(--rpt2-crit-bg); color: var(--rpt2-crit-ink); }
+.rpt2-pill-info { background: #ffffff; color: var(--rpt2-navy); }
+.rpt2-pill-ext { border: 1px dashed var(--rpt2-navy); }
+.rpt2-pill-more { font-weight: bold; }
+.rpt2-pill .rpt2-mono { font-weight: bold; }
+
+.rpt2-gnd { display: grid; grid-template-columns: 100px 110px 1fr 112px; }
+.rpt2-gnd-head { background: var(--rpt2-navy); color: #ffffff; }
+.rpt2-gnd-head > div { padding: 6px 8px; font-size: 11.5px; font-weight: bold; line-height: 1.25; }
+.rpt2-gnd-body > div {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--rpt2-ink);
+  border-bottom: 1px solid var(--rpt2-hair);
+  min-width: 0;
+}
+.rpt2-gnd-body:last-child > div { border-bottom: none; }
+
+.rpt2-inc { border: 1px solid var(--rpt2-rule); border-left: 4px solid var(--rpt2-warn-ink); margin-bottom: 8px; }
+.rpt2-inc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--rpt2-wash);
+  border-bottom: 1px solid var(--rpt2-rule);
+  padding: 6px 10px;
+  color: var(--rpt2-ink);
+  font-size: 11.5px;
+  font-weight: bold;
+  line-height: 1.3;
+}
+.rpt2-inc-body {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  gap: 3px 10px;
+  padding: 7px 10px 8px;
+  color: var(--rpt2-ink);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.rpt2-inc-label { color: var(--rpt2-muted); font-weight: bold; }
+.rpt2-inc-deadlines { display: flex; flex-wrap: wrap; gap: 3px 16px; }
+
+.rpt2-late { list-style: none; margin: 0; padding: 7px 12px; border: 1px solid var(--rpt2-rule); border-left: 3px solid var(--rpt2-warn-ink); display: grid; gap: 3px; color: var(--rpt2-ink); font-size: 11.5px; line-height: 1.4; }
+.rpt2-late li b { font-weight: bold; margin-right: 2px; }
+
+/* -- LV-464 · cobertura con la columna «Drones con permiso» -------------------------- */
+
+/* Misma altura de fila que sin la columna: se angosta la del nombre (y un poco las
+ * demás) en vez de agregar ancho. Suma 690 px menos el borde de la tabla. */
+.rpt2-cov-fleet { grid-template-columns: 54px 1fr 62px 50px 96px 40px 84px 138px; }
+.rpt2-cov-fleet.rpt2-cov-head > div { padding-left: 6px; padding-right: 6px; }
+.rpt2-cov-fleet.rpt2-cov-body > div { padding-left: 6px; padding-right: 6px; }
