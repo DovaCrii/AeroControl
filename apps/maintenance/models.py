@@ -133,29 +133,32 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
     )
 
     @classmethod
-    def last_completed_for_level(cls, aircraft, level):
+    def last_completed_for_level(cls, aircraft, level, as_of=None):
         """The record that last restarted `level`'s clock, or `None`.
 
         A completed record of a **higher** level counts too (advanced includes
         medium includes basic), so the newest completed record whose rank is at
         least `level`'s is the one that matters. Archived records and the ones
         without a completion date do not count.
+
+        `as_of` (a date; default no limit) ignores records completed AFTER it, so a
+        report cut off on the 30th is not changed by a maintenance finished on the
+        2nd (LV-462).
         """
         rank = LEVEL_RANK.get(level)
         if rank is None:
             return None
         levels = [code for code, value in LEVEL_RANK.items() if value >= rank]
-        return (
-            cls.objects.filter(
-                aircraft=aircraft,
-                is_active=True,
-                status="completed",
-                level__in=levels,
-                completed_date__isnull=False,
-            )
-            .order_by("-completed_date", "-created_at")
-            .first()
+        records = cls.objects.filter(
+            aircraft=aircraft,
+            is_active=True,
+            status="completed",
+            level__in=levels,
+            completed_date__isnull=False,
         )
+        if as_of is not None:
+            records = records.filter(completed_date__lte=as_of)
+        return records.order_by("-completed_date", "-created_at").first()
 
     def schedule_next_in_level(self):
         """Open the next scheduled record of every level this completion restarts.

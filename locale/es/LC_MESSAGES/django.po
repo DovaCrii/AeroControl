@@ -15717,6 +15717,23 @@ msgstr "Nivel propuesto porque el taller certifica %(months)s meses, el interval
 msgid "Confirm certificate"
 msgstr "Confirmar certificado"
 
+#: apps/operations/readiness.py
+msgid "Registration certificate"
+msgstr "Certificado de inscripción"
+
+#: apps/operations/readiness.py
+msgid "No registration certificate is on file for this aircraft."
+msgstr "No hay certificado de inscripción cargado para esta aeronave."
+
+#: apps/operations/readiness.py
+msgid "Maintenance level"
+msgstr "Nivel de mantención"
+
+#: apps/operations/readiness.py
+#, python-format
+msgid "Overdue: %(levels)s."
+msgstr "Vencido: %(levels)s."
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 
