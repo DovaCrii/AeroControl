@@ -23,8 +23,9 @@ conocido). Se declara en `MAPPING.md` y la hoja lo marca con «†».
 
 ## Sin dato es Pendiente, nunca 0
 
-Los indicadores nuevos valen `None` cuando no se pueden afirmar (flota vacía; algún
-incidente con daños o lesiones sin completar). El lector ve «Pendiente».
+Los indicadores de incidentes valen `None` cuando no se pueden afirmar (algún incidente
+con daños o lesiones sin completar). El lector ve «Pendiente». Una flota vacía al corte,
+en cambio, es un dato («se miró y no hay ninguna»): los indicadores de flota valen 0.
 """
 
 from datetime import date, timedelta
@@ -270,18 +271,16 @@ def apply_to_cost_centres(cost_centres, fleet):
 
 
 def fleet_kpis(fleet, cutoff):
-    """Las tres hojas de flota. `None` (Pendiente) si no hay aeronaves al corte."""
+    """Las tres hojas de flota. Una flota vacía al corte es un dato («se miró y no hay
+    ninguna»): valen 0, no Pendiente."""
     rows = fleet.status["rows"]
-    known = bool(rows)
     return {
-        "aircraft_total": leaf(len(rows) if known else None, "registry", cutoff),
+        "aircraft_total": leaf(len(rows), "registry", cutoff),
         "aircraft_not_operational": leaf(
-            sum(1 for row in rows if row["reasons"]) if known else None,
-            "operations",
-            cutoff,
+            sum(1 for row in rows if row["reasons"]), "operations", cutoff
         ),
         "aircraft_without_permit": leaf(
-            sum(1 for row in rows if row["permit"] != "in_force") if known else None,
+            sum(1 for row in rows if row["permit"] != "in_force"),
             "operations",
             cutoff,
         ),

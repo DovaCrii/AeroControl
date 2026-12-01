@@ -279,7 +279,8 @@ class TestWhatTheAppDoesNotKeepIsMarked:
 
 
 class TestWithoutDataItIsPendingNeverZero:
-    def test_an_empty_fleet_gives_none_and_lands_in_missing_fields(self, site):
+    def test_an_empty_fleet_is_a_real_zero_not_a_gap(self, site):
+        # Se miró y no hay ninguna aeronave al corte: es un dato, no un hueco.
         payload, missing = _build()
 
         for key in (
@@ -287,8 +288,9 @@ class TestWithoutDataItIsPendingNeverZero:
             "aircraft_not_operational",
             "aircraft_without_permit",
         ):
-            assert _kpi(payload, key) is None
-            assert f"kpis.{key}" in missing
+            assert _kpi(payload, key) == 0
+            assert f"kpis.{key}" not in missing
+        assert invariants.violations(payload) == []
         assert payload["fleet_status"] == {"rows": []}
         assert "fleet_total" not in payload["cost_centres"][0]
 
@@ -555,7 +557,9 @@ class TestTheInvariants:
         assert "The incidents do not add up" in text
 
     def test_a_pending_figure_is_not_compared(self, site):
-        payload, _missing = _build()  # flota vacía: indicadores en None
+        _incident(site, date(2026, 11, 10))  # sin daños ni lesiones declarados
+        payload, _missing = _build()
+        assert _kpi(payload, "incidents_with_damage") is None
 
         assert invariants.violations(payload) == []
 
