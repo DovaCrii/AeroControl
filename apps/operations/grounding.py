@@ -52,10 +52,34 @@ from typing import NamedTuple
 
 from django.db.models import Min, Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 
 from apps.maintenance.levels import OVERDUE, level_statuses
 
 REGISTRATION_CODE = "aircraft-registration"
+
+#: LV-465: el texto de cada código para quien lo lee en pantalla (la ficha de la faena;
+#: el informe lleva los suyos fijos en español). Una sola tabla: un código sin texto
+#: sería un motivo que se muestra como «insurance_expired». Los fuente van en inglés.
+REASON_LABELS = {
+    "airframe_damaged": gettext_lazy("Aircraft damaged"),
+    "airframe_maintenance": gettext_lazy("Aircraft in maintenance"),
+    "airframe_retired": gettext_lazy("Aircraft retired"),
+    "workshop": gettext_lazy("In the workshop"),
+    "insurance_missing": gettext_lazy("Insurance has no expiry date"),
+    "insurance_expired": gettext_lazy("Insurance expired"),
+    "registration_missing": gettext_lazy("No registration certificate"),
+    "document_expired": gettext_lazy("Document expired"),
+    "level_overdue": gettext_lazy("Maintenance level overdue"),
+    "no_site": gettext_lazy("No cost center assigned"),
+    "no_permit": gettext_lazy("No permit names it"),
+}
+
+
+def reason_label(code):
+    """El texto de un código de `Reason`."""
+    return REASON_LABELS[code]
+
 
 AIRFRAME_CODES = {
     "damaged": "airframe_damaged",

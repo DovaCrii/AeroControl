@@ -1,0 +1,39 @@
+{% load i18n %}
+{% comment %}LV-465: drones x permisos de la faena. `drones` viene de `selectors.site_drones`:
+los motivos son los códigos de `operations.grounding` (los mismos de «¿Puedo volar?» y del
+informe), no una lista propia.{% endcomment %}
+<section class="card p-3 mb-3" id="site-drones" aria-labelledby="site-drones-title">
+  <h2 class="h6 mb-1" id="site-drones-title">{% translate "Drones × permits" %}</h2>
+  <p class="text-muted small mb-2">{% translate "Aircraft whose own cost center is this one. A drone counts as covered only when a permit in force today names it." %}</p>
+  {% if not drones.total %}
+    <p class="mb-0 text-muted">{% translate "No drones assigned." %}</p>
+  {% else %}
+    <p class="mb-1">
+      <strong>{% blocktranslate with a=drones.operational n=drones.total %}{{ a }} of {{ n }} drones operational with a permit in force{% endblocktranslate %}</strong>
+      {% if drones.pending %}
+        <span class="text-muted">· {% blocktranslate with b=drones.pending %}{{ b }} only with a permit in process or not yet started{% endblocktranslate %}</span>
+      {% endif %}
+    </p>
+    {% if drones.rows %}
+      <div class="alert alert-danger py-2 small mb-2" role="alert">
+        ✕ {% blocktranslate with code=drones.cost_center.code %}These drones cannot operate until resolved. Responsible cost center: {{ code }}.{% endblocktranslate %}
+      </div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th scope="col">{% translate "Aircraft" %}</th><th scope="col">{% translate "Why it cannot operate" %}</th></tr></thead>
+        <tbody>
+          {% for row in drones.rows %}
+          <tr>
+            <td><a href="{% url 'aircraft-detail' row.aircraft.pk %}" class="font-monospace">{{ row.aircraft.registration }}</a></td>
+            <td>
+              {% for reason in row.reasons %}{% if not forloop.first %}; {% endif %}{{ reason.label }}{% if reason.since %} <span class="text-muted">({% blocktranslate with day=reason.since|date:'d-m-Y' %}since {{ day }}{% endblocktranslate %})</span>{% endif %}{% endfor %}
+              {% if row.pending %}<span class="badge bg-info text-dark ms-1">{% translate "Permit in process" %}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="mb-0 text-success small">● {% translate "All drones can operate." %}</p>
+    {% endif %}
+  {% endif %}
+</section>
