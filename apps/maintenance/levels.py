@@ -103,13 +103,16 @@ def _first_to_come(program, due_date, due_hours, hours_now, today):
     return max(used, key=used.get) if used else ""
 
 
-def level_statuses(aircraft, today=None, hours_now=None):
+def level_statuses(aircraft, today=None, hours_now=None, as_of=None):
     """`[LevelStatus]` for every level the aircraft's programme defines.
 
     A level with no completed maintenance has nothing to count from, so it is
     `no_data` -- it is never guessed from the aircraft's age. An interval whose
     base is missing (a completed record without `hours_at`) is skipped for that
     interval only; the other one still counts.
+
+    `as_of` ignores maintenance completed after that date (LV-462: a report cut off
+    in the past). Hours stay those of the logbook when it is built.
     """
     today = today or timezone.localdate()
     if hours_now is None:
@@ -121,7 +124,7 @@ def level_statuses(aircraft, today=None, hours_now=None):
         program = programs.get(level)
         if program is None:
             continue
-        last = MaintenanceRecord.last_completed_for_level(aircraft, level)
+        last = MaintenanceRecord.last_completed_for_level(aircraft, level, as_of)
         due_date = due_hours = None
         if last is not None:
             if program.interval_months and last.completed_date:
