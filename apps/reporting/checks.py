@@ -236,11 +236,78 @@ def manual_warnings(payload):
     return found
 
 
+def incident_warnings(payload, run):
+    """LV-463: lo que conviene saber de los incidentes antes de emitir, sólo en pantalla.
+
+    - Un incidente con datos «Pendiente» (lesiones, daños, equipo o piloto sin cargar):
+      el informe lo dibuja como Pendiente, nunca como «No».
+    - Un incidente **del período** cargado **después** de congelar esta revisión: un
+      `ReportRun` dibuja siempre su payload guardado, así que no lo verá hasta que se
+      emita otra revisión (con `--force`; lo decide la persona). Es la única consulta a
+      la base de este módulo: la pregunta es justamente qué cambió desde que se congeló.
+
+    Sólo para payloads con `incident_log` (los congelados antes de LV-463 no lo tienen).
+    """
+    log = payload.get("incident_log")
+    if log is None:
+        return []
+    found = []
+    for row in log.get("rows") or []:
+        pending = [
+            key
+            for key in ("injuries", "property_damage", "aircraft", "pilot")
+            if row.get(key) is None
+        ]
+        if pending:
+            found.append(
+                _(
+                    "The incident of %(date)s (%(centre)s) has pending data: it is "
+                    "drawn as Pending, not as No."
+                )
+                % {
+                    "date": _day_month(row.get("detected_on")),
+                    "centre": row["cost_centre"],
+                }
+            )
+    if run is not None and run.created_at:
+        from apps.compliance.models import NonConformity
+
+        meta = payload.get("meta") or {}
+        try:
+            start = date.fromisoformat(meta["covers"]["from"])
+            end = date.fromisoformat(meta["cutoff"])
+        except (KeyError, TypeError, ValueError):
+            return found
+        late = NonConformity.objects.filter(
+            is_active=True,
+            source=NonConformity.SOURCE_INCIDENT,
+            detected_on__range=(start, end),
+            created_at__gt=run.created_at,
+        ).count()
+        if late:
+            found.append(
+                ngettext(
+                    "There is %(count)d incident of period %(period)s recorded after "
+                    "freezing revision %(revision)d.",
+                    "There are %(count)d incidents of period %(period)s recorded "
+                    "after freezing revision %(revision)d.",
+                    late,
+                )
+                % {
+                    "count": late,
+                    "period": meta.get("period", ""),
+                    "revision": run.revision,
+                }
+            )
+    return found
+
+
 def pre_issue_warnings(payload, run, previous=None):
     """Los avisos, ya redactados. Lista vacía si no hay nada que mirar."""
     warnings = []
     warnings.extend(early_cutoff_warnings(payload))
     warnings.extend(manual_warnings(payload))
+    warnings.extend(incident_warnings(payload, run))
     # LV-378: que las cifras del documento cuadren entre sí, y que lo escrito no
     # las contradiga. Avisos, no bloqueos.
     warnings.extend(invariants.check(payload))

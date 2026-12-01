@@ -546,3 +546,151 @@ def manual_closing_px(note="", gaps=0):
     extra_lines = max(0, -(-gaps // V2_MANUAL_GAPS_PER_LINE) - 1)
     cost = V2_MANUAL_BLOCK_PX + V2_MANUAL_GAP_LINE_PX * extra_lines
     return cost + (observation_px(note) if note else 0)
+
+
+# -- LV-464 · La sección 6 (flota al corte e incidentes) --------------------------------
+#
+# Se reparte una **lista plana de bloques** (`fleet_sheet.fleet_blocks`): una faena con
+# sus pastillas (6.1), un equipo no operativo (6.2), una tarjeta de incidente (6.3) y la
+# lista de «registrados tarde». Ninguna unidad se parte entre hojas. El título de cada
+# subsección (6.1, 6.2, 6.3) y el encabezado de la tabla 6.2 se pagan en el primer bloque
+# de la subsección **y** en el primero de cada hoja de continuación, donde la plantilla
+# los repite («· continuación»): `fleet_sheets` reserva ese costo iterando.
+#
+# **Medidos en el navegador** (Edge sin cabeza sobre el HTML renderizado, caso ficticio
+# CC-T1..T3 con 9 drones; `getBoundingClientRect` por bloque) y confirmados imprimiendo a
+# PDF (`test_lv464_fleet_pdf.py`). Ver la tabla en `MASTER_PLAN.md` (`LV-464`).
+V2_FLEET_FIRST_TOP_PX = 157
+V2_FLEET_TITLE_PX = 37
+V2_FLEET_CC_PX = 77
+V2_FLEET_PILLS_PER_LINE = 3
+V2_FLEET_PILL_LINE_PX = 43
+V2_GROUNDED_HEAD_PX = 29
+V2_GROUNDED_ROW_PX = 28
+V2_GROUNDED_LINE_PX = 15
+V2_GROUNDED_NOTE_PX = 21
+V2_INCIDENT_CARD_PX = 201
+V2_INCIDENT_LINE_PX = 19
+#: Caracteres que caben en el renglón de una fila de la tarjeta (ancho útil menos el
+#: rótulo), contados por debajo de lo real: equivocarse por exceso deja un hueco.
+V2_INCIDENT_CHARS_PER_LINE = 80
+V2_LATE_BASE_PX = 16
+V2_LATE_ROW_PX = 19
+#: Caracteres por renglón de la lista de «registrados tarde» (con el prefijo fijo).
+V2_LATE_CHARS_PER_LINE = 95
+
+
+def _incident_lines(card):
+    """Renglones de una tarjeta de incidente: una por fila, más lo que envuelva el
+    texto, y los plazos (cuatro) juntos en uno o dos."""
+    lines = 0
+    for _label, items in card.get("rows") or []:
+        chars = sum(len(i["text"]) + len(i.get("mono") or "") + 4 for i in items)
+        lines += max(1, -(-chars // V2_INCIDENT_CHARS_PER_LINE))
+    deadlines = sum(
+        len(label) + sum(len(i["text"]) + 5 for i in items)
+        for label, items in card.get("deadlines") or []
+    )
+    return lines + max(1, -(-deadlines // V2_INCIDENT_CHARS_PER_LINE))
+
+
+#: Renglones de una tarjeta sin envolver nada (siete filas y una de plazos).
+V2_INCIDENT_BASE_LINES = 8
+
+
+def fleet_unit_px(unit):
+    """El alto estimado de un bloque de la sección 6 (la unidad que no se parte).
+
+    `head` o `repeat_head` suman el título de la subsección (y el encabezado de la
+    tabla en 6.2); `note` suma la nota «†» que cierra la tabla.
+    """
+    kind = unit["kind"]
+    title = unit.get("head") or unit.get("repeat_head")
+    if kind == "cc":
+        lines = max(1, -(-len(unit["pills"]) // V2_FLEET_PILLS_PER_LINE))
+        cost = V2_FLEET_CC_PX + V2_FLEET_PILL_LINE_PX * (lines - 1)
+        cost += V2_GROUNDED_NOTE_PX if unit.get("note") else 0
+        return cost + (V2_FLEET_TITLE_PX if title else 0)
+    if kind == "grounded":
+        cost = V2_GROUNDED_ROW_PX + V2_GROUNDED_LINE_PX * (len(unit["reasons"]) - 1)
+        if title:
+            cost += V2_FLEET_TITLE_PX + V2_GROUNDED_HEAD_PX
+        return cost + (V2_GROUNDED_NOTE_PX if unit.get("note") else 0)
+    if kind == "incident":
+        extra = _incident_lines(unit) - V2_INCIDENT_BASE_LINES
+        cost = V2_INCIDENT_CARD_PX + V2_INCIDENT_LINE_PX * max(extra, 0)
+        return cost + (V2_FLEET_TITLE_PX if title else 0)
+    if kind == "late":
+        lines = sum(
+            max(1, -(-(70 + len(item.get("title") or "")) // V2_LATE_CHARS_PER_LINE))
+            for item in unit["rows"]
+        )
+        return V2_FLEET_TITLE_PX + V2_LATE_BASE_PX + V2_LATE_ROW_PX * lines
+    # none_grounded / none_incident: el título y una línea.
+    return V2_FLEET_TITLE_PX + V2_GROUNDED_NOTE_PX
+
+
+def fleet_sheets(blocks, *, first_page=0):
+    """Las hojas de la sección 6: `[{rows, runs, first, last, page, index, of}]`.
+
+    Reparte con `sheets_for` (`closing_px=0`: lo que cierra la sección ya está dentro del
+    último bloque). Un bloque que abre una hoja de continuación sin ser el primero de su
+    subsección lleva el título repetido, así que se reserva ese costo y se vuelve a
+    repartir hasta que no cambie nada. `runs` agrupa las filas de cada hoja por tipo
+    consecutivo, con `continued` si el primer bloque no abre su subsección.
+    """
+    if not blocks:
+        return []
+
+    def pack(reserve):
+        for block in blocks:
+            block.pop("repeat_head", None)
+        for block in reserve:
+            block["repeat_head"] = True
+        return sheets_for(
+            blocks,
+            closing_px=0,
+            estimate=fleet_unit_px,
+            first_top=V2_FLEET_FIRST_TOP_PX,
+            continuation_top=V2_CONTINUATION_TOP_PX,
+            safety=V2_SAFETY_PX,
+        )
+
+    def openers(sheets):
+        return [
+            sheet["rows"][0] for sheet in sheets[1:] if not sheet["rows"][0].get("head")
+        ]
+
+    # Punto fijo: el reparto decide qué bloques abren hoja, y esos pagan el título, lo
+    # que puede mover el reparto. Se itera con el conjunto **exacto** de cada vuelta (uno
+    # que ya no abre hoja no paga). Si oscila, se queda con la unión: de más, no de menos.
+    reserve, seen = [], []
+    sheets = pack(reserve)
+    for _ in range(len(blocks) + 2):
+        wanted = openers(sheets)
+        if len(wanted) == len(reserve) and all(w is r for w, r in zip(wanted, reserve)):
+            break
+        seen.extend(w for w in wanted if not any(w is s for s in seen))
+        reserve = wanted
+        sheets = pack(reserve)
+    else:
+        sheets = pack(seen)
+
+    for offset, sheet in enumerate(sheets):
+        runs = []
+        for block in sheet["rows"]:
+            if not runs or runs[-1]["kind"] != block["kind"]:
+                runs.append(
+                    {
+                        "kind": block["kind"],
+                        "continued": not block.get("head"),
+                        "blocks": [],
+                    }
+                )
+            runs[-1]["blocks"].append(block)
+        sheet["runs"] = runs
+        sheet["page"] = first_page + offset
+        sheet["index"] = offset + 1
+        sheet["of"] = len(sheets)
+        sheet["total"] = len(blocks)
+    return sheets

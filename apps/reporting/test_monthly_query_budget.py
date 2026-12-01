@@ -40,10 +40,19 @@ SMALL, LARGE = 2, 6
 # LV-459: +1, la lectura de las solicitudes SIGO presentadas (`FlightRequest`, A8): una
 # consulta que no crece con las faenas (el historial se pide sólo si hay solicitudes).
 # 33 build, 43 vista previa y Dato Ejecutivo.
-BUILD_CEILING = {SMALL: 33, LARGE: 33}
-PREVIEW_CEILING = {SMALL: 43, LARGE: 43}
-BRIEF_CEILING = {SMALL: 43, LARGE: 43}
-FROZEN_CEILING = 10
+# LV-463: +3 en `build()`, las tres consultas fijas de la flota y los incidentes: la
+# flota al corte (1; sin aeronaves no se hace ninguna más), los incidentes del período
+# (1) y los registrados tarde en meses anteriores (1). No crecen con las faenas. Con
+# aeronaves suma 3 consultas por aeronave (`level_statuses`, que ya era por aeronave
+# en el Manual) y un lote fijo (taller, documentos, tipo de inscripción): ver
+# `test_lv463_fleet_incidents_collect.py`. 36 build, 46 vista previa y Dato Ejecutivo.
+BUILD_CEILING = {SMALL: 36, LARGE: 36}
+PREVIEW_CEILING = {SMALL: 46, LARGE: 46}
+BRIEF_CEILING = {SMALL: 46, LARGE: 46}
+# LV-463: +1 en el congelado: el aviso de «incidente registrado después de congelar» es la
+# única pregunta a la base de `checks` (qué se cargó desde que se congeló); sólo se hace
+# con payloads que traen `incident_log`. 11.
+FROZEN_CEILING = 11
 
 
 def _centres(start, stop):

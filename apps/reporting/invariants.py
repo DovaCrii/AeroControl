@@ -184,7 +184,89 @@ def violations(payload):
         broken("I8", permits=len(permits))
 
     found.extend(_manual_violations(payload))
+    found.extend(_fleet_violations(payload))
+    found.extend(_incident_violations(payload))
     return found
+
+
+def _fleet_violations(payload):
+    """LV-463: I11, sólo si el payload trae `fleet_status` (los congelados no la tienen).
+
+    Las filas de la flota son `aircraft_total`; las faenas reparten **como máximo** esa
+    flota (una aeronave sin faena no está en ninguna); lo cubierto no excede lo total; y
+    los no operativos son las filas con motivos. Un indicador `None` (Pendiente) no
+    se compara.
+    """
+    status = payload.get("fleet_status")
+    if status is None:
+        return []
+    rows = status.get("rows") or []
+    centres = payload.get("cost_centres") or []
+    total = _value(payload, "aircraft_total")
+    grounded = _value(payload, "aircraft_not_operational")
+    by_site = sum(row.get("fleet_total", 0) for row in centres)
+    covered_over = any(
+        row.get("fleet_covered", 0) > row.get("fleet_total", 0)
+        or row.get("fleet_covered_pending", 0) > row.get("fleet_total", 0)
+        for row in centres
+    )
+    with_reasons = sum(1 for row in rows if row.get("reasons"))
+    inconsistent = any(
+        bool(row.get("operational")) != (not row.get("reasons")) for row in rows
+    )
+    if (
+        (total is not None and total != len(rows))
+        or by_site > len(rows)
+        or covered_over
+        or (grounded is not None and grounded != with_reasons)
+        or inconsistent
+    ):
+        return [
+            (
+                "I11",
+                {
+                    "kpi": total,
+                    "rows": len(rows),
+                    "sites": by_site,
+                    "grounded": grounded,
+                    "with_reasons": with_reasons,
+                },
+            )
+        ]
+    return []
+
+
+def _incident_violations(payload):
+    """LV-463: I12, sólo si el payload trae `incident_log`. Las filas son los incidentes
+    del indicador y los «con daño» / «con lesiones» son esas mismas filas marcadas."""
+    log = payload.get("incident_log")
+    if log is None:
+        return []
+    rows = log.get("rows") or []
+    count = _value(payload, "incidents")
+    damage = _value(payload, "incidents_with_damage")
+    injuries = _value(payload, "incidents_with_injuries")
+    with_damage = sum(1 for row in rows if row.get("property_damage"))
+    with_injuries = sum(1 for row in rows if row.get("injuries"))
+    if (
+        (count is not None and count != len(rows))
+        or (damage is not None and (damage != with_damage or damage > len(rows)))
+        or (
+            injuries is not None and (injuries != with_injuries or injuries > len(rows))
+        )
+    ):
+        return [
+            (
+                "I12",
+                {
+                    "kpi": count,
+                    "rows": len(rows),
+                    "damage": damage,
+                    "injuries": injuries,
+                },
+            )
+        ]
+    return []
 
 
 def _manual_violations(payload):
@@ -298,6 +380,25 @@ def _message(code, data):
             _(
                 "The LVE-002 states add up to %(states)s aircraft and the list names "
                 "%(gaps)s without a current inspection, against a fleet of %(fleet)s."
+            )
+            % data
+        )
+    if code == "I11":
+        return (
+            _(
+                "The fleet does not add up: the figure says %(kpi)s aircraft, the "
+                "list has %(rows)s, the sites add up to %(sites)s, and the figure "
+                "of not operational aircraft (%(grounded)s) does not match the "
+                "list (%(with_reasons)s)."
+            )
+            % data
+        )
+    if code == "I12":
+        return (
+            _(
+                "The incidents do not add up: the figure says %(kpi)s, the log has "
+                "%(rows)s; with damage %(damage)s and with injuries %(injuries)s do "
+                "not match the log."
             )
             % data
         )

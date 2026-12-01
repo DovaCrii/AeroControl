@@ -1,0 +1,484 @@
+"""LV-463: la flota al corte y el registro de incidentes del informe mensual.
+
+**Sólo lee el dominio y lo congela**, como el resto de `apps.reporting`. La definición
+de «no operativo» es `apps.operations.grounding` (LV-462): la misma lista que usa
+«¿Puedo volar?». Acá sólo se arma el insumo —cobertura de permisos, taller, documentos
+y niveles **al corte**— y se traduce el resultado a hojas del payload.
+
+## Todo al corte, aunque el informe se arme después
+
+El informe de noviembre se arma el 01-12 con corte 30-11. Las cifras usan lo que existía
+al corte: aeronaves y permisos con `created_at` ≤ corte (como `manual._fleet`), permisos
+con `status_at_cutoff`, taller con el historial de mantención, documentos con la versión
+vigente al corte y niveles ignorando lo terminado después. **Única excepción: el
+incidente cuenta por la fecha del hecho** (`detected_on`) aunque se cargue en diciembre.
+
+## Lo que no se puede reconstruir lleva `as_of="built_on"` («†»)
+
+Cada motivo de la flota trae `{code, since, as_of}`. `as_of="built_on"` dice que el dato
+vale **a la fecha en que se armó el informe** porque la aplicación no guarda su historial:
+el estado de la aeronave (activa / dañada / en mantención), su faena y el seguro cuando no
+hay un documento de póliza al corte (una renovación posterior tapa el vencimiento: límite
+conocido). Se declara en `MAPPING.md` y la hoja lo marca con «†».
+
+## Sin dato es Pendiente, nunca 0
+
+Los indicadores de incidentes valen `None` cuando no se pueden afirmar (algún incidente
+con daños o lesiones sin completar). El lector ve «Pendiente». Una flota vacía al corte,
+en cambio, es un dato («se miró y no hay ninguna»): los indicadores de flota valen 0.
+"""
+
+from datetime import date, timedelta
+
+from django.utils import timezone
+
+from apps.reporting.builder import leaf, month_bounds
+
+#: «24 h» medido en días, igual que REG-016 (`manual.ON_TIME_DAYS`): el informe escrito
+#: a más tardar el día siguiente al hecho.
+REPORT_DAYS = 1
+#: Plazo del análisis de causa del incidente.
+ANALYSIS_DAYS = 5
+
+#: Los estados de inscripción de la aeronave y del piloto de un incidente (`None` es
+#: «Pendiente»: no se cargó ni el equipo ni la persona).
+REGISTERED = "registered"
+NOT_NAMED = "not_named"
+NOT_REGISTERED = "not_registered"
+
+
+def _local_date(stamp):
+    return timezone.localtime(stamp).date()
+
+
+def _iso(value):
+    return value.isoformat() if value else None
+
+
+# -- La flota al corte -----------------------------------------------------------
+
+
+class Fleet:
+    """Lo que `collect_fleet` calculó y los incidentes reutilizan (sin volver a consultar)."""
+
+    def __init__(self, aircraft, docs, status, groups):
+        self.aircraft = aircraft  # [Aircraft] al corte, por matrícula
+        self.by_pk = {item.pk: item for item in aircraft}
+        self.docs = docs  # {str(pk): [Document]} vigentes al corte
+        self.status = status  # el bloque del payload: {"rows": [...]}
+        self.groups = groups  # {código de faena: columnas de la cobertura}
+
+
+def _coverage(permits, upcoming):
+    """`(vigentes, pendientes)`: `{código de faena: {matrículas}}` nombradas por permisos.
+
+    Cubre **sólo un permiso vigente** (`in_force`, ya reconstruido al corte). Lo que está
+    en trámite o aprobado con vigencia futura se cuenta aparte: no habilita a volar.
+    """
+    in_force, pending = {}, {}
+    for row in permits:
+        target = in_force if row["in_force"] else pending
+        if not row["in_force"] and row["status"] != "requested":
+            continue  # aprobado vencido sin cerrar: ni habilita ni está en trámite
+        target.setdefault(row["cost_centre"], set()).update(row["aircraft"])
+    for row in upcoming:
+        pending.setdefault(row["cost_centre"], set()).update(row["aircraft"])
+    return in_force, pending
+
+
+def _workshop_at(pks, cutoff):
+    """`{str(pk): Hold}` de las aeronaves **en taller al corte** (2 consultas).
+
+    Estado de la mantención al corte con `_status_at` sobre `MaintenanceHistory` y sólo
+    con registros creados hasta el corte. El «desde» es la primera entrada a taller con
+    historial hasta el corte; sin historial se usa `status_changed_at` si no es
+    posterior al corte, y si no, `None` (Pendiente).
+    """
+    from django.db.models import Min, Q
+
+    from apps.maintenance.models import MaintenanceHistory, MaintenanceRecord
+    from apps.operations.grounding import Hold
+    from apps.reporting.builder import _status_at
+
+    workshop = MaintenanceRecord.WORKSHOP_STATUSES
+    records = list(
+        MaintenanceRecord.objects.filter(
+            aircraft_id__in=pks, is_active=True, created_at__date__lte=cutoff
+        ).annotate(
+            entered=Min(
+                "history__created_at",
+                filter=Q(
+                    history__new_status__in=workshop,
+                    history__created_at__date__lte=cutoff,
+                ),
+            )
+        )
+    )
+    if not records:
+        return {}
+    was = _status_at(records, MaintenanceHistory, "record", cutoff)
+    held = [record for record in records if was[record.pk] in workshop]
+    held.sort(
+        key=lambda record: (
+            record.scheduled_date is not None,
+            record.scheduled_date or date.min,
+        )
+    )
+    holds = {}
+    for record in held:  # ascendente: la de fecha más reciente queda al final
+        stamp = record.entered
+        if stamp is None and record.status_changed_at:
+            if _local_date(record.status_changed_at) <= cutoff:
+                stamp = record.status_changed_at
+        holds[str(record.aircraft_id)] = Hold(
+            since=_local_date(stamp) if stamp else None
+        )
+    return holds
+
+
+def _insurance_at_cutoff(reasons, docs, cutoff):
+    """Ajusta los motivos de seguro con la póliza **al corte**, si existe.
+
+    Con un documento de seguro con vencimiento creado hasta el corte, manda su fecha
+    (`as_of="cutoff"`). Sin él, el seguro sale de `Aircraft.insurance_expiry` —que es el
+    de hoy, no guarda historial— y el motivo lleva `as_of="built_on"`.
+    """
+    from apps.operations.grounding import Reason
+
+    dated = [
+        document.expiry_date
+        for document in docs
+        if document.doc_type.is_insurance and document.expiry_date is not None
+    ]
+    if not dated:
+        return [
+            reason._replace(as_of="built_on")
+            if reason.code.startswith("insurance_")
+            else reason
+            for reason in reasons
+        ]
+    expiry = max(dated)
+    adjusted = []
+    placed = False
+    for reason in reasons:
+        if not reason.code.startswith("insurance_"):
+            adjusted.append(reason)
+        elif not placed and expiry < cutoff:
+            adjusted.append(Reason("insurance_expired", expiry, "cutoff"))
+            placed = True
+    if expiry < cutoff and not placed:
+        adjusted.insert(0, Reason("insurance_expired", expiry, "cutoff"))
+    return adjusted
+
+
+def collect_fleet(cutoff, permits, upcoming=()):
+    """`Fleet`: el estado de cada aeronave al corte y las columnas por faena.
+
+    Sin aeronaves al corte no hay nada que juzgar: no se hace ninguna consulta más.
+    """
+    from apps.operations.grounding import fleet_grounding, load_documents
+    from apps.reporting.manual import fleet_queryset
+
+    aircraft = list(fleet_queryset(cutoff).select_related("cost_center"))
+    if not aircraft:
+        return Fleet([], {}, {"rows": []}, {})
+
+    in_force, pending = _coverage(permits, upcoming)
+
+    def code_of(item):
+        return item.cost_center.code if item.cost_center_id else None
+
+    covered = {
+        item.pk
+        for item in aircraft
+        if code_of(item) and item.registration in in_force.get(code_of(item), ())
+    }
+    pks = [item.pk for item in aircraft]
+    reasons_by_pk = fleet_grounding(
+        aircraft,
+        cutoff,
+        covered,
+        as_of=cutoff,
+        workshop_at=_workshop_at(pks, cutoff),
+    )
+    docs = load_documents(pks, at=cutoff)
+
+    rows = []
+    groups = {}
+    for item in aircraft:
+        code = code_of(item)
+        reasons = _insurance_at_cutoff(
+            reasons_by_pk[item.pk], docs[str(item.pk)], cutoff
+        )
+        if item.pk in covered:
+            permit = "in_force"
+        elif code and item.registration in pending.get(code, ()):
+            permit = "pending"
+        else:
+            permit = None
+        rows.append(
+            {
+                "registration": item.registration,
+                "cost_centre": code,
+                "operational": not reasons,
+                "permit": permit,
+                "reasons": [
+                    {"code": r.code, "since": _iso(r.since), "as_of": r.as_of}
+                    for r in reasons
+                ],
+            }
+        )
+        if code is None:
+            continue
+        group = groups.setdefault(
+            code,
+            {
+                "fleet_total": 0,
+                "fleet_covered": 0,
+                "fleet_covered_pending": 0,
+                "fleet_uncovered": [],
+            },
+        )
+        group["fleet_total"] += 1
+        if not reasons:
+            group["fleet_covered"] += 1
+        if any(r.code == "no_permit" for r in reasons):
+            group["fleet_uncovered"].append(item.registration)
+            if permit == "pending":
+                group["fleet_covered_pending"] += 1
+    return Fleet(aircraft, docs, {"rows": rows}, groups)
+
+
+def apply_to_cost_centres(cost_centres, fleet):
+    """Suma a cada fila de la cobertura sus columnas de drones. Sin consultas por faena.
+
+    Una faena sin aeronaves lleva ceros **reales** (la flota existe y ninguna es suya);
+    con la flota entera vacía no se agrega nada (no se sabe, no es cero).
+    """
+    if not fleet.aircraft:
+        return
+    for row in cost_centres:
+        group = fleet.groups.get(row["code"])
+        row.update(
+            group
+            or {
+                "fleet_total": 0,
+                "fleet_covered": 0,
+                "fleet_covered_pending": 0,
+                "fleet_uncovered": [],
+            }
+        )
+
+
+def fleet_kpis(fleet, cutoff):
+    """Las tres hojas de flota. Una flota vacía al corte es un dato («se miró y no hay
+    ninguna»): valen 0, no Pendiente."""
+    rows = fleet.status["rows"]
+    return {
+        "aircraft_total": leaf(len(rows), "registry", cutoff),
+        "aircraft_not_operational": leaf(
+            sum(1 for row in rows if row["reasons"]), "operations", cutoff
+        ),
+        "aircraft_without_permit": leaf(
+            sum(1 for row in rows if row["permit"] != "in_force"),
+            "operations",
+            cutoff,
+        ),
+    }
+
+
+# -- Registro de incidentes -------------------------------------------------------
+
+
+def _pilot_state(finding, fleet_permits, folios_of):
+    """`registered` / `not_named` / `not_registered` / `None` (ver el módulo)."""
+    from apps.registry.selectors import operational_roster
+
+    if finding.external_pilot:
+        return NOT_REGISTERED
+    if finding.pilot_id is None:
+        return None
+    day = finding.detected_on
+    pilot = finding.pilot
+    if (
+        pilot.credential_expiry is None
+        or pilot.credential_expiry < day
+        or not operational_roster(day)
+        .filter(pk=pilot.pk, created_at__date__lte=day)
+        .exists()
+    ):
+        return NOT_REGISTERED
+    centre = finding.cost_center.code if finding.cost_center_id else None
+    named = folios_of.get(pilot.pk, set())
+    iso = day.isoformat()
+    for row in fleet_permits:
+        if (
+            row["cost_centre"] == centre
+            and row["status"] == "approved"
+            and row["folio"] in named
+            and row["valid_from"]
+            and row["valid_until"]
+            and row["valid_from"] <= iso <= row["valid_until"]
+        ):
+            return REGISTERED
+    return NOT_NAMED
+
+
+def _aircraft_state(finding, fleet, permits):
+    """Lo mismo para el equipo: flota al corte, seguro a la fecha, certificado de
+    inscripción y nombrada por un permiso vigente a la fecha de su faena."""
+    from apps.operations.grounding import REGISTRATION_CODE, registration_required
+
+    if finding.external_aircraft:
+        return NOT_REGISTERED
+    if finding.aircraft_id is None:
+        return None
+    day = finding.detected_on
+    item = fleet.by_pk.get(finding.aircraft_id)
+    if item is None or _local_date(item.created_at) > day:
+        return NOT_REGISTERED
+    docs = fleet.docs.get(str(item.pk), [])
+    dated = [
+        d.expiry_date
+        for d in docs
+        if d.doc_type.is_insurance and d.expiry_date is not None
+    ]
+    expiry = max(dated) if dated else item.insurance_expiry
+    if expiry is None or expiry < day:
+        return NOT_REGISTERED
+    if registration_required() and not any(
+        d.doc_type.code == REGISTRATION_CODE for d in docs
+    ):
+        return NOT_REGISTERED
+    centre = finding.cost_center.code if finding.cost_center_id else None
+    iso = day.isoformat()
+    for row in permits:
+        if (
+            row["cost_centre"] == centre
+            and row["status"] == "approved"
+            and item.registration in row["aircraft"]
+            and row["valid_from"]
+            and row["valid_until"]
+            and row["valid_from"] <= iso <= row["valid_until"]
+        ):
+            return REGISTERED
+    return NOT_NAMED
+
+
+def _deadlines(finding):
+    """Los plazos del incidente. El aviso de 1 h no tiene dato en la app: Pendiente."""
+    day = finding.detected_on
+    report_due = day + timedelta(days=REPORT_DAYS)
+    written = finding.written_report_on
+    return {
+        "notice_1h": None,
+        "report_24h": {
+            "due": report_due.isoformat(),
+            "done_on": _iso(written),
+            "on_time": None if written is None else written <= report_due,
+        },
+        "analysis_5d": {"due": (day + timedelta(days=ANALYSIS_DAYS)).isoformat()},
+    }
+
+
+def collect_incident_log(cutoff, fleet, permits):
+    """`{"rows": [...], "late": [...]}`: los incidentes del período, **sin nombres**.
+
+    Cuenta por la **fecha del hecho** (`detected_on`), no por la de carga: un incidente
+    cargado el 05-12 con fecha 28-11 es de noviembre. Las personas no se nombran
+    (el piloto sólo lleva su estado de inscripción).
+
+    `late`: los incidentes de **meses anteriores** cargados durante este período, es
+    decir después del cierre de su propio mes; cada uno aparece una vez, en el informe
+    del mes en que se cargó.
+    """
+    from apps.compliance.models import NonConformity
+    from apps.operations.models import FlightPermission
+
+    start = cutoff.replace(day=1)
+    findings = list(
+        NonConformity.objects.filter(
+            is_active=True,
+            source=NonConformity.SOURCE_INCIDENT,
+            detected_on__gte=start,
+            detected_on__lte=cutoff,
+        )
+        .select_related("cost_center", "pilot", "aircraft")
+        .order_by("detected_on", "occurred_time", "created_at")
+    )
+    pilot_ids = {item.pilot_id for item in findings if item.pilot_id}
+    folios_of = {}
+    if pilot_ids:
+        through = FlightPermission.operators.through
+        for operator_id, folio in through.objects.filter(
+            operator_id__in=pilot_ids
+        ).values_list("operator_id", "flightpermission__internal_folio"):
+            folios_of.setdefault(operator_id, set()).add(folio)
+
+    rows = []
+    for item in findings:
+        rows.append(
+            {
+                "detected_on": item.detected_on.isoformat(),
+                "occurred_time": (
+                    item.occurred_time.strftime("%H:%M") if item.occurred_time else None
+                ),
+                "cost_centre": item.cost_center.code if item.cost_center_id else None,
+                "location": item.location or None,
+                "injuries": item.injuries,
+                "property_damage": item.property_damage,
+                "aircraft_registration": (
+                    item.aircraft.registration if item.aircraft_id else None
+                ),
+                "aircraft_external": item.external_aircraft or None,
+                "aircraft": _aircraft_state(item, fleet, permits),
+                "pilot": _pilot_state(item, permits, folios_of),
+                "reported_to_dgac_at": _iso(item.reported_to_dgac_at),
+                "status": item.status,
+                "status_label": item.get_status_display(),
+                "title": item.title,
+                "deadlines": _deadlines(item),
+            }
+        )
+
+    late = []
+    for item in (
+        NonConformity.objects.filter(
+            is_active=True,
+            source=NonConformity.SOURCE_INCIDENT,
+            detected_on__lt=start,
+            created_at__date__gte=start,
+            created_at__date__lte=cutoff,
+        )
+        .select_related("cost_center")
+        .order_by("detected_on", "created_at")
+    ):
+        loaded = _local_date(item.created_at)
+        if loaded <= month_bounds(item.detected_on)[1]:
+            continue  # se cargó dentro de su propio mes: no es tardío
+        late.append(
+            {
+                "detected_on": item.detected_on.isoformat(),
+                "loaded_on": loaded.isoformat(),
+                "cost_centre": item.cost_center.code if item.cost_center_id else None,
+                "status": item.status,
+                "status_label": item.get_status_display(),
+                "title": item.title,
+            }
+        )
+    return {"rows": rows, "late": late}
+
+
+def incident_kpis(log, cutoff):
+    """Incidentes con daño y con lesiones. `None` si algún incidente no lo declara."""
+    rows = log["rows"]
+
+    def count(key):
+        if any(row[key] is None for row in rows):
+            return None
+        return sum(1 for row in rows if row[key])
+
+    return {
+        "incidents_with_damage": leaf(count("property_damage"), "compliance", cutoff),
+        "incidents_with_injuries": leaf(count("injuries"), "compliance", cutoff),
+    }

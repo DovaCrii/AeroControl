@@ -35,17 +35,21 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
 
       {% coverage_bar payload.cost_centres "cov-bar" %}
 
+      {% comment %}LV-464: la columna «Drones con permiso» sólo si las filas traen `fleet_total`
+      (payloads de LV-463); sin ella la tabla se dibuja como se emitió.{% endcomment %}
+      {% has_fleet_column payload.cost_centres as fleet_col %}
       <div class="rpt2-table">
-        <div class="rpt2-cov rpt2-cov-head">
+        <div class="rpt2-cov{% if fleet_col %} rpt2-cov-fleet{% endif %} rpt2-cov-head">
           <div>Código</div>
           <div>Centro de Costo</div>
           <div class="rpt2-c">Permisos<br>vigentes</div>
           <div class="rpt2-c">En<br>trámite</div>
           <div>Próximo<br>vencimiento</div>
           <div class="rpt2-c">Días</div>
+          {% if fleet_col %}<div class="rpt2-c">Drones con<br>permiso</div>{% endif %}
           <div>Estado</div>
         </div>
-        <div class="rpt2-cov rpt2-cov-body">
+        <div class="rpt2-cov{% if fleet_col %} rpt2-cov-fleet{% endif %} rpt2-cov-body">
           {% for row in payload.cost_centres %}
           {% with state=row|coverage_state %}
           <div class="rpt2-cc-code">{{ row.code }}</div>
@@ -56,6 +60,9 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
           guiones y no un cero: «sin fecha» no es «vence hoy».{% endcomment %}
           <div>{% if row.next_expiry %}{{ row.next_expiry|as_date|date:"d-m-Y" }}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>
           <div class="rpt2-c rpt2-strong">{% if row.days_remaining is not None %}{{ row.days_remaining }}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>
+          {% comment %}«a de n»: drones de la faena operativos y nombrados por un permiso vigente
+          (`fleet_covered`) sobre los de la faena (`fleet_total`); ✕ si a < n. Sin drones, guion.{% endcomment %}
+          {% if fleet_col %}<div class="rpt2-c rpt2-strong">{% if row.fleet_total %}{% if row.fleet_covered < row.fleet_total %}<span class="rpt2-sym-critical">✕ {{ row.fleet_covered }} de {{ row.fleet_total }}</span>{% else %}{{ row.fleet_covered }} de {{ row.fleet_total }}{% endif %}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>{% endif %}
           <div><span class="rpt2-chip rpt2-chip-{{ state|coverage_band }}">{% if state == "nominal" or state == "warning" or state == "renewing" %}{{ state|coverage_band|band_symbol }}{% elif state == "awaiting" or state == "upcoming" %}○{% else %}✕{% endif %} {% if state == "upcoming" and row.next_start %}Aprobado, inicia {{ row.next_start|as_date|date:"d-m-Y" }}{% else %}{{ state|coverage_word }}{% endif %}</span></div>
           {% endwith %}
           {% empty %}
@@ -64,7 +71,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
         </div>
         {% comment %}El total **suma las filas visibles**; lo que no opera va en la línea de
         abajo y el total legal las junta. Antes decía 15 sobre filas que sumaban 14.{% endcomment %}
-        <div class="rpt2-cov rpt2-cov-total">
+        <div class="rpt2-cov{% if fleet_col %} rpt2-cov-fleet{% endif %} rpt2-cov-total">
           <div class="rpt2-strong rpt2-navy">Total</div>
           <div>{% leaf payload.kpis.cost_centres_with_operation %} Centros de Costo · {% leaf payload.kpis.cost_centres_without_permit %} sin habilitación</div>
           <div class="rpt2-c rpt2-strong rpt2-navy">{% leaf payload.kpis.permits_in_force_operating %}</div>
@@ -75,6 +82,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
           {% endwith %}
           <div></div>
           <div></div>
+          {% if fleet_col %}<div></div>{% endif %}
           <div></div>
         </div>
       </div>

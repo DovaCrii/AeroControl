@@ -15430,7 +15430,6 @@ msgid_plural "%(n)s months"
 msgstr[0] "%(n)s mes"
 msgstr[1] "%(n)s meses"
 
-
 #: .\templates\core\start.html
 msgid "Annual efficiency questionnaire"
 msgstr "Cuestionario anual de eficiencia"
@@ -15557,7 +15556,6 @@ msgid ""
 msgstr ""
 "No hay vuelos en la bitácora digital, así que no se puede comprobar la "
 "inactividad."
-
 
 #: apps/maintenance/models.py
 msgid "The certificate number is required."
@@ -15915,6 +15913,70 @@ msgstr "No está en la flota"
 msgid "Not on the roster"
 msgstr "No está en el padrón"
 
+#: apps/reporting/compare.py
+msgid "Incidents with property damage"
+msgstr "Incidentes con daño a la propiedad"
+
+#: apps/reporting/compare.py
+msgid "Incidents with injuries"
+msgstr "Incidentes con lesiones"
+
+#: apps/reporting/compare.py
+msgid "Aircraft in the fleet at the cutoff"
+msgstr "Aeronaves de la flota al corte"
+
+#: apps/reporting/compare.py
+msgid "Aircraft not operational"
+msgstr "Aeronaves no operativas"
+
+#: apps/reporting/compare.py
+msgid "Aircraft not named by a permit in force"
+msgstr "Aeronaves que ningún permiso vigente nombra"
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid ""
+"The fleet does not add up: the figure says %(kpi)s aircraft, the list has "
+"%(rows)s, the sites add up to %(sites)s, and the figure of not operational "
+"aircraft (%(grounded)s) does not match the list (%(with_reasons)s)."
+msgstr ""
+"La flota no cuadra: la cifra dice %(kpi)s aeronaves, la lista trae %(rows)s, "
+"las faenas suman %(sites)s y la cifra de aeronaves no operativas "
+"(%(grounded)s) no coincide con la lista (%(with_reasons)s)."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid ""
+"The incidents do not add up: the figure says %(kpi)s, the log has %(rows)s; "
+"with damage %(damage)s and with injuries %(injuries)s do not match the log."
+msgstr ""
+"Los incidentes no cuadran: la cifra dice %(kpi)s y el registro trae %(rows)s; "
+"con daño (%(damage)s) y con lesiones (%(injuries)s) no coinciden con el "
+"registro."
+
+#: apps/reporting/checks.py
+#, python-format
+msgid ""
+"The incident of %(date)s (%(centre)s) has pending data: it is drawn as "
+"Pending, not as No."
+msgstr ""
+"El incidente del %(date)s (%(centre)s) tiene datos pendientes: se dibuja "
+"como Pendiente, no como No."
+
+#: apps/reporting/checks.py
+#, python-format
+msgid ""
+"There is %(count)d incident of period %(period)s recorded after freezing "
+"revision %(revision)d."
+msgid_plural ""
+"There are %(count)d incidents of period %(period)s recorded after freezing "
+"revision %(revision)d."
+msgstr[0] ""
+"Hay %(count)d incidente del período %(period)s registrado después de "
+"congelar la revisión %(revision)d."
+msgstr[1] ""
+"Hay %(count)d incidentes del período %(period)s registrados después de "
+"congelar la revisión %(revision)d."
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 
