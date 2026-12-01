@@ -329,7 +329,10 @@ class TestAHoleLooksLikeAHole:
         """
         client.force_login(reader)
 
-        response = client.get(reverse(URL))
+        # Período fijo: sin `period` el informe es el del mes anterior al de hoy, y
+        # desde el 2026-12-01 eso es noviembre, que ya trae la sección del Manual
+        # (Act. 19) con sus hojas «Pendiente». Este test mide otra cosa.
+        response = client.get(reverse(URL), {"period": "2026-08"})
 
         assert response.context["payload"]["kpis"]["permits_in_force"]["value"] == 0
         assert response.context["missing_fields"] == []
