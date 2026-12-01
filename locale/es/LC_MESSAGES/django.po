@@ -15733,6 +15733,7 @@ msgstr "Nivel de mantención"
 #, python-format
 msgid "Overdue: %(levels)s."
 msgstr "Vencido: %(levels)s."
+
 #: apps/compliance/forms.py
 msgid "Time of the event"
 msgstr "Hora del hecho"
