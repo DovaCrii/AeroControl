@@ -90,16 +90,24 @@ def _type_ids():
     return {key: found.get(code) for key, code in TYPE_CODES.items()}
 
 
-def _fleet(cutoff):
-    """La flota al corte: `[(pk, matrícula)]`, el universo de `panel_readiness`."""
+def fleet_queryset(cutoff):
+    """La flota al corte como queryset: el universo de `panel_readiness`.
+
+    LV-463: `fleet.py` (estado de la flota) parte de **esta misma definición**, no de
+    una copia: dos recortes de «la flota al corte» son dos totales que discrepan.
+    """
     from apps.registry.selectors import operational_fleet
 
-    return list(
+    return (
         operational_fleet()
         .filter(created_at__date__lte=cutoff)
         .order_by("registration")
-        .values_list("pk", "registration")
     )
+
+
+def _fleet(cutoff):
+    """La flota al corte: `[(pk, matrícula)]`, el universo de `panel_readiness`."""
+    return list(fleet_queryset(cutoff).values_list("pk", "registration"))
 
 
 def _roster(cutoff):

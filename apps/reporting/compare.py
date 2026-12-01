@@ -59,6 +59,13 @@ KPI_LABELS = [
     ),
     ("incidents", _("Incidents in the period")),
     ("incidents_open", _("Incidents still open")),
+    # LV-463: las llaves de la flota y los incidentes. Un informe anterior no las trae
+    # y se muestra «—».
+    ("incidents_with_damage", _("Incidents with property damage")),
+    ("incidents_with_injuries", _("Incidents with injuries")),
+    ("aircraft_total", _("Aircraft in the fleet at the cutoff")),
+    ("aircraft_not_operational", _("Aircraft not operational")),
+    ("aircraft_without_permit", _("Aircraft not named by a permit in force")),
     ("fleet_total", _("Aircraft on the register")),
     ("fleet_flyable", _("Aircraft available")),
     ("insurance_up_to_date", _("JAC insurance up to date")),

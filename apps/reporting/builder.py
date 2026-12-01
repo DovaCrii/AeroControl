@@ -51,6 +51,12 @@ def leaf(value, source, cutoff):
     return {"value": value, "source": source, "cutoff": cutoff.isoformat()}
 
 
+def _built_on():
+    from django.utils import timezone
+
+    return timezone.localdate().isoformat()
+
+
 def collect_meta(period, cutoff, early=False, early_reason=""):
     start, end = month_bounds(period)
     return {
@@ -73,6 +79,11 @@ def collect_meta(period, cutoff, early=False, early_reason=""):
         # LV-378: el diseño con el que se emite este informe. Un informe congelado
         # sin la llave es de diseño 1 y no se toca.
         "layout": LAYOUT,
+        # LV-463: la fecha local en que se **armó** el informe. El corte puede ser
+        # anterior (noviembre se arma el 01-12 con corte 30-11) y la hoja de flota
+        # declara «corte 30-11 · emitido 01-12». Sólo los informes nuevos la traen: los
+        # congelados no la tienen y se dibujan como se emitieron.
+        "built_on": _built_on(),
         # LV-249: los textos de la portada salen de los **bloques editables**
         # (`ReportTemplate`) y no de literales de este archivo. Siguen yendo al
         # payload —no a la plantilla— por la razón que `R3` dejó escrita acá: el
@@ -1178,11 +1189,24 @@ def build(period, cutoff=None, early=False, early_reason=""):
     permits, upcoming, alive_pks = _collect_all_permits(cutoff, operating_codes)
     filed = collect_filed_requests(cutoff, operating_codes, alive_pks)
     cost_centres = collect_cost_centres(cutoff, permits, centres, upcoming, filed)
+    from apps.reporting import fleet as fleet_module
     from apps.reporting.manual import collect_manual
+
+    # LV-463: la flota y los incidentes **al corte**. Las llaves nuevas (`fleet_status`,
+    # `incident_log`, las hojas `aircraft_*` / `incidents_with_*` y las columnas
+    # `fleet_*` de la cobertura) sólo existen en los payloads armados desde acá: los
+    # congelados no las traen y se dibujan, comparan y verifican como se emitieron
+    # (como `manual` y `meta.early_cutoff`). Nada regenera un payload viejo.
+    fleet = fleet_module.collect_fleet(cutoff, permits, upcoming)
+    incident_log = fleet_module.collect_incident_log(cutoff, fleet, permits)
+    fleet_module.apply_to_cost_centres(cost_centres, fleet)
+    kpis = collect_kpis(cutoff, cost_centres, permits, upcoming, filed)
+    kpis.update(fleet_module.fleet_kpis(fleet, cutoff))
+    kpis.update(fleet_module.incident_kpis(incident_log, cutoff))
 
     payload = {
         "meta": collect_meta(period, cutoff, early, early_reason),
-        "kpis": collect_kpis(cutoff, cost_centres, permits, upcoming, filed),
+        "kpis": kpis,
         "cost_centres": cost_centres,
         # LV-378: las faenas sin operación que conservan un permiso vivo, aparte de
         # la cobertura (regla a').
@@ -1198,6 +1222,10 @@ def build(period, cutoff=None, early=False, early_reason=""):
         # LV-235: el detalle de los eventos del período, para la sección que la
         # plantilla del Dato Ejecutivo pedía escribir a mano.
         "incidents": collect_incidents(cutoff),
+        # LV-463: el estado de cada aeronave al corte y el registro de incidentes con su
+        # estado de inscripción (sin nombres). Ver `fleet.py` y `MAPPING.md`.
+        "fleet_status": fleet.status,
+        "incident_log": incident_log,
         # LV-235: el plan de la página 5, con la fase que corresponde al período.
         # Contra el **período** y no contra hoy: reimprimir agosto en diciembre
         # tiene que devolver la página que agosto vio.
