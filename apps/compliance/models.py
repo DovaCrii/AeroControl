@@ -1436,6 +1436,45 @@ class NonConformity(EffectivenessVerificationMixin, BaseModel):
         verbose_name=_("Owner"),
     )
 
+    # LV-461: hechos del incidente. Todos opcionales y solo con
+    # `source=incident`. `injuries`/`property_damage` nulos significan
+    # «Pendiente» (no se sabe), distinto de «No». El equipo y el piloto son una
+    # fila de la flota/padrón **o** un texto libre cuando son externos: no se
+    # crea una `Aircraft` ni un `Operator` para algo que no es de la flota.
+    occurred_time = models.TimeField(null=True, blank=True)
+    location = models.CharField(max_length=200, blank=True)
+    injuries = models.BooleanField(null=True, blank=True)
+    property_damage = models.BooleanField(null=True, blank=True)
+    aircraft = models.ForeignKey(
+        "registry.Aircraft",
+        on_delete=models.PROTECT,
+        related_name="incidents",
+        null=True,
+        blank=True,
+    )
+    external_aircraft = models.CharField(max_length=150, blank=True)
+    pilot = models.ForeignKey(
+        "registry.Operator",
+        on_delete=models.PROTECT,
+        related_name="incidents",
+        null=True,
+        blank=True,
+    )
+    external_pilot = models.CharField(max_length=150, blank=True)
+    written_report_on = models.DateField(null=True, blank=True)
+
+    INCIDENT_ONLY_FIELDS = (
+        "occurred_time",
+        "location",
+        "injuries",
+        "property_damage",
+        "aircraft",
+        "external_aircraft",
+        "pilot",
+        "external_pilot",
+        "written_report_on",
+    )
+
     class Meta:
         verbose_name = _("non-conformity")
         verbose_name_plural = _("non-conformities")
@@ -1446,9 +1485,54 @@ class NonConformity(EffectivenessVerificationMixin, BaseModel):
                 fields=["content_type", "object_id"], name="compliance_nc_origin_idx"
             ),
         ]
+        constraints = [
+            models.CheckConstraint(
+                condition=~(
+                    models.Q(aircraft__isnull=False) & ~models.Q(external_aircraft="")
+                ),
+                name="compliance_nc_aircraft_xor_external",
+            ),
+            models.CheckConstraint(
+                condition=~(
+                    models.Q(pilot__isnull=False) & ~models.Q(external_pilot="")
+                ),
+                name="compliance_nc_pilot_xor_external",
+            ),
+        ]
 
     def __str__(self):
         return self.title
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if self.source != self.SOURCE_INCIDENT:
+            for name in self.INCIDENT_ONLY_FIELDS:
+                attr = name + "_id" if name in ("aircraft", "pilot") else name
+                if getattr(self, attr) not in (None, ""):
+                    errors[name] = _(
+                        "Only an incident or accident can carry incident facts."
+                    )
+        if self.aircraft_id and self.external_aircraft:
+            errors["external_aircraft"] = _(
+                "Choose an aircraft from the fleet or describe an external one, not both."
+            )
+        if self.pilot_id and self.external_pilot:
+            errors["external_pilot"] = _(
+                "Choose a pilot from the roster or write an external one, not both."
+            )
+        tenant_id = self.cost_center.tenant_id if self.cost_center_id else None
+        if tenant_id is not None:
+            if self.aircraft_id and self.aircraft.tenant_id != tenant_id:
+                errors["aircraft"] = _(
+                    "The aircraft belongs to another company than the cost center."
+                )
+            if self.pilot_id and self.pilot.tenant_id != tenant_id:
+                errors["pilot"] = _(
+                    "The pilot belongs to another company than the cost center."
+                )
+        if errors:
+            raise ValidationError(errors)
 
     def get_absolute_url(self):
         from django.urls import reverse

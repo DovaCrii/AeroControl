@@ -16,6 +16,16 @@
   <table class="table table-bordered mb-0"><tbody>
     <tr><th scope="row" class="w-25">{% translate "Status" %}</th><td><span class="badge bg-{% if finding.status == 'closed' %}success{% else %}warning text-dark{% endif %}">{{ finding.get_status_display }}</span></td></tr>
     <tr><th scope="row">{% translate "Detected on" %}</th><td>{{ finding.detected_on|date:"d-m-Y" }}</td></tr>
+    {% if finding.source == 'incident' %}
+    {% comment %}LV-461: los hechos del incidente. Nulo es «Pendiente» (no se sabe), no «No».{% endcomment %}
+    <tr><th scope="row">{% translate "Time of the event" %}</th><td>{% if finding.occurred_time %}{{ finding.occurred_time|time:"H:i" }}{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Location" %}</th><td>{% if finding.location %}{{ finding.location }}{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Injuries" %}</th><td>{% if finding.injuries is None %}<span class="text-muted">{% translate "Pending" %}</span>{% elif finding.injuries %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Property damage" %}</th><td>{% if finding.property_damage is None %}<span class="text-muted">{% translate "Pending" %}</span>{% elif finding.property_damage %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Aircraft involved" %}</th><td>{% if finding.aircraft %}{{ finding.aircraft }}{% elif finding.external_aircraft %}{{ finding.external_aircraft }} <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Not on the fleet" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Pilot involved" %}</th><td>{% if finding.pilot %}{{ finding.pilot }}{% elif finding.external_pilot %}{{ finding.external_pilot }} <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Not on the roster" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Written report on" %}</th><td>{% if finding.written_report_on %}{{ finding.written_report_on|date:"d-m-Y" }}{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    {% endif %}
     {% if finding.content_object %}<tr><th scope="row">{% translate "Origin" %}</th><td>{{ finding.content_object }}</td></tr>{% endif %}
     <tr><th scope="row">{% translate "Description" %}</th><td>{{ finding.description|linebreaksbr }}</td></tr>
     {% comment %}ISO 10.2 asks for both, and `close()` refuses without them --
