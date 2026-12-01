@@ -15734,6 +15734,90 @@ msgstr "Nivel de mantención"
 msgid "Overdue: %(levels)s."
 msgstr "Vencido: %(levels)s."
 
+#: apps/registry/selectors.py
+msgid "Drones × permits"
+msgstr "Drones × permisos"
+
+#: apps/registry/selectors.py
+msgid "Aircraft whose own cost center is this one. A drone counts as covered only when a permit in force today names it."
+msgstr "Aeronaves cuya faena propia es esta. Un dron cuenta como cubierto solo cuando lo nombra un permiso vigente hoy."
+
+#: apps/registry/selectors.py
+msgid "No drones assigned."
+msgstr "Sin drones asignados."
+
+#: apps/registry/selectors.py
+#, python-format
+msgid "%(a)s of %(n)s drones operational with a permit in force"
+msgstr "%(a)s de %(n)s drones operativos con permiso vigente"
+
+#: apps/registry/selectors.py
+#, python-format
+msgid "%(b)s only with a permit in process or not yet started"
+msgstr "%(b)s solo con permiso en trámite o por iniciar"
+
+#: apps/registry/selectors.py
+#, python-format
+msgid "These drones cannot operate until resolved. Responsible cost center: %(code)s."
+msgstr "Estos drones no pueden operar hasta resolverse. Faena responsable: %(code)s."
+
+#: apps/registry/selectors.py
+msgid "Why it cannot operate"
+msgstr "Por qué no puede operar"
+
+#: apps/registry/selectors.py
+#, python-format
+msgid "since %(day)s"
+msgstr "desde %(day)s"
+
+#: apps/registry/selectors.py
+msgid "All drones can operate."
+msgstr "Todos los drones pueden operar."
+
+#: apps/registry/selectors.py
+msgid "Aircraft damaged"
+msgstr "Aeronave dañada"
+
+#: apps/registry/selectors.py
+msgid "Aircraft in maintenance"
+msgstr "Aeronave en mantención"
+
+#: apps/registry/selectors.py
+msgid "Aircraft retired"
+msgstr "Aeronave dada de baja"
+
+#: apps/registry/selectors.py
+msgid "In the workshop"
+msgstr "En taller"
+
+#: apps/registry/selectors.py
+msgid "Insurance has no expiry date"
+msgstr "Seguro sin fecha de vencimiento"
+
+#: apps/registry/selectors.py
+msgid "Insurance expired"
+msgstr "Seguro vencido"
+
+#: apps/registry/selectors.py
+msgid "No registration certificate"
+msgstr "Sin certificado de inscripción"
+
+#: apps/registry/selectors.py
+msgid "Document expired"
+msgstr "Documento vencido"
+
+#: apps/registry/selectors.py
+msgid "Maintenance level overdue"
+msgstr "Nivel de mantención vencido"
+
+#: apps/registry/selectors.py
+msgid "No cost center assigned"
+msgstr "Sin faena asignada"
+
+#: apps/registry/selectors.py
+msgid "No permit names it"
+msgstr "Ningún permiso la nombra"
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 

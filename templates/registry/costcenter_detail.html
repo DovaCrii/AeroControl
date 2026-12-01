@@ -6,6 +6,8 @@
   {% static 'img/illustrations/survey.svg' as head_art %}
   {% include "generic/_entity_head.html" with art=head_art chip_label=object.get_contract_status_display chip_tone=object.contract_status|status_tone %}
 
+  {% if site_drones %}{% include "registry/_costcenter_drones.html" with drones=site_drones %}{% endif %}
+
   <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab">{% translate "Summary" %}</button></li>
     {% if operator_assignments is not None %}<li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-team" type="button" role="tab">{% translate "Operators" %}</button></li>{% endif %}

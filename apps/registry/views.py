@@ -715,7 +715,7 @@ class CostCenterDetail(RegistryDetail):
         from apps.compliance.attachments import attached_documents_context
         from apps.operations.models import FlightPermission
 
-        from .selectors import movements_for_cost_center
+        from .selectors import movements_for_cost_center, site_drones
 
         context = super().get_context_data(**kwargs)
         cost_center = self.object
@@ -783,6 +783,15 @@ class CostCenterDetail(RegistryDetail):
             ).order_by("-valid_from")
         else:
             context["flight_permissions"] = None
+
+        # LV-465: drones × permisos. Cruza dos datos con su propio permiso, así que
+        # sólo se dibuja con los dos (la ficha ya exige el de la faena).
+        if user.has_perm("operations.view_flightpermission") and user.has_perm(
+            "registry.view_aircraftassignment"
+        ):
+            context["site_drones"] = site_drones(cost_center, today)
+        else:
+            context["site_drones"] = None
 
         context.update(attached_documents_context(user, cost_center))
 

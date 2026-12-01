@@ -425,6 +425,87 @@ def movements_for_cost_center(cost_center, limit=100):
     return label_movements(queryset)
 
 
+def site_drones(cost_center, today=None):
+    """LV-465: los drones de una faena cruzados con sus permisos, o `None` si no aplica.
+
+    La flota es la de `Aircraft.cost_center` (la que el informe llama «responsable»),
+    sin las dadas de baja. «Operativo» es la lista única de `apps.operations.grounding`
+    (la de «¿Puedo volar?» y la del informe) y **cubre un dron sólo un permiso vigente
+    hoy** que lo nombre (`aircraft_fleet`); un permiso en trámite, o aprobado con
+    vigencia futura, se cuenta aparte y no habilita a volar. Misma regla que
+    `apps.reporting.fleet._coverage`, leída hoy.
+
+    Costo: 1 consulta de aeronaves, 1 de permisos (+1 del `prefetch` de su padrón) y
+    las del lote de `fleet_grounding`; nada por dron salvo `level_statuses`.
+
+    Una faena que no vuela (`operates_flights=False`) tiene sus equipos en bodega: sin
+    permiso ahí no es una brecha, así que no hay nada que cruzar (`None`).
+    """
+    from apps.operations.grounding import fleet_grounding, reason_label
+    from apps.operations.models import FlightPermission
+
+    if not cost_center.operates_flights:
+        return None
+    today = today or timezone.localdate()
+    fleet = list(
+        Aircraft.objects.filter(cost_center=cost_center, is_active=True)
+        .exclude(status="retired")
+        .order_by("registration")
+    )
+    result = {
+        "cost_center": cost_center,
+        "total": len(fleet),
+        "operational": 0,
+        "pending": 0,
+        "rows": [],
+    }
+    if not fleet:
+        return result
+
+    in_force, waiting = set(), set()
+    permits = FlightPermission.objects.filter(
+        cost_center=cost_center,
+        is_active=True,
+        status__in=(
+            FlightPermission.STATUS_APPROVED,
+            FlightPermission.STATUS_REQUESTED,
+        ),
+    ).prefetch_related("aircraft_fleet")
+    for permit in permits:
+        named = {item.pk for item in permit.aircraft_fleet.all()}
+        if permit.status == FlightPermission.STATUS_REQUESTED:
+            waiting |= named
+        elif not (permit.valid_from and permit.valid_until):
+            continue  # aprobado sin vigencia: no habilita (como `_check_permission`)
+        elif permit.valid_from > today:
+            waiting |= named  # aprobado por iniciar
+        elif permit.valid_until >= today:
+            in_force |= named
+    reasons_by_pk = fleet_grounding(fleet, today, in_force)
+
+    for aircraft in fleet:
+        reasons = reasons_by_pk[aircraft.pk]
+        if not reasons:
+            result["operational"] += 1
+            continue
+        uncovered = any(reason.code == "no_permit" for reason in reasons)
+        is_pending = uncovered and aircraft.pk in waiting
+        if is_pending:
+            result["pending"] += 1
+        result["rows"].append(
+            {
+                "aircraft": aircraft,
+                "uncovered": uncovered,
+                "pending": is_pending,
+                "reasons": [
+                    {"code": r.code, "label": reason_label(r.code), "since": r.since}
+                    for r in reasons
+                ],
+            }
+        )
+    return result
+
+
 def operator_aircraft_compatibility_gaps(operators, aircraft_fleet, today=None):
     """B4.4: (operator, aircraft) pairs from these rosters where the operator
     holds no current qualification covering that aircraft's model.
