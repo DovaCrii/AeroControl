@@ -1,0 +1,9 @@
+{% extends "generic/form.html" %}
+{% load static %}
+{% comment %}LV-461: el mismo formulario genérico (`{{ form|crispy }}` dibuja todos los
+campos, los de incidente incluidos) más el script que los oculta cuando el origen
+no es un incidente. Sin JavaScript quedan todos visibles.{% endcomment %}
+{% block extrascripts %}
+{{ block.super }}
+<script defer src="{% static 'js/incident-fields.js' %}"></script>
+{% endblock %}
