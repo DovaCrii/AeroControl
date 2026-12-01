@@ -15813,6 +15813,22 @@ msgstr "No está en la flota"
 #: templates/compliance/nonconformity_detail.html
 msgid "Not on the roster"
 msgstr "No está en el padrón"
+#: apps/operations/readiness.py
+msgid "Registration certificate"
+msgstr "Certificado de inscripción"
+
+#: apps/operations/readiness.py
+msgid "No registration certificate is on file for this aircraft."
+msgstr "No hay certificado de inscripción cargado para esta aeronave."
+
+#: apps/operations/readiness.py
+msgid "Maintenance level"
+msgstr "Nivel de mantención"
+
+#: apps/operations/readiness.py
+#, python-format
+msgid "Overdue: %(levels)s."
+msgstr "Vencido: %(levels)s."
 
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"

@@ -51,6 +51,9 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from apps.maintenance.levels import OVERDUE
+from apps.operations.grounding import AIRFRAME_CODES
+
 #: Cuántos días adelante mira el aviso ámbar. Es el mismo horizonte de
 #: `panel_readiness`, y a propósito: un vencimiento que el panel ya llama
 #: "próximo" no puede ser noticia nueva acá.
@@ -143,7 +146,10 @@ def _add(check, outcome, finding):
 
 
 def _check_aircraft(aircraft, today):
-    from apps.compliance.models import Document
+    from apps.operations.grounding import aircraft_grounding
+
+    reasons, docs, levels = aircraft_grounding(aircraft, today)
+    codes = {reason.code for reason in reasons}
 
     # ⚠️ El nombre sale del `verbose_name` del modelo y no de `_("Aircraft")`.
     # Ese msgid ya está en el catálogo traducido como **«Aeronaves»**, porque lo
@@ -156,7 +162,9 @@ def _check_aircraft(aircraft, today):
     # El estado del fuselaje antes que cualquier papel: una aeronave dañada o en
     # mantención no vuela aunque tenga todos sus documentos al día, y decirlo
     # primero evita que alguien lea tres renglones verdes y se quede con ésos.
-    if aircraft.status in {"damaged", "maintenance", "retired"}:
+    # `LV-462`: los bloqueos de fuselaje, nivel y certificado salen de los códigos de
+    # `grounding` (la misma lista que el informe); los textos son los de siempre.
+    if codes & set(AIRFRAME_CODES.values()):
         check.blockers.append(
             Finding(
                 label=_("Airframe status"),
@@ -177,7 +185,9 @@ def _check_aircraft(aircraft, today):
         ),
     )
 
-    for document in _expiring_documents(Document, aircraft):
+    for document in docs:
+        if document.expiry_date is None:
+            continue
         _add(
             check,
             *_expiry_finding(
@@ -187,6 +197,24 @@ def _check_aircraft(aircraft, today):
                 reverse("document-detail", args=[document.pk]),
                 "",
             ),
+        )
+
+    if "registration_missing" in codes:
+        check.blockers.append(
+            Finding(
+                label=_("Registration certificate"),
+                detail=_("No registration certificate is on file for this aircraft."),
+                url=url,
+            )
+        )
+    if "level_overdue" in codes:
+        overdue = [item.level_label for item in levels if item.state == OVERDUE]
+        check.blockers.append(
+            Finding(
+                label=_("Maintenance level"),
+                detail=_("Overdue: %(levels)s.") % {"levels": ", ".join(overdue)},
+                url=url,
+            )
         )
     return check
 
@@ -642,7 +670,7 @@ def check_aircraft_for_assistant(aircraft, today):
     «¿Puedo volar?». Devuelve sólo datos acotados: etiquetas fijas, el tipo de documento
     del CATÁLOGO (nunca el título, que es texto libre), fecha ISO y una bandera.
     """
-    from apps.compliance.models import Document
+    from apps.operations.grounding import aircraft_grounding
     from apps.operations.models import FlightPermission
 
     blockers, warnings = [], []
@@ -660,7 +688,10 @@ def check_aircraft_for_assistant(aircraft, today):
             return "missing"
         return "expired" if expiry < today else "expiring"
 
-    if aircraft.status in {"damaged", "maintenance", "retired"}:
+    # `LV-462`: el estado del fuselaje y los dos bloqueos nuevos salen de `grounding`.
+    reasons, docs, _levels = aircraft_grounding(aircraft, today)
+    codes = {reason.code for reason in reasons}
+    if codes & set(AIRFRAME_CODES.values()):
         put("blocker", "airframe_status", None, aircraft.status)
 
     outcome, _finding = _expiry_finding("", aircraft.insurance_expiry, today, "", "")
@@ -672,7 +703,9 @@ def check_aircraft_for_assistant(aircraft, today):
             flag_for(aircraft.insurance_expiry),
         )
 
-    for document in _expiring_documents(Document, aircraft):
+    for document in docs:
+        if document.expiry_date is None:
+            continue
         outcome, _finding = _expiry_finding("", document.expiry_date, today, "", "")
         if outcome:
             put(
@@ -681,6 +714,11 @@ def check_aircraft_for_assistant(aircraft, today):
                 document.expiry_date,
                 flag_for(document.expiry_date),
             )
+
+    if "registration_missing" in codes:
+        put("blocker", "registration", None, "missing")
+    if "level_overdue" in codes:
+        put("blocker", "maintenance_level", None, "overdue")
 
     if aircraft.cost_center_id is None:
         put("warning", "site_permit", None, "no_site")
