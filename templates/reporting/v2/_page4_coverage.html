@@ -35,7 +35,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
 
       {% coverage_bar payload.cost_centres "cov-bar" %}
 
-      {% comment %}LV-464: la columna «Operativos con permiso» sólo si las filas traen `fleet_total`
+      {% comment %}LV-464/470: la columna «Pueden operar» sólo si las filas traen `fleet_total`
       (payloads de LV-463); sin ella la tabla se dibuja como se emitió.{% endcomment %}
       {% has_fleet_column payload.cost_centres as fleet_col %}
       <div class="rpt2-table">
@@ -46,7 +46,7 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
           <div class="rpt2-c">En<br>trámite</div>
           <div>Próximo<br>vencimiento</div>
           <div class="rpt2-c">Días</div>
-          {% if fleet_col %}<div class="rpt2-c">Operativos<br>con permiso</div>{% endif %}
+          {% if fleet_col %}<div class="rpt2-c">Pueden<br>operar</div>{% endif %}
           <div>Estado</div>
         </div>
         <div class="rpt2-cov{% if fleet_col %} rpt2-cov-fleet{% endif %} rpt2-cov-body">
@@ -60,9 +60,10 @@ medidas); la hoja del plan no cambia. Texto en español y sin `{% translate %}`.
           guiones y no un cero: «sin fecha» no es «vence hoy».{% endcomment %}
           <div>{% if row.next_expiry %}{{ row.next_expiry|as_date|date:"d-m-Y" }}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>
           <div class="rpt2-c rpt2-strong">{% if row.days_remaining is not None %}{{ row.days_remaining }}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>
-          {% comment %}«a de n»: drones de la faena operativos y nombrados por un permiso vigente
-          (`fleet_covered`) sobre los de la faena (`fleet_total`); ✕ si a < n. Sin drones, guion.{% endcomment %}
-          {% if fleet_col %}<div class="rpt2-c rpt2-strong">{% if row.fleet_total %}{% if row.fleet_covered < row.fleet_total %}<span class="rpt2-sym-critical">✕ {{ row.fleet_covered }} de {{ row.fleet_total }}</span>{% else %}{{ row.fleet_covered }} de {{ row.fleet_total }}{% endif %}{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>{% endif %}
+          {% comment %}LV-470 «k de n drones»: los de la faena que PUEDEN operar (operativos y nombrados por
+          un permiso vigente: `fleet_covered`) sobre los de la faena (`fleet_total`); ✕ si k < n.
+          Sin drones, «Sin drones».{% endcomment %}
+          {% if fleet_col %}<div class="rpt2-c rpt2-strong">{% if row.fleet_total %}{% if row.fleet_covered < row.fleet_total %}<span class="rpt2-sym-critical">✕ {{ row.fleet_covered }} de {{ row.fleet_total }} dron{{ row.fleet_total|pluralize:"es" }}</span>{% else %}{{ row.fleet_covered }} de {{ row.fleet_total }} dron{{ row.fleet_total|pluralize:"es" }}{% endif %}{% else %}<span class="rpt2-dash">Sin drones</span>{% endif %}</div>{% endif %}
           <div><span class="rpt2-chip rpt2-chip-{{ state|coverage_band }}">{% if state == "nominal" or state == "warning" or state == "renewing" %}{{ state|coverage_band|band_symbol }}{% elif state == "awaiting" or state == "upcoming" %}○{% else %}✕{% endif %} {% if state == "upcoming" and row.next_start %}Aprobado, inicia {{ row.next_start|as_date|date:"d-m-Y" }}{% else %}{{ state|coverage_word }}{% endif %}</span></div>
           {% endwith %}
           {% empty %}

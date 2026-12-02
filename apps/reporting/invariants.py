@@ -214,6 +214,7 @@ def _fleet_violations(payload):
     inconsistent = any(
         bool(row.get("operational")) != (not row.get("reasons")) for row in rows
     )
+    found = []
     if (
         (total is not None and total != len(rows))
         or by_site > len(rows)
@@ -221,7 +222,7 @@ def _fleet_violations(payload):
         or (grounded is not None and grounded != with_reasons)
         or inconsistent
     ):
-        return [
+        found.append(
             (
                 "I11",
                 {
@@ -230,6 +231,49 @@ def _fleet_violations(payload):
                     "sites": by_site,
                     "grounded": grounded,
                     "with_reasons": with_reasons,
+                },
+            )
+        )
+    found.extend(_can_operate_violations(payload, rows, centres))
+    return found
+
+
+def _can_operate_violations(payload, rows, centres):
+    """LV-470: I13 — «pueden operar» es una sola cuenta en la 3, la 5.1 y el resumen.
+
+    K = drones operativos (sin motivos) nombrados en un permiso vigente de su faena.
+    Lo que suman las faenas de la cobertura (`fleet_covered`) es K (las filas sin faena
+    no cuentan; si alguna faena con drones no está en la tabla, la suma sólo puede ser
+    menor), y K ≤ operativos ≤ total de la flota. Sin las llaves, no se evalúa.
+    """
+    if not rows or "permit" not in rows[0]:
+        return []
+    outside = payload.get("outside_centres") or []
+    keyed = bool(centres) and all("fleet_covered" in row for row in centres)
+    can_operate = sum(
+        1 for row in rows if not row.get("reasons") and row.get("permit") == "in_force"
+    )
+    operational = sum(1 for row in rows if not row.get("reasons"))
+    by_site = sum(row.get("fleet_covered", 0) for row in centres)
+    listed = {row.get("code") for row in centres + outside}
+    every_site_listed = all(
+        row.get("cost_centre") is None or row.get("cost_centre") in listed
+        for row in rows
+    )
+    if (
+        can_operate > operational
+        or operational > len(rows)
+        or (keyed and by_site > can_operate)
+        or (keyed and every_site_listed and by_site != can_operate)
+    ):
+        return [
+            (
+                "I13",
+                {
+                    "sites": by_site,
+                    "can_operate": can_operate,
+                    "operational": operational,
+                    "fleet": len(rows),
                 },
             )
         ]
@@ -390,6 +434,15 @@ def _message(code, data):
                 "list has %(rows)s, the sites add up to %(sites)s, and the figure "
                 "of not operational aircraft (%(grounded)s) does not match the "
                 "list (%(with_reasons)s)."
+            )
+            % data
+        )
+    if code == "I13":
+        return (
+            _(
+                "The drones that can operate do not add up: the sites add up to "
+                "%(sites)s and the fleet list has %(can_operate)s, out of "
+                "%(operational)s operational drones in a fleet of %(fleet)s."
             )
             % data
         )
