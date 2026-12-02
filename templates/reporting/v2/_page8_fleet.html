@@ -7,7 +7,7 @@ Sólo se dibuja si el payload congelado trae las llaves de LV-463 (`fleet_status
 emitidos antes no la traen y salen idénticos. Sin nada que decir no hay hoja, y el
 resumen de la hoja 2 lo dice («todos operativos, sin incidentes»).
 
-- 6.1 una faena por bloque con una pastilla por dron (`{% drone_pill %}`: símbolo +
+- 6.1 (5.1 sin Manual) una faena por bloque con una pastilla por dron (`{% drone_pill %}`: símbolo +
   matrícula + palabra);
 - 6.2 los equipos que **no pueden operar hasta resolverse**, con su motivo y desde cuándo.
   «†» marca lo que no guarda historial y vale a la fecha de emisión (`meta.built_on`);
@@ -17,21 +17,21 @@ resumen de la hoja 2 lo dice («todos operativos, sin incidentes»).
 
 Repartida por `pagination.fleet_sheets`: ningún bloque se parte, y cada hoja repite el
 título de la subsección que continúa. Texto en español y sin `{% translate %}`: es el
-documento.{% endcomment %}
+documento.{% endcomment %}{% fleet_section payload as sec %}
 <div class="rpt-page rpt2-page">
 
   {% include "reporting/_head.html" %}
 
   <div class="rpt-body rpt2-body">
     <div>
-      <div class="rpt-h2"><span class="rpt-h2-num">6</span><span class="rpt-h2-text">Flota al corte e incidentes{% if not sheet.first %} · continuación{% endif %}</span></div>
+      <div class="rpt-h2"><span class="rpt-h2-num">{{ sec }}</span><span class="rpt-h2-text">Flota al corte e incidentes{% if not sheet.first %} · continuación{% endif %}</span></div>
       <div class="rpt-h2-rule"></div>
     </div>
 
     {% for run in sheet.runs %}
     <div class="rpt2-fleet-run">
       {% if run.kind == "cc" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.1 Drones por Centro de Costo · corte {{ cutoff_date|date:"d-m-Y" }}{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.1 Drones por Centro de Costo · corte {{ cutoff_date|date:"d-m-Y" }}{% if run.continued %} · continuación{% endif %}</div>
       {% for unit in run.blocks %}
       <div class="rpt2-fu {% if unit.grounded %}rpt2-fu-critical{% else %}rpt2-fu-nominal{% endif %}">
         <div class="rpt2-fu-head">
@@ -46,7 +46,7 @@ documento.{% endcomment %}
       {% endif %}{% endfor %}
 
       {% elif run.kind == "grounded" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.2 Equipos no operativos al corte — no pueden operar hasta resolverse{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.2 Equipos no operativos al corte — no pueden operar hasta resolverse{% if run.continued %} · continuación{% endif %}</div>
       <div class="rpt2-table">
         <div class="rpt2-gnd rpt2-gnd-head">
           <div>Matrícula</div>
@@ -68,11 +68,11 @@ documento.{% endcomment %}
       {% endif %}{% endfor %}
 
       {% elif run.kind == "none_grounded" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.2 Equipos no operativos al corte{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.2 Equipos no operativos al corte{% if run.continued %} · continuación{% endif %}</div>
       {% for block in run.blocks %}<div class="rpt2-note-line" style="margin-top: 0;"><b class="rpt2-sym-nominal">●</b> {{ block.text }}</div>{% endfor %}
 
       {% elif run.kind == "incident" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.3 Incidentes del período{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.3 Incidentes del período{% if run.continued %} · continuación{% endif %}</div>
       {% for card in run.blocks %}
       <div class="rpt2-inc">
         <div class="rpt2-inc-head">
@@ -91,11 +91,11 @@ documento.{% endcomment %}
       {% endfor %}
 
       {% elif run.kind == "none_incident" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.3 Incidentes del período{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.3 Incidentes del período{% if run.continued %} · continuación{% endif %}</div>
       {% for block in run.blocks %}<div class="rpt2-note-line" style="margin-top: 0;"><b class="rpt2-sym-nominal">●</b> {{ block.text }}</div>{% endfor %}
 
       {% elif run.kind == "late" %}
-      <div class="rpt2-label" style="margin-bottom: 8px;">6.4 Incidentes de meses anteriores registrados tarde{% if run.continued %} · continuación{% endif %}</div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.4 Incidentes de meses anteriores registrados tarde{% if run.continued %} · continuación{% endif %}</div>
       {% for block in run.blocks %}
       <ul class="rpt2-late">
         {% for item in block.rows %}

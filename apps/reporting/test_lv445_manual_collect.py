@@ -36,6 +36,9 @@ from apps.reporting.manual_case import (
 )
 
 
+pytestmark = pytest.mark.usefixtures("manual_section_on")
+
+
 @pytest.fixture
 def types(db):
     return doc_types()

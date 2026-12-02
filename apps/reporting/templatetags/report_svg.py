@@ -382,6 +382,15 @@ def fleet_summary(payload):
 
 
 @register.simple_tag
+def fleet_section(payload):
+    """LV-467: el número de la hoja de flota e incidentes: 6 si el informe trae la
+    sección 5 (Manual, Act. 19) y 5 si no, para que la numeración no tenga huecos."""
+    from apps.reporting.fleet_sheet import fleet_section_number
+
+    return fleet_section_number(payload)
+
+
+@register.simple_tag
 def has_fleet_column(rows):
     """¿Las filas de la cobertura traen `fleet_total`? Sólo los payloads de LV-463."""
     return bool(rows) and all("fleet_total" in row for row in rows)

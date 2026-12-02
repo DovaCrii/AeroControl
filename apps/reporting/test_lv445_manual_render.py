@@ -38,6 +38,9 @@ from apps.reporting.models import ReportRun, ReportTemplate
 from apps.reporting.test_snapshot_monthly import _check
 from apps.reporting.views import MonthlyReportView
 
+pytestmark = pytest.mark.usefixtures("manual_section_on")
+
+
 SNAPSHOTS = Path(__file__).parent / "snapshots"
 NOW = datetime(2026, 12, 2, 15, 0, tzinfo=dt_timezone.utc)
 NOTE = "Nota ficticia sobre el cumplimiento del Manual para la prueba."

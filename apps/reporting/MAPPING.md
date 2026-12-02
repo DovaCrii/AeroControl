@@ -352,6 +352,9 @@ Sección 5 del informe, sólo si el corte es del 2026-11-10 en adelante (`manual
 
 Invariantes I9 e I10 en `invariants.py`; avisos en `checks.manual_warnings`. Paginación medida en `pagination.V2_MANUAL_*` (`test_lv445_manual_pdf.py`).
 
+**Interruptor `REPORT_MANUAL_SECTION_ENABLED` (LV-467, apagado por defecto).** Apagado, `collect_manual` devuelve `None` y el payload no lleva `manual`: no hay hoja 5, sus indicadores no entran en `missing_fields` ni en el aviso «Section 5 has N pending indicators», y `meta` no lleva `manual_reference` ni `internal_control_note` (el alcance vuelve al texto de antes de la Act. 19 si seguía siendo el de fábrica) y suma `meta.manual_section_pending`, la línea fija de portada «Sección «Cumplimiento del Manual (Act. 19)» en preparación…». Esa llave sólo la escribe un payload nuevo con el interruptor apagado: los congelados se dibujan como se emitieron. Se enciende con la variable de entorno (`docs/compliance-setup.md`), sin tocar código.
+
+**Numeración dinámica de la hoja de flota e incidentes.** `fleet_sheet.fleet_section_number(payload)` da 6 si el payload trae `manual` y 5 si no; la hoja (título y subsecciones N.1–N.4) y la frase «Detalle en la sección N» del resumen la usan. Los informes congelados con `manual` siguen diciendo «6».
 ## Flota al corte e incidentes (`fleet_status`, `incident_log`, LV-463)
 
 Llaves **nuevas**: sólo existen en los payloads armados desde LV-463. Un payload congelado antes (`payload_2026_08`, `_10_v2`, `_11_manual`) no las trae y se dibuja, compara y verifica como se emitió (I11 e I12 y `checks.incident_warnings` las ignoran si faltan; `compare.py` muestra «—»). Nada regenera un payload viejo: el builder sólo corre al armar una revisión nueva. Lo escribe `fleet.py`; la definición de «no operativo» es `operations.grounding` (LV-462), la misma de «¿Puedo volar?».

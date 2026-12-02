@@ -57,8 +57,38 @@ def _built_on():
     return timezone.localdate().isoformat()
 
 
+#: LV-467: la declaración de portada mientras la sección 5 está apagada. Texto fijo del
+#: documento (no editable): el informe no se lee como completo sin decir qué no midió.
+MANUAL_SECTION_PENDING = (
+    "Sección «Cumplimiento del Manual (Act. 19)» en preparación: se incorpora al "
+    "informe cuando se carguen los registros del Manual (REG-016 R2, LVE-002 R1, "
+    "REG-018/019/020)."
+)
+
+
+def _without_manual_texts(texts):
+    """LV-467: con la sección 5 apagada, la portada no cita el Manual (Act. 19).
+
+    Quita el marco regulatorio y la nota de control interno, y devuelve el alcance al
+    texto de antes de la Act. 19 **sólo si sigue valiendo el de fábrica**: lo que
+    alguien editó a mano en «Textos del informe» no se pisa.
+    """
+    texts = dict(texts)
+    texts.pop("manual_reference", None)
+    texts.pop("internal_control_note", None)
+    if texts.get("scope") == FACTORY_COVER["scope"]:
+        texts["scope"] = "Vigencia de permisos de vuelo ante la DGAC"
+    return texts
+
+
 def collect_meta(period, cutoff, early=False, early_reason=""):
+    from apps.reporting.manual import manual_section_enabled
+
     start, end = month_bounds(period)
+    cover = _cover_texts()
+    if not manual_section_enabled():
+        cover = _without_manual_texts(cover)
+        cover["manual_section_pending"] = MANUAL_SECTION_PENDING
     return {
         "period": f"{period:%Y-%m}",
         "code": f"JEJ-GTE-CT-INF-RPA-{period:%Y-%m}",
@@ -89,7 +119,7 @@ def collect_meta(period, cutoff, early=False, early_reason=""):
         # payload —no a la plantilla— por la razón que `R3` dejó escrita acá: el
         # documento se re-renderiza desde el payload congelado, así que editar un
         # cargo hoy no reescribe en silencio los informes ya emitidos.
-        **_cover_texts(),
+        **cover,
     }
 
 

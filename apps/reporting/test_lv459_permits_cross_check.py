@@ -537,6 +537,7 @@ def test_m6_with_the_cutoff_today_the_report_matches_the_panel():
 # -- M2 / M3: la sección 5 -------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("manual_section_on")
 def test_m2_the_review_total_is_the_denominator_of_reviewed_in_24h():
     from apps.reporting.manual_case import centre as site_of
     from apps.reporting.manual_case import doc_types, document, at
@@ -558,6 +559,7 @@ def test_m2_the_review_total_is_the_denominator_of_reviewed_in_24h():
     assert kpis["reviews_total"]["value"] == 2
 
 
+@pytest.mark.usefixtures("manual_section_on")
 def test_m2_without_reviews_the_total_is_pending_not_zero():
     from apps.reporting.manual_case import centre as site_of
 
@@ -568,6 +570,7 @@ def test_m2_without_reviews_the_total_is_pending_not_zero():
     assert "manual.missions.kpis.reviews_total" in missing
 
 
+@pytest.mark.usefixtures("manual_section_on")
 def test_m2_the_sheet_says_x_of_n(client):
     import re
 

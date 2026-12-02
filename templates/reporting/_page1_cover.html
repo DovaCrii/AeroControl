@@ -69,6 +69,12 @@ ante la DGAC, y traducirlo lo convertiría en otro documento.{% endcomment %}
     {% if payload.meta.internal_control_note %}
     <div style="margin-top: 14px; padding-left: 24px; width: 560px; color: #52606D; font-size: 11.5px; line-height: 1.5;">{{ payload.meta.internal_control_note }}</div>
     {% endif %}
+    {% comment %}LV-467: con la sección 5 apagada el informe no queda como «completo» a
+    secas: declara que ese frente no se midió. `meta.manual_section_pending` sólo lo
+    escribe `collect_meta` con el interruptor apagado; los congelados no lo traen.{% endcomment %}
+    {% if payload.meta.manual_section_pending %}
+    <div style="margin-top: 14px; padding-left: 24px; width: 560px; color: #52606D; font-size: 11.5px; line-height: 1.5;">{{ payload.meta.manual_section_pending }}</div>
+    {% endif %}
 
     <div style="margin-top: 46px; padding-left: 24px;">
       <div style="width: 340px; border-left: 3px solid #00A7BC; padding: 4px 0 4px 14px;">

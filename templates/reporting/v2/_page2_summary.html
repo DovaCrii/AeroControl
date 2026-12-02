@@ -62,7 +62,7 @@ español y sin `{% translate %}`: es el papel que se firma.{% endcomment %}
       puede operar; ▲ incidentes sin nada de lo anterior; ● ninguno.{% endcomment %}
       {% fleet_summary payload as f %}
       {% if f and f.not_operational %}
-      <li><b class="rpt2-sym-critical">✕</b> <strong>{{ f.not_operational }} de {% if f.total is not None %}{{ f.total }}{% else %}<span class="rpt-pending">Pendiente</span>{% endif %} dron{{ f.total|pluralize:"es" }} no operativo{{ f.total|pluralize }} al corte:</strong> {% for item in f.grounded_shown %}<span class="rpt2-mono">{{ item.registration }}</span> ({{ item.cost_centre }}, {{ item.word }}){% if not forloop.last %}, {% endif %}{% endfor %}{% if f.grounded_more %} y {{ f.grounded_more }} más{% endif %}. Detalle en la sección 6.</li>
+      <li><b class="rpt2-sym-critical">✕</b> <strong>{{ f.not_operational }} de {% if f.total is not None %}{{ f.total }}{% else %}<span class="rpt-pending">Pendiente</span>{% endif %} dron{{ f.total|pluralize:"es" }} no operativo{{ f.total|pluralize }} al corte:</strong> {% for item in f.grounded_shown %}<span class="rpt2-mono">{{ item.registration }}</span> ({{ item.cost_centre }}, {{ item.word }}){% if not forloop.last %}, {% endif %}{% endfor %}{% if f.grounded_more %} y {{ f.grounded_more }} más{% endif %}. Detalle en la sección {% fleet_section payload as fsec %}{{ fsec }}.</li>
       {% endif %}
       {% if f and f.incident %}
       <li><b class="rpt2-sym-{{ f.incident.tone }}">{{ f.incident.symbol }}</b> {{ f.incident.text }}</li>

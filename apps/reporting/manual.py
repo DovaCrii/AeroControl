@@ -53,9 +53,18 @@ BY_KIND_LABELS = {
 LEVEL_LABELS = {"basic": "Básica", "medium": "Media", "advanced": "Avanzada"}
 
 
+def manual_section_enabled():
+    """LV-467: ¿se arma la sección 5 en los informes nuevos? Se lee al armar, no al
+    importar, para que `override_settings` y el entorno valgan en cada llamada."""
+    from django.conf import settings
+
+    return bool(getattr(settings, "REPORT_MANUAL_SECTION_ENABLED", False))
+
+
 def collect_manual(period, cutoff, centres, early=False):
-    """La sección completa, o `None` si el corte es anterior a la vigencia."""
-    if cutoff < ACT19_EFFECTIVE:
+    """La sección completa, o `None` si el corte es anterior a la vigencia o si el
+    interruptor `REPORT_MANUAL_SECTION_ENABLED` (LV-467) está apagado."""
+    if not manual_section_enabled() or cutoff < ACT19_EFFECTIVE:
         return None
     start, _end = month_bounds(period)
     window = (max(start, ACT19_EFFECTIVE), cutoff)
