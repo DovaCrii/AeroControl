@@ -10,6 +10,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Informe mensual: la sección 5 (Manual, Act. 19) queda fuera hasta que se carguen sus registros (LV-467).** Interruptor `REPORT_MANUAL_SECTION_ENABLED` (apagado por defecto; se enciende en `/etc/aerocontrol.env` y reiniciando). Apagado, el informe no dibuja la sección ni cuenta sus pendientes, la hoja de flota e incidentes pasa a ser la sección 5 (6 con el Manual) y la portada declara la sección «en preparación». Los informes ya emitidos no cambian.
 - **Informe mensual de noviembre: tres ajustes de la revisión de Opus (LV-466).** Una póliza vencida ya no cuenta dos veces (un solo motivo «seguro vencido»); la columna de la cobertura se llama «Operativos con permiso», que es lo que cuenta; y el estado del incidente se reconstruye **al corte** con `closed_at` (uno cerrado en diciembre sigue abierto en el informe de noviembre, también en «incidentes abiertos»). Los informes ya emitidos no cambian.
 - **Informe mensual v2: flota al corte e incidentes, dibujados (LV-464).** Sección 6 nueva «Flota al corte e incidentes» (después del Manual, antes del anexo): pastillas de cada dron por faena (símbolo + matrícula + palabra), tabla de equipos no operativos con «†» para lo que no guarda historial y tarjeta del incidente sin nombres de personas; la cobertura suma la columna «Drones con permiso» «a de n»; el resumen de la hoja 2 suma la línea de drones no operativos, la del incidente ampliada, dos filas en «Dotación al corte» y un semáforo; el pie dice «Corte · emitido» cuando el payload trae `meta.built_on`. Solo se dibuja si las llaves de LV-463 existen: los informes congelados salen idénticos. Alturas medidas en el navegador (`V2_FLEET_*`, `V2_GROUNDED_*`). Lleva `collectstatic` (`report-a4-v2.css`).
@@ -92,6 +93,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **«Cómo funciona» al día con la Actualización 19 del Manual de Operaciones (`LV-440`, `codex/manual-act19-contenido`).** Registro Único de Misión REG-016 Rev. 2 en lugar de bitácora, check list, NEO y baterías (subida y revisión en 24 h), inspección LVE-002 cada 6 meses o 200 h, mantención por niveles (200 h/6 meses, 400 h/12, 600 h/18), instrucción inicial obligatoria, cuestionario anual y rol «Jefe de Seguridad de Vuelo». Sin migración; sin estáticos.
 
 - **Act. 19 del Manual de Operaciones: tipos de documento (`LV-442`, `codex/act19-tipos-documento`).** El REG-016 Rev. 2 «Registro único de misión» reemplaza la bitácora REG-015, el check list LVE-003, el NEO y el registro de baterías (`flight-log` conserva su clave); LVE-003 queda archivado sin tocar sus documentos; LVE-002 Rev. 1 pasa a la aeronave con vencimiento; nuevos tipos REG-018, REG-019 y REG-020 (códigos provisorios); el cierre mensual cuenta sólo el REG-016. Lleva migración de datos `compliance/0030`; estáticos no.
@@ -134,6 +136,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Una sola cabecera y un solo papel en los informes operativos (`LV-355`, F2).** El PDF del Reporte de vigencia pasa de Carta a **A4 vertical** y el del Catastro de Carta horizontal a **A4 horizontal** (la `Letterhead` de `apps/core/pdf.py` lee los mismos `REPORT_CONTACT_*`; las columnas del catastro se reescalan al ancho útil); la pantalla del Catastro lleva ahora la misma cabecera y pie de papel que el Reporte (`_print_head`/`_print_foot`, LV-319) y el encabezado y el formulario de filtros de ambos no se imprimen. Sistemas de cabecera 3→2 (operativo y DGAC) y tamaños de papel 3→1 (A4). Bajo cada tabla del Catastro y del Reporte se lee el universo («Faenas activas: N · con operación: M», con la definición única de «opera», LV-266) y las tarjetas de permisos del Reporte dicen «al dd-mm-aaaa» (las cifras son de hoy, no del corte del mensual); las cifras no cambian. El informe mensual a la DGAC no se toca: su instantánea y sus 5 hojas (más el Dato Ejecutivo en 1) siguen idénticas. **Lleva estáticos** (`identity.css`: la frase de universo no se separa de su tabla al imprimir) y catálogo `.mo` recompilado; sin migración.
 
 - **Una sola tubería de exportación para los informes operativos (`LV-355`, F1).** `apps/reporting/export.py` (`to_csv`, `to_xlsx`, `to_docx`, `Table`, `dated_filename`, `cost_center_filter`) reemplaza los cuatro escritores XLSX, los CSV con BOM escritos a mano y el bucle de autoancho copiado en Reporte de vigencia, Catastro, informe de tareas y el adjunto del correo ejecutivo; la neutralización de fórmulas (`apps.core.exports.neutralize`) se aplica al escribir, también en pie de totales, preámbulo y encabezados. Contenido idéntico (hojas, filas, columnas, negritas, filtro y anchos), comprobado contra salidas guardadas con el código anterior; solo cambia que el adjunto del correo ahora se autoajusta como la descarga. **Los archivos descargados llevan la fecha**: `aerocontrol-cumplimiento_AAAA-MM-DD.pdf|csv|xlsx|docx`, `aerocontrol-catastro_AAAA-MM-DD.pdf|xlsx|csv`, `aerocontrol-tasks_AAAA-MM-DD.csv|xlsx|docx` y el adjunto del correo (antes `aerocontrol-cumplimiento-AAAA-MM-DD.xlsx`). El informe mensual a la DGAC no cambia. Sin migración ni estáticos.
@@ -166,6 +169,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **`gunicorn` 23.0.0 a 26.2.0 (`codex/deps-gunicorn`). Sin migración ni estáticos; la VM sólo necesita `uv sync` y reiniciar `aerocontrol`; no exige cambiar flags ni la unit.** Revisado el changelog 23 a 26: el comando de la VM (`--bind 127.0.0.1:8000 --workers 3 --timeout 60`, worker síncrono) no usa ninguna opción retirada (sólo se quitó el worker `eventlet`); `forwarded_allow_ips` conserva su default (`127.0.0.1,[::1]`) y `X-Forwarded-Proto` sigue llegando a Django desde el proxy local. Cambia que el parser rechaza más peticiones mal formadas (Host/Content-Type duplicados, URI de otra forma que `origin-form`, caracteres de control en cabeceras, chunked truncado), lo que no debería afectar a Tailscale ni a navegadores. `packaging` deja de ser dependencia. Probado en Ubuntu (WSL) con ese mismo comando: `/health/`, login y redirección responden. Producción sin verificar.
 
 - **«Cumplimiento»: todas las faenas siempre visibles en la tabla de permisos (`LV-374`). Sin migración ni estáticos; LLEVA `.mo`.** Se retira el truncado de `LV-367`: la tabla muestra todos los centros de costo, también los vigentes, en el mismo orden de atención; el contador del encabezado es el número de filas y desaparecen «Ver todas (N más)» y «Ver sólo las faenas con problema». `?all=1` se acepta sin efecto. Cifras y cálculo sin cambio; el detalle por faena sigue en una consulta.
@@ -173,6 +177,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - **Lectura de PDF en un solo lugar (`LV-368`, fase 2).** `apps/operations/dgac_pdf.py` pasa a `apps/core/pdf_text.py` con `text_from_pdf(stream, pages=2)`; `folio_from_pdf` y `window_from_pdf` lo usan sin cambiar su comportamiento (`None` ante la duda, nunca lanzan). `dgac_pdf` queda como shim con condición de retiro en su docstring. Sin migración ni estáticos.
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Asistente de IA endurecido para probar el alcance de NVIDIA (`LV-362`).** Cadena de modelos de respaldo (`NVIDIA_MODEL_FALLBACKS`), `enable_thinking:false` con reintento sin la opción, limpieza del razonamiento, reintento acotado ante 429, errores tipados, cupo devuelto cuando la llamada no llegó a responder y `assistant_probar --models`. El asistente sigue apagado en producción; sin migración ni estáticos.
 
 ### Removed
@@ -251,6 +256,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Los chips de «Requiere atención» enlazan a listas que respetan la faena elegida (LV-351).** Con una faena elegida en el panel, «Mantenciones por definir» y «Solicitudes en SIGO» llevan ?cost_center= y las listas lo aplican (acotado al tenant, vacío si no existe o es de otra empresa) y muestran el filtro activo con un botón para quitarlo; la cifra del chip y el total de la lista coinciden con y sin faena.
 
 - **Privacidad: `load_dgac_vigencias` sin datos reales (`LV-339`).** La tabla embebida de vigencias DGAC queda vacía; los datos reales se cargan con `--file` desde un CSV privado fuera del repo.
@@ -272,6 +278,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Lista de permisos, ola G del «Visual v2» (`LV-330`).** «Ver» siempre a la vista y renovar/archivar/restaurar en un menú «⋯» (mismos permisos; ya no se corta «Renovar permiso»); filtros en una franja con rótulos; estados con `.id-chip`; hover de fila con filete; regla genérica que acomoda las barras `col-md-*` de las demás listas.
 - **Pulido global (`LV-328`, ola E).** Mensajes con icono y gravedad (`role="alert"` sólo en error), estado vacío unificado con acción sólo con permiso, foco `:focus-visible` uniforme y arreglos a 375 px (insignia desbordada en el panel, cabeceras que envuelven); 30 colores de insignias de estado pasan a tokens `--sev-*`/`--id-ok-*` con el mismo valor. Sin migración.
 - **Legibilidad, contraste y señales (`LV-333`, ola K).** Gris secundario más oscuro en claro (≥7:1), gris débil más claro en oscuro, `--bs-secondary-color` atado al token, ayudas de formulario de 14 px con icono, títulos de sección numerados y clases `.id-hint/note/warn/ok/danger` (icono + texto + color).
@@ -386,6 +393,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Una solicitud de permiso no puede pasar del seguro de sus aeronaves (`LV-287`).** El
   techo de tres meses cede ante el vencimiento del seguro más próximo: el permiso puede
   terminar, como máximo, **el día anterior** (seguro hasta el 21 → permiso hasta el 20). Se
@@ -472,6 +480,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Las insignias ámbar dejan de nombrar la utilidad de Bootstrap (`LV-269`).** Diez
   insignias de las listas de aeronaves, operadores, habilitaciones y solicitudes, de la
   puesta en marcha del panel y del editor geo usan ahora los niveles de severidad de la
@@ -772,6 +781,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Una faena cerrada o sin operación no entra en los registros (`LV-266`).** La
   regla era distinta en cada pantalla; ahora hay una sola definición para la
   cobertura de permisos, el cierre mensual y «¿Puedo volar?». El resumen de
@@ -896,6 +906,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Dependencias al día: Django 6.1.1, crispy-bootstrap5 2026.9, pytest-django
   4.14.0 y reportlab hasta la 6 (`LV-244`).** Las cinco ramas de Dependabot que
   estaban abiertas, resueltas de una. Dos de ellas **no se podían mergear**: eran
@@ -955,6 +966,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **El plan geoespacial abre en satélite (`LV-239`).** Pedido del usuario: el área
   de un plan es terreno —un tranque, una ladera, un rajo— y sobre el callejero la
   circunferencia queda flotando en blanco, así que había que cambiar de capa antes
@@ -1315,6 +1327,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **El expediente operativo pierde los dos renglones que no podían cerrarse
   (`LV-194`).** "Solicitud SIGO de origen" y "Vuelos registrados contra este
   permiso" nacían en ámbar y no había forma de resolverlos — el módulo SIGO salió
@@ -1567,6 +1580,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **El clima del panel: ahora eliges la ubicación (`LV-147`).** Un desplegable en
   la tarjeta ofrece los permisos vigentes y las faenas con coordenadas en ficha;
   el automático sigue siendo el próximo vuelo. El título cambia con lo elegido, así
@@ -1778,6 +1792,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **Los iconos del menú dejan de repetirse (`R10.3`).** Cuatro pares se veían
   iguales — *Operadores* con *Asignaciones de operador*, *Aeronaves* con
   *Asignaciones de aeronave*, *Permisos* con *Mantenciones*, y las dos entradas
@@ -2010,6 +2025,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **El logo pasa a ser de la misma familia que AeroLink y AeroPlanner.** Las tres
   aplicaciones hermanas ya compartían un mismo dron dibujado igual —mismos
   brazos, mismos cuatro rotores, mismo fuselaje— y cambiaban sólo el motivo de
@@ -2312,6 +2328,7 @@ AeroLink (`X.1`–`X.3`).
 
 ### Changed
 
+- **Nuevo tipo de documento «Informe de incidente» (LV-469).** El reporte del hecho (preliminar, con antecedentes, secuencia, declaración y consecuencias) ya no se sube como «Investigación de incidente»: tiene su propio tipo (`incident-report`, operacional, sin vencimiento), que el selector ofrece justo antes de la investigación. La descripción de la investigación se aclara («Análisis formal de causas y acciones de un incidente (investigación posterior al informe)»); su código y nombre no cambian. Migración de datos `compliance/0033` (idempotente, reversible), sin estáticos.
 - **`Aircraft.serial_number` es único y normalizado (`X.1`).** Es la llave de
   cruce con AeroLink y con las carpetas de `Z:`. Las 4 discrepancias contra el
   repositorio se resolvieron **contra el registro físico, no adivinando**: 2 eran
