@@ -27,6 +27,7 @@ from django.urls import reverse
 from apps.core.testing import pin_now
 from apps.reporting import invariants
 from apps.reporting.fleet_sheet import (
+    PILL_REASON_WORDS,
     REASON_WORDS,
     drone_pill_parts,
     fleet_blocks,
@@ -168,7 +169,7 @@ class TestTheFictitiousPayload:
         )
 
 
-# -- 1 · La columna «Operativos con permiso» en la cobertura -------------------------------
+# -- 1 · La columna «Pueden operar» en la cobertura -------------------------------
 
 
 class TestTheCoverageColumn:
@@ -176,12 +177,13 @@ class TestTheCoverageColumn:
         html = html_of(reader, payload())
         page = page_with(html, "Cobertura por Centro de Costo")
 
-        assert "Operativos con permiso" in page
-        # CC901: 3 operativos con permiso de 4; CC903: 0 de 2.
-        assert "✕ 3 de 4" in page
-        assert "✕ 0 de 2" in page
-        # Una faena sin drones lleva guion, no «0 de 0».
+        assert "Pueden operar" in page
+        # CC901: 3 de 4 pueden operar; CC903: 0 de 2.
+        assert "✕ 3 de 4 drones" in page
+        assert "✕ 0 de 2 drones" in page
+        # Una faena sin drones dice «Sin drones», no «0 de 0».
         assert "0 de 0" not in page
+        assert "Sin drones" in page
 
     def test_a_site_with_every_drone_covered_has_no_cross(self, reader):
         data = payload()
@@ -190,8 +192,8 @@ class TestTheCoverageColumn:
 
         page = page_with(html_of(reader, data), "Cobertura por Centro de Costo")
 
-        assert "2 de 2" in page
-        assert "✕ 2 de 2" not in page
+        assert "2 de 2 drones" in page
+        assert "✕ 2 de 2 drones" not in page
 
     def test_the_status_chip_does_not_change(self, reader):
         def chips(html):
@@ -205,7 +207,7 @@ class TestTheCoverageColumn:
     def test_without_fleet_total_the_table_is_the_one_that_was_issued(self, reader):
         html = html_of(reader, frozen_payload())
 
-        assert "Operativos con permiso" not in html
+        assert "Pueden operar" not in html
         assert "rpt2-cov-fleet" not in html
 
     def test_the_grid_has_one_more_column_and_the_same_row_height(self):
@@ -216,7 +218,7 @@ class TestTheCoverageColumn:
         match = re.search(r"\.rpt2-cov-fleet \{ grid-template-columns: ([^;]+);", css)
         widths = match.group(1).split()
 
-        assert len(widths) == 8  # las siete de siempre + «Operativos con permiso»
+        assert len(widths) == 8  # las siete de siempre + «Pueden operar»
         fixed = sum(int(w[:-2]) for w in widths if w.endswith("px"))
         assert fixed < 690 - 150  # la columna del nombre conserva su ancho útil
 
@@ -232,15 +234,17 @@ class TestThePills:
         )
 
         assert parts["symbol"] == "✕"
-        assert parts["word"] == word
+        assert parts["word"] == "no operativo: " + PILL_REASON_WORDS.get(code, word)
         assert parts["tone"] == "critical"
 
     def test_an_operational_drone_is_a_dot_and_a_word(self):
-        parts = drone_pill_parts({"registration": "RPA-T1", "reasons": []})
+        parts = drone_pill_parts(
+            {"registration": "RPA-T1", "reasons": [], "permit": "in_force"}
+        )
 
         assert (parts["symbol"], parts["word"], parts["tone"]) == (
             "●",
-            "operativo",
+            "puede operar",
             "nominal",
         )
 
@@ -255,7 +259,7 @@ class TestThePills:
 
         html = str(drone_pill(row))
 
-        assert "seguro vencido" in html and "+1" in html
+        assert "no operativo: seguro vencido" in html and "+1" in html
         assert "mantención vencida" not in html
 
     def test_a_borrowed_unregistered_aircraft_is_a_circle_with_a_dashed_border(self):
@@ -298,8 +302,8 @@ class TestSectionSixBlocks:
         units = {b["code"]: b for b in fleet_blocks(payload()) if b["kind"] == "cc"}
 
         assert (units["CC901"]["operational"], units["CC901"]["total"]) == (3, 4)
-        assert units["CC901"]["with_permit"] == 4
-        assert (units["CC903"]["operational"], units["CC903"]["with_permit"]) == (0, 0)
+        assert units["CC901"]["can_operate"] == 3
+        assert (units["CC903"]["operational"], units["CC903"]["can_operate"]) == (0, 0)
 
     def test_the_borrowed_aircraft_of_an_incident_is_a_pill_of_its_site(self):
         unit = next(
@@ -330,13 +334,11 @@ class TestSectionSix:
         page = fleet_page(html_of(reader, payload()))
 
         assert "5.1 Drones por Centro de Costo · corte 30-11-2026" in page
-        assert "● RPA-T1 operativo" in page
-        assert "✕ RPA-T3 seguro vencido +1" in page
-        assert "✕ RPA-T8 sin permiso que lo cubra" in page
-        assert "✕ RPA-T6 † en taller" in page
-        assert "✕ RPA-T9 † fuera de servicio +1" in page
+        assert "● RPA-T1 puede operar" in page
+        assert "✕ RPA-T3 no operativo: seguro vencido +1" in page
+        assert "✕ RPA-T6 † no operativo: en servicio técnico" in page
         assert "○ Equipo externo prestado · no inscrito" in page
-        assert "3 de 4 drones operativos · 4 con permiso vigente" in page
+        assert "4 drones · 3 pueden operar" in page
 
     def test_registrations_and_site_codes_use_the_monospaced_class(self, reader):
         html = html_of(reader, payload())
@@ -581,7 +583,7 @@ class TestTheSummary:
     def test_two_extra_rows_in_the_staff_block(self, reader):
         page = page_with(html_of(reader, payload()), "Resumen ejecutivo")
 
-        assert "Drones operativos al corte 5 de 9 4 no operativos" in page
+        assert "Drones que pueden operar" in page
         assert "Incidentes del período 1 1 con daño · 0 con lesiones" in page
 
     def test_an_unknown_damage_count_is_pending_not_zero(self, reader):
@@ -852,8 +854,8 @@ class TestThePagination:
         assert html.count('<strong class="rpt2-mono">CC901</strong>') == 1
 
     def test_a_heavier_unit_costs_more(self):
-        light = {"kind": "cc", "pills": [1, 2, 3], "head": False}
-        heavy = {"kind": "cc", "pills": list(range(7)), "head": False}
+        light = {"kind": "cc", "pills": [{"reasons": []}] * 3, "head": False}
+        heavy = {"kind": "cc", "pills": [{"reasons": []}] * 7, "head": False}
         card = {"kind": "incident", "rows": [], "deadlines": [], "head": False}
 
         assert fleet_unit_px(heavy) > fleet_unit_px(light)

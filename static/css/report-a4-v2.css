@@ -262,7 +262,7 @@
 .rpt2-staff { display: grid; gap: 7px; }
 .rpt2-staff-row {
   display: grid;
-  grid-template-columns: 230px 1fr 76px 150px;
+  grid-template-columns: 230px 1fr 76px 270px;
   align-items: center;
   column-gap: 12px;
   font-size: 11.5px;
@@ -437,6 +437,9 @@
 .rpt2-pill-word { display: block; font-size: 11.3px; }
 .rpt2-pill-nominal { background: var(--rpt2-ok-bg); color: var(--rpt2-ok-ink); }
 .rpt2-pill-critical { background: var(--rpt2-crit-bg); color: var(--rpt2-crit-ink); }
+.rpt2-pill-warning { background: var(--rpt2-warn-bg); color: var(--rpt2-warn-ink); }
+.rpt2-pill-word { white-space: normal; }
+.rpt2-fu-def { margin-top: 0; margin-bottom: 6px; }
 .rpt2-pill-info { background: #ffffff; color: var(--rpt2-navy); }
 .rpt2-pill-ext { border: 1px dashed var(--rpt2-navy); }
 .rpt2-pill-more { font-weight: bold; }
@@ -483,10 +486,10 @@
 .rpt2-late { list-style: none; margin: 0; padding: 7px 12px; border: 1px solid var(--rpt2-rule); border-left: 3px solid var(--rpt2-warn-ink); display: grid; gap: 3px; color: var(--rpt2-ink); font-size: 11.5px; line-height: 1.4; }
 .rpt2-late li b { font-weight: bold; margin-right: 2px; }
 
-/* -- LV-464 · cobertura con la columna «Drones con permiso» -------------------------- */
+/* -- LV-464 · cobertura con la columna «Pueden operar» -------------------------- */
 
 /* Misma altura de fila que sin la columna: se angosta la del nombre (y un poco las
  * demás) en vez de agregar ancho. Suma 690 px menos el borde de la tabla. */
-.rpt2-cov-fleet { grid-template-columns: 54px 1fr 62px 50px 96px 40px 84px 138px; }
+.rpt2-cov-fleet { grid-template-columns: 50px 1fr 60px 48px 96px 40px 100px 136px; }
 .rpt2-cov-fleet.rpt2-cov-head > div { padding-left: 6px; padding-right: 6px; }
 .rpt2-cov-fleet.rpt2-cov-body > div { padding-left: 6px; padding-right: 6px; }

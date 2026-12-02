@@ -72,7 +72,7 @@ def test_the_summary_staff_rows_stay_above_the_footer(reader, tmp_path):  # noqa
     response = render(reader, payload())
     pdf = PdfReader(str(_pdf_of(response.content.decode(), tmp_path)))
 
-    for needle in ("Incidentes del período", "Drones operativos al corte"):
+    for needle in ("Incidentes del período", "Drones que pueden operar"):
         y = _lowest(pdf, 2, needle)
         assert y is not None and y > FOOT_LIMIT_PT, (needle, y)
     print(

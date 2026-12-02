@@ -565,6 +565,13 @@ V2_FLEET_TITLE_PX = 37
 V2_FLEET_CC_PX = 77
 V2_FLEET_PILLS_PER_LINE = 3
 V2_FLEET_PILL_LINE_PX = 43
+#: LV-470: la definición fija bajo el título 5.1 (dos renglones y su margen), la leyenda
+#: que ahora ocupa dos renglones en vez de uno, y cada renglón que envuelve la palabra
+#: de una pastilla (la «operativo, sin permiso vigente que lo nombre» no cabe en una).
+V2_FLEET_DEF_PX = 38
+V2_FLEET_LEGEND_EXTRA_PX = 15
+V2_FLEET_PILL_WRAP_PX = 14
+V2_FLEET_PILL_CHARS_PER_LINE = 32
 V2_GROUNDED_HEAD_PX = 29
 V2_GROUNDED_ROW_PX = 28
 V2_GROUNDED_LINE_PX = 15
@@ -607,9 +614,23 @@ def fleet_unit_px(unit):
     kind = unit["kind"]
     title = unit.get("head") or unit.get("repeat_head")
     if kind == "cc":
-        lines = max(1, -(-len(unit["pills"]) // V2_FLEET_PILLS_PER_LINE))
+        from apps.reporting.fleet_sheet import drone_pill_parts
+
+        pills = unit["pills"]
+        lines = max(1, -(-len(pills) // V2_FLEET_PILLS_PER_LINE))
         cost = V2_FLEET_CC_PX + V2_FLEET_PILL_LINE_PX * (lines - 1)
-        cost += V2_GROUNDED_NOTE_PX if unit.get("note") else 0
+        for start in range(0, len(pills), V2_FLEET_PILLS_PER_LINE):
+            words = max(
+                len(drone_pill_parts(p)["word"])
+                for p in pills[start : start + V2_FLEET_PILLS_PER_LINE]
+            )
+            cost += V2_FLEET_PILL_WRAP_PX * (
+                -(-words // V2_FLEET_PILL_CHARS_PER_LINE) - 1
+            )
+        if unit.get("note"):
+            cost += V2_GROUNDED_NOTE_PX + V2_FLEET_LEGEND_EXTRA_PX
+        if unit.get("head"):
+            cost += V2_FLEET_DEF_PX
         return cost + (V2_FLEET_TITLE_PX if title else 0)
     if kind == "grounded":
         cost = V2_GROUNDED_ROW_PX + V2_GROUNDED_LINE_PX * (len(unit["reasons"]) - 1)

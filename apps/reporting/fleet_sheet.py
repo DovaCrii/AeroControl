@@ -46,6 +46,17 @@ TABLE_WORDS = {
     "airframe_retired": "Fuera de servicio: de baja",
 }
 
+#: LV-470: la palabra de la pastilla de un dron NO operativo: el motivo, con el prefijo
+#: «no operativo:» para que no se lea como un permiso que falta.
+PILL_REASON_WORDS = {
+    "insurance_expired": "seguro vencido",
+    "insurance_missing": "seguro sin fecha",
+    "workshop": "en servicio técnico",
+    "airframe_damaged": "dañado",
+    "airframe_maintenance": "fuera de servicio",
+    "airframe_retired": "fuera de servicio",
+}
+
 SYMBOLS = {"critical": "✕", "warning": "▲", "nominal": "●", "info": "○"}
 
 PENDING = "Pendiente"
@@ -90,10 +101,19 @@ def drone_pill_parts(row):
         }
     reasons = row.get("reasons") or []
     if not reasons:
+        # LV-470: el estado FINAL del dron. «Puede operar» = operativo Y nombrado en un
+        # permiso vigente de su faena; lo demás es operativo sin permiso que lo nombre.
+        if row.get("permit") == "in_force":
+            tone, word = "nominal", "puede operar"
+        else:
+            tone = "warning"
+            word = "operativo, sin permiso vigente que lo nombre" + (
+                " (en trámite)" if row.get("permit") == "pending" else ""
+            )
         return {
-            "tone": "nominal",
-            "symbol": SYMBOLS["nominal"],
-            "word": "operativo",
+            "tone": tone,
+            "symbol": SYMBOLS[tone],
+            "word": word,
             "extra": 0,
             "dagger": False,
             "external": False,
@@ -102,7 +122,12 @@ def drone_pill_parts(row):
     return {
         "tone": "critical",
         "symbol": SYMBOLS["critical"],
-        "word": REASON_WORDS.get(first.get("code"), "no operativo"),
+        "word": "no operativo: "
+        + PILL_REASON_WORDS.get(
+            first.get("code"),
+            # Un payload emitido antes de LV-468 puede traer motivos que ya no cuentan.
+            REASON_WORDS.get(first.get("code"), "fuera de servicio"),
+        ),
         "extra": len(reasons) - 1,
         "dagger": any(r.get("as_of") == "built_on" for r in reasons),
         "external": False,
@@ -160,12 +185,11 @@ def _centre_units(payload):
             )
     units = []
     for code, rows in by_code.items():
-        rows = sorted(
-            rows, key=lambda r: (bool(not r.get("reasons")), r.get("registration"))
-        )
+        rows = sorted(rows, key=lambda r: (_drone_rank(r), r.get("registration") or ""))
         pills = rows + externals.get(code, [])
         total = len(rows)
         operational = sum(1 for r in rows if not r.get("reasons"))
+        can_operate = sum(1 for r in rows if can_operate_row(r))
         units.append(
             {
                 "kind": "cc",
@@ -173,13 +197,33 @@ def _centre_units(payload):
                 "name": names.get(code, ""),
                 "total": total,
                 "operational": operational,
-                "with_permit": sum(1 for r in rows if r.get("permit") == "in_force"),
+                "can_operate": can_operate,
                 "grounded": total - operational,
                 "pills": pills,
             }
         )
-    units.sort(key=lambda u: (u["grounded"] == 0, u["code"] is None, u["code"] or ""))
+    # LV-470: primero las faenas con drones que NO pueden operar.
+    units.sort(
+        key=lambda u: (
+            u["can_operate"] == u["total"],
+            u["code"] is None,
+            u["code"] or "",
+        )
+    )
     return units
+
+
+def can_operate_row(row):
+    """LV-470: «puede operar» = operativo (sin motivos) Y nombrado en un permiso vigente.
+    La única definición: la 3, la 5.1 y el resumen cuentan con esta."""
+    return not row.get("reasons") and row.get("permit") == "in_force"
+
+
+def _drone_rank(row):
+    """0 no operativo, 1 operativo sin permiso vigente que lo nombre, 2 puede operar."""
+    if row.get("reasons"):
+        return 0
+    return 2 if can_operate_row(row) else 1
 
 
 def _grounded_blocks(payload):
@@ -513,6 +557,7 @@ def fleet_summary(payload):
     total = _value(payload, "aircraft_total")
     not_operational = _value(payload, "aircraft_not_operational")
     without_permit = _value(payload, "aircraft_without_permit")
+    can_operate = sum(1 for row in _rows(payload) if can_operate_row(row))
     grounded_rows = [row for row in _rows(payload) if row.get("reasons")]
     lines = [
         {
@@ -553,6 +598,14 @@ def fleet_summary(payload):
         "without_permit": without_permit,
         "operational": (
             total - not_operational
+            if total is not None and not_operational is not None
+            else None
+        ),
+        # LV-470: «pueden operar» K = operativos con permiso vigente que los nombra;
+        # `operational_no_permit` P = operativos que no. N = K + P + no operativos.
+        "can_operate": can_operate,
+        "operational_no_permit": (
+            total - not_operational - can_operate
             if total is not None and not_operational is not None
             else None
         ),

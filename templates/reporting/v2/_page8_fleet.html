@@ -32,17 +32,18 @@ documento.{% endcomment %}{% fleet_section payload as sec %}
     <div class="rpt2-fleet-run">
       {% if run.kind == "cc" %}
       <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.1 Drones por Centro de Costo · corte {{ cutoff_date|date:"d-m-Y" }}{% if run.continued %} · continuación{% endif %}</div>
+      {% if not run.continued %}<div class="rpt2-note-line rpt2-fu-def">Un dron puede operar si está operativo (seguro vigente, fuera de servicio técnico y sin daño) y está nombrado en un permiso vigente de su Centro de Costo.</div>{% endif %}
       {% for unit in run.blocks %}
-      <div class="rpt2-fu {% if unit.grounded %}rpt2-fu-critical{% else %}rpt2-fu-nominal{% endif %}">
+      <div class="rpt2-fu {% if unit.can_operate < unit.total %}rpt2-fu-critical{% else %}rpt2-fu-nominal{% endif %}">
         <div class="rpt2-fu-head">
           <span class="rpt2-fu-cc">{% if unit.code %}<strong class="rpt2-mono">{{ unit.code }}</strong> {{ unit.name }}{% else %}<strong>Sin faena asignada</strong>{% endif %}</span>
-          <span class="rpt2-fu-count">{% if unit.grounded %}<b class="rpt2-sym-critical">✕</b>{% else %}<b class="rpt2-sym-nominal">●</b>{% endif %} <strong>{{ unit.operational }} de {{ unit.total }}</strong> dron{{ unit.total|pluralize:"es" }} operativo{{ unit.total|pluralize }} · <strong>{{ unit.with_permit }}</strong> con permiso vigente</span>
+          <span class="rpt2-fu-count">{% if unit.can_operate < unit.total %}<b class="rpt2-sym-critical">✕</b>{% else %}<b class="rpt2-sym-nominal">●</b>{% endif %} <strong>{{ unit.total }} dron{{ unit.total|pluralize:"es" }}</strong> · <strong>{{ unit.can_operate }}</strong> {{ unit.can_operate|pluralize:"puede,pueden" }} operar</span>
         </div>
         <div class="rpt2-pills">{% for pill in unit.pills %}{% drone_pill pill %}{% endfor %}</div>
       </div>
       {% endfor %}
       {% for unit in run.blocks %}{% if unit.note %}
-      <div class="rpt2-note-line">● operativo · ✕ no puede operar (seguro vencido, en servicio técnico o dañado) · ○ equipo externo prestado, no inscrito.</div>
+      <div class="rpt2-note-line">● puede operar · ▲ operativo, sin permiso vigente que lo nombre · ✕ no operativo (seguro vencido, en servicio técnico o dañado) · ○ equipo externo prestado, no inscrito.</div>
       {% endif %}{% endfor %}
 
       {% elif run.kind == "grounded" %}

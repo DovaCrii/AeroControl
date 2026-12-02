@@ -15947,6 +15947,17 @@ msgstr ""
 #: apps/reporting/invariants.py
 #, python-format
 msgid ""
+"The drones that can operate do not add up: the sites add up to %(sites)s and "
+"the fleet list has %(can_operate)s, out of %(operational)s operational "
+"drones in a fleet of %(fleet)s."
+msgstr ""
+"Los drones que pueden operar no cuadran: las faenas suman %(sites)s y la "
+"lista de la flota trae %(can_operate)s, de %(operational)s drones operativos "
+"en una flota de %(fleet)s."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid ""
 "The incidents do not add up: the figure says %(kpi)s, the log has %(rows)s; "
 "with damage %(damage)s and with injuries %(injuries)s do not match the log."
 msgstr ""
