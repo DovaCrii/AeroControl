@@ -303,7 +303,8 @@ def test_seed_document_types_creates_catalog_including_one_insurance_type():
     # LV-290: suma `flight-log-txt` (el registro de vuelo .TXT de la DGAC).
     # LV-383: **21**, suma `workshop-intake-receipt` (la recepción del taller).
     # LV-442: **24**, suma REG-018, REG-019 y REG-020 de la Act. 19.
-    assert DocumentType.objects.count() == 24
+    # LV-469: **25**, suma `incident-report` (el informe del hecho).
+    assert DocumentType.objects.count() == 25
     # LV-117: sigue siendo **uno** aunque ahora existan dos tipos que hablan del
     # seguro. La resolución de la JAC no lleva la bandera: dos tipos marcados
     # harían competir dos documentos por la columna de la lista de aeronaves.
@@ -347,7 +348,8 @@ def test_seed_document_types_creates_catalog_including_one_insurance_type():
     # Idempotent: a second run does not duplicate or touch existing rows.
     call_command("seed_document_types")
     # LV-442: **24** (suma REG-018, REG-019 y REG-020).
-    assert DocumentType.objects.count() == 24
+    # LV-469: **25**, suma `incident-report` (el informe del hecho).
+    assert DocumentType.objects.count() == 25
 
 
 @pytest.mark.django_db

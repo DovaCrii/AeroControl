@@ -222,6 +222,8 @@ DOCUMENT_TYPES = [
     # subfolders without them. Historical records, not validities that lapse
     # -- requires_expiry=False, same reasoning as the flight-log group above.
     ("flight-request", "Solicitud de vuelo presentada", False, False, False, DGAC),
+    # LV-469: el reporte del hecho (preliminar); la investigación es posterior.
+    ("incident-report", "Informe de incidente", False, False, False, OPERATIONAL),
     (
         "incident-investigation-record",
         "Investigación de incidente",
@@ -369,8 +371,14 @@ DOCUMENT_TYPE_GUIDE = {
         "REG-020 R0",
         70,
     ),
+    "incident-report": (
+        "Reporte inicial del hecho: qué pasó, daños y declaración",
+        "",
+        30,
+    ),
     "incident-investigation-record": (
-        "Análisis de un incidente y de sus causas",
+        "Análisis formal de causas y acciones de un incidente (investigación "
+        "posterior al informe)",
         "",
         40,
     ),
