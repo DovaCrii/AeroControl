@@ -32,6 +32,13 @@ marca estos últimos con «†».
 «¿Puedo volar?» ya tiene su propia comprobación del permiso (`_check_permission`, que
 nombra a la persona además de la aeronave); repetirla acá bloquearía dos veces.
 
+⚠️ **LV-468: el certificado de inscripción no se juzga mientras
+`ENFORCE_AIRCRAFT_REGISTRATION` esté apagado (por defecto).** Los certificados aún no
+están cargados para casi toda la flota; apagado, `registration_missing` no se emite (ni
+bloquea ni cuenta como no operativo) y la falta se ve como aviso con `registration_gap`.
+`fleet_grounding` y `aircraft_grounding` leen `registration_enforced()`;
+`grounding_reasons(registration_required=True)` lo emite si se le pide.
+
 ⚠️ **Sin dato no es bloqueo.** El certificado de inscripción solo se exige si su TIPO
 existe en el catálogo (`registration_required`): una base donde `aircraft-registration`
 no está sembrado no puede bloquear a nadie por algo que no se puede cargar. Es la misma
@@ -50,6 +57,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import NamedTuple
 
+from django.conf import settings
 from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
@@ -108,6 +116,28 @@ def registration_required():
     from apps.compliance.models import DocumentType
 
     return DocumentType.objects.filter(code=REGISTRATION_CODE).exists()
+
+
+def registration_enforced():
+    """LV-468: ¿la falta del certificado es motivo de «no operativo»?
+
+    Solo con el interruptor `ENFORCE_AIRCRAFT_REGISTRATION` encendido **y** el tipo
+    sembrado. Apagado (por defecto) el certificado no se juzga: `registration_gap` lo
+    sigue detectando para mostrarlo como aviso. Sin consulta si el interruptor está
+    apagado.
+    """
+    return bool(settings.ENFORCE_AIRCRAFT_REGISTRATION) and registration_required()
+
+
+def registration_gap(docs):
+    """LV-468: ¿falta el certificado entre estos documentos, con el tipo sembrado?
+
+    Es la detección **informativa**, independiente del interruptor: la pantalla y el
+    informe la usan para avisar cuando la exigencia está apagada.
+    """
+    return registration_required() and not any(
+        document.doc_type.code == REGISTRATION_CODE for document in docs
+    )
 
 
 def load_documents(pks, at=None):
@@ -254,7 +284,7 @@ def aircraft_grounding(aircraft, today):
         docs=docs,
         hold=hold,
         levels=levels,
-        registration_required=registration_required(),
+        registration_required=registration_enforced(),
     )
     return reasons, docs, levels
 
@@ -277,7 +307,7 @@ def fleet_grounding(
     pks = [aircraft.pk for aircraft in fleet]
     docs = load_documents(pks, at=as_of)
     holds = load_holds(pks) if workshop_at is None else workshop_at
-    required = registration_required()
+    required = registration_enforced()
     covered_keys = {str(pk) for pk in coverage}
     result = {}
     for aircraft in fleet:

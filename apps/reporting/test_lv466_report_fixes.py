@@ -67,7 +67,7 @@ class TestAnExpiredPolicyIsOneReason:
         assert "insurance_expired" in reasons
         assert "document_expired" not in reasons
 
-    def test_another_expired_document_still_counts(self, site, reg_type):
+    def test_another_expired_document_is_not_a_report_reason(self, site, reg_type):
         drone = _drone(site, 1, reg_type)
         Aircraft.objects.filter(pk=drone.pk).update(insurance_expiry=date(2026, 11, 20))
         _permit(site, [drone])
@@ -82,7 +82,9 @@ class TestAnExpiredPolicyIsOneReason:
 
         reasons = _reasons(_build()[0], "RPA-T1")
 
-        assert {"insurance_expired", "document_expired"} <= set(reasons)
+        # LV-468: solo el seguro vencido deja a un dron no operativo en el informe.
+        assert "insurance_expired" in reasons
+        assert "document_expired" not in reasons
 
 
 class TestTheIncidentStatusAtTheCutoff:

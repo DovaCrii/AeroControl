@@ -164,11 +164,15 @@ class TestEverythingIsMeasuredAtTheCutoff:
 
         payload, _missing = _build()
 
-        assert "no_permit" in _reasons(payload, "RPA-T1")
+        # LV-468: el permiso ya no es motivo de «no operativo» del informe, pero el
+        # dron no cuenta como cubierto: lo que no existía al corte no lo cubre.
         assert _rows(payload)["RPA-T1"]["permit"] is None
+        assert _rows(payload)["RPA-T1"]["operational"] is True
+        assert payload["cost_centres"][0]["fleet_covered"] == 0
+        assert payload["cost_centres"][0]["fleet_uncovered"] == ["RPA-T1"]
         assert _kpi(payload, "aircraft_without_permit") == 1
 
-    def test_a_maintenance_finished_on_the_2nd_does_not_clear_an_overdue_level(
+    def test_an_overdue_level_is_not_a_report_reason_even_with_a_maintenance_on_the_2nd(
         self, site, reg_type
     ):
         MaintenanceProgram.objects.create(
@@ -192,19 +196,25 @@ class TestEverythingIsMeasuredAtTheCutoff:
 
         payload, _missing = _build()
 
-        reason = _reasons(payload, "RPA-T1")["level_overdue"]
-        assert reason["since"] == "2026-07-10"
-        assert reason["as_of"] == "cutoff"
-        assert _rows(payload)["RPA-T1"]["operational"] is False
+        # LV-468: el nivel vencido (medido al corte en `grounding`, ver LV-462) no es
+        # motivo de «no operativo» en el informe: el dron sigue operativo.
+        assert "level_overdue" not in _reasons(payload, "RPA-T1")
+        assert _rows(payload)["RPA-T1"]["operational"] is True
+        assert _kpi(payload, "aircraft_not_operational") == 0
 
-    def test_a_document_loaded_after_the_cutoff_does_not_show_up(self, site, reg_type):
+    def test_a_document_loaded_after_the_cutoff_does_not_show_up(
+        self, site, reg_type, settings
+    ):
+        settings.ENFORCE_AIRCRAFT_REGISTRATION = True  # LV-468: mide la regla encendida
         drone = _drone(site, 1)  # sin certificado al corte
         _permit(site, [drone])
         document(reg_type, drone, loaded=at(date(2026, 12, 2)))
 
         payload, _missing = _build()
 
-        assert "registration_missing" in _reasons(payload, "RPA-T1")
+        # LV-468: aun con la exigencia encendida, el informe no la cuenta.
+        assert "registration_missing" not in _reasons(payload, "RPA-T1")
+        assert _rows(payload)["RPA-T1"]["operational"] is True
 
     def test_a_workshop_entered_on_the_2nd_is_not_in_the_workshop_at_the_cutoff(
         self, site, reg_type
@@ -351,7 +361,11 @@ class TestTheCoverageOfTheFleet:
 
         payload, _missing = _build()
 
-        assert "no_permit" in _reasons(payload, "RPA-T1")
+        # Un permiso de otra faena no cubre: sin cobertura, aunque el dron es operativo.
+        assert _rows(payload)["RPA-T1"]["permit"] is None
+        assert payload["cost_centres"][0]["fleet_covered"] == 0
+        assert payload["cost_centres"][0]["fleet_uncovered"] == ["RPA-T1"]
+        assert _rows(payload)["RPA-T1"]["operational"] is True
 
     def test_an_aircraft_without_a_site_is_in_no_row(self, site, reg_type):
         drone = _drone(site, 1, reg_type)
@@ -359,7 +373,8 @@ class TestTheCoverageOfTheFleet:
 
         payload, _missing = _build()
 
-        assert "no_site" in _reasons(payload, "RPA-T1")
+        assert "no_site" not in _reasons(payload, "RPA-T1")  # LV-468: no es motivo
+        assert _rows(payload)["RPA-T1"]["operational"] is True
         assert payload["cost_centres"][0]["fleet_total"] == 0
         assert invariants.violations(payload) == []
 

@@ -34,6 +34,23 @@ from django.utils import timezone
 
 from apps.reporting.builder import leaf, month_bounds
 
+#: LV-468 — decisión del usuario (2026-12-02): en el INFORME un dron es «no operativo»
+#: solo por estas familias de motivo, y no por inscripción, permiso, documentos
+#: vencidos, nivel de mantención ni falta de faena: «acá solo deben estar los informes, o
+#: cuando se lleva a servicio técnico, o cuando vence el seguro». (a) seguro vencido o
+#: sin fecha; (b) en servicio técnico; (c) dañado o fuera de servicio. Lista blanca
+#: aplicada solo en esta capa: `grounding` y «¿Puedo volar?» siguen con todos sus motivos.
+REPORT_GROUNDING_CODES = frozenset(
+    {
+        "insurance_expired",
+        "insurance_missing",
+        "workshop",
+        "airframe_maintenance",
+        "airframe_damaged",
+        "airframe_retired",
+    }
+)
+
 #: «24 h» medido en días, igual que REG-016 (`manual.ON_TIME_DAYS`): el informe escrito
 #: a más tardar el día siguiente al hecho.
 REPORT_DAYS = 1
@@ -235,6 +252,7 @@ def collect_fleet(cutoff, permits, upcoming=()):
             reasons_by_pk[item.pk], docs[str(item.pk)], cutoff
         )
         reasons = _single_insurance_reason(reasons, docs[str(item.pk)], cutoff)
+        reasons = [r for r in reasons if r.code in REPORT_GROUNDING_CODES]
         if item.pk in covered:
             permit = "in_force"
         elif code and item.registration in pending.get(code, ()):
@@ -265,9 +283,11 @@ def collect_fleet(cutoff, permits, upcoming=()):
             },
         )
         group["fleet_total"] += 1
-        if not reasons:
+        # LV-468: «operativo con permiso» = operativo (con la definición reducida del
+        # informe) Y nombrado por un permiso vigente de su faena.
+        if not reasons and item.pk in covered:
             group["fleet_covered"] += 1
-        if any(r.code == "no_permit" for r in reasons):
+        if item.pk not in covered:
             group["fleet_uncovered"].append(item.registration)
             if permit == "pending":
                 group["fleet_covered_pending"] += 1
@@ -352,7 +372,7 @@ def _pilot_state(finding, fleet_permits, folios_of):
 def _aircraft_state(finding, fleet, permits):
     """Lo mismo para el equipo: flota al corte, seguro a la fecha, certificado de
     inscripción y nombrada por un permiso vigente a la fecha de su faena."""
-    from apps.operations.grounding import REGISTRATION_CODE, registration_required
+    from apps.operations.grounding import registration_enforced, registration_gap
 
     if finding.external_aircraft:
         return NOT_REGISTERED
@@ -371,9 +391,8 @@ def _aircraft_state(finding, fleet, permits):
     expiry = max(dated) if dated else item.insurance_expiry
     if expiry is None or expiry < day:
         return NOT_REGISTERED
-    if registration_required() and not any(
-        d.doc_type.code == REGISTRATION_CODE for d in docs
-    ):
+    # LV-468: solo si la exigencia está encendida (apagada, la falta no se juzga).
+    if registration_enforced() and registration_gap(docs):
         return NOT_REGISTERED
     centre = finding.cost_center.code if finding.cost_center_id else None
     iso = day.isoformat()

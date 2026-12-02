@@ -295,6 +295,29 @@ informes que se armen desde entonces (corte desde el 2026-11-10); para el inform
 un mes ya armado hace falta emitir otra revisión. Para apagarla, quitar la línea (o
 `False`) y reiniciar. Sin migración ni estáticos.
 
+## Certificado de inscripción de la aeronave (`LV-468`)
+
+Desde `LV-462` la falta del certificado de inscripción (`aircraft-registration`) era
+motivo de «no operativo» y bloqueaba «¿Puedo volar?». Como los certificados todavía
+no están cargados para casi toda la flota (en el informe de noviembre, 9 de 13 drones
+salían «no operativos» solo por eso), la exigencia viene **apagada**: la falta del
+certificado no bloquea ni cuenta como no operativo. «¿Puedo volar?» y la ficha de la
+aeronave la muestran como aviso. El informe mensual no la usa nunca: por decisión del
+usuario un dron sale «no operativo» solo por seguro vencido o sin fecha, servicio
+técnico o daño. Los demás motivos de «¿Puedo volar?» (documentos vencidos, nivel de
+mantención, permiso) no cambian.
+
+**Encenderla cuando** todos los certificados de inscripción estén cargados. En la VM
+`p340`, agregar a `/etc/aerocontrol.env`:
+
+```
+ENFORCE_AIRCRAFT_REGISTRATION=True
+```
+
+y reiniciar el servicio (`sudo systemctl restart aerocontrol`). Encendida, la falta
+del certificado vuelve a bloquear «¿Puedo volar?» (el informe sigue sin contarla). Para apagarla,
+quitar la línea (o `False`) y reiniciar. Sin migración ni estáticos.
+
 ## Paso 6 — Correo real
 
 Sin `EMAIL_HOST` en el entorno se usa el backend de consola: el resumen se

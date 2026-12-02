@@ -146,7 +146,7 @@ def _add(check, outcome, finding):
 
 
 def _check_aircraft(aircraft, today):
-    from apps.operations.grounding import aircraft_grounding
+    from apps.operations.grounding import aircraft_grounding, registration_gap
 
     reasons, docs, levels = aircraft_grounding(aircraft, today)
     codes = {reason.code for reason in reasons}
@@ -199,8 +199,10 @@ def _check_aircraft(aircraft, today):
             ),
         )
 
-    if "registration_missing" in codes:
-        check.blockers.append(
+    # LV-468: encendido el interruptor es bloqueo (LV-462); apagado, solo un aviso para
+    # que la brecha siga visible sin impedir volar.
+    if "registration_missing" in codes or registration_gap(docs):
+        (check.blockers if "registration_missing" in codes else check.warnings).append(
             Finding(
                 label=_("Registration certificate"),
                 detail=_("No registration certificate is on file for this aircraft."),
@@ -670,7 +672,7 @@ def check_aircraft_for_assistant(aircraft, today):
     «¿Puedo volar?». Devuelve sólo datos acotados: etiquetas fijas, el tipo de documento
     del CATÁLOGO (nunca el título, que es texto libre), fecha ISO y una bandera.
     """
-    from apps.operations.grounding import aircraft_grounding
+    from apps.operations.grounding import aircraft_grounding, registration_gap
     from apps.operations.models import FlightPermission
 
     blockers, warnings = [], []
@@ -717,6 +719,8 @@ def check_aircraft_for_assistant(aircraft, today):
 
     if "registration_missing" in codes:
         put("blocker", "registration", None, "missing")
+    elif registration_gap(docs):
+        put("warning", "registration", None, "missing")  # LV-468: apagado, solo aviso
     if "level_overdue" in codes:
         put("blocker", "maintenance_level", None, "overdue")
 

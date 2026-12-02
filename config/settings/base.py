@@ -555,6 +555,22 @@ REPORT_MANUAL_SECTION_ENABLED = config(
     "REPORT_MANUAL_SECTION_ENABLED", default=False, cast=bool
 )
 
+# LV-468 — el certificado de inscripción de la aeronave (`aircraft-registration`)
+# como motivo de «no operativo» y de bloqueo de «¿Puedo volar?», **apagado por
+# defecto**: los certificados todavía no están cargados en la aplicación para casi toda
+# la flota (en el informe de noviembre, 9 de 13 drones salían «no operativos» solo por
+# eso). Es la regla de «sin dato no se juzga» (LV-439/LV-444).
+#
+# Apagado, la falta del certificado NO bloquea ni cuenta como no operativo: «¿Puedo
+# volar?» y el asistente la muestran como un aviso (el informe no la usa: solo cuenta
+# seguro, servicio técnico y daño, `reporting.fleet`). Condición para
+# encenderlo: todos los certificados de inscripción cargados. Encenderlo es poner
+# `ENFORCE_AIRCRAFT_REGISTRATION=True` en `/etc/aerocontrol.env` y reiniciar
+# (`docs/compliance-setup.md`); no toca código. Encendido se comporta como en LV-462.
+ENFORCE_AIRCRAFT_REGISTRATION = config(
+    "ENFORCE_AIRCRAFT_REGISTRATION", default=False, cast=bool
+)
+
 # T1.4 paso 2 — auditoría atómica con la mutación, **apagada por omisión**.
 #
 # Apagado: el `AuditEvent` se escribe después de la respuesta y, si falla, el

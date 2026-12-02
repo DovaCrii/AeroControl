@@ -581,7 +581,7 @@ class TestTheSummary:
     def test_two_extra_rows_in_the_staff_block(self, reader):
         page = page_with(html_of(reader, payload()), "Resumen ejecutivo")
 
-        assert "Drones operativos al corte 5 de 9 2 sin permiso vigente" in page
+        assert "Drones operativos al corte 5 de 9 4 no operativos" in page
         assert "Incidentes del período 1 1 con daño · 0 con lesiones" in page
 
     def test_an_unknown_damage_count_is_pending_not_zero(self, reader):
