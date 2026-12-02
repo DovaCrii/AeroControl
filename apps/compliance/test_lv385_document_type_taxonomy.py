@@ -24,11 +24,18 @@ CODES_AFTER_THE_MIGRATION = {
     "operator-qualification-intake",
     "operator-theory-evaluations",
     "rpa-service-life",
+    "incident-report",  # LV-469 (compliance/0033)
 }
 # LV-442: filas que `compliance/0030` reescribe después de la 0028; el sembrado lleva
 # el texto vigente y la 0028 el histórico, así que no se cruzan. Un test de la 0030
 # vigila el seed contra ella.
-REWRITTEN_BY_ACT_19 = {"flight-log", "rpa-checklist", "drone-inspection"}
+REWRITTEN_BY_ACT_19 = {
+    "flight-log",
+    "rpa-checklist",
+    "drone-inspection",
+    # LV-469 (compliance/0033): la descripción se aclaró después de la 0028.
+    "incident-investigation-record",
+}
 
 
 def _migration():
