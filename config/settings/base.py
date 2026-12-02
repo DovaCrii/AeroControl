@@ -539,6 +539,22 @@ SERVICE_WORKER_ENABLED = config("SERVICE_WORKER_ENABLED", default=False, cast=bo
 # (`docs/compliance-setup.md`). Apagada no cambia ninguna pantalla.
 INACTIVITY_RULE_ENABLED = config("INACTIVITY_RULE_ENABLED", default=False, cast=bool)
 
+# LV-467 — la sección «Cumplimiento del Manual de Operaciones (Act. 19)» del informe
+# mensual, **apagada por defecto**: mide los registros del Manual (REG-016, LVE-002,
+# REG-018/019/020) que todavía no se cargan en el servicio, así que hoy saldría casi
+# toda en ceros y «Pendiente». Pedido del usuario (2026-12-01): no incorporar aún la
+# revisión ni la exigencia del Manual en el servicio.
+#
+# Apagada, `collect_manual` devuelve `None` y el payload no lleva la llave `manual`
+# (el mismo mecanismo de un corte anterior a la Act. 19): la hoja no se dibuja, sus
+# indicadores no cuentan como pendientes, la portada no cita el Manual y la hoja de
+# flota e incidentes pasa a ser la sección 5. Los informes ya congelados se dibujan
+# como se emitieron. Encenderla es poner `REPORT_MANUAL_SECTION_ENABLED=True` en
+# `/etc/aerocontrol.env` y reiniciar (`docs/compliance-setup.md`); no toca código.
+REPORT_MANUAL_SECTION_ENABLED = config(
+    "REPORT_MANUAL_SECTION_ENABLED", default=False, cast=bool
+)
+
 # T1.4 paso 2 — auditoría atómica con la mutación, **apagada por omisión**.
 #
 # Apagado: el `AuditEvent` se escribe después de la respuesta y, si falla, el

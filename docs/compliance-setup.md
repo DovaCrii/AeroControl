@@ -273,6 +273,28 @@ INACTIVITY_RULE_ENABLED=True
 y reiniciar el servicio (`sudo systemctl restart aerocontrol`). Para apagarla,
 quitar la línea (o ponerla en `False`) y reiniciar. Sin migración ni estáticos.
 
+## Sección del Manual en el informe mensual (Act. 19, `LV-467`)
+
+La sección «Cumplimiento del Manual de Operaciones (Act. 19)» del informe mensual
+viene **apagada**: mide registros del Manual (REG-016 R2, LVE-002 R1,
+REG-018/019/020) que todavía no se cargan en el servicio, y encendida saldría casi
+toda en ceros y «Pendiente». Apagada, el informe no la dibuja ni cuenta sus
+indicadores como pendientes, la hoja de flota e incidentes pasa a ser la sección 5
+(con la sección encendida es la 6) y la portada declara que la sección está en
+preparación. Los informes ya emitidos no cambian.
+
+**Encenderla cuando** los registros del Manual se carguen. En la VM `p340`, agregar a
+`/etc/aerocontrol.env`:
+
+```
+REPORT_MANUAL_SECTION_ENABLED=True
+```
+
+y reiniciar el servicio (`sudo systemctl restart aerocontrol`). Rige para los
+informes que se armen desde entonces (corte desde el 2026-11-10); para el informe de
+un mes ya armado hace falta emitir otra revisión. Para apagarla, quitar la línea (o
+`False`) y reiniciar. Sin migración ni estáticos.
+
 ## Paso 6 — Correo real
 
 Sin `EMAIL_HOST` en el entorno se usa el backend de consola: el resumen se

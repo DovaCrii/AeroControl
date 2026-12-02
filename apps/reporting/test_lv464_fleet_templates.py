@@ -329,7 +329,7 @@ class TestSectionSix:
     def test_the_pills_say_the_symbol_and_the_word(self, reader):
         page = fleet_page(html_of(reader, payload()))
 
-        assert "6.1 Drones por Centro de Costo · corte 30-11-2026" in page
+        assert "5.1 Drones por Centro de Costo · corte 30-11-2026" in page
         assert "● RPA-T1 operativo" in page
         assert "✕ RPA-T3 seguro vencido +1" in page
         assert "✕ RPA-T8 sin permiso que lo cubra" in page
@@ -350,7 +350,7 @@ class TestSectionSix:
         page = fleet_page(html_of(reader, payload()))
 
         assert (
-            "6.2 Equipos no operativos al corte — no pueden operar hasta resolverse"
+            "5.2 Equipos no operativos al corte — no pueden operar hasta resolverse"
             in page
         )
         assert "Matrícula CC responsable Motivo Desde" in page
@@ -391,7 +391,7 @@ class TestSectionSix:
         html = html_of(reader, data)
         page = fleet_page(html)
 
-        assert "6.3 Incidentes del período" in page
+        assert "5.3 Incidentes del período" in page
         assert (
             "▲ INCIDENTE 28-11-2026 · 14:30 · CC901 (responsable) Estado: Abierto"
             in page
@@ -452,7 +452,7 @@ class TestSectionSix:
     def test_the_late_incidents_are_listed_with_both_dates(self, reader):
         page = fleet_page(html_of(reader, payload()))
 
-        assert "6.4 Incidentes de meses anteriores registrados tarde" in page
+        assert "5.4 Incidentes de meses anteriores registrados tarde" in page
         assert "Hecho del 20-10-2026, cargado el 05-11-2026 · CC902" in page
 
     def test_without_late_incidents_there_is_no_late_list(self, reader):
@@ -468,7 +468,7 @@ class TestSectionSix:
 
         page = fleet_page(html_of(reader, data))
 
-        assert "6.3 Incidentes del período" in page
+        assert "5.3 Incidentes del período" in page
         assert "Sin incidentes en el período." in page
         assert "▲ INCIDENTE" not in page
 
@@ -479,7 +479,7 @@ class TestSectionSix:
 
         page = fleet_page(html_of(reader, data))
 
-        assert "6.2 Equipos no operativos al corte" in page
+        assert "5.2 Equipos no operativos al corte" in page
         assert "Todos los drones de la flota operativos al corte." in page
         assert "Matrícula CC responsable" not in page
 
@@ -552,7 +552,7 @@ class TestTheSummary:
 
         assert (
             "✕ 4 de 9 drones no operativos al corte: RPA-T3 (CC901, seguro vencido), "
-            "RPA-T6 (CC902, en taller) y 2 más. Detalle en la sección 6." in page
+            "RPA-T6 (CC902, en taller) y 2 más. Detalle en la sección 5." in page
         )
 
     def test_one_grounded_drone_is_singular_and_has_no_rest(self, reader):
@@ -567,7 +567,7 @@ class TestTheSummary:
 
         assert (
             "✕ 1 de 9 drones no operativos al corte: RPA-T3 (CC901, seguro vencido). "
-            "Detalle en la sección 6." in page
+            "Detalle en la sección 5." in page
         )
 
     def test_the_incident_line_is_extended(self, reader):

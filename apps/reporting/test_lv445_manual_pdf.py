@@ -17,7 +17,10 @@ from apps.reporting.manual_case import CUTOFF, PERIOD, make_manual_case
 from apps.reporting.test_lv378_summary_coverage_v2 import _edge, _html, _pdf_of
 from apps.reporting.views import MonthlyReportView
 
-pytestmark = pytest.mark.skipif(_edge() is None, reason="sin Edge/Chrome para imprimir")
+pytestmark = [
+    pytest.mark.skipif(_edge() is None, reason="sin Edge/Chrome para imprimir"),
+    pytest.mark.usefixtures("manual_section_on"),
+]
 
 #: El pie empieza a 1055,5 px de 1123: en puntos desde el borde de abajo.
 FOOT_LIMIT_PT = (1123 - 1055.5) * 0.75

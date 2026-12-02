@@ -385,8 +385,17 @@ def late_block(payload):
     }
 
 
+def fleet_section_number(payload):
+    """LV-467: 6 cuando el payload trae la sección 5 del Manual, 5 cuando no.
+
+    Los informes congelados con `manual` siguen siendo «sección 6» exactamente como se
+    emitieron; los armados con el interruptor apagado no dejan un hueco 4 → 6.
+    """
+    return 6 if payload.get("manual") else 5
+
+
 def fleet_blocks(payload):
-    """La lista plana de la sección 6, vacía si no hay hoja.
+    """La lista plana de la sección 6 (5 sin Manual), vacía si no hay hoja.
 
     Cada bloque lleva `head` (abre su subsección: lleva el título 6.x) y los de la
     tabla de no operativos, `note` en el último si algún motivo lleva «†».
