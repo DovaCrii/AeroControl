@@ -180,7 +180,7 @@ español y sin `{% translate %}`: es el papel que se firma.{% endcomment %}
           <div>Drones operativos al corte</div>
           <div class="rpt2-staff-meter"><span style="width: {% widthratio f.operational|default:0 f.total|default:1 100 %}%;"></span></div>
           <div class="rpt2-staff-value"><strong>{% if f.operational is not None %}{{ f.operational }}{% else %}<span class="rpt-pending">Pendiente</span>{% endif %} de {% leaf payload.kpis.aircraft_total %}</strong></div>
-          <div class="rpt2-staff-gap">{% leaf payload.kpis.aircraft_without_permit %} sin permiso vigente</div>
+          <div class="rpt2-staff-gap">{% leaf payload.kpis.aircraft_not_operational %} no operativo{{ payload.kpis.aircraft_not_operational.value|pluralize }}</div>
         </div>
         {% if "incidents_with_damage" in payload.kpis %}
         <div class="rpt2-staff-row">

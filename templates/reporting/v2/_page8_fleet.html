@@ -42,7 +42,7 @@ documento.{% endcomment %}{% fleet_section payload as sec %}
       </div>
       {% endfor %}
       {% for unit in run.blocks %}{% if unit.note %}
-      <div class="rpt2-note-line">● operativo · ✕ no puede operar (primer motivo; «+1» si hay más) · ○ equipo externo prestado, no inscrito.</div>
+      <div class="rpt2-note-line">● operativo · ✕ no puede operar (seguro vencido, en servicio técnico o dañado) · ○ equipo externo prestado, no inscrito.</div>
       {% endif %}{% endfor %}
 
       {% elif run.kind == "grounded" %}

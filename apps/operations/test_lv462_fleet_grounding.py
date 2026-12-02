@@ -37,6 +37,12 @@ def english():
         yield
 
 
+@pytest.fixture(autouse=True)
+def registration_enforced(settings):
+    """LV-468: este archivo mide la regla ENCENDIDA (el interruptor viene apagado)."""
+    settings.ENFORCE_AIRCRAFT_REGISTRATION = True
+
+
 @pytest.fixture
 def centre(db):
     return CostCenter.objects.create(
