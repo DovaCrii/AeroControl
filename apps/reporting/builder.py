@@ -437,6 +437,7 @@ def collect_cost_centres(cutoff, permit_rows, centres=None, upcoming=(), filed=(
     los permisos vigentes por vencer de la faena ya tienen su renovación en trámite.
     """
     from apps.compliance.kpis import PERMIT_CRITICAL_DAYS, permit_band
+    from apps.reporting.fleet_sheet import site_note
 
     centres = operating_centres() if centres is None else centres
     by_code = {}
@@ -467,6 +468,10 @@ def collect_cost_centres(cutoff, permit_rows, centres=None, upcoming=(), filed=(
             {
                 "code": centre.code,
                 "name": centre.name,
+                # LV-474: la nota de la faena, a una línea y sin el prefijo «Registro
+                # del …». Sale del mismo objeto que ya trae `operating_centres()`: sin
+                # consultas nuevas. Sin nota la llave no existe.
+                **({"note": note} if (note := site_note(centre.notes)) else {}),
                 "permits_in_force": len(in_force),
                 "permits_awaiting": sum(
                     1 for row in own if row["status"] == "requested"
@@ -1148,6 +1153,7 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
     """
     from apps.reporting.compare import compare_permits
     from apps.reporting.models import ReportRun
+    from apps.reporting.summary import summary_figures
 
     previous_period = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
     previous = (
@@ -1193,6 +1199,10 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
             key: {"before": figure(before, key), "after": value}
             for key, value in now_kpis.items()
         },
+        # LV-474: las cuatro cifras de la hoja 2 del mes anterior, congeladas aquí para
+        # que el resumen del diseño 3 las compare. `None` si el informe anterior no es
+        # del diseño 3: no se inventa una comparación que ese informe no puede dar.
+        "previous_figures": summary_figures(before),
     }
 
 

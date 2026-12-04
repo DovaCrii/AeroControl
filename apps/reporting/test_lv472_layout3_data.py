@@ -358,6 +358,8 @@ class TestFrozenReportsDoNotChange:
         repo = Path(__file__).resolve().parents[2]
         watched = [
             "apps/reporting/snapshots",
+            # LV-474: el snapshot del diseño 3 se regenera con su hoja 2; no es un congelado.
+            ":(exclude)apps/reporting/snapshots/*layout3*",
             "templates/reporting/v2",
             "static/css/report-a4-v2.css",
         ]

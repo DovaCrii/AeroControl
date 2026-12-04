@@ -752,6 +752,8 @@ V3_HAB_ROW_FIRST_LINE_PX = 56
 #: Detalle del veredicto que envuelve («permiso en trámite», 18 caracteres): fila de tres líneas.
 V3_HAB_DETAIL_CHARS = 16
 V3_HAB_ROW_WRAPPED_PX = 57
+#: LV-474: la línea de nota de la faena (cursiva, una línea bajo la fila).
+V3_HAB_SITE_NOTE_PX = 19
 #: Pastillas: 18,7 px de pastilla + 3 de separación por renglón (22), y 14,5 por cada
 #: renglón de texto de más dentro de una pastilla que no cabe en uno; más el relleno de la fila.
 V3_HAB_PILL_LINE_PX = 22
@@ -863,6 +865,8 @@ def hab_site_px(row):
     if drones:
         pills = hab_pills_px(drones, row.get("enabled_until"))
         base = max(base, V3_HAB_PILL_PAD_ROW_PX + pills)
+    if row.get("note_line"):
+        base += V3_HAB_SITE_NOTE_PX
     return base
 
 

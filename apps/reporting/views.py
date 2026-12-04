@@ -36,6 +36,7 @@ from apps.core.views import (
 from apps.reporting.builder import build, month_bounds
 from apps.reporting.checks import pre_issue_warnings
 from apps.reporting.forms import (
+    FINDING_TEXT_MAX,
     ActionFormSet,
     EarlyFreezeForm,
     FindingFormSet,
@@ -142,12 +143,13 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         if layout == 2:
             context["summary_v2"] = executive_summary_v2(payload)
         elif layout >= 3:
-            from .fleet_sheet import flight_summary
+            # LV-474: la hoja 2 en pirámide invertida; los hallazgos escritos (que no
+            # viven en el payload) entran ya recortados para que la hoja no desborde.
+            from .summary import executive_summary_v3
 
-            context["summary_v3"] = {
-                **executive_summary_v2(payload),
-                "flight": flight_summary(payload),
-            }
+            context["summary_v3"] = executive_summary_v3(
+                payload, run.findings if run else []
+            )
         # LV-265: lo que conviene mirar antes de emitir, sólo en pantalla.
         previous_month = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
         previous = (
@@ -775,6 +777,16 @@ class ReportNarrativeUpdate(ModelPermissionRequiredMixin, View):
         )
         set_audit_context(request, run, action="update")
         messages.success(request, _("Saved successfully."))
+        if findings.truncated_count:
+            # LV-474: sin JS (o con un POST a mano) no hay contador; el servidor recorta y lo dice.
+            messages.warning(
+                request,
+                _(
+                    "Some finding texts were cut to %(max)s characters, the most the "
+                    "summary sheet shows."
+                )
+                % {"max": FINDING_TEXT_MAX},
+            )
         return redirect(f"{reverse('monthly-report')}?period={run.period:%Y-%m}")
 
     @staticmethod

@@ -241,6 +241,59 @@ def build(permits, drones, names, awaiting, *, outside=(), lapsed=(), external_i
     return data
 
 
+def with_notes(data, notes):
+    """LV-474: pone la nota de faena (`{código: texto crudo}`) como la deja el builder
+    (`fleet_sheet.site_note`: una línea, sin «Registro del …:», recortada)."""
+    from apps.reporting.fleet_sheet import site_note
+
+    for centre in data["cost_centres"]:
+        if centre["code"] in notes and site_note(notes[centre["code"]]):
+            centre["note"] = site_note(notes[centre["code"]])
+    return data
+
+
+def with_previous_month(data, *, figures=True, heavy=False):
+    """LV-474: le pone al payload la comparación con octubre (`payload["changes"]`), como la
+    congela `builder.collect_changes`. `figures=False` simula un informe anterior que no es
+    del diseño 3 (`previous_figures` es `None`: la hoja no compara cifras). `heavy` llena
+    cada línea de «Qué cambió» con el máximo de nombres (el peor caso de altura)."""
+    many = [f"JEJ-T-{n:03d}" for n in range(40, 49)]
+    sites = [f"CC-T{n}" for n in range(1, 8)]
+    pairs = (
+        (many[:5], many[5:], many[:4], many[4:8], sites[:4], sites[4:])
+        if heavy
+        else ([many[0]], [many[1]], [many[2]], [], ["CC-T3"], ["CC-T7"])
+    )
+    entered, left, wait_in, wait_out, without_in, without_out = pairs
+    data["changes"] = {
+        "against": {
+            "period": "2026-10",
+            "revision": 0,
+            "cutoff": "2026-10-31",
+            "layout": 3 if figures else 2,
+        },
+        "in_force": {"added": entered, "removed": left},
+        "awaiting": {"added": wait_in, "removed": wait_out},
+        "without_permit": {"added": without_in, "removed": without_out},
+        "kpis": {
+            "permits_in_force": {"before": 15, "after": 14},
+            "permits_awaiting": {"before": 3, "after": 2},
+            "cost_centres_without_permit": {"before": 4, "after": 6},
+        },
+        "previous_figures": {
+            "flying": 7,
+            "sites": 12,
+            "can_operate": 8,
+            "drones": 13,
+            "expiring_30": 2,
+            "incidents": 0,
+        }
+        if figures
+        else None,
+    }
+    return data
+
+
 def _permit(folio, code, name, until, days, aircraft, operators):
     return {
         "folio": folio,

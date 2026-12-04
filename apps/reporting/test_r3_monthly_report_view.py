@@ -352,7 +352,8 @@ class TestTheCostCentreTableReadsTheRightWay:
         body = client.get(reverse(URL)).content.decode()
 
         assert "CC738" in body
-        assert "Sin habilitación" in body
+        # Diseño 3 (LV-474): la faena sin permiso se dice «Sin permiso de vuelo vigente».
+        assert "Sin permiso de vuelo vigente" in body
 
 
 class TestTheStampAndThePrintRules:

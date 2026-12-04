@@ -21,6 +21,7 @@ Tres entregas:
 """
 
 import math
+import re
 from datetime import date
 
 #: Palabra de cada motivo en la pastilla y en la tabla de no operativos.
@@ -485,6 +486,38 @@ def fleet_blocks(payload):
     return blocks
 
 
+def clip_text(text, limit):
+    """`text` recortado a `limit` caracteres **con** la elipsis, sin cortar palabras.
+
+    Espacios colapsados; si cabe, se devuelve igual. Si no, se corta en el último espacio
+    que deja sitio a «…» (una palabra más larga que el límite se corta a la fuerza, que es
+    mejor que devolver sólo la elipsis) y se quitan los signos que quedaron colgando.
+    """
+    text = " ".join(str(text or "").split())
+    if len(text) <= limit:
+        return text
+    head = text[: limit - 1]
+    if text[limit - 1] != " " and " " in head:
+        head = head[: head.rindex(" ")]
+    return head.rstrip(" ,;:.-—") + "…"
+
+
+#: LV-474: la nota de una faena que el informe imprime (≤ 140), la línea breve bajo su
+#: veredicto en la sección 2 (≤ 110) y lo que cabe en la acción de «Qué hay que resolver».
+SITE_NOTE_MAX = 140
+SITE_NOTE_LINE_MAX = 110
+SITE_NOTE_ACTION_MAX = 100
+_NOTE_PREFIX = re.compile(r"^\s*Registro del \d{1,2}-\d{1,2}-\d{4}\s*:\s*", re.I)
+
+
+def site_note(text):
+    """La nota de la faena (`CostCenter.notes`) lista para imprimir: UNA línea, sin el
+    prefijo «Registro del dd-mm-aaaa:» y recortada a `SITE_NOTE_MAX` sin cortar palabras.
+    Vacía si no hay nada que decir (el builder no escribe la llave)."""
+    one_line = " ".join(str(text or "").split())
+    return clip_text(_NOTE_PREFIX.sub("", one_line), SITE_NOTE_MAX)
+
+
 # -- Hoja 2: el resumen ------------------------------------------------------------
 
 
@@ -825,12 +858,23 @@ def _externals_by_centre(payload):
     return found
 
 
+_SYMBOL_ORDER = {"✕": 0, "○": 1, "▲": 2, "●": 3}
+
+
+def _natural(code):
+    """Clave de orden natural: los números dentro del código se comparan como números."""
+    return [
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in re.split(r"(\d+)", code or "")
+    ]
+
+
 def habilitation_rows(payload):
     """Una fila por faena con operación, primero las que no pueden volar hoy.
 
     `{code, name, verdict, symbol, word, detail, can_operate_count, drones_total,
     permits_in_force, permits_awaiting, enabled_until, days_left, first_expiry,
-    first_days_left, urgency, first_urgency, multiple_permits, drones}`.
+    first_days_left, urgency, first_urgency, multiple_permits, note, note_line, drones}`.
 
     - `verdict`/`symbol`/`word`/`detail`: ver `can_fly_verdict` y `VERDICTS`; una faena sin
       permiso pero con una solicitud en trámite lleva `○` y «permiso en trámite».
@@ -875,6 +919,7 @@ def habilitation_rows(payload):
             detail = _drone_count_words(can_operate, total)
         until = centre.get("enabled_until")
         first = centre.get("next_expiry")
+        note = centre.get("note") or ""
         days_left = _days_until(until, cutoff) if cutoff and until else None
         first_days = _days_until(first, cutoff) if cutoff and first else None
         out.append(
@@ -896,16 +941,15 @@ def habilitation_rows(payload):
                 "urgency": urgency_of(days_left),
                 "first_urgency": urgency_of(first_days),
                 "multiple_permits": permits > 1,
+                # LV-474: la nota de la faena (ya normalizada por el builder).
+                "note": note,
+                "note_line": clip_text(note, SITE_NOTE_LINE_MAX),
                 "drones": drones,
             }
         )
-    out.sort(
-        key=lambda r: (
-            r["verdict"] in ("operates", "partial"),
-            r["enabled_until"] or "9999-12-31",
-            r["code"] or "",
-        )
-    )
+    # LV-474: el orden aprobado, el mismo en todo el informe: ✕, ○, ▲, ●; dentro de cada
+    # grupo, por código en orden natural (CC-T2 antes de CC-T10).
+    out.sort(key=lambda r: (_SYMBOL_ORDER.get(r["symbol"], 9), _natural(r["code"])))
     return out
 
 
@@ -970,9 +1014,15 @@ def action_rows(payload):
                 "cost_centre": site["code"],
                 "issue": "Sin permiso de vuelo vigente"
                 + ("; solicitud en trámite ante la DGAC" if awaiting else ""),
+                # LV-474: con la nota de la faena, el proceso en curso reemplaza a «Tramitar
+                # permiso» (que contradiría lo que la propia faena dice que está haciendo).
                 "action": "Seguimiento de la solicitud en SIGO"
                 if awaiting
-                else "Tramitar permiso",
+                else (
+                    "En curso: " + clip_text(site["note"], SITE_NOTE_ACTION_MAX)
+                    if site["note"]
+                    else "Tramitar permiso"
+                ),
                 "owner_role": ROLE_CONTRACT,
                 "since": None,
                 "dagger": False,

@@ -24,7 +24,11 @@ from apps.reporting.models import ExigibilityRow, PlanPhase, ReportRun, ReportTe
 # Cuatro hallazgos trae el informe emitido. El tope deja aire sin volver la
 # página 2 una lista interminable: el resumen ejecutivo se lee de un vistazo o
 # no se lee, y ocho párrafos en una hoja A4 ya no caben con las tarjetas encima.
-MAX_FINDINGS = 8
+# LV-474: **cinco** (eran ocho) y de **180 caracteres** cada texto: la hoja 2 del diseño 3
+# tiene un alto fijo y el texto es libre; con cinco de 250 a 400 caracteres medía 1246 px
+# sobre ~1065 útiles y el último hallazgo quedaba tapado por el pie.
+MAX_FINDINGS = 5
+FINDING_TEXT_MAX = 180
 
 
 class FindingForm(forms.Form):
@@ -45,7 +49,39 @@ class FindingForm(forms.Form):
         ],
     )
     title = forms.CharField(label=_("Heading"), max_length=80)
-    text = forms.CharField(label=_("Finding"), widget=forms.Textarea(attrs={"rows": 3}))
+    # LV-474: `maxlength` en el campo (el navegador no deja pasar de 180) y, sin JS o con un
+    # POST armado a mano, el servidor **recorta con aviso** en vez de rechazar: ver `clean_text`.
+    text = forms.CharField(
+        label=_("Finding"),
+        help_text=_(
+            "At most 180 characters: the summary sheet prints this text as written."
+        ),
+        widget=forms.Textarea(
+            attrs={
+                "rows": 3,
+                "maxlength": FINDING_TEXT_MAX,
+                "data-counter": FINDING_TEXT_MAX,
+            }
+        ),
+    )
+
+    truncated = False
+
+    def clean_text(self):
+        """El texto, de a lo más `FINDING_TEXT_MAX` caracteres.
+
+        Más largo no cabe en la hoja 2. Se recorta (y la vista avisa con
+        `BaseFindingFormSet.truncated_count`) en lugar de devolver un error: quien escribe
+        con JS apagado no tiene contador, y perder lo escrito por un rechazo es peor que
+        perder el final de una frase. Se recorta **al guardar**: lo ya guardado con más
+        texto no se toca hasta que alguien lo vuelva a guardar, y entretanto la hoja lo
+        muestra recortado (ver `summary.clip_text`).
+        """
+        text = self.cleaned_data["text"]
+        if len(text) > FINDING_TEXT_MAX:
+            self.truncated = True
+            return text[:FINDING_TEXT_MAX].rstrip()
+        return text
 
 
 class BaseFindingFormSet(forms.BaseFormSet):
@@ -62,6 +98,7 @@ class BaseFindingFormSet(forms.BaseFormSet):
         if any(self.errors):
             return
         seen_blank = False
+        filled = 0
         for is_filled in (bool(form.cleaned_data) for form in self.forms):
             if not is_filled:
                 seen_blank = True
@@ -69,6 +106,20 @@ class BaseFindingFormSet(forms.BaseFormSet):
                 raise forms.ValidationError(
                     _("Leave no empty finding between two written ones.")
                 )
+            else:
+                filled += 1
+        # LV-474: el tope cuenta los hallazgos **escritos**, no los formularios (el vacío
+        # de sobra no cuenta): `validate_max` de Django habría impedido guardar un informe
+        # que ya traía más de cinco escritos antes del tope nuevo.
+        if filled > MAX_FINDINGS:
+            raise forms.ValidationError(
+                _("Write at most %(max)s findings.") % {"max": MAX_FINDINGS}
+            )
+
+    @property
+    def truncated_count(self):
+        """Cuántos textos se recortaron al límite (la vista lo avisa)."""
+        return sum(1 for form in self.forms if form.cleaned_data and form.truncated)
 
     @property
     def entries(self):
@@ -93,7 +144,7 @@ FindingFormSet = formset_factory(
     formset=BaseFindingFormSet,
     extra=1,
     max_num=MAX_FINDINGS,
-    validate_max=True,
+    validate_max=False,  # lo valida `BaseFindingFormSet.clean`, contando sólo los escritos
     can_delete=False,
 )
 

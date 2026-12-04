@@ -143,6 +143,11 @@ class CostCenterForm(AeroModelForm):
         }
         help_texts = {
             "name": _("Optional descriptive name (e.g. Casa Matriz)."),
+            # LV-474: la nota de una faena que opera se imprime en el informe mensual.
+            "notes": _(
+                "If this site operates, the note appears in the monthly report: do not "
+                "write the names of people."
+            ),
             "contract_status": _(
                 "Closed keeps the cost center on the list (greyed, grouped "
                 "after the active ones) instead of archiving it. A closed cost "
