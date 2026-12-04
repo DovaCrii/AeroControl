@@ -313,7 +313,11 @@ class TestInvariantI15:
 
 # -- Los informes congelados no cambian -----------------------------------------------
 
-FROZEN = sorted(SNAPSHOTS.glob("payload_*.json"))
+# LV-473: el snapshot del diseño 3 (`payload_2026_11_layout3.json`) es nuevo y trae
+# justamente las llaves nuevas; los congelados son todos los demás.
+FROZEN = sorted(
+    path for path in SNAPSHOTS.glob("payload_*.json") if "layout3" not in path.name
+)
 
 
 class TestFrozenReportsDoNotChange:
@@ -359,7 +363,17 @@ class TestFrozenReportsDoNotChange:
         ]
         try:
             changed = subprocess.run(
-                ["git", "diff", "--name-only", "origin/main", "--", *watched],
+                # LV-473: `--diff-filter=MDRT` (modificados, borrados, renombrados o de otro
+                # tipo): un snapshot **agregado** (el del diseño 3) no cambia a ninguno.
+                [
+                    "git",
+                    "diff",
+                    "--name-only",
+                    "--diff-filter=MDRT",
+                    "origin/main",
+                    "--",
+                    *watched,
+                ],
                 cwd=repo,
                 capture_output=True,
                 text=True,
