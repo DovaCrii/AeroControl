@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ run.code }} - AeroControl{% endblock %}
+
 
 {% comment %}LV-227: la narrativa del informe, escrita dentro de la aplicación.
 
@@ -47,6 +48,12 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
       <div class="col-12">
         <label class="form-label" for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
         {{ form.text }}
+        {% comment %}LV-474: el contador N/180 lo mantiene inding-counter.js (sin JS queda el valor inicial y el
+        servidor recorta con aviso). maxlength ya está en el campo.{% endcomment %}
+        <div class="d-flex justify-content-between gap-2">
+          <span class="form-text">{{ form.text.help_text }}</span>
+          <span class="form-text text-nowrap" data-counter-for="{{ form.text.id_for_label }}" aria-live="polite">{{ form.text.value|default_if_none:""|length }}/{{ form.text.field.widget.attrs.maxlength }}</span>
+        </div>
         {{ form.text.errors }}
       </div>
     </div>
@@ -113,4 +120,8 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
     <a class="btn btn-outline-secondary" href="{% url 'monthly-report' %}?period={{ run.period|date:'Y-m' }}">{% translate "Cancel" %}</a>
   </div>
 </form>
+{% endblock %}
+
+{% block extrascripts %}
+<script defer src="{% static 'js/finding-counter.js' %}"></script>
 {% endblock %}

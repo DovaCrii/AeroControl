@@ -312,6 +312,18 @@ def pre_issue_warnings(payload, run, previous=None):
     # las contradiga. Avisos, no bloqueos.
     warnings.extend(invariants.check(payload))
     warnings.extend(narrative_vs_figures(payload, run))
+    # LV-474: la nota de la faena se imprime tal cual; el informe no nombra personas.
+    noted = [
+        row["code"] for row in payload.get("cost_centres") or [] if row.get("note")
+    ]
+    if noted:
+        warnings.append(
+            _(
+                "The report prints the note of these cost centres (%(codes)s): "
+                "check that it names no people."
+            )
+            % {"codes": ", ".join(noted)}
+        )
     for item in permits_outside_coverage(payload):
         warnings.append(
             _(

@@ -233,15 +233,28 @@ class TestVerdicts:
 
         assert site(data, "CC-T1")["detail"] == "1 de 1 dron"
 
-    def test_the_sites_that_cannot_fly_come_first_then_by_enabled_until_and_code(
+    def test_the_approved_order_cross_then_circle_then_triangle_then_dot_then_code(
         self, payload
     ):
-        order = [r["code"] for r in habilitation_rows(payload)]
+        # LV-474: ✕ → ○ → ▲ → ●, y dentro de cada grupo el código en orden natural.
+        rows = habilitation_rows(payload)
+        rank = {"✕": 0, "○": 1, "▲": 2, "●": 3}
+        keys = [
+            (rank[r["symbol"]], [int(n) for n in r["code"].split("-T")[1:]])
+            for r in rows
+        ]
 
-        # no vuelan: por habilitada-hasta (01-31, 02-10) y las sin fecha al final por código
-        assert order[:4] == ["CC-T3", "CC-T6", "CC-T4", "CC-T5"]
-        # vuelan: CC-T2 (12-20), CC-T7 (02-20), CC-T1 (03-15)
-        assert order[4:] == ["CC-T2", "CC-T7", "CC-T1"]
+        assert keys == sorted(keys)
+        assert [r["symbol"] for r in rows].count("✕") >= 1
+
+    def test_natural_code_order_puts_t2_before_t10(self):
+        from apps.reporting.fleet_sheet import _natural
+
+        assert sorted(["CC-T10", "CC-T2", "CC-T1"], key=_natural) == [
+            "CC-T1",
+            "CC-T2",
+            "CC-T10",
+        ]
 
     def test_one_row_per_operating_site_only(self, payload):
         payload["outside_centres"] = [{"code": "CC-T9", "name": "Sin operación"}]

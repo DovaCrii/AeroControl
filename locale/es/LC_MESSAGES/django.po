@@ -8066,6 +8066,27 @@ msgstr ""
 msgid "Leave no empty finding between two written ones."
 msgstr "No deje un hallazgo vacío entre dos escritos."
 
+#: apps/reporting/forms.py
+#: apps/registry/forms.py
+msgid "If this site operates, the note appears in the monthly report: do not write the names of people."
+msgstr "Si esta faena opera, la nota aparece en el informe mensual: no escriba nombres de personas."
+
+#: apps/reporting/checks.py
+msgid "The report prints the note of these cost centres (%(codes)s): check that it names no people."
+msgstr "El informe imprime la nota de estas faenas (%(codes)s): revise que no incluya nombres de personas."
+
+#: apps/reporting/forms.py
+msgid "Write at most %(max)s findings."
+msgstr "Se pueden escribir como máximo %(max)s hallazgos."
+
+#: apps/reporting/forms.py
+msgid "At most 180 characters: the summary sheet prints this text as written."
+msgstr "Hasta 180 caracteres: la hoja del resumen imprime este texto tal como se escribe."
+
+#: apps/reporting/views.py
+msgid "Some finding texts were cut to %(max)s characters, the most the summary sheet shows."
+msgstr "Se recortaron textos de hallazgos a %(max)s caracteres, el máximo que muestra la hoja del resumen."
+
 #: apps/reporting/models.py
 msgid "Findings must be a list."
 msgstr "Los hallazgos deben ser una lista."

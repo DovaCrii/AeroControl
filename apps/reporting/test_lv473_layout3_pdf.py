@@ -86,7 +86,8 @@ def test_the_summary_and_the_permit_sheets_stay_above_the_footer(
     response = render(client, data)
     pdf = PdfReader(str(_pdf_of(response.content.decode(), tmp_path)))
 
-    summary = _lowest(pdf, 2, "Aeronaves con seguro")
+    # LV-474: lo último de la hoja 2 es «Cómo leer este informe» (ya no hay «Dotación»).
+    summary = _lowest(pdf, 2, "cuándo renovar")
     assert summary is not None and summary > FOOT_LIMIT_PT
     for sheet in response.context["permit_sheets"]:
         end = _lowest(pdf, sheet["page"], "OBSERVACI")

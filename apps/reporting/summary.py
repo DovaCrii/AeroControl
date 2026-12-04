@@ -213,6 +213,493 @@ def executive_summary_v2(payload):
     }
 
 
+from .fleet_sheet import clip_text  # noqa: E402  (la usan también el builder y la sección 2)
+
+
+# == LV-474 · El resumen ejecutivo del diseño 3 ================================
+#
+# Pedido del usuario (2026-12-04, con la captura de la hoja 2 de noviembre): *«ese resumen:
+# corregir y verificar; no me convence; es confuso cómo se expresa»*. Lo que confundía: una
+# tarjeta y una lista de frases largas sin decir qué hacer, una caja que mezclaba tres temas,
+# cuatro tarjetas que repetían lo de arriba, tres vocabularios para la misma cosa, y ninguna
+# frase de veredicto. Y los hallazgos escritos (texto libre) podían desbordar la hoja: con
+# cinco de 250 a 400 caracteres la hoja medía 1246 px sobre un área útil de ~1065.
+#
+# Se arma en pirámide invertida (lo primero que se lee es lo que importa): un veredicto de
+# una línea, cuatro cifras, qué hay que resolver, qué cambió, los hallazgos y, al final, cómo
+# leer el informe (las definiciones se escriben UNA vez). Todo sale del payload (y de los
+# hallazgos que se pasan): funciones puras, sin consultas.
+
+#: Largo máximo de lo que el resumen imprime de un hallazgo. Lo que el redactor escribe sigue
+#: guardado completo; la hoja muestra el recorte y la pantalla de narrativa, el texto entero.
+FINDING_TITLE_MAX = 80
+FINDING_TEXT_MAX = 180
+#: Cuántos hallazgos entran en la hoja 2 y cuántas acciones lista «Qué hay que resolver».
+MAX_SUMMARY_FINDINGS = 5
+MAX_SUMMARY_ACTIONS = 5
+SUMMARY_ACTION_MAX = 34
+#: En la hoja 2 el rol va abreviado (la columna es angosta); la sección 2 lo dice entero.
+SUMMARY_ROLE_SHORT = {"Administrador de contrato": "Adm. de contrato"}
+#: Cuántos nombres lista una línea de «Qué cambió» antes de decir «y N más».
+MAX_CHANGE_NAMES = 3
+
+MONTH_ABBR = {
+    1: "ene.",
+    2: "feb.",
+    3: "mar.",
+    4: "abr.",
+    5: "may.",
+    6: "jun.",
+    7: "jul.",
+    8: "ago.",
+    9: "sep.",
+    10: "oct.",
+    11: "nov.",
+    12: "dic.",
+}
+MONTH_NAME = {
+    1: "enero",
+    2: "febrero",
+    3: "marzo",
+    4: "abril",
+    5: "mayo",
+    6: "junio",
+    7: "julio",
+    8: "agosto",
+    9: "septiembre",
+    10: "octubre",
+    11: "noviembre",
+    12: "diciembre",
+}
+
+
+def summary_findings(findings):
+    """Los hallazgos de la hoja 2: título (≤ 80) y texto (≤ 180) recortados, los críticos
+    primero (el orden de escritura se conserva dentro de cada grupo), máximo cinco.
+
+    `{items: [{severity, title, text, clipped}], more}`; `more` son los que no entran.
+    """
+    entries = [f for f in (findings or []) if isinstance(f, dict)]
+    ordered = sorted(entries, key=lambda f: f.get("severity") != "critical")
+    items = []
+    for entry in ordered[:MAX_SUMMARY_FINDINGS]:
+        title = clip_text(entry.get("title"), FINDING_TITLE_MAX)
+        text = clip_text(entry.get("text"), FINDING_TEXT_MAX)
+        items.append(
+            {
+                "severity": "critical"
+                if entry.get("severity") == "critical"
+                else "warning",
+                "title": title,
+                # «Título.» lleva punto salvo que ya termine en uno (o en la elipsis).
+                "sep": "" if title.endswith((".", "…", "?", "!", ":")) else ".",
+                "text": text,
+                "clipped": text != " ".join(str(entry.get("text") or "").split()),
+            }
+        )
+    return {"items": items, "more": max(len(ordered) - MAX_SUMMARY_FINDINGS, 0)}
+
+
+def _plural(count, one, many):
+    return one if count == 1 else many
+
+
+def drone_figures(payload):
+    """`{total, can_operate, not_operational, operational_no_permit}` desde las filas de
+    `fleet_status` (la misma cuenta de «puede operar» que la sección 2, invariante I14)."""
+    from .fleet_sheet import can_operate_row
+
+    rows = (payload.get("fleet_status") or {}).get("rows") or []
+    total = len(rows)
+    can = sum(1 for row in rows if can_operate_row(row))
+    down = sum(1 for row in rows if row.get("reasons"))
+    return {
+        "total": total,
+        "can_operate": can,
+        "not_operational": down,
+        "operational_no_permit": total - can - down,
+    }
+
+
+def summary_figures(payload):
+    """Las cuatro cifras de la hoja 2, **sólo las que se comparan** mes contra mes.
+
+    Las guarda `collect_changes` (en `changes.previous_figures`) para el informe del mes
+    siguiente: así «el mes anterior» sale congelado y no se recalcula al dibujar. `None` si
+    el payload no es del diseño 3 (no se inventa una comparación con un informe que no las
+    tiene).
+    """
+    from .fleet_sheet import flight_summary, has_layout3
+
+    if not has_layout3(payload):
+        return None
+    flight = flight_summary(payload)
+    drones = drone_figures(payload)
+    return {
+        "flying": flight["flying"],
+        "sites": flight["total"],
+        "can_operate": drones["can_operate"],
+        "drones": drones["total"],
+        "expiring_30": _value(payload, "permits_expiring_30d_operating") or 0,
+        "incidents": _value(payload, "incidents") or 0,
+    }
+
+
+def _delta(now, before, month):
+    """`«oct. 7 · −1»`: lo del mes anterior y la diferencia (`igual` si no cambió)."""
+    if before is None:
+        return None
+    diff = now - before
+    sign = "igual" if diff == 0 else (f"+{diff}" if diff > 0 else f"−{-diff}")
+    return f"{month} {before} · {sign}"
+
+
+def _verdict(flight):
+    """El veredicto de una línea: `{state, symbol, tone, text}`; `state` ∈ `none`
+    (ninguna faena vuela), `partial`, `all`, `empty` (sin faenas con operación)."""
+    flying, total = flight["flying"], flight["total"]
+    if not total:
+        return {
+            "state": "empty",
+            "symbol": "○",
+            "tone": "info",
+            "text": "Ningún Centro de Costo con operación RPA registrada al corte",
+        }
+    if flying == total:
+        return {
+            "state": "all",
+            "symbol": "●",
+            "tone": "nominal",
+            "text": (
+                "Operación completa: la única faena puede volar hoy"
+                if total == 1
+                else f"Operación completa: las {total} faenas pueden volar hoy"
+            ),
+        }
+    if not flying:
+        return {
+            "state": "none",
+            "symbol": "✕",
+            "tone": "critical",
+            "text": (
+                "Sin operación: la única faena no puede volar hoy"
+                if total == 1
+                else f"Sin operación: ninguna de las {total} faenas puede volar hoy"
+            ),
+        }
+    return {
+        "state": "partial",
+        "symbol": "▲",
+        "tone": "warning",
+        "text": f"Operación parcial: {flying} de {total} faenas pueden volar hoy",
+    }
+
+
+def _cause_line(sites):
+    """Por qué no vuelan las demás, en una línea y contando faenas: «2 con permiso pero sin
+    dron disponible · 2 esperan permiso · 2 sin permiso». Vacía si todas vuelan."""
+    blocked = sum(1 for s in sites if s["verdict"] in ("blocked", "no_drones"))
+    waiting = sum(
+        1 for s in sites if s["verdict"] == "no_permit" and s["permits_awaiting"]
+    )
+    without = sum(
+        1 for s in sites if s["verdict"] == "no_permit" and not s["permits_awaiting"]
+    )
+    parts = []
+    if blocked:
+        parts.append(f"{blocked} con permiso pero sin dron disponible")
+    if waiting:
+        parts.append(f"{waiting} {_plural(waiting, 'espera', 'esperan')} permiso")
+    if without:
+        parts.append(f"{without} sin permiso")
+    return " · ".join(parts)
+
+
+def _names(items, limit=MAX_CHANGE_NAMES):
+    items = list(items)
+    shown = ", ".join(items[:limit])
+    return shown + (f" y {len(items) - limit} más" if len(items) > limit else "")
+
+
+def _change_lines(raw):
+    """«Qué cambió desde <mes>» en tres o cuatro líneas, desde `payload.changes`."""
+    if not raw:
+        return None
+    entered = raw["in_force"]["added"]
+    left = raw["in_force"]["removed"]
+    waiting_in = raw["awaiting"]["added"]
+    waiting_out = raw["awaiting"]["removed"]
+    without_in = raw["without_permit"]["added"]
+    without_out = raw["without_permit"]["removed"]
+    in_force = (raw.get("kpis") or {}).get("permits_in_force") or {}
+    against = raw["against"]
+    year, month = (int(part) for part in against["period"].split("-"))
+    lines = []
+
+    permits = []
+    if in_force.get("before") is not None:
+        permits.append(
+            f"Permisos vigentes: {in_force['before']} → {in_force['after']}."
+        )
+    if entered:
+        permits.append(f"Entraron: {_names(entered)}.")
+    if left:
+        permits.append(f"Salieron: {_names(left)}.")
+    if permits:
+        tone = (
+            "critical"
+            if left and not entered
+            else "nominal"
+            if entered and not left
+            else None
+        )
+        lines.append(
+            {
+                "symbol": SYMBOL[tone] if tone else "",
+                "tone": tone,
+                "text": " ".join(permits),
+            }
+        )
+    if waiting_in or waiting_out:
+        text = []
+        if waiting_in:
+            text.append(f"nuevas {_names(waiting_in)}")
+        if waiting_out:
+            text.append(f"ya no están {_names(waiting_out)}")
+        lines.append(
+            {
+                "symbol": "○",
+                "tone": "info",
+                "text": "En trámite: " + "; ".join(text) + ".",
+            }
+        )
+    if without_in:
+        lines.append(
+            {
+                "symbol": "✕",
+                "tone": "critical",
+                "text": f"Quedaron sin permiso vigente: {_names(without_in)}.",
+            }
+        )
+    if without_out:
+        lines.append(
+            {
+                "symbol": "●",
+                "tone": "nominal",
+                "text": f"Recuperaron el permiso vigente: {_names(without_out)}.",
+            }
+        )
+    if not any((entered, left, waiting_in, waiting_out, without_in, without_out)):
+        lines.append(
+            {
+                "symbol": "",
+                "tone": None,
+                "text": "Sin cambios en los permisos vigentes, en trámite ni en las faenas sin permiso.",
+            }
+        )
+    return {
+        "month": MONTH_NAME[month],
+        "month_abbr": MONTH_ABBR[month],
+        "revision": against.get("revision"),
+        "cutoff": against.get("cutoff"),
+        "lines": lines[:4],
+    }
+
+
+SYMBOL = {"critical": "✕", "warning": "▲", "nominal": "●", "info": "○"}
+
+
+def _incident_tone(payload):
+    rows = ((payload.get("incident_log") or {}).get("rows")) or []
+    critical = any(
+        row.get("injuries")
+        or row.get("aircraft") == "not_registered"
+        or row.get("pilot") == "not_registered"
+        for row in rows
+    )
+    return "critical" if critical else "warning"
+
+
+def _staff_line(payload):
+    """Seguro JAC y credenciales: una línea de texto (ya no un bloque «Dotación al corte»)."""
+    insured = _value(payload, "insurance_up_to_date")
+    aircraft = _value(payload, "fleet_total")
+    credentialed = _value(payload, "operators_credentialed")
+    operators = _value(payload, "operators_total")
+    parts = []
+    if insured is not None and aircraft is not None:
+        parts.append(f"seguro JAC al día en {insured} de {aircraft} aeronaves")
+    if credentialed is not None and operators is not None:
+        parts.append(
+            f"credencial DGAC vigente en {credentialed} de {operators} operadores"
+        )
+    return ("Al corte: " + " y ".join(parts) + ".") if parts else ""
+
+
+def executive_summary_v3(payload, findings=None):
+    """La hoja 2 del diseño 3, calculada una sola vez (ver el comentario de arriba).
+
+    `findings` son los hallazgos escritos (`run.findings`), que no viven en el payload. Sin
+    llaves del diseño 3 devuelve `None`.
+    """
+    from .fleet_sheet import (
+        action_rows,
+        fmt_date,
+        flight_summary,
+        habilitation_rows,
+        has_layout3,
+    )
+
+    if not has_layout3(payload):
+        return None
+    sites = habilitation_rows(payload)
+    flight = flight_summary(payload)
+    drones = drone_figures(payload)
+    v2 = executive_summary_v2(payload)
+    raw_changes = payload.get("changes")
+    changes = _change_lines(raw_changes)
+    previous = ((raw_changes or {}).get("previous_figures")) or None
+    month = changes["month_abbr"] if changes and previous else None
+
+    def compare(now, key):
+        return _delta(now, previous.get(key), month) if previous else None
+
+    # -- las cuatro cifras ---------------------------------------------------------------
+    cards = []
+    if flight["total"]:
+        fly_tone = (
+            "critical"
+            if not flight["flying"]
+            else "good"
+            if flight["flying"] == flight["total"]
+            else "warning"
+        )
+        cards.append(
+            {
+                "key": "flying",
+                "tone": fly_tone,
+                "symbol": SYMBOL[{"good": "nominal"}.get(fly_tone, fly_tone)],
+                "value": flight["flying"],
+                "of": flight["total"],
+                "name": "Faenas que pueden volar hoy",
+                "delta": compare(flight["flying"], "flying"),
+                "note": "Faenas con operación RPA al corte",
+            }
+        )
+    can = drones["can_operate"]
+    if drones["total"]:
+        drone_tone = (
+            "critical" if not can else "good" if can == drones["total"] else "warning"
+        )
+        down = drones["not_operational"]
+        unnamed = drones["operational_no_permit"]
+        bits = []
+        if down:
+            bits.append(f"{down} no {_plural(down, 'operativo', 'operativos')}")
+        if unnamed:
+            bits.append(
+                f"{unnamed} {_plural(unnamed, 'operativo', 'operativos')} sin permiso que "
+                f"{_plural(unnamed, 'lo nombre', 'los nombre')}"
+            )
+        cards.append(
+            {
+                "key": "drones",
+                "tone": drone_tone,
+                "symbol": SYMBOL[{"good": "nominal"}.get(drone_tone, drone_tone)],
+                "value": can,
+                "of": drones["total"],
+                "name": "Drones que pueden operar",
+                "delta": compare(can, "can_operate"),
+                "note": " · ".join(bits) or "Todos operativos y con permiso",
+            }
+        )
+    else:
+        cards.append(
+            {
+                "key": "drones",
+                "tone": "neutral",
+                "symbol": "",
+                "value": 0,
+                "of": None,
+                "name": "Drones que pueden operar",
+                "delta": None,
+                "note": "Sin drones registrados al corte",
+            }
+        )
+    within_30 = v2["within_30"]
+    first = v2["first_to_expire"]
+    cards.append(
+        {
+            "key": "expiring",
+            "tone": "critical" if within_30 else "good",
+            "symbol": "✕" if within_30 else "●",
+            "value": within_30,
+            "of": None,
+            "name": "Permisos que vencen en 30 días o menos",
+            "delta": compare(within_30, "expiring_30"),
+            "note": (
+                f"el primero: {first['folio']} · {first['cost_centre']} · "
+                f"{fmt_date(first['valid_until'])}"
+                if first
+                else "Ningún permiso vigente en una faena con operación"
+            ),
+        }
+    )
+    incidents = v2["incidents"]
+    damage = _value(payload, "incidents_with_damage")
+    injuries = _value(payload, "incidents_with_injuries")
+    if incidents:
+        inc_tone = _incident_tone(payload)
+        inc_note = " · ".join(
+            [
+                "daño pendiente" if damage is None else f"{damage} con daño",
+                "lesiones pendientes"
+                if injuries is None
+                else f"{injuries} con lesiones",
+                f"{v2['incidents_open']} {_plural(v2['incidents_open'], 'abierto', 'abiertos')}",
+            ]
+        )
+    else:
+        inc_tone, inc_note = "nominal", "Ninguno en el período"
+    cards.append(
+        {
+            "key": "incidents",
+            "tone": {"nominal": "good"}.get(inc_tone, inc_tone),
+            "symbol": SYMBOL[inc_tone],
+            "value": incidents,
+            "of": None,
+            "name": f"{_plural(incidents, 'Incidente', 'Incidentes')} del período",
+            "delta": compare(incidents, "incidents"),
+            "note": inc_note,
+        }
+    )
+
+    actions = action_rows(payload)
+    return {
+        "verdict": _verdict(flight),
+        "cause_line": _cause_line(sites),
+        "cards": cards,
+        # La acción se recorta en la hoja 2 (con la nota de la faena puede ser larga): el
+        # texto entero está en la sección 2.
+        "actions": [
+            {
+                **a,
+                "issue": clip_text(a["issue"], 64),
+                "action": clip_text(a["action"], SUMMARY_ACTION_MAX)
+                if a["action"].startswith("En curso")
+                else a["action"],
+                "owner_role": SUMMARY_ROLE_SHORT.get(a["owner_role"], a["owner_role"]),
+            }
+            for a in actions[:MAX_SUMMARY_ACTIONS]
+        ],
+        "actions_more": max(len(actions) - MAX_SUMMARY_ACTIONS, 0),
+        "dagger": any(a["dagger"] for a in actions[:MAX_SUMMARY_ACTIONS]),
+        "changes": changes,
+        "findings": summary_findings(findings),
+        "staff_line": _staff_line(payload),
+    }
+
+
 def changes_view(payload):
     """«Cambios desde el informe anterior», desde `payload.changes` (congelado).
 

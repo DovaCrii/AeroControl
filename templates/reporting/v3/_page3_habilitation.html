@@ -26,9 +26,8 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
     </div>
 
     {% if sheet.first %}
-    <div class="rpt3-uni">{{ sheet.info.sites }} Centro{{ sheet.info.sites|pluralize:"s" }} de Costo con operación RPA al corte, primero los que no pueden volar. Las cifras totales están en el resumen (sección 1); el detalle permiso a permiso, en el anexo.</div>
-    <div class="rpt3-def"><b>Faena habilitada</b>: con al menos un permiso de vuelo vigente al corte. <b>Dron operativo</b>: seguro JAC vigente, fuera de servicio técnico y sin daño. <b>Puede operar</b>: operativo y nombrado en un permiso vigente de su faena. <b>Puede volar hoy</b>: faena habilitada con al menos un dron que puede operar. <b>Habilitada hasta</b>: el vencimiento más tardío de sus permisos vigentes; <b>1.º vence</b>: el más temprano (cuándo renovar).
-      <br>● opera / puede operar · ▲ opera en parte / operativo sin permiso que lo nombre · ✕ no opera / no operativo · <span class="rpt3-circle">○</span> permiso en trámite / equipo externo prestado, no inscrito.{% if sheet.info.dagger %} † estado a la fecha de emisión{% if payload.meta.built_on %} ({{ payload.meta.built_on|dmy }}){% endif %}: la aplicación no guarda historial de este dato.{% endif %}</div>
+    <div class="rpt3-uni">Una fila por Centro de Costo con operación RPA al corte, primero los que no pueden volar. Las definiciones y los símbolos están en «Cómo leer este informe» (sección 1); el detalle permiso a permiso, en el anexo.</div>
+    <div class="rpt3-def">● opera / puede operar · ▲ opera en parte / operativo sin permiso que lo nombre · ✕ no opera / no operativo · <span class="rpt3-circle">○</span> permiso en trámite / equipo externo prestado, no inscrito.{% if sheet.info.dagger %} † estado a la fecha de emisión{% if payload.meta.built_on %} ({{ payload.meta.built_on|dmy }}){% endif %}: la aplicación no guarda historial de este dato.{% endif %}</div>
     {% endif %}
 
     {% for run in sheet.runs %}
@@ -53,6 +52,7 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
           {% endif %}
         </div>
         <div class="rpt3-toks">{% for drone in row.drones %}{% hab_pill drone row.enabled_until %}{% empty %}<span class="rpt3-dash">Sin drones asignados</span>{% endfor %}</div>
+        {% if row.note_line %}<div class="rpt3-site-note">{{ row.note_line }}</div>{% endif %}
       </div>
       {% endwith %}
       {% endfor %}

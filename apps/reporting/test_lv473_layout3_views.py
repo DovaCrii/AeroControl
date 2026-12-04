@@ -521,7 +521,8 @@ class TestNothingIsSaidTwice:
             if number in habilitation:
                 continue
             assert not K_OF_N.search(page), (number, K_OF_N.search(page))
-            if number in annex:
+            # LV-474: la hoja 2 nombra el dron concreto sólo en «Qué hay que resolver».
+            if number in annex or number == 2:
                 continue
             for registration in registrations:
                 assert not re.search(rf"{registration}\b", page), (number, registration)
@@ -553,54 +554,38 @@ class TestNothingIsSaidTwice:
 
         assert sorted(pills) == sorted(fleet)
 
-    def test_the_summary_names_sites_and_causes_but_no_drone(self, reader, proto):
+    def test_the_summary_names_no_drone_and_repeats_no_site_figure(self, reader, proto):
+        # LV-474: la hoja 2 nombra drones sólo en «Qué hay que resolver» (equipo concreto).
         summary = pages(html_of(reader, proto))[1]
 
-        assert "RPA-T" not in summary
-        assert not K_OF_N.search(summary)
+        assert not K_OF_N.search(summary)  # «k de n drones» vive en la sección 2
 
 
-# -- La hoja 2 --------------------------------------------------------------------------
+# -- La hoja 2 (LV-474: pirámide invertida; el detalle está en test_lv474_summary_v3.py) -----
 
 
 class TestTheSummaryPage:
-    def test_the_card_says_how_many_sites_can_fly_today_and_how_many_are_enabled(
+    def test_the_headline_and_the_first_card_say_how_many_sites_can_fly_today(
         self,
         reader,
         proto,
     ):
         summary = pages(html_of(reader, proto))[1]
 
-        assert "6 de 12 Faenas que pueden volar hoy" in summary
-        assert "Habilitadas 8 de 12 (permiso vigente)" in summary
+        assert "Operación parcial: 6 de 12 faenas pueden volar hoy" in summary
+        assert "6 / 12 Faenas que pueden volar hoy" in summary
 
-    def test_one_sentence_per_site_that_cannot_fly_at_most_three_and_a_plus_n(
-        self,
-        reader,
-        proto,
-    ):
+    def test_one_line_of_causes_counts_the_sites_that_cannot_fly(self, reader, proto):
         summary = pages(html_of(reader, proto))[1]
 
         assert (
-            "CC-T3 Faena Sur: tiene permiso, pero ningún dron puede operar (en servicio técnico)"
+            "2 con permiso pero sin dron disponible · 2 esperan permiso · 2 sin permiso"
             in summary
-        )
-        assert (
-            "CC-T9 Faena Este: tiene permiso, pero ningún dron puede operar (dañado)"
-            in summary
-        )
-        assert (
-            "CC-T1 Faena Ficticia Uno: sin permiso de vuelo vigente; solicitud en trámite ante la DGAC"
-            in summary
-        )
-        assert "Y 3 faenas más que no pueden volar, en la sección 2" in summary
-        assert (
-            summary.count("tiene permiso, pero")
-            + summary.count("sin permiso de vuelo vigente")
-            == 3
         )
 
-    def test_a_site_with_permit_and_no_drones_gets_its_own_cause(self, reader):
+    def test_a_site_with_permit_and_no_drones_is_counted_as_without_a_drone(
+        self, reader
+    ):
         data = layout3_case.build(
             [("JEJ-T-001", "CC-T1", "2027-02-01", [], 1)],
             [],
@@ -608,10 +593,9 @@ class TestTheSummaryPage:
             {},
         )
 
-        assert (
-            "tiene permiso, pero ningún dron asignado"
-            in pages(html_of(reader, data))[1]
-        )
+        summary = pages(html_of(reader, data))[1]
+
+        assert "1 con permiso pero sin dron disponible" in summary
 
     def test_when_every_site_can_fly_it_says_so(self, reader):
         data = layout3_case.build(
@@ -623,44 +607,35 @@ class TestTheSummaryPage:
 
         summary = pages(html_of(reader, data))[1]
 
-        assert "1 de 1 Faenas que pueden volar hoy" in summary
-        assert "Todas las faenas con operación pueden volar hoy." in summary
+        assert "Operación completa: la única faena puede volar hoy" in summary
+        assert "1 / 1 Faenas que pueden volar hoy" in summary
 
-    def test_the_next_to_expire_block_and_the_repeated_staff_row_are_gone(
-        self, reader, proto
-    ):
+    def test_the_next_to_expire_block_and_the_staff_block_are_gone(self, reader, proto):
         summary = pages(html_of(reader, proto))[1]
 
         assert "Lo próximo que vence" not in summary
-        assert "Drones que pueden operar" not in summary
-        assert (
-            "Dotación al corte" in summary
-            and "Aeronaves con seguro JAC al día" in summary
-        )
+        assert "Dotación al corte" not in summary
+        assert "Aeronaves con seguro JAC al día" not in summary
 
-    def test_the_four_kpi_cards_do_not_change(self, reader, proto):
+    def test_there_are_four_cards_and_the_old_ones_are_gone(self, reader, proto):
         html = html_of(reader, proto)
 
-        assert html.count('class="rpt2-kpi ') == 4
+        assert html.count('class="rpt3-sk ') == 4
         for name in (
             "Centros de Costo habilitados",
             "Permisos vigentes",
             "Vencen en 60 días",
             "En trámite ante la DGAC",
         ):
-            assert name in html
+            assert name not in pages(html)[1]
 
     def test_the_summary_stays_above_the_footer_in_the_worst_case_text(
         self, reader, heavy
     ):
-        # Con la mezcla pesada la hoja 2 trae la misma cantidad de bloques: no crece con las faenas.
+        # La hoja 2 no crece con las faenas: el máximo de cada bloque está acotado.
         summary = pages(html_of(reader, heavy))[1]
 
-        assert (
-            summary.count("tiene permiso, pero")
-            + summary.count("sin permiso de vuelo vigente")
-            <= 3
-        )
+        assert summary.count("Qué hay que resolver") == 1
 
 
 # -- La sección 3 ------------------------------------------------------------------------
