@@ -407,15 +407,18 @@ class TestSectionSix:
             in page
         )
         assert "Piloto ✕ NO INSCRITO en el padrón" in page
-        assert "Investigación Incidente ficticio de prueba" in page
+        assert "Descripción Incidente ficticio de prueba" in page
         assert "Nombre Ficticio" not in html and "11111111-1" not in html
 
     def test_the_deadlines_say_pending_met_or_missed(self, reader):
         page = fleet_page(html_of(reader, payload()))
 
-        assert "Aviso 1 h: Pendiente" in page
-        assert "Informe escrito 24 h: ✕ 01-12-2026 fuera de plazo" in page
-        assert "Análisis 5 días: vence 03-12-2026" in page
+        assert "Aviso inmediato: sin registro en la aplicación" in page
+        assert (
+            "Informe escrito (plazo interno 24 h): ✕ 01-12-2026 fuera del plazo interno"
+            in page
+        )
+        assert "Análisis (plazo interno 5 días): vence 03-12-2026" in page
         assert "DGAC: Pendiente" in page
 
         data = payload()
@@ -428,7 +431,7 @@ class TestSectionSix:
         data["incident_log"]["rows"][0]["reported_to_dgac_at"] = "2026-11-29"
         data["incident_log"]["rows"][0]["status"] = "closed"
         page = fleet_page(html_of(_second_client(reader), data))
-        assert "Informe escrito 24 h: ✓ 29-11-2026 en plazo" in page
+        assert "Informe escrito (plazo interno 24 h): ✓ 29-11-2026 en plazo" in page
         assert "DGAC: 29-11-2026" in page
         assert "Estado: Cerrado" in page
 
@@ -449,7 +452,9 @@ class TestSectionSix:
         assert "hora Pendiente" in page
         assert "Tipo Pendiente" in page and "Lugar Pendiente" in page
         assert "Daños Pendiente" in page and "Lesiones Pendiente" in page
-        assert "Informe escrito 24 h: Pendiente (vence 29-11-2026)" in page
+        assert (
+            "Informe escrito (plazo interno 24 h): Pendiente (vence 29-11-2026)" in page
+        )
 
     def test_the_late_incidents_are_listed_with_both_dates(self, reader):
         page = fleet_page(html_of(reader, payload()))

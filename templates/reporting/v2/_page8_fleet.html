@@ -1,5 +1,5 @@
 {% load report_svg %}
-{% comment %}LV-464 · Sección 6 v2 · Flota al corte e incidentes.
+{% comment %}LV-464 · Sección 5 v2 · Flota al corte e incidentes.
 
 Sólo se dibuja si el payload congelado trae las llaves de LV-463 (`fleet_status`,
 `incident_log`) y hay algo que decir: un equipo fuera de servicio o un incidente
@@ -7,13 +7,13 @@ Sólo se dibuja si el payload congelado trae las llaves de LV-463 (`fleet_status
 emitidos antes no la traen y salen idénticos. Sin nada que decir no hay hoja, y el
 resumen de la hoja 2 lo dice («todos operativos, sin incidentes»).
 
-- 6.1 (5.1 sin Manual) una faena por bloque con una pastilla por dron (`{% drone_pill %}`: símbolo +
+- 5.1 una faena por bloque con una pastilla por dron (`{% drone_pill %}`: símbolo +
   matrícula + palabra);
-- 6.2 los equipos que **no pueden operar hasta resolverse**, con su motivo y desde cuándo.
+- 5.2 los equipos que **no pueden operar hasta resolverse**, con su motivo y desde cuándo.
   «†» marca lo que no guarda historial y vale a la fecha de emisión (`meta.built_on`);
-- 6.3 una tarjeta por incidente, **sin nombres de personas**: el piloto sólo lleva su
+- 5.3 una tarjeta por incidente, **sin nombres de personas**: el piloto sólo lleva su
   estado de inscripción;
-- 6.4 los incidentes de meses anteriores registrados tarde, si los hay.
+- 5.4 los incidentes de meses anteriores registrados tarde, si los hay.
 
 Repartida por `pagination.fleet_sheets`: ningún bloque se parte, y cada hoja repite el
 título de la subsección que continúa. Texto en español y sin `{% translate %}`: es el
