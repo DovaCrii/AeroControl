@@ -136,8 +136,9 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         )
         # LV-260: la hoja ejecutiva, calculada del payload y no de la base.
         context["summary"] = executive_summary(payload)
-        # LV-378: la del diseño 2 (sólo se dibuja con `meta.layout == 2`).
-        if (payload.get("meta") or {}).get("layout") == 2:
+        # LV-378: la del diseño 2 (se dibuja con `meta.layout >= 2`; LV-472: el 3 la
+        # hereda hasta que sus plantillas la reemplacen).
+        if ((payload.get("meta") or {}).get("layout") or 1) >= 2:
             context["summary_v2"] = executive_summary_v2(payload)
         # LV-265: lo que conviene mirar antes de emitir, sólo en pantalla.
         previous_month = (period.replace(day=1) - timedelta(days=1)).replace(day=1)

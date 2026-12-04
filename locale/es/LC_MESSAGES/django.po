@@ -15958,6 +15958,27 @@ msgstr ""
 #: apps/reporting/invariants.py
 #, python-format
 msgid ""
+"The habilitation figures do not add up: the sites add up to %(sites)s drones "
+"that can operate and the fleet list has %(can_operate)s, and %(dates)s dates "
+"do not match the permits in force."
+msgstr ""
+"Las cifras de habilitación no cuadran: las faenas suman %(sites)s drones que "
+"pueden operar y la lista de la flota trae %(can_operate)s, y %(dates)s fechas "
+"no coinciden con los permisos vigentes."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid ""
+"The list of what to resolve does not cover the fleet and the sites exactly: "
+"%(missing)s missing, %(repeated)s repeated and %(extra)s that should not be "
+"there."
+msgstr ""
+"La lista de lo que hay que resolver no cubre exactamente la flota y las "
+"faenas: faltan %(missing)s, se repiten %(repeated)s y sobran %(extra)s."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid ""
 "The incidents do not add up: the figure says %(kpi)s, the log has %(rows)s; "
 "with damage %(damage)s and with injuries %(injuries)s do not match the log."
 msgstr ""
