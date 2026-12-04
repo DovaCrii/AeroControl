@@ -12,7 +12,7 @@ lleva su estado de inscripción.
 
 Tres entregas:
 
-- `fleet_blocks(payload)`: la lista plana de bloques de la sección 6 (una faena con sus
+- `fleet_blocks(payload)`: la lista plana de bloques de la sección 5 (una faena con sus
   pastillas, un equipo no operativo, una tarjeta de incidente, la lista de «registrados
   tarde»). `views._tail_v2` la reparte en hojas con `pagination.fleet_sheets`.
 - `fleet_summary(payload)`: las líneas y cifras que la hoja 2 suma al resumen, y el
@@ -37,7 +37,7 @@ REASON_WORDS = {
     "document_expired": "documento vencido",
     "no_site": "sin faena",
 }
-#: En la tabla 6.2 el estado de la aeronave dice **cuál** es: «fuera de servicio» a
+#: En la tabla 5.2 el estado de la aeronave dice **cuál** es: «fuera de servicio» a
 #: secas no le sirve a quien tiene que resolverlo.
 TABLE_WORDS = {
     **{code: word[0].upper() + word[1:] for code, word in REASON_WORDS.items()},
@@ -327,12 +327,24 @@ def _pilot_item(row):
     return _item("Inscrito", "nominal")
 
 
+#: LV-471: el Manual (Anexo E §H) pide aviso inmediato al Jefe de Seguridad de Vuelo, sin
+#: plazo en horas; la aplicación no guarda ese aviso, y el rótulo lo dice.
+NOTICE_UNRECORDED = "sin registro en la aplicación"
+
+
 def _deadline_items(row):
     deadlines = row.get("deadlines") or {}
     out = []
     notice = deadlines.get("notice_1h")
     out.append(
-        ("Aviso 1 h", [_pending_item() if notice is None else _item(str(notice))])
+        (
+            "Aviso inmediato",
+            [
+                _item(NOTICE_UNRECORDED, pending=True)
+                if notice is None
+                else _item(str(notice))
+            ],
+        )
     )
     report = deadlines.get("report_24h") or {}
     done, due, on_time = (
@@ -345,12 +357,12 @@ def _deadline_items(row):
     elif on_time:
         item = _item(f"{done} en plazo", "nominal", symbol="✓")
     else:
-        item = _item(f"{done} fuera de plazo", "critical")
-    out.append(("Informe escrito 24 h", [item]))
+        item = _item(f"{done} fuera del plazo interno", "warning", symbol="✕")
+    out.append(("Informe escrito (plazo interno 24 h)", [item]))
     analysis = fmt_date((deadlines.get("analysis_5d") or {}).get("due"))
     out.append(
         (
-            "Análisis 5 días",
+            "Análisis (plazo interno 5 días)",
             [_item(f"vence {analysis}") if analysis else _pending_item()],
         )
     )
@@ -395,7 +407,7 @@ def incident_card(row):
         ("Equipo", [_equipment_item(row)]),
         ("Piloto", [_pilot_item(row)]),
         (
-            "Investigación",
+            "Descripción",
             [_item(row["title"]) if row.get("title") else _pending_item()],
         ),
     ]
