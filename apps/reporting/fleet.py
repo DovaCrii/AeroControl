@@ -103,6 +103,34 @@ def _coverage(permits, upcoming):
     return in_force, pending
 
 
+def _named_by(permits):
+    """LV-472: `{matrícula: [(folio, faena, vence)]}` de los permisos VIGENTES que la nombran.
+
+    Sale de las mismas filas de permisos que `_coverage`, sin consultas: es lo que
+    permite decir de cada dron **qué permisos lo nombran** y hasta cuándo.
+    """
+    named = {}
+    for row in permits:
+        if not row["in_force"]:
+            continue
+        for registration in row["aircraft"]:
+            named.setdefault(registration, []).append(
+                (row["folio"], row["cost_centre"], row["valid_until"])
+            )
+    return named
+
+
+def _naming(registration, code, named):
+    """`(named_in, named_until, named_elsewhere)` de un dron (ver `collect_fleet`)."""
+    own = [entry for entry in named.get(registration, ()) if entry[1] == code]
+    other = [entry for entry in named.get(registration, ()) if entry[1] != code]
+    return (
+        sorted(entry[0] for entry in own),
+        max((entry[2] for entry in own), default=None),
+        sorted(entry[0] for entry in other),
+    )
+
+
 def _workshop_at(pks, cutoff):
     """`{str(pk): Hold}` de las aeronaves **en taller al corte** (2 consultas).
 
@@ -225,6 +253,7 @@ def collect_fleet(cutoff, permits, upcoming=()):
         return Fleet([], {}, {"rows": []}, {})
 
     in_force, pending = _coverage(permits, upcoming)
+    named = _named_by(permits)
 
     def code_of(item):
         return item.cost_center.code if item.cost_center_id else None
@@ -259,6 +288,7 @@ def collect_fleet(cutoff, permits, upcoming=()):
             permit = "pending"
         else:
             permit = None
+        named_in, named_until, named_elsewhere = _naming(item.registration, code, named)
         rows.append(
             {
                 "registration": item.registration,
@@ -269,6 +299,13 @@ def collect_fleet(cutoff, permits, upcoming=()):
                     {"code": r.code, "since": _iso(r.since), "as_of": r.as_of}
                     for r in reasons
                 ],
+                # LV-472 (layout 3): los folios VIGENTES de SU faena que nombran al dron,
+                # la fecha más tardía entre ellos (`None` si ninguno) y los folios
+                # vigentes de OTRA faena que lo nombran (no lo dejan operar acá, pero
+                # el informe lo dice).
+                "named_in": named_in,
+                "named_until": named_until,
+                "named_elsewhere": named_elsewhere,
             }
         )
         if code is None:

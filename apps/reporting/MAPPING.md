@@ -396,3 +396,24 @@ Todo se dibuja **sólo si su llave existe** (`"aircraft_not_operational" in kpis
 | Pie | `meta.built_on` | «Corte dd-mm-aaaa · emitido dd-mm-aaaa · Revisión N · Página…» |
 
 Sin equipos no operativos ni incidentes (ni registrados tarde) **no hay hoja 6**; con alguno, 6.2 y 6.3 se dibujan siempre («todos operativos», «sin incidentes») para que la numeración no tenga huecos. La hoja va después del Manual y antes del anexo.
+
+## Diseño 3: «Habilitación por Centro de Costo» (`meta.layout = 3`, LV-472)
+
+Llaves **nuevas**, sólo en los payloads armados desde LV-472 (`builder.LAYOUT = 3`). Los congelados (`payload_2026_08`, `_10_v2`, `_11_manual`, `_11_fleet`) no las traen y las invariantes **I14** e **I15**, `habilitation_rows` y `action_rows` los ignoran. Lo recolectado no cuesta consultas: sale de las filas de permisos ya calculadas.
+
+| Ruta | Fuente | Regla |
+|---|---|---|
+| `fleet_status.rows[].named_in` | `permits[]` con `in_force`, `aircraft` | folios (ordenados) de los permisos **vigentes de SU faena** que nombran al dron; vacío = ningún permiso lo nombra (≡ `permit != "in_force"`) |
+| `fleet_status.rows[].named_until` | idem | `valid_until` más tardío entre `named_in`; `null` si ninguno; nunca anterior al corte |
+| `fleet_status.rows[].named_elsewhere` | idem | folios de permisos vigentes de **otra** faena que lo nombran (no lo dejan operar acá; la hoja lo dice: «nombrado en el permiso de CC-X») |
+| `cost_centres[].enabled_until` | `permits[]` con `in_force` | **máximo** de `valid_until` de sus permisos vigentes («habilitada hasta»; todo permiso vigente contiene el día del corte, así que la unión es un tramo continuo); `null` si no tiene. `next_expiry` sigue siendo el **mínimo** (urgencia de renovar): son dos preguntas distintas |
+| `cost_centres[].permit_matrix[]` | idem | sólo si la faena tiene ≥ 2 permisos vigentes (si no, `[]`): `{folio, valid_until, aircraft (ordenadas), operators_count}`; **sin nombres de personas** |
+
+Definiciones (se imprimen una vez): *operativo* = sin motivos de `REPORT_GROUNDING_CODES`; *puede operar* = operativo y `named_in` no vacío; *faena habilitada* = ≥ 1 permiso vigente; *faena puede volar hoy* = habilitada y ≥ 1 dron que puede operar.
+
+**Lógica pura** (`fleet_sheet.py`, sin consultas; `[]` si el payload no es de diseño 3):
+
+- `habilitation_rows(payload)`: una fila por faena de `cost_centres` (las sin operación no entran). Veredicto `operates` ● / `partial` ▲ («k de n drones») / `blocked` ✕ (0 de n) / `no_drones` ✕ / `no_permit` ✕ (○ con solicitud en trámite). Orden: las que no pueden volar, luego por `enabled_until` (sin fecha al final) y código. `urgency` (de `enabled_until`) y `first_urgency` (del 1.º vence): `renew_now` ≤ 30 d, `soon` ≤ 60 d, `ok`. Cada dron: `state` ∈ `can_operate` / `no_permit` / `grounded` / `external`.
+- `action_rows(payload)`: «Qué hay que resolver · responsable», por ROL (Administrador de contrato, Mantenimiento RPA), nunca por nombre. Tres tipos, en este orden: `site_no_permit`, `grounded` (una sola fila por dron aunque tenga varios motivos), `drone_no_permit` (la causa dice «nombrado en el permiso de CC-X» si lo hay). No hay filas de renovación de permiso: esa urgencia vive en `habilitation_rows`.
+
+**I14**: Σ «pueden operar» por faena = K de la flota (si todas las faenas con drones están en la hoja); «puede operar» ⇔ `named_in` no vacío; `named_until` y `enabled_until` son el máximo de sus permisos en `permits[]` y ≥ corte. **I15**: cada dron con motivo o sin permiso vigente que lo nombre, y cada faena con operación sin permiso vigente, aparece **exactamente una vez** en `action_rows`, y nada más.

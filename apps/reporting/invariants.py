@@ -15,16 +15,21 @@ falle en el gate y no en la mesa de quien firma.
 Sólo mira payloads de diseño 2 (`meta.layout == 2`): los anteriores no traen las
 llaves nuevas y se emitieron con otras cuentas, que no se juzgan con las de ahora.
 
-Cada violación es un código (`I1`…`I8`) y sus datos; el texto, traducido, lo pone
-`check`.
+Cada violación es un código (`I1`…`I15`) y sus datos; el texto, traducido, lo pone
+`check`. Las `I14` e `I15` (LV-472) sólo miran el diseño 3 (`meta.layout >= 3`).
 """
+
+from datetime import date
 
 from django.utils.translation import gettext as _
 
+from apps.reporting import fleet_sheet
 from apps.reporting.groups import permit_groups
 
 #: Número del diseño que declara las llaves que estas invariantes leen.
 LAYOUT = 2
+#: LV-472: el diseño que trae `named_*`, `enabled_until` y la lista de acciones.
+LAYOUT_HABILITATION = 3
 
 
 def _value(payload, key):
@@ -186,6 +191,7 @@ def violations(payload):
     found.extend(_manual_violations(payload))
     found.extend(_fleet_violations(payload))
     found.extend(_incident_violations(payload))
+    found.extend(_habilitation_violations(payload))
     return found
 
 
@@ -278,6 +284,117 @@ def _can_operate_violations(payload, rows, centres):
             )
         ]
     return []
+
+
+def _habilitation_violations(payload):
+    """LV-472: I14 e I15, sólo con `meta.layout >= 3` y flota (los congelados no).
+
+    **I14** — las fechas y la cuenta por faena salen de los permisos:
+
+    - Σ «pueden operar» de las faenas de la hoja = K de la flota (si todas las faenas con
+      drones están en la hoja);
+    - un dron «puede operar» ⇔ algún permiso vigente de su faena lo nombra (`named_in`);
+    - `named_until` es el vencimiento más tardío de esos permisos y no es anterior al corte;
+    - `enabled_until` de cada faena es el más tardío de sus permisos vigentes y no es
+      anterior al corte.
+
+    **I15** — la lista de acciones cubre exacto: todo dron con motivo o sin permiso vigente
+    que lo nombre, y toda faena con operación sin permiso vigente, aparece **una vez**, y
+    nada más.
+    """
+    meta = payload.get("meta") or {}
+    if (meta.get("layout") or 1) < LAYOUT_HABILITATION or not fleet_sheet.has_layout3(
+        payload
+    ):
+        return []
+    rows = (payload.get("fleet_status") or {}).get("rows") or []
+    centres = payload.get("cost_centres") or []
+    outside = payload.get("outside_centres") or []
+    permits = [p for p in payload.get("permits") or [] if p.get("in_force")]
+    try:
+        cutoff = date.fromisoformat(meta.get("cutoff"))
+    except (TypeError, ValueError):
+        cutoff = None
+    until_of = {}
+    expiry_of_centre = {}
+    for row in permits:
+        until_of[row["folio"]] = row.get("valid_until")
+        if row.get("valid_until"):
+            expiry_of_centre[row["cost_centre"]] = max(
+                expiry_of_centre.get(row["cost_centre"], ""), row["valid_until"]
+            )
+    found = []
+
+    can_operate = sum(1 for row in rows if fleet_sheet.can_operate_row(row))
+    sites = fleet_sheet.habilitation_rows(payload)
+    by_site = sum(row["can_operate_count"] for row in sites)
+    listed = {row.get("code") for row in centres + outside}
+    every_site_listed = all(
+        row.get("cost_centre") is None or row.get("cost_centre") in listed
+        for row in rows
+    )
+    bad_named = 0
+    for row in rows:
+        named = row.get("named_in") or []
+        dates = [until_of.get(folio) for folio in named]
+        expected = max((d for d in dates if d), default=None)
+        if (
+            bool(named) != (row.get("permit") == "in_force")
+            or row.get("named_until") != expected
+            or (
+                cutoff
+                and row.get("named_until")
+                and date.fromisoformat(row["named_until"]) < cutoff
+            )
+        ):
+            bad_named += 1
+    bad_enabled = 0
+    for row in centres:
+        expected = expiry_of_centre.get(row["code"])
+        if row.get("enabled_until") != expected or (
+            cutoff and expected and date.fromisoformat(expected) < cutoff
+        ):
+            bad_enabled += 1
+    if (every_site_listed and by_site != can_operate) or bad_named or bad_enabled:
+        found.append(
+            (
+                "I14",
+                {
+                    "sites": by_site,
+                    "can_operate": can_operate,
+                    "dates": bad_named + bad_enabled,
+                },
+            )
+        )
+
+    in_force_by_site = {}
+    for row in permits:
+        in_force_by_site[row["cost_centre"]] = (
+            in_force_by_site.get(row["cost_centre"], 0) + 1
+        )
+    wanted_drones = [
+        row.get("registration") for row in rows if not fleet_sheet.can_operate_row(row)
+    ]
+    wanted_sites = [
+        row["code"] for row in centres if not in_force_by_site.get(row["code"])
+    ]
+    actions = fleet_sheet.action_rows(payload)
+    drone_rows = [row["registration"] for row in actions if row["registration"]]
+    site_rows = [row["cost_centre"] for row in actions if not row["registration"]]
+    missing = sum(1 for code in wanted_drones if drone_rows.count(code) == 0) + sum(
+        1 for code in wanted_sites if site_rows.count(code) == 0
+    )
+    repeated = sum(1 for code in set(drone_rows) if drone_rows.count(code) > 1) + sum(
+        1 for code in set(site_rows) if site_rows.count(code) > 1
+    )
+    extra = sum(1 for code in set(drone_rows) if code not in wanted_drones) + sum(
+        1 for code in set(site_rows) if code not in wanted_sites
+    )
+    if missing or repeated or extra:
+        found.append(
+            ("I15", {"missing": missing, "repeated": repeated, "extra": extra})
+        )
+    return found
 
 
 def _incident_violations(payload):
@@ -443,6 +560,25 @@ def _message(code, data):
                 "The drones that can operate do not add up: the sites add up to "
                 "%(sites)s and the fleet list has %(can_operate)s, out of "
                 "%(operational)s operational drones in a fleet of %(fleet)s."
+            )
+            % data
+        )
+    if code == "I14":
+        return (
+            _(
+                "The habilitation figures do not add up: the sites add up to "
+                "%(sites)s drones that can operate and the fleet list has "
+                "%(can_operate)s, and %(dates)s dates do not match the permits in "
+                "force."
+            )
+            % data
+        )
+    if code == "I15":
+        return (
+            _(
+                "The list of what to resolve does not cover the fleet and the sites "
+                "exactly: %(missing)s missing, %(repeated)s repeated and %(extra)s "
+                "that should not be there."
             )
             % data
         )

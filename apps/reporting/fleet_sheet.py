@@ -637,3 +637,401 @@ def fleet_summary(payload):
 
 def estimate_lines(chars, per_line):
     return max(1, math.ceil(chars / per_line))
+
+
+# -- LV-472 (diseño 3): «Habilitación por Centro de Costo» ------------------------------
+#
+# Dos funciones puras, sin consultas, sobre un payload de `meta.layout >= 3`. Un payload
+# anterior (o sin flota) devuelve `[]`: los informes congelados no se dibujan con esto.
+#
+# Las definiciones (se imprimen UNA vez en la hoja):
+#
+# - dron operativo: sin motivos de `REPORT_GROUNDING_CODES` (seguro, servicio técnico, daño);
+# - dron que puede operar: operativo Y nombrado en un permiso VIGENTE de su faena;
+# - faena habilitada: al menos un permiso vigente; «habilitada hasta» = el vencimiento más
+#   tardío de sus permisos vigentes; «1.º vence» = el más temprano (urgencia de renovar);
+# - faena que puede volar hoy: habilitada Y con al menos un dron que puede operar.
+
+LAYOUT_DESIGN = 3
+
+ROLE_CONTRACT = "Administrador de contrato"
+ROLE_MAINTENANCE = "Mantenimiento RPA"
+
+#: Días de la mini barra y de las palabras «renovar ya» / «por vencer» (los umbrales de
+#: banda del resto del informe: `compliance.kpis.PERMIT_CRITICAL_DAYS` y `..._WARNING_DAYS`).
+RENEW_NOW_DAYS = 30
+SOON_DAYS = 60
+
+#: veredicto -> (símbolo, palabra). El detalle («2 de 3 drones», «sin permiso») va aparte.
+VERDICTS = {
+    "operates": (SYMBOLS["nominal"], "Opera"),
+    "partial": (SYMBOLS["warning"], "Opera"),
+    "blocked": (SYMBOLS["critical"], "No opera"),
+    "no_drones": (SYMBOLS["critical"], "No opera"),
+    "no_permit": (SYMBOLS["critical"], "No opera"),
+}
+#: Un permiso en trámite no habilita, pero no es lo mismo que no haber pedido nada.
+AWAITING_SYMBOL = SYMBOLS["info"]
+
+#: Por cada motivo de «no operativo»: lo que pasa en la lista de acciones, qué hay que
+#: hacer y quién responde (un ROL, nunca una persona: regla D7).
+ACTION_BY_REASON = {
+    "insurance_expired": ("Seguro JAC vencido", "Renovar póliza JAC", ROLE_CONTRACT),
+    "insurance_missing": ("Seguro JAC sin fecha", "Renovar póliza JAC", ROLE_CONTRACT),
+    "workshop": (
+        "En servicio técnico",
+        "Terminar el servicio técnico",
+        ROLE_MAINTENANCE,
+    ),
+    "airframe_damaged": ("Dañado", "Reparar o dar de baja", ROLE_MAINTENANCE),
+    "airframe_maintenance": (
+        "Fuera de servicio: en mantención",
+        "Cerrar la mantención",
+        ROLE_MAINTENANCE,
+    ),
+    "airframe_retired": (
+        "Fuera de servicio: de baja",
+        "Confirmar la baja o reponerlo",
+        ROLE_MAINTENANCE,
+    ),
+}
+ACTION_FALLBACK = ("No operativo", "Revisar el estado del equipo", ROLE_MAINTENANCE)
+
+
+def has_layout3(payload):
+    """¿Es un payload del diseño 3 con flota? Si no, no hay nada que dibujar con esto."""
+    meta = payload.get("meta") or {}
+    return (meta.get("layout") or 1) >= LAYOUT_DESIGN and "fleet_status" in payload
+
+
+def _cutoff(payload):
+    try:
+        return date.fromisoformat((payload.get("meta") or {}).get("cutoff"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _days_until(iso, cutoff):
+    try:
+        return (date.fromisoformat(iso) - cutoff).days
+    except (TypeError, ValueError):
+        return None
+
+
+def urgency_of(days):
+    """`renew_now` (≤ 30 d, o vencido), `soon` (≤ 60 d), `ok`; `None` sin días."""
+    if days is None:
+        return None
+    if days <= RENEW_NOW_DAYS:
+        return "renew_now"
+    return "soon" if days <= SOON_DAYS else "ok"
+
+
+def can_fly_verdict(drones_total, can_operate, permits_in_force):
+    """El veredicto de una faena: `operates`, `partial`, `blocked`, `no_drones`, `no_permit`."""
+    if not permits_in_force:
+        return "no_permit"
+    if not drones_total:
+        return "no_drones"
+    if not can_operate:
+        return "blocked"
+    return "operates" if can_operate == drones_total else "partial"
+
+
+def _drone_count_words(count, total):
+    return f"{count} de {total} " + _plural(total, "dron", "drones")
+
+
+def _folio_centres(payload):
+    return {
+        row.get("folio"): row.get("cost_centre")
+        for row in payload.get("permits") or []
+        if row.get("folio")
+    }
+
+
+def _drone_entry(row, folio_centre):
+    """Una pastilla del diseño 3: `{registration, state, reason, extra, since, dagger,
+    named_in, named_until, named_elsewhere_in}`.
+
+    `state`: `can_operate` · `no_permit` (operativo, sin permiso vigente de su faena que
+    lo nombre) · `grounded` (no operativo) · `external` (equipo prestado, no inscrito).
+    """
+    if row.get("external"):
+        return {
+            "registration": None,
+            "state": "external",
+            "reason": "prestado · no inscrito",
+            "extra": 0,
+            "since": None,
+            "dagger": False,
+            "named_in": [],
+            "named_until": None,
+            "named_elsewhere_in": [],
+        }
+    reasons = row.get("reasons") or []
+    elsewhere = sorted(
+        {
+            folio_centre.get(folio)
+            for folio in row.get("named_elsewhere") or []
+            if folio_centre.get(folio)
+        }
+    )
+    entry = {
+        "registration": row.get("registration"),
+        "extra": max(len(reasons) - 1, 0),
+        "since": None,
+        "dagger": False,
+        "named_in": list(row.get("named_in") or []),
+        "named_until": row.get("named_until"),
+        "named_elsewhere_in": elsewhere,
+    }
+    if reasons:
+        first = reasons[0]
+        entry.update(
+            state="grounded",
+            reason=PILL_REASON_WORDS.get(
+                first.get("code"),
+                REASON_WORDS.get(first.get("code"), "fuera de servicio"),
+            ),
+            since=fmt_date(first.get("since")),
+            dagger=any(r.get("as_of") == "built_on" for r in reasons),
+        )
+    elif can_operate_row(row):
+        entry.update(state="can_operate", reason=None)
+    else:
+        entry.update(
+            state="no_permit",
+            reason="sin permiso vigente que lo nombre"
+            + (" (en trámite)" if row.get("permit") == "pending" else ""),
+        )
+    return entry
+
+
+_STATE_RANK = {"grounded": 0, "no_permit": 1, "can_operate": 2, "external": 3}
+
+
+def _externals_by_centre(payload):
+    found = {}
+    for incident in _log(payload).get("rows") or []:
+        if (
+            incident.get("aircraft_external")
+            and incident.get("aircraft") == NOT_REGISTERED
+            and incident.get("cost_centre")
+        ):
+            found.setdefault(incident["cost_centre"], []).append(
+                {"registration": None, "external": True}
+            )
+    return found
+
+
+def habilitation_rows(payload):
+    """Una fila por faena con operación, primero las que no pueden volar hoy.
+
+    `{code, name, verdict, symbol, word, detail, can_operate_count, drones_total,
+    permits_in_force, permits_awaiting, enabled_until, days_left, first_expiry,
+    first_days_left, urgency, first_urgency, multiple_permits, drones}`.
+
+    - `verdict`/`symbol`/`word`/`detail`: ver `can_fly_verdict` y `VERDICTS`; una faena sin
+      permiso pero con una solicitud en trámite lleva `○` y «permiso en trámite».
+    - `enabled_until` (máximo) y `first_expiry` (mínimo) son fechas ISO o `None`;
+      `days_left` y `first_days_left`, enteros al corte (negativos si ya pasó); `urgency`
+      y `first_urgency` son `renew_now` / `soon` / `ok` / `None`.
+    - `drones`: pastillas de `_drone_entry`, los no operativos primero; el equipo externo
+      de un incidente (no cuenta en `drones_total`) va al final.
+
+    El orden: las que no pueden volar, luego por habilitada-hasta (las sin fecha al final)
+    y código. Vacía si el payload no es de diseño 3.
+    """
+    if not has_layout3(payload):
+        return []
+    cutoff = _cutoff(payload)
+    folio_centre = _folio_centres(payload)
+    by_code = {}
+    for row in _rows(payload):
+        by_code.setdefault(row.get("cost_centre"), []).append(row)
+    externals = _externals_by_centre(payload)
+    out = []
+    for centre in payload.get("cost_centres") or []:
+        code = centre.get("code")
+        fleet = sorted(by_code.get(code, []), key=lambda r: r.get("registration") or "")
+        drones = sorted(
+            (_drone_entry(row, folio_centre) for row in fleet),
+            key=lambda d: (_STATE_RANK[d["state"]], d["registration"] or ""),
+        ) + [_drone_entry(ext, folio_centre) for ext in externals.get(code, [])]
+        total = len(fleet)
+        can_operate = sum(1 for row in fleet if can_operate_row(row))
+        permits = centre.get("permits_in_force") or 0
+        awaiting = centre.get("permits_awaiting") or 0
+        verdict = can_fly_verdict(total, can_operate, permits)
+        symbol, word = VERDICTS[verdict]
+        if verdict == "no_permit":
+            detail = "permiso en trámite" if awaiting else "sin permiso"
+            if awaiting:
+                symbol = AWAITING_SYMBOL
+        elif verdict == "no_drones":
+            detail = "sin drones"
+        else:
+            detail = _drone_count_words(can_operate, total)
+        until = centre.get("enabled_until")
+        first = centre.get("next_expiry")
+        days_left = _days_until(until, cutoff) if cutoff and until else None
+        first_days = _days_until(first, cutoff) if cutoff and first else None
+        out.append(
+            {
+                "code": code,
+                "name": centre.get("name") or "",
+                "verdict": verdict,
+                "symbol": symbol,
+                "word": word,
+                "detail": detail,
+                "can_operate_count": can_operate,
+                "drones_total": total,
+                "permits_in_force": permits,
+                "permits_awaiting": awaiting,
+                "enabled_until": until,
+                "days_left": days_left,
+                "first_expiry": first,
+                "first_days_left": first_days,
+                "urgency": urgency_of(days_left),
+                "first_urgency": urgency_of(first_days),
+                "multiple_permits": permits > 1,
+                "drones": drones,
+            }
+        )
+    out.sort(
+        key=lambda r: (
+            r["verdict"] in ("operates", "partial"),
+            r["enabled_until"] or "9999-12-31",
+            r["code"] or "",
+        )
+    )
+    return out
+
+
+def _action_for_reasons(reasons):
+    """`(qué pasa, acción, rol)` de un dron con uno o más motivos, cada uno una sola vez."""
+    issues, fixes, roles = [], [], []
+    for reason in reasons:
+        issue, fix, role = ACTION_BY_REASON.get(reason.get("code"), ACTION_FALLBACK)
+        for bucket, value in ((issues, issue), (fixes, fix), (roles, role)):
+            if value not in bucket:
+                bucket.append(value)
+    return " + ".join(issues), " · ".join(fixes), " / ".join(roles)
+
+
+def action_rows(payload):
+    """«Qué hay que resolver · responsable»: una fila por cosa que arreglar.
+
+    `{kind, symbol, registration, cost_centre, issue, action, owner_role, since, dagger}`.
+    Entran, **cada uno exactamente una vez** (invariante I15):
+
+    - toda faena con operación sin permiso vigente (`kind="site_no_permit"`,
+      `registration=None`);
+    - todo dron con motivo de no operativo (`kind="grounded"`; con varios motivos, una
+      sola fila que los junta) y
+    - todo dron operativo sin permiso vigente de su faena que lo nombre
+      (`kind="drone_no_permit"`; si otro permiso lo nombra, la causa dice «nombrado en el
+      permiso de CC-X»).
+
+    Orden: las faenas sin permiso, los no operativos y los operativos sin permiso, cada
+    grupo en el orden de `habilitation_rows`. `owner_role` es un ROL, nunca un nombre;
+    `since` es `dd-mm-aaaa` o `None` (Pendiente / no aplica). Vacía si el payload no es de
+    diseño 3.
+    """
+    if not has_layout3(payload):
+        return []
+    sites = habilitation_rows(payload)
+    position = {row["code"]: index for index, row in enumerate(sites)}
+    folio_centre = _folio_centres(payload)
+    permits_of = {}
+    for row in payload.get("permits") or []:
+        if row.get("in_force"):
+            permits_of[row.get("cost_centre")] = (
+                permits_of.get(row.get("cost_centre"), 0) + 1
+            )
+
+    def rank(row):
+        return (
+            position.get(row.get("cost_centre"), len(position)),
+            row.get("registration") or "",
+        )
+
+    rows = []
+    for site in sites:
+        if site["permits_in_force"]:
+            continue
+        awaiting = site["permits_awaiting"]
+        rows.append(
+            {
+                "kind": "site_no_permit",
+                "symbol": AWAITING_SYMBOL if awaiting else SYMBOLS["critical"],
+                "registration": None,
+                "cost_centre": site["code"],
+                "issue": "Sin permiso de vuelo vigente"
+                + ("; solicitud en trámite ante la DGAC" if awaiting else ""),
+                "action": "Seguimiento de la solicitud en SIGO"
+                if awaiting
+                else "Tramitar permiso",
+                "owner_role": ROLE_CONTRACT,
+                "since": None,
+                "dagger": False,
+            }
+        )
+    fleet = sorted(_rows(payload), key=rank)
+    for row in fleet:
+        reasons = row.get("reasons") or []
+        if not reasons:
+            continue
+        issue, fix, role = _action_for_reasons(reasons)
+        rows.append(
+            {
+                "kind": "grounded",
+                "symbol": SYMBOLS["critical"],
+                "registration": row.get("registration"),
+                "cost_centre": row.get("cost_centre"),
+                "issue": issue,
+                "action": fix,
+                "owner_role": role,
+                "since": fmt_date(reasons[0].get("since")),
+                "dagger": any(r.get("as_of") == "built_on" for r in reasons),
+            }
+        )
+    for row in fleet:
+        if row.get("reasons") or can_operate_row(row):
+            continue
+        code = row.get("cost_centre")
+        elsewhere = sorted(
+            {
+                folio_centre.get(folio)
+                for folio in row.get("named_elsewhere") or []
+                if folio_centre.get(folio)
+            }
+        )
+        issue = "Operativo, sin permiso vigente que lo nombre"
+        if row.get("permit") == "pending":
+            issue += " (en trámite)"
+        if code is None:
+            issue = "Operativo, sin faena asignada"
+        if elsewhere:
+            issue += "; nombrado en el permiso de " + ", ".join(elsewhere)
+        if code is None:
+            fix = "Asignarlo a una faena con permiso"
+        elif not permits_of.get(code):
+            fix = "Tramitar permiso"
+        else:
+            fix = "Nombrarlo en la renovación"
+        rows.append(
+            {
+                "kind": "drone_no_permit",
+                "symbol": SYMBOLS["warning"],
+                "registration": row.get("registration"),
+                "cost_centre": code,
+                "issue": issue,
+                "action": fix,
+                "owner_role": ROLE_CONTRACT,
+                "since": None,
+                "dagger": False,
+            }
+        )
+    return rows

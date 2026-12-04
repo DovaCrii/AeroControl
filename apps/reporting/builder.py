@@ -22,7 +22,12 @@ FIRST_DAY = 1
 #: llave y se siguen dibujando exactamente como se emitieron. Es lo que protege a
 #: agosto y septiembre, que se vuelven a dibujar desde su payload con las
 #: plantillas de hoy.
-LAYOUT = 2
+#:
+#: LV-472: `3` es el rediseño «Habilitación por Centro de Costo». Escribe llaves nuevas
+#: (`named_in`/`named_until`/`named_elsewhere` por dron, `enabled_until` y `permit_matrix`
+#: por faena) y las invariantes I14/I15 sólo miran payloads de este diseño; los de diseño
+#: 2 se siguen dibujando y verificando como se emitieron.
+LAYOUT = 3
 
 
 def month_bounds(period):
@@ -486,6 +491,24 @@ def collect_cost_centres(cutoff, permit_rows, centres=None, upcoming=(), filed=(
                 ),
                 # R4: el vencimiento que manda es el **primero** de la faena.
                 "next_expiry": min(expiries) if expiries else None,
+                # LV-472: hasta cuándo está habilitada la faena = el vencimiento MÁS
+                # TARDÍO de sus permisos vigentes (todo permiso vigente contiene el día
+                # del corte: la unión es un tramo continuo hasta esa fecha).
+                # `next_expiry` es el mínimo, la urgencia de renovar: dos preguntas.
+                "enabled_until": max(expiries) if expiries else None,
+                # LV-472: sólo con 2 o más permisos vigentes (sin nombres de personas):
+                # qué permiso nombra a qué dron, para la matriz. Sale de las mismas filas.
+                "permit_matrix": [
+                    {
+                        "folio": row["folio"],
+                        "valid_until": row["valid_until"],
+                        "aircraft": sorted(row["aircraft"]),
+                        "operators_count": len(row["operators"]),
+                    }
+                    for row in in_force
+                ]
+                if len(in_force) >= 2
+                else [],
                 "days_remaining": days,
                 # Una faena sin ningún permiso vigente es `critical` y no "sin
                 # banda": no poder volar es la peor situación de la escala, no la

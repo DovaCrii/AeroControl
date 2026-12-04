@@ -58,8 +58,9 @@ def _codes(rows):
 
 
 class TestTheLayoutIsOnlyWrittenInNewReports:
-    def test_a_new_payload_declares_layout_two(self, payload):
-        assert payload["meta"]["layout"] == 2
+    def test_a_new_payload_declares_layout_three(self, payload):
+        # LV-472: el rediseño «Habilitación por Centro de Costo» es el diseño 3.
+        assert payload["meta"]["layout"] == 3
 
     def test_a_closed_months_payload_has_no_layout(self):
         """Agosto se vuelve a dibujar desde su payload con las plantillas de hoy: si
@@ -428,7 +429,7 @@ class TestWhatChangedSinceTheLastReport:
             "period": "2026-09",
             "revision": 0,
             "cutoff": "2026-10-26",
-            "layout": 2,
+            "layout": 3,
         }
         assert "JEJ-OLD-001" in changes["in_force"]["removed"]
         assert len(changes["in_force"]["added"]) == 1  # el de CC905
@@ -469,7 +470,7 @@ class TestWhatChangedSinceTheLastReport:
         html = client.get(reverse("monthly-report-compare", args=[new.pk])).content
         text = html.decode()
 
-        assert "Formato del documento: v1 → v2" in text
+        assert "Formato del documento: v1 → v3" in text
         # Las llaves nuevas del informe viejo no existen: «—», no cero.
         assert "Permisos vigentes en faenas con operación" in text
 
