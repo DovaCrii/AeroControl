@@ -651,17 +651,14 @@ def fleet_unit_px(unit):
     return V2_FLEET_TITLE_PX + V2_GROUNDED_NOTE_PX
 
 
-def fleet_sheets(blocks, *, first_page=0):
-    """Las hojas de la sección 6: `[{rows, runs, first, last, page, index, of}]`.
+def _sheets_with_runs(blocks, *, first_page, estimate, first_top, continuation_top):
+    """Reparte una lista plana de bloques en hojas, con `runs` por tipo consecutivo.
 
-    Reparte con `sheets_for` (`closing_px=0`: lo que cierra la sección ya está dentro del
-    último bloque). Un bloque que abre una hoja de continuación sin ser el primero de su
-    subsección lleva el título repetido, así que se reserva ese costo y se vuelve a
-    repartir hasta que no cambie nada. `runs` agrupa las filas de cada hoja por tipo
-    consecutivo, con `continued` si el primer bloque no abre su subsección.
+    Es lo que hacía `fleet_sheets`, sin cambios, para que la sección 2 del diseño 3 reparta
+    igual: un bloque que abre una hoja de continuación sin ser el primero de su subsección
+    lleva el título repetido (`repeat_head`), así que se reserva ese costo y se vuelve a
+    repartir hasta que no cambie nada.
     """
-    if not blocks:
-        return []
 
     def pack(reserve):
         for block in blocks:
@@ -671,9 +668,9 @@ def fleet_sheets(blocks, *, first_page=0):
         return sheets_for(
             blocks,
             closing_px=0,
-            estimate=fleet_unit_px,
-            first_top=V2_FLEET_FIRST_TOP_PX,
-            continuation_top=V2_CONTINUATION_TOP_PX,
+            estimate=estimate,
+            first_top=first_top,
+            continuation_top=continuation_top,
             safety=V2_SAFETY_PX,
         )
 
@@ -715,3 +712,261 @@ def fleet_sheets(blocks, *, first_page=0):
         sheet["of"] = len(sheets)
         sheet["total"] = len(blocks)
     return sheets
+
+
+def fleet_sheets(blocks, *, first_page=0):
+    """Las hojas de la sección 6: `[{rows, runs, first, last, page, index, of}]`.
+
+    Reparte con `sheets_for` (`closing_px=0`: lo que cierra la sección ya está dentro del
+    último bloque). `runs` agrupa las filas de cada hoja por tipo consecutivo, con
+    `continued` si el primer bloque no abre su subsección.
+    """
+    if not blocks:
+        return []
+    return _sheets_with_runs(
+        blocks,
+        first_page=first_page,
+        estimate=fleet_unit_px,
+        first_top=V2_FLEET_FIRST_TOP_PX,
+        continuation_top=V2_CONTINUATION_TOP_PX,
+    )
+
+
+# -- LV-473 · La sección 2 del diseño 3 («Habilitación por Centro de Costo») ------------------
+#
+# Se reparte una **lista plana de bloques** (`fleet_sheet.habilitation_blocks`): una faena
+# (`site`), una acción de la lista «Qué hay que resolver» (`action`) y una matriz dron × folio
+# (`matrix`). Ninguna unidad se parte entre hojas, y un bloque que abre una hoja de
+# continuación sin ser el primero de su tipo paga otra vez el encabezado de su tabla
+# (`repeat_head`), igual que la sección de incidentes.
+#
+# **Medido en Edge sin cabeza** (`test_lv473_layout3_pdf.py` imprime a PDF y lee dónde cae lo
+# último de cada bloque): ver la tabla en `MASTER_PLAN.md` (`LV-473`). No salen del prototipo.
+V3_HAB_FIRST_TOP_PX = 324
+V3_HAB_CONTINUATION_TOP_PX = 138
+#: Grupo de columnas + rótulos de la tabla de faenas (25,3 + 37,6 + borde) y los 11 px
+#: que separan la tabla de lo que sigue.
+V3_HAB_TABLE_HEAD_PX = 75
+V3_HAB_ROW_PX = 43
+V3_HAB_ROW_FIRST_LINE_PX = 56
+#: Detalle del veredicto que envuelve («permiso en trámite», 18 caracteres): fila de tres líneas.
+V3_HAB_DETAIL_CHARS = 16
+V3_HAB_ROW_WRAPPED_PX = 57
+#: Pastillas: 18,7 px de pastilla + 3 de separación por renglón (22), y 14,5 por cada
+#: renglón de texto de más dentro de una pastilla que no cabe en uno; más el relleno de la fila.
+V3_HAB_PILL_LINE_PX = 22
+V3_HAB_PILL_WRAP_PX = 15
+V3_HAB_PILL_PAD_ROW_PX = 12
+#: Ancho útil de la celda de drones y lo que mide cada pastilla (relleno, borde y separación;
+#: símbolo; matrícula en Courier New negrita; texto en Arial): de más y no de menos.
+V3_HAB_PILL_AREA_PX = 252
+V3_HAB_PILL_GAP_PX = 4
+V3_HAB_PILL_PAD_PX = 14
+V3_HAB_PILL_SYMBOL_PX = 14
+V3_HAB_PILL_MONO_PX = 6.9
+V3_HAB_PILL_CHAR_PX = 5.7
+V3_HAB_CHAR_SPACE_PX = 3.2
+V3_HAB_CHAR_WIDE_PX = 6.9
+V3_HAB_CHAR_NARROW_PX = 3.8
+#: «Qué hay que resolver»: título (24,2 + 11 de separación) y rótulos (27,3), y la fila de un
+#: renglón (25,3) con 13,6 por renglón de más. Manda la celda que más envuelve: «Situación»
+#: (1fr), «Acción» (160 px) o «Responsable» (118 px: «Administrador de contrato» da dos).
+V3_HAB_ACT_TITLE_PX = 36
+V3_HAB_ACT_HEAD_PX = 28
+V3_HAB_ACT_ROW_PX = 26
+V3_HAB_ACT_LINE_PX = 14
+V3_HAB_ACT_ISSUE_CHARS = 33
+V3_HAB_ACT_FIX_CHARS = 25
+V3_HAB_ACT_OWNER_CHARS = 18
+#: La matriz: título 35 (con la nota, 28 más), cabecera + pie 84, 27 por dron y 8 de margen.
+V3_HAB_MX_TITLE_PX = 35
+V3_HAB_NOTE_PX = 28
+V3_HAB_MX_BASE_PX = 84
+V3_HAB_MX_DRONE_PX = 27
+V3_HAB_MX_GAP_PX = 8
+
+
+def _hab_pill_text_px(drone, enabled_until=None):
+    """El ancho estimado de una pastilla de `habilitation_rows[].drones`."""
+    from apps.reporting.fleet_sheet import fmt_day_month
+
+    word = ""
+    state = drone.get("state")
+    if state == "external":
+        word = "equipo externo prestado · no inscrito"
+    elif state == "can_operate":
+        until = fmt_day_month(drone.get("named_until"))
+        same = drone.get("named_until") == enabled_until
+        word = f"hasta {until}" if until and not same else ""
+    else:
+        word = drone.get("reason") or ""
+        if drone.get("named_elsewhere_in"):
+            word += " · nombrado en el permiso de " + ", ".join(
+                drone["named_elsewhere_in"]
+            )
+        if drone.get("extra"):
+            word += f" +{drone['extra']}"
+        if drone.get("dagger"):
+            word += " †"
+    return (
+        V3_HAB_PILL_PAD_PX
+        + V3_HAB_PILL_SYMBOL_PX
+        + V3_HAB_PILL_MONO_PX * len(drone.get("registration") or "")
+        + _hab_text_px((" " + word) if word else "")
+    )
+
+
+def _hab_text_px(text):
+    """El ancho estimado de un texto en Arial de 11,3 px, por clase de carácter: las
+    mayúsculas y los dígitos («CC-T12») miden bastante más que las minúsculas, y un promedio
+    único los subestimaba (medido: una pastilla con tres códigos envolvía y no se predecía)."""
+    total = 0.0
+    for char in text:
+        if char == " ":
+            total += V3_HAB_CHAR_SPACE_PX
+        elif char.isupper() or char.isdigit():
+            total += V3_HAB_CHAR_WIDE_PX
+        elif char in ".,·-+†":
+            total += V3_HAB_CHAR_NARROW_PX
+        else:
+            total += V3_HAB_PILL_CHAR_PX
+    return total
+
+
+def hab_pills_px(drones, enabled_until=None):
+    """El alto estimado de las pastillas de una faena: empaque voraz por ancho (22 px por
+    renglón) y, para una pastilla que no cabe en un renglón, 15 px por renglón de texto de más."""
+    total, used = 0, 0.0
+    for drone in drones:
+        width = _hab_pill_text_px(drone, enabled_until)
+        lines = -(-int(width) // V3_HAB_PILL_AREA_PX)
+        if lines > 1:
+            total += V3_HAB_PILL_LINE_PX if used else 0
+            total += V3_HAB_PILL_LINE_PX + V3_HAB_PILL_WRAP_PX * (lines - 1)
+            used = 0.0
+            continue
+        if used and used + V3_HAB_PILL_GAP_PX + width > V3_HAB_PILL_AREA_PX:
+            total += V3_HAB_PILL_LINE_PX
+            used = 0.0
+        used += width + (V3_HAB_PILL_GAP_PX if used else 0)
+    return total + (V3_HAB_PILL_LINE_PX if used else 0)
+
+
+def hab_site_px(row):
+    """El alto estimado de la fila de una faena: la mayor de su celda de fechas (dos o tres
+    renglones) y de sus pastillas."""
+    base = V3_HAB_ROW_FIRST_LINE_PX if row.get("multiple_permits") else V3_HAB_ROW_PX
+    # «permiso en trámite» no cabe en el renglón de 96 px del veredicto: tres líneas.
+    if len(row.get("detail") or "") > V3_HAB_DETAIL_CHARS:
+        base = max(base, V3_HAB_ROW_WRAPPED_PX)
+    drones = row.get("drones") or []
+    if drones:
+        pills = hab_pills_px(drones, row.get("enabled_until"))
+        base = max(base, V3_HAB_PILL_PAD_ROW_PX + pills)
+    return base
+
+
+def _hab_action_lines(row):
+    issue = len(row.get("issue") or "") + (2 if row.get("dagger") else 0)
+    fix = len(row.get("action") or "")
+    owner = len(row.get("owner_role") or "")
+    return max(
+        1,
+        -(-issue // V3_HAB_ACT_ISSUE_CHARS),
+        -(-fix // V3_HAB_ACT_FIX_CHARS),
+        -(-owner // V3_HAB_ACT_OWNER_CHARS),
+    )
+
+
+def hab_unit_px(block):
+    """El alto estimado de un bloque de la sección 2 del diseño 3.
+
+    `head` o `repeat_head` suman el encabezado de su tabla (el grupo de columnas y los
+    rótulos de las faenas; el título y los rótulos de las acciones; el título de la
+    matriz, y su nota sólo con `head`)."""
+    kind = block["kind"]
+    title = block.get("head") or block.get("repeat_head")
+    if kind == "site":
+        return hab_site_px(block) + (V3_HAB_TABLE_HEAD_PX if title else 0)
+    if kind == "action":
+        cost = V3_HAB_ACT_ROW_PX + V3_HAB_ACT_LINE_PX * (_hab_action_lines(block) - 1)
+        return cost + (V3_HAB_ACT_TITLE_PX + V3_HAB_ACT_HEAD_PX if title else 0)
+    if kind == "matrix":
+        cost = (
+            V3_HAB_MX_BASE_PX
+            + V3_HAB_MX_DRONE_PX * len(block.get("drones") or [])
+            + V3_HAB_MX_GAP_PX
+        )
+        if title:
+            cost += V3_HAB_MX_TITLE_PX
+        if block.get("head"):
+            cost += V3_HAB_NOTE_PX
+        return cost
+    # none_site / none_action / unavailable: una línea (con el título de las acciones).
+    return V3_HAB_ACT_ROW_PX + (V3_HAB_ACT_TITLE_PX if kind == "none_action" else 0)
+
+
+def hab_sheets(blocks, *, first_page=0):
+    """Las hojas de la sección 2 del diseño 3: `[{rows, runs, first, last, page, index, of}]`."""
+    if not blocks:
+        return []
+    return _sheets_with_runs(
+        blocks,
+        first_page=first_page,
+        estimate=hab_unit_px,
+        first_top=V3_HAB_FIRST_TOP_PX,
+        continuation_top=V3_HAB_CONTINUATION_TOP_PX,
+    )
+
+
+# -- LV-473 · La sección 3 del diseño 3 (vencimientos y trámites) -----------------------------
+#
+# Lo del diseño 2 que sigue —tira, bloques de lo que no habilita, concentración y observación—
+# repartido en hojas por unidades (nada se parte). La parte alta (cabecera, título, rótulo y
+# leyenda) mide igual que en el diseño 2 y se repite en cada hoja.
+V3_PERMITS_TOP_PX = 205
+V3_CONCENTRATION_PX = 62
+
+_V3_PERMIT_BLOCKS = (
+    ("outside", V2_OUTSIDE_ROW_PX),
+    ("awaiting", V2_AWAITING_ROW_PX),
+    ("filed", V2_AWAITING_ROW_PX),
+    ("upcoming", V2_AWAITING_ROW_PX),
+    ("lapsed", V2_LAPSED_ROW_PX),
+)
+
+
+def permit_units_v3(groups):
+    """Las unidades de la sección 3: la tira, cada bloque que tenga filas, la concentración
+    y la observación, en ese orden."""
+    units = [{"kind": "strip"}]
+    for kind, _per_row in _V3_PERMIT_BLOCKS:
+        rows = groups.get(kind) or []
+        if rows:
+            units.append({"kind": kind, "rows": rows})
+    units += [{"kind": "concentration"}, {"kind": "observation"}]
+    return units
+
+
+def permit_sheets_v3(groups, note="", strip_height=0):
+    """Las hojas de la sección 3, con `rows` = unidades. La tira va siempre en la primera."""
+    per_row = dict(_V3_PERMIT_BLOCKS)
+
+    def estimate(unit):
+        kind = unit["kind"]
+        if kind == "strip":
+            return strip_height + V2_SECTION_GAP_PX
+        if kind == "concentration":
+            return V3_CONCENTRATION_PX
+        if kind == "observation":
+            return observation_px(note)
+        return V2_BLOCK_TITLE_PX + per_row[kind] * len(unit["rows"]) + V2_SECTION_GAP_PX
+
+    return sheets_for(
+        permit_units_v3(groups),
+        closing_px=0,
+        estimate=estimate,
+        first_top=V3_PERMITS_TOP_PX,
+        continuation_top=V3_PERMITS_TOP_PX,
+        safety=V2_SAFETY_PX,
+    )

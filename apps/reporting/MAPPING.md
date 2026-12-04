@@ -417,3 +417,40 @@ Definiciones (se imprimen una vez): *operativo* = sin motivos de `REPORT_GROUNDI
 - `action_rows(payload)`: «Qué hay que resolver · responsable», por ROL (Administrador de contrato, Mantenimiento RPA), nunca por nombre. Tres tipos, en este orden: `site_no_permit`, `grounded` (una sola fila por dron aunque tenga varios motivos), `drone_no_permit` (la causa dice «nombrado en el permiso de CC-X» si lo hay). No hay filas de renovación de permiso: esa urgencia vive en `habilitation_rows`.
 
 **I14**: Σ «pueden operar» por faena = K de la flota (si todas las faenas con drones están en la hoja); «puede operar» ⇔ `named_in` no vacío; `named_until` y `enabled_until` son el máximo de sus permisos en `permits[]` y ≥ corte. **I15**: cada dron con motivo o sin permiso vigente que lo nombre, y cada faena con operación sin permiso vigente, aparece **exactamente una vez** en `action_rows`, y nada más.
+
+## Diseño 3: el documento (`meta.layout >= 3`, LV-473)
+
+Lo que el informe nuevo **dibuja** con las llaves de arriba. Se elige por `meta.layout`: `>= 3` → `templates/reporting/v3/`, `== 2` → `v2/` sin cambios, `< 2` → v1; `report-a4-v3.css` (prefijo `rpt3-`, sólo los tokens `--rpt2-*`, ningún color propio) se suma a `report-a4.css` y `report-a4-v2.css` y **no** toca ninguno. Los informes congelados (`payload_2026_08`, `_10_v2`, `_11_manual`, `_11_fleet` y sus HTML, las plantillas v2 y el CSS v2) no cambian ni un byte: `test_lv473_layout3_views.py` vigila su huella.
+
+| Hoja | Plantilla | Qué trae |
+|---|---|---|
+| 1 | `_page1_cover.html` (la de siempre) | portada |
+| 2 | `v3/_page2_summary.html` | **tarjeta «Faenas que pueden volar hoy k de n»** (con «Habilitadas h de n (permiso vigente)» en el subtexto) y una frase por faena que no vuela (faena + causa, máx. 3 y «Y N faenas más… en la sección 2»; `fleet_sheet.flight_summary`); las 4 tarjetas de indicadores sin cambios; **salen** «Lo próximo que vence», la línea de drones no operativos y la fila «Drones que pueden operar» de Dotación |
+| 3… | `v3/_page3_habilitation.html` | **Sección 2 «Habilitación por Centro de Costo»** (reemplaza permisos por faena, cobertura, 5.1 y 5.2 del diseño 2): definiciones impresas una vez, tabla «Hoy \| Permiso de vuelo DGAC \| Equipos de la faena», «Qué hay que resolver · responsable» y «Faenas con más de un permiso» (matriz dron × folio) |
+| … | `v3/_page4_permits.html` | **Sección 3 «Vencimientos y trámites de permisos»**: tira de vencimientos, bloques sin operación / en trámite / SIGO / por iniciar / vencidos sin cerrar, concentración por operador y observación del período |
+| … | `_page5_plan.html` (la de siempre) | sección 4, plan de normalización, **siempre en su hoja** |
+| … | `v2/_page7_manual.html` | sección 5 (Manual), sólo con `payload.manual` |
+| … | `v3/_page8_incidents.html` | sección «Incidentes» (6 con Manual, 5 sin él): tarjetas y registrados tarde, **sin la flota**; sin incidentes no hay hoja |
+| A | `v3/_page_roster.html` | anexo permiso a permiso |
+
+Numeración sin huecos: 1, 2, 3, 4, (5), incidentes. Las plantillas v3 son sólo dibujo: iteran `habilitation_blocks`, `matrix_blocks`, `incident_blocks` y `flight_summary` (puras, `fleet_sheet.py`), y `report_svg` pone `permit_bar` (mini barra de 0 a 90 días, 78 px, `aria-hidden`: la fecha, los días y «renovar ya» / «por vencer» / «vigente» van impresos), `hab_pill` (pastilla de dron con estado final) y los filtros `urgency_band`, `urgency_word`, `hab_tone`, `action_tone`, `dm`.
+
+Reparto en hojas (`pagination.py`, constantes `V3_HAB_*`, **medidas en Edge sin cabeza**, no del prototipo): ninguna faena, acción ni matriz se parte entre hojas; un bloque que abre una hoja de continuación sin ser el primero de su tipo repite el encabezado de su tabla y lo paga (`repeat_head`, el mismo punto fijo de la sección de incidentes, ahora en `_sheets_with_runs`).
+
+| Medida (px de una hoja de 1123) | medido | usado |
+|---|---|---|
+| Primera hoja: dónde empieza la tabla (cabecera, título, universo, recuadro de definiciones) | 323,2 | `V3_HAB_FIRST_TOP_PX` = 324 |
+| Hoja de continuación: primer elemento | 137,1 | 138 |
+| Grupo de columnas + rótulos de la tabla (+ 11 de separación) | 25,3 + 37,6 + 1 + 11 | 75 |
+| Fila de faena (veredicto de dos renglones, una pastilla de un renglón) | 42,3 | 43 |
+| …con «1.º vence» (tres renglones de fechas) | 55,3 | 56 |
+| …con «permiso en trámite» (el detalle envuelve) | 55,8 | 57 |
+| Renglón de pastillas de más (pastilla 19,7 + 3) / renglón de texto de más dentro de una pastilla | 21,6 / 14,5 | 22 / 15 |
+| Fila de acción de un renglón / de dos («Administrador de contrato» envuelve en 118 px) | 25,3 / 38,9 | 26 / 40 (14 por renglón de más) |
+| Acciones: título + rótulos (+ separación) | 24,2 + 27,3 + 11 | 36 + 28 |
+| Matriz: cabecera + pie / por dron / título con nota | 80,3 / 26,5 / 62,5 | 84 / 27 / 35 + 28 |
+| Sección 3: primer bloque (después de título, rótulo y leyenda) | 187,6 | 205 |
+
+Caso real (12 faenas, 13 drones): tabla en la hoja 3 (último texto impreso a 958 px, el pie empieza en 1055,5) y acciones + matriz en la 4 (749 px). Caso pesado (20 faenas, 47 drones, mezcla de casos): 5 hojas de la sección (la última a 313 px). `test_lv473_layout3_pdf.py` imprime a PDF y exige que lo último de cada hoja quede sobre el pie; `test_lv473_layout3_views.py` vigila el reparto (ninguna unidad se parte ni se pierde, cada hoja cabe en su presupuesto) sobre los casos ficticios de `layout3_case.py`.
+
+Snapshot nuevo: `snapshots/payload_2026_11_layout3.json` + `monthly_2026_11_layout3.html` (el caso del prototipo, ficticio: CC-T*, RPA-T*, JEJ-T-*), generados con `UPDATE_SNAPSHOTS=1` como los otros.

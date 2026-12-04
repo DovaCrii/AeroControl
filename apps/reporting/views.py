@@ -136,10 +136,18 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         )
         # LV-260: la hoja ejecutiva, calculada del payload y no de la base.
         context["summary"] = executive_summary(payload)
-        # LV-378: la del diseño 2 (se dibuja con `meta.layout >= 2`; LV-472: el 3 la
-        # hereda hasta que sus plantillas la reemplacen).
-        if ((payload.get("meta") or {}).get("layout") or 1) >= 2:
+        # LV-378: la del diseño 2 (se dibuja con `meta.layout == 2`); LV-473: el diseño 3
+        # trae la suya, que suma lo de «Faenas que pueden volar hoy».
+        layout = (payload.get("meta") or {}).get("layout") or 1
+        if layout == 2:
             context["summary_v2"] = executive_summary_v2(payload)
+        elif layout >= 3:
+            from .fleet_sheet import flight_summary
+
+            context["summary_v3"] = {
+                **executive_summary_v2(payload),
+                "flight": flight_summary(payload),
+            }
         # LV-265: lo que conviene mirar antes de emitir, sólo en pantalla.
         previous_month = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
         previous = (
@@ -206,6 +214,10 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         # propio estimador de alto (medido en el navegador). Los emitidos antes
         # siguen repartiéndose como siempre.
         layout = (payload.get("meta") or {}).get("layout") or 1
+        if layout >= 3:
+            # LV-473: el diseño 3 reemplaza permisos por faena, cobertura y flota por la
+            # sección «Habilitación por Centro de Costo» (hoja 3 en adelante).
+            return MonthlyReportView._sheets_v3(payload, period_note, manual_note)
         if layout >= 2:
             permit_sheets = MonthlyReportView._permit_sheets_v2(
                 payload, first_permit_page, period_note
@@ -278,7 +290,54 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         }
 
     @staticmethod
-    def _tail_v2(payload, permit_sheets, after, matrix_rows, manual_note=""):
+    def _sheets_v3(payload, period_note="", manual_note=""):
+        """LV-473: el reparto y la numeración del diseño 3.
+
+        Portada, resumen (hoja 2), **sección 2 «Habilitación por Centro de Costo»**
+        (`hab_sheets`), sección 3 «Vencimientos y trámites» (`permit_sheets`), el plan en su
+        hoja, el Manual si el payload lo trae, los incidentes y el anexo. La numeración de
+        secciones no tiene huecos: 1, 2, 3, 4 (plan), 5 (Manual, si hay) y la de incidentes.
+        """
+        from .fleet_sheet import habilitation_blocks, habilitation_info
+        from .groups import permit_groups
+        from .pagination import hab_sheets, permit_sheets_v3
+        from .templatetags.report_svg import strip_height
+
+        first_page = 3
+        hab = hab_sheets(habilitation_blocks(payload), first_page=first_page)
+        info = habilitation_info(payload)
+        for sheet in hab:
+            sheet["info"] = info
+
+        groups = permit_groups(payload)
+        permit_sheets = permit_sheets_v3(
+            groups, period_note, strip_height(groups["operating"])
+        )
+        permits_first = first_page + len(hab)
+        for offset, sheet in enumerate(permit_sheets):
+            sheet["page"] = permits_first + offset
+            sheet["index"] = offset + 1
+            sheet["of"] = len(permit_sheets)
+            sheet["summary"] = groups
+            sheet["strip_uid"] = f"strip-{offset + 1}"
+
+        plan = payload.get("plan") or {}
+        matrix_rows = len((plan.get("matrix") or {}).get("rows") or []) or 4
+        context = MonthlyReportView._tail_v2(
+            payload,
+            permit_sheets,
+            permits_first + len(permit_sheets),
+            matrix_rows,
+            manual_note,
+            layout3=True,
+        )
+        context["hab_sheets"] = hab
+        return context
+
+    @staticmethod
+    def _tail_v2(
+        payload, permit_sheets, after, matrix_rows, manual_note="", layout3=False
+    ):
         """LV-378: la cobertura, el plan y el anexo del diseño 2.
 
         Misma lógica que la de siempre —el plan compacto comparte hoja con la cobertura
@@ -306,12 +365,17 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             or row.get("permits_awaiting")
             or row.get("permits_not_started")
         ]
-        plan_joins = plan_fits_with_coverage_v2(
-            len(payload.get("cost_centres") or []), matrix_rows, len(outside)
-        )
-        coverage_page = after
-        plan_page = None if plan_joins else after + 1
-        last_fixed = coverage_page if plan_joins else plan_page
+        if layout3:
+            # LV-473: no hay hoja de cobertura; el plan va siempre en su hoja, `after`.
+            plan_joins, coverage_page, plan_page = False, None, after
+            last_fixed = plan_page
+        else:
+            plan_joins = plan_fits_with_coverage_v2(
+                len(payload.get("cost_centres") or []), matrix_rows, len(outside)
+            )
+            coverage_page = after
+            plan_page = None if plan_joins else after + 1
+            last_fixed = coverage_page if plan_joins else plan_page
 
         # LV-445: la sección 5 (Manual, Act. 19) va después del plan y antes del anexo,
         # y **sólo si el payload congelado trae la llave `manual`**: los informes
@@ -363,10 +427,13 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         # del anexo, **sólo si el payload trae las llaves de LV-463** y hay algo que
         # decir (un equipo fuera de servicio o un incidente): sin eso no hay hoja y los
         # informes emitidos antes conservan su paginación.
-        from .fleet_sheet import fleet_blocks
+        from .fleet_sheet import fleet_blocks, incident_blocks
         from .pagination import fleet_sheets
 
-        fleet_sheets_v2 = fleet_sheets(fleet_blocks(payload), first_page=last_fixed + 1)
+        # LV-473: en el diseño 3 la flota ya está en la sección 2; esta hoja sólo trae los
+        # incidentes (y los registrados tarde).
+        blocks = incident_blocks(payload) if layout3 else fleet_blocks(payload)
+        fleet_sheets_v2 = fleet_sheets(blocks, first_page=last_fixed + 1)
         last_fixed += len(fleet_sheets_v2)
 
         # El anexo lista **todos** los permisos (vigentes, en trámite y vencidos sin

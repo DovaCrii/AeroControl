@@ -402,3 +402,123 @@ def dmy(value):
     from apps.reporting.fleet_sheet import fmt_date
 
     return fmt_date(value) or ""
+
+
+# -- LV-473 · «Habilitación por Centro de Costo» (diseño 3) ---------------------------------
+
+#: La mini barra: 0–90 días, 78 px para que la palabra («renovar ya») quepa al lado.
+BAR_WIDTH = 78
+BAR_DAYS = 90
+URGENCY_BANDS = {"renew_now": "critical", "soon": "warning", "ok": "nominal"}
+URGENCY_WORDS = {"renew_now": "renovar ya", "soon": "por vencer", "ok": "vigente"}
+
+
+@register.filter
+def urgency_band(urgency):
+    """`renew_now` → `critical`, `soon` → `warning`, `ok` → `nominal` (las bandas del informe)."""
+    return URGENCY_BANDS.get(urgency, "")
+
+
+@register.filter
+def urgency_word(urgency):
+    """La palabra que acompaña a la barra: «renovar ya», «por vencer», «vigente»."""
+    return URGENCY_WORDS.get(urgency, "")
+
+
+@register.filter
+def hab_tone(row):
+    """El tono de una faena de `habilitation_rows`: `ok`, `partial`, `no` o `wait`.
+
+    `wait` es una faena sin permiso con solicitud en trámite (símbolo ○)."""
+    verdict = row.get("verdict")
+    if verdict == "operates":
+        return "ok"
+    if verdict == "partial":
+        return "partial"
+    return "wait" if row.get("symbol") == "○" else "no"
+
+
+@register.filter
+def dm(value):
+    """`dd-mm` desde una fecha ISO del payload (vacío si no es fecha)."""
+    return _day_month(value) or ""
+
+
+@register.filter
+def action_tone(symbol):
+    return {"✕": "no", "▲": "partial", "○": "wait"}.get(symbol, "no")
+
+
+@register.simple_tag
+def permit_bar(row):
+    """La mini barra de 0 a 90 días de una faena: llena hasta «habilitada hasta» y, si hay
+    más de un permiso, con una marca en el primer vencimiento.
+
+    SVG de servidor, sin `style=""` (los colores viven en `report-a4-v3.css`) y
+    `aria-hidden`: la fecha, los días y la palabra van impresos al lado. Sin fecha no se
+    dibuja nada.
+    """
+    days = row.get("days_left")
+    if days is None:
+        return ""
+    fill = BAR_WIDTH * max(min(days, BAR_DAYS), 0) / BAR_DAYS
+    band = URGENCY_BANDS.get(row.get("urgency"), "nominal")
+    parts = [
+        f'<svg class="rpt3-bar" width="{BAR_WIDTH}" height="8" viewBox="0 0 {BAR_WIDTH} 8" '
+        'aria-hidden="true" focusable="false">',
+        f'<rect class="rpt3-rail" x="0" y="1" width="{BAR_WIDTH}" height="6" rx="3"/>',
+        f'<rect class="rpt3-fill rpt3-fill-{band}" x="0" y="1" width="{_n(fill)}" '
+        'height="6" rx="3"/>',
+    ]
+    first = row.get("first_days_left")
+    if row.get("multiple_permits") and first is not None:
+        x = BAR_WIDTH * max(min(first, BAR_DAYS), 0) / BAR_DAYS
+        parts.append(
+            f'<rect class="rpt3-tick" x="{_n(max(x - 1, 0))}" y="0" width="2" height="8"/>'
+        )
+    parts.append("</svg>")
+    return mark_safe("".join(parts))  # nosec B308 B703
+
+
+def _day_month(value):
+    from apps.reporting.fleet_sheet import fmt_day_month
+
+    return fmt_day_month(value)
+
+
+@register.simple_tag
+def hab_pill(drone, enabled_until=None):
+    """La pastilla de un dron en la tabla de habilitación: símbolo + matrícula + estado final.
+
+    ● puede operar («hasta dd-mm» sólo si su permiso vence antes que el último de la
+    faena); ▲ operativo sin permiso de su faena que lo nombre (y «nombrado en el permiso de
+    CC-X» si otro lo nombra); ✕ no operativo con su causa, «+N» si hay más y «†» si vale a
+    la fecha de emisión; ○ equipo externo prestado, no inscrito (borde punteado). Todo texto
+    de fuera se escapa.
+    """
+    state = drone.get("state")
+    symbol, tone, word = {
+        "can_operate": ("●", "ok", ""),
+        "no_permit": ("▲", "partial", drone.get("reason") or ""),
+        "grounded": ("✕", "no", drone.get("reason") or ""),
+        "external": ("○", "ext", ""),
+    }[state]
+    if state == "can_operate":
+        until = _day_month(drone.get("named_until"))
+        if until and drone.get("named_until") != enabled_until:
+            word = f"hasta {until}"
+    if state == "no_permit" and drone.get("named_elsewhere_in"):
+        word += " · nombrado en el permiso de " + ", ".join(drone["named_elsewhere_in"])
+    if state == "grounded" and drone.get("extra"):
+        word += f" +{drone['extra']}"
+    if drone.get("dagger"):
+        word += " †"
+    if state == "external":
+        name = '<span class="rpt3-tw">equipo externo prestado · no inscrito</span>'
+    else:
+        name = f'<span class="rpt2-mono">{escape(drone.get("registration"))}</span>'
+        if word:
+            name += f' <span class="rpt3-tw">{escape(word)}</span>'
+    return mark_safe(  # nosec B308 B703
+        f'<span class="rpt3-tok rpt3-tok-{tone}"><b>{symbol}</b> {name}</span>'
+    )

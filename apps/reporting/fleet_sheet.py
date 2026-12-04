@@ -1035,3 +1035,226 @@ def action_rows(payload):
             }
         )
     return rows
+
+
+# -- LV-473 (diseño 3): los bloques que las hojas dibujan --------------------------------
+#
+# Misma regla que arriba: puro, sin consultas, `[]` para un payload anterior. Lo que
+# produce lo reparte `pagination.hab_sheets` y lo dibujan `templates/reporting/v3/`.
+
+#: Matrículas, cifras «k de n» y veredictos: la plantilla los itera tal cual.
+MATRIX_TONES = {"can_operate": "ok", "no_permit": "partial", "grounded": "no"}
+MATRIX_SYMBOLS = {
+    "can_operate": SYMBOLS["nominal"],
+    "no_permit": SYMBOLS["warning"],
+    "grounded": SYMBOLS["critical"],
+}
+NO_SITES_TEXT = "Ningún Centro de Costo con operación RPA registrada al corte."
+NO_ACTIONS_TEXT = "Ningún dron ni faena necesita una acción al corte."
+UNAVAILABLE_TEXT = "Este informe no trae el estado de la flota al corte."
+
+
+def fmt_day_month(value):
+    """`dd-mm` desde la fecha ISO del payload, o `None`."""
+    full = fmt_date(value)
+    return full[:5] if full else None
+
+
+def short_folios(folios):
+    """Los folios sin el prefijo común hasta el último guion (`JEJ-T-012` → `012`).
+
+    El folio completo vive en el anexo; en la matriz sólo hace falta distinguir uno de
+    otro. Si quitar el prefijo no deja nada, queda el folio entero."""
+    if len(folios) < 2:
+        return list(folios)
+    prefix = ""
+    common = "".join(
+        char for char, *rest in zip(*folios) if all(other == char for other in rest)
+    )
+    cut = common.rfind("-") + 1
+    if cut:
+        prefix = common[:cut]
+    return [folio[len(prefix) :] or folio for folio in folios]
+
+
+def common_folio_prefix(folios):
+    short = short_folios(folios)
+    return folios[0][: len(folios[0]) - len(short[0])] if folios and short else ""
+
+
+def matrix_blocks(payload):
+    """«Faenas con más de un permiso»: dron × folio, sólo de faenas con ≥ 2 permisos.
+
+    Un bloque por faena (en el orden de `habilitation_rows`): `{kind="matrix", code, name,
+    count, prefix, permits: [{folio, short, until, days, urgency, operators_count}],
+    drones: [{registration, state, symbol, cells, until}], operators}`. `cells[i]` es
+    verdadero si el permiso `i` nombra al dron. **Sin nombres de personas**: sólo cuántos
+    operadores nombra cada permiso.
+    """
+    if not has_layout3(payload):
+        return []
+    cutoff = _cutoff(payload)
+    centres = {c.get("code"): c for c in payload.get("cost_centres") or []}
+    out = []
+    for site in habilitation_rows(payload):
+        matrix = (centres.get(site["code"]) or {}).get("permit_matrix") or []
+        if len(matrix) < 2:
+            continue
+        permits = sorted(
+            matrix, key=lambda p: (p.get("valid_until") or "9999-12-31", p["folio"])
+        )
+        folios = [p["folio"] for p in permits]
+        shorts = short_folios(folios)
+        columns = []
+        for permit, short in zip(permits, shorts):
+            days = _days_until(permit.get("valid_until"), cutoff) if cutoff else None
+            columns.append(
+                {
+                    "folio": permit["folio"],
+                    "short": short,
+                    "until": fmt_day_month(permit.get("valid_until")),
+                    "days": days,
+                    "urgency": urgency_of(days),
+                    "operators_count": permit.get("operators_count"),
+                }
+            )
+        drones = [
+            {
+                "registration": d["registration"],
+                "state": d["state"],
+                "symbol": MATRIX_SYMBOLS[d["state"]],
+                "tone": MATRIX_TONES[d["state"]],
+                "cells": [
+                    d["registration"] in (p.get("aircraft") or []) for p in permits
+                ],
+                "until": fmt_day_month(d["named_until"]),
+            }
+            for d in site["drones"]
+            if d["state"] != "external"
+        ]
+        out.append(
+            {
+                "kind": "matrix",
+                "code": site["code"],
+                "name": site["name"],
+                "count": len(permits),
+                "prefix": common_folio_prefix(folios),
+                "permits": columns,
+                "drones": drones,
+            }
+        )
+    return out
+
+
+def habilitation_blocks(payload):
+    """La lista plana de la sección 2 del diseño 3, que `pagination.hab_sheets` reparte.
+
+    Tres tipos de bloque, en este orden: `site` (una fila de `habilitation_rows`),
+    `action` (una de `action_rows`; `type` conserva su `kind`) y `matrix`. Sin faenas o sin
+    nada que resolver, un bloque `none_site` / `none_action` lo dice (la sección afirma, no
+    calla). `head` marca el primero de cada tipo: abre su subsección. Un payload sin flota
+    devuelve un solo bloque `unavailable`.
+    """
+    if not has_layout3(payload):
+        return [{"kind": "unavailable", "text": UNAVAILABLE_TEXT, "head": True}]
+    sites = habilitation_rows(payload)
+    actions = action_rows(payload)
+    blocks = [{"kind": "site", **row} for row in sites] or [
+        {"kind": "none_site", "text": NO_SITES_TEXT}
+    ]
+    blocks += [{**row, "type": row["kind"], "kind": "action"} for row in actions] or [
+        {"kind": "none_action", "text": NO_ACTIONS_TEXT}
+    ]
+    blocks += matrix_blocks(payload)
+    seen = set()
+    for block in blocks:
+        group = "site" if block["kind"] in ("site", "none_site") else block["kind"]
+        group = "action" if group == "none_action" else group
+        block["head"] = group not in seen
+        seen.add(group)
+    return blocks
+
+
+def habilitation_info(payload):
+    """Lo que la plantilla de la sección 2 necesita saber de **todo** el informe: cuántas
+    faenas hay y si algún estado lleva «†» (no guarda historial)."""
+    sites = habilitation_rows(payload)
+    actions = action_rows(payload)
+    daggers = any(a["dagger"] for a in actions) or any(
+        d["dagger"] for s in sites for d in s["drones"]
+    )
+    return {"sites": len(sites), "dagger": daggers}
+
+
+def incident_blocks(payload):
+    """La sección de incidentes del diseño 3: las tarjetas y la lista de «registrados
+    tarde». Los equipos no operativos ya no van acá (están en la sección 2). Sin
+    incidentes ni tardíos no hay hoja: el resumen lo dice."""
+    if not has_layout3(payload):
+        return []
+    cards = [incident_card(row) for row in _log(payload).get("rows") or []]
+    late = late_block(payload)
+    blocks = []
+    for group in (cards, [late] if late else []):
+        for index, block in enumerate(group):
+            block["head"] = index == 0
+        blocks.extend(group)
+    return blocks
+
+
+MAX_SUMMARY_SITES = 3
+
+
+def _site_cause(site):
+    if site["verdict"] == "no_permit":
+        if site["permits_awaiting"]:
+            return "sin permiso de vuelo vigente; solicitud en trámite ante la DGAC"
+        return "sin permiso de vuelo vigente"
+    if site["verdict"] == "no_drones":
+        return "tiene permiso, pero ningún dron asignado"
+    causes = []
+    for drone in site["drones"]:
+        if drone["state"] == "grounded":
+            word = drone["reason"]
+            if word not in causes:
+                causes.append(word)
+        elif (
+            drone["state"] == "no_permit" and "sin permiso que los nombre" not in causes
+        ):
+            causes.append("sin permiso que los nombre")
+    return "tiene permiso, pero ningún dron puede operar" + (
+        f" ({', '.join(causes)})" if causes else ""
+    )
+
+
+def flight_summary(payload):
+    """Lo que la hoja 2 del diseño 3 dice de la habilitación, **sin cifras por dron**.
+
+    `{total, flying, enabled, lines: [{symbol, code, name, text}], more}`: `flying` son
+    las faenas que pueden volar hoy (habilitada y ≥ 1 dron que puede operar), `enabled`
+    las que tienen permiso vigente, y `lines` una frase por faena que no vuela (máximo
+    `MAX_SUMMARY_SITES`; el resto en `more`), nombrando la faena y la causa. `None` si el
+    payload no es del diseño 3.
+    """
+    if not has_layout3(payload):
+        return None
+    sites = habilitation_rows(payload)
+    grounded = [
+        s for s in sites if s["verdict"] in ("no_permit", "no_drones", "blocked")
+    ]
+    lines = [
+        {
+            "symbol": site["symbol"],
+            "code": site["code"],
+            "name": site["name"],
+            "text": _site_cause(site),
+        }
+        for site in grounded[:MAX_SUMMARY_SITES]
+    ]
+    return {
+        "total": len(sites),
+        "flying": len(sites) - len(grounded),
+        "enabled": sum(1 for s in sites if s["permits_in_force"]),
+        "lines": lines,
+        "more": max(len(grounded) - MAX_SUMMARY_SITES, 0),
+    }
