@@ -344,7 +344,9 @@ class TestItAllReachesThePage:
         assert "Axel Lagos Paz" in body
         # LV-378: la vista previa sale en diseño 2, donde la banda es una pastilla
         # con símbolo y palabra (`rpt2-chip-critical`) y no la celda `rpt-sev-*`.
-        assert "rpt2-chip-critical" in body
+        # LV-473: desde el diseño 3 sale como barra con la fecha, los días y la palabra
+        # «renovar ya» (`rpt3-fill-critical`): la banda sigue diciéndose con palabra.
+        assert "rpt3-fill-critical" in body and "renovar ya" in body
         # Y el vocabulario viejo no vuelve por la puerta de atrás.
         assert "rpt-est-none" not in body
 

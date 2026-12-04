@@ -346,6 +346,9 @@ class TestALapsedPermitIsNotAwaitingTheDgac:
         payload = build(PERIOD, cutoff=CUTOFF)[0]
         if layout == 1:
             payload["meta"].pop("layout")  # como un informe emitido antes de LV-378
+        else:
+            # LV-473: `build()` ya arma el diseño 3; esta prueba es la del 2.
+            payload["meta"]["layout"] = 2
         ReportRun.objects.create(
             period=PERIOD, revision=0, generated_by="test", payload=payload
         )

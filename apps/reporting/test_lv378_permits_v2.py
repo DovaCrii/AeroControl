@@ -52,6 +52,13 @@ BASE_CSS = (CSS / "report-a4.css").read_text(encoding="utf-8")
 SNAPSHOTS = Path(__file__).parent / "snapshots"
 
 
+@pytest.fixture(autouse=True)
+def layout_two(monkeypatch):
+    """LV-473: `build()` ya arma el diseño 3; estas pruebas son del diseño 2, que se dibuja
+    con `meta.layout == 2` y sigue exactamente igual."""
+    monkeypatch.setattr("apps.reporting.builder.LAYOUT", 2)
+
+
 @pytest.fixture
 def case(db):
     return make_case()

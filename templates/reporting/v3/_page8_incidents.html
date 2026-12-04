@@ -1,0 +1,60 @@
+{% load report_svg %}
+{% comment %}LV-473 · Sección «Incidentes» del diseño 3 (6 con la sección del Manual, 5 sin ella).
+
+Es la hoja de «Flota al corte e incidentes» del diseño 2 (`v2/_page8_fleet.html`, que no se
+toca) **sin la flota**: los drones por faena y los equipos no operativos ya se dicen en la
+sección 2, y repetirlos acá era la repetición que este diseño quita. Quedan las tarjetas
+de incidente, **sin nombres de personas** (el piloto sólo lleva su estado de inscripción),
+y los incidentes de meses anteriores registrados tarde. Sin ninguno de los dos no hay hoja:
+el resumen de la hoja 2 lo dice.
+
+Repartida por `pagination.fleet_sheets`: ninguna tarjeta se parte entre hojas. Texto en
+español y sin `{% translate %}`: es el documento.{% endcomment %}{% fleet_section payload as sec %}
+<div class="rpt-page rpt2-page">
+
+  {% include "reporting/_head.html" %}
+
+  <div class="rpt-body rpt2-body">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">{{ sec }}</span><span class="rpt-h2-text">Incidentes{% if not sheet.first %} · continuación{% endif %}</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+
+    {% for run in sheet.runs %}
+    <div class="rpt2-fleet-run">
+      {% if run.kind == "incident" %}
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.1 Incidentes del período{% if run.continued %} · continuación{% endif %}</div>
+      {% for card in run.blocks %}
+      <div class="rpt2-inc">
+        <div class="rpt2-inc-head">
+          <span><b class="rpt2-sym-warning">▲</b> INCIDENTE {{ card.date }} · {% if card.time %}{{ card.time }}{% else %}<span class="rpt-pending">hora Pendiente</span>{% endif %}{% if card.cost_centre %} · <span class="rpt2-mono">{{ card.cost_centre }}</span> (responsable){% endif %}</span>
+          <span>{% if card.status %}Estado: <strong>{{ card.status }}</strong>{% endif %}</span>
+        </div>
+        <div class="rpt2-inc-body">
+          {% for label, items in card.rows %}
+          <div class="rpt2-inc-label">{{ label }}</div>
+          <div>{% for item in items %}{% include "reporting/v2/_fleet_item.html" %}{% endfor %}</div>
+          {% endfor %}
+          <div class="rpt2-inc-label">Plazos</div>
+          <div class="rpt2-inc-deadlines">{% for label, items in card.deadlines %}<span><b>{{ label }}:</b> {% for item in items %}{% include "reporting/v2/_fleet_item.html" %}{% endfor %}</span>{% endfor %}</div>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% elif run.kind == "late" %}
+      <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.2 Incidentes de meses anteriores registrados tarde{% if run.continued %} · continuación{% endif %}</div>
+      {% for block in run.blocks %}
+      <ul class="rpt2-late">
+        {% for item in block.rows %}
+        <li><b class="rpt2-sym-warning">▲</b> Hecho del {{ item.detected_on }}, cargado el {{ item.loaded_on }}{% if item.cost_centre %} · <span class="rpt2-mono">{{ item.cost_centre }}</span>{% endif %}{% if item.status %} · {{ item.status }}{% endif %}{% if item.title %} · {{ item.title }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="incidents_v3" %}
+
+</div>

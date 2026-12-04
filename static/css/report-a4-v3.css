@@ -1,0 +1,163 @@
+/* LV-473 · Informe mensual v3: «Habilitación por Centro de Costo» y la hoja 2 que la acompaña.
+ *
+ * ⚠️ **Se carga SOLO con `payload.meta.layout >= 3`, además de `report-a4.css` y
+ * `report-a4-v2.css`, y NINGUNO de los dos se toca.** Los informes congelados se vuelven a
+ * dibujar desde su payload con los estilos de hoy: si esto viviera en un archivo anterior,
+ * agosto, octubre y noviembre cambiarían al imprimirse y ningún test de HTML lo vería. Todas
+ * las clases llevan el prefijo `rpt3-`; las del diseño 2 que se reutilizan (`rpt2-*`) no se
+ * redefinen.
+ *
+ * Tintas: **solo los tokens `--rpt2-*` de `report-a4-v2.css`**, cuyos pares (texto >= 4,5:1,
+ * marcas >= 3:1) ya están calculados en `test_lv378_permits_v2.py`; este archivo no declara
+ * ningún color propio. Letra mínima 11,3 px; el ○ de Arial sale chico y va a 13 px. Todo
+ * estado se dice con símbolo + palabra, así que la hoja se lee igual en gris.
+ */
+
+/* -- la sección 2: definiciones y tabla ------------------------------------------- */
+
+.rpt3-uni { font-size: 11.5px; color: var(--rpt2-muted); line-height: 1.4; }
+.rpt3-def {
+  font-size: 11.5px;
+  color: var(--rpt2-muted);
+  line-height: 1.45;
+  border-left: 3px solid var(--rpt2-navy);
+  background: var(--rpt2-wash);
+  padding: 6px 10px;
+}
+.rpt3-def b { color: var(--rpt2-ink); }
+.rpt3-lab {
+  color: var(--rpt2-navy);
+  font-size: 11.5px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.rpt3-cont { font-size: 13px; font-weight: normal; color: var(--rpt2-muted); }
+.rpt3-table { border: 1px solid var(--rpt2-rule); }
+.rpt3-grp, .rpt3-hdr, .rpt3-row {
+  display: grid;
+  grid-template-columns: 104px 112px 54px 146px minmax(0, 1fr);
+}
+.rpt3-grp > div {
+  font-size: 11.5px;
+  font-weight: bold;
+  color: var(--rpt2-navy);
+  padding: 4px 8px 3px;
+  background: var(--rpt2-wash);
+  border-bottom: 1px solid var(--rpt2-rule);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.rpt3-grp .rpt3-span2 { grid-column: span 2; border-left: 2px solid #ffffff; }
+.rpt3-grp .rpt3-span1 { border-left: 2px solid #ffffff; }
+.rpt3-hdr { background: var(--rpt2-navy); color: #ffffff; }
+.rpt3-hdr > div { padding: 5px 8px; font-size: 11.5px; font-weight: bold; line-height: 1.2; }
+/* «Permisos» mide 47 px en negrita y la columna es de 54: sin relleno no pisa a la vecina. */
+.rpt3-hdr > .rpt3-c { padding-left: 2px; padding-right: 2px; }
+.rpt3-row { border-bottom: 1px solid var(--rpt2-hair); border-left: 4px solid transparent; }
+.rpt3-row:last-child { border-bottom: none; }
+.rpt3-row > div { padding: 5px 8px; font-size: 11.5px; line-height: 1.3; min-width: 0; }
+.rpt3-row-no { border-left-color: var(--rpt2-crit-ink); }
+.rpt3-row-partial { border-left-color: var(--rpt2-warn-ink); }
+.rpt3-row-wait { border-left-color: var(--rpt2-navy); }
+.rpt3-row-ok { border-left-color: var(--rpt2-ok-ink); }
+.rpt3-cc strong { color: var(--rpt2-navy); font-family: "Courier New", Consolas, ui-monospace, monospace; font-size: 12px; }
+.rpt3-sub { color: var(--rpt2-muted); font-size: 11.3px; }
+.rpt3-ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rpt3-verdict b { font-weight: bold; }
+.rpt3-verdict > div { color: var(--rpt2-ink); }
+.rpt3-v-no { color: var(--rpt2-crit-ink); }
+.rpt3-v-partial { color: var(--rpt2-warn-ink); }
+.rpt3-v-ok { color: var(--rpt2-ok-ink); }
+.rpt3-v-wait { color: var(--rpt2-navy); }
+.rpt3-c { text-align: center; }
+.rpt3-date { white-space: nowrap; }
+.rpt3-days { font-weight: bold; }
+.rpt3-critical { color: var(--rpt2-crit-ink); font-weight: bold; }
+.rpt3-warning { color: var(--rpt2-warn-ink); font-weight: bold; }
+.rpt3-nominal { color: var(--rpt2-ok-ink); font-weight: bold; }
+.rpt3-first { color: var(--rpt2-muted); font-size: 11.3px; white-space: nowrap; }
+.rpt3-barline { display: flex; align-items: center; gap: 6px; font-size: 11.3px; white-space: nowrap; }
+.rpt3-bar { display: block; margin: 2px 0 1px; flex: 0 0 auto; }
+.rpt3-rail { fill: var(--rpt2-hair); }
+.rpt3-fill-critical { fill: var(--rpt2-crit-ink); }
+.rpt3-fill-warning { fill: var(--rpt2-warn-ink); }
+.rpt3-fill-nominal { fill: var(--rpt2-ok-ink); }
+.rpt3-tick { fill: var(--rpt2-ink); }
+.rpt3-dash { color: var(--rpt2-muted); }
+
+/* -- las pastillas de dron ---------------------------------------------------------- */
+
+.rpt3-toks { display: flex; flex-wrap: wrap; gap: 3px 4px; align-content: flex-start; }
+.rpt3-tok {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 11.3px;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+.rpt3-tok b { font-weight: bold; }
+.rpt3-tok-ok { background: var(--rpt2-ok-bg); color: var(--rpt2-ok-ink); }
+.rpt3-tok-no { background: var(--rpt2-crit-bg); color: var(--rpt2-crit-ink); }
+.rpt3-tok-partial { background: var(--rpt2-warn-bg); color: var(--rpt2-warn-ink); border: 1px dashed var(--rpt2-warn-ink); }
+.rpt3-tok-ext { background: #ffffff; color: var(--rpt2-navy); border: 1px dashed var(--rpt2-navy); }
+.rpt3-tok-ext b { font-size: 13px; line-height: 1; }
+.rpt3-tw { font-weight: normal; }
+/* El ○ no existe en Arial: el navegador lo toma de otra fuente, y con interlineado normal esa
+ * fuente estira el renglón (medido: +13 px en cada fila con ○). `line-height: 1` lo contiene. */
+.rpt3-v-wait b, .rpt3-circle { font-size: 13px; line-height: 1; }
+
+/* -- qué hay que resolver ----------------------------------------------------------- */
+
+.rpt3-acts { border: 1px solid var(--rpt2-rule); }
+.rpt3-act, .rpt3-act-h {
+  display: grid;
+  grid-template-columns: 20px 118px minmax(0, 1fr) 160px 118px 70px;
+}
+.rpt3-act-h { background: var(--rpt2-navy); color: #ffffff; }
+.rpt3-act-h > div { padding: 5px 6px; font-size: 11.5px; font-weight: bold; }
+.rpt3-act > div {
+  padding: 4px 6px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--rpt2-hair);
+  min-width: 0;
+}
+.rpt3-act:last-child > div { border-bottom: none; }
+.rpt3-act b { font-weight: bold; }
+.rpt3-strong { font-weight: bold; }
+.rpt3-who { color: var(--rpt2-muted); }
+.rpt3-none { color: var(--rpt2-muted); font-size: 11.5px; }
+
+/* -- la matriz dron × folio ---------------------------------------------------------- */
+
+.rpt3-note { font-size: 11.5px; color: var(--rpt2-muted); line-height: 1.4; margin-top: -4px; }
+.rpt3-mx { display: grid; border: 1px solid var(--rpt2-rule); font-size: 11.5px; margin-bottom: 8px; }
+.rpt3-mx > div { padding: 3px 6px; border-bottom: 1px solid var(--rpt2-hair); }
+.rpt3-mx-corner { background: var(--rpt2-wash); color: var(--rpt2-ink); line-height: 1.3; }
+.rpt3-mx-corner strong { color: var(--rpt2-navy); }
+.rpt3-mx-h { background: var(--rpt2-wash); text-align: center; line-height: 1.25; font-size: 11.3px; }
+.rpt3-mx-c { text-align: center; font-size: 13px; }
+.rpt3-mx-end { color: var(--rpt2-muted); }
+
+/* -- la hoja 2 ------------------------------------------------------------------------ */
+
+.rpt3-hero {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  border: 1px solid var(--rpt2-rule);
+  border-top: 3px solid var(--rpt2-navy);
+  padding: 8px 12px;
+}
+.rpt3-hero-num { flex: 0 0 168px; }
+.rpt3-hero-value { color: var(--rpt2-navy); font-size: 30px; font-weight: bold; line-height: 1.1; }
+.rpt3-hero-of { color: var(--rpt2-muted); font-size: 18px; font-weight: normal; }
+.rpt3-hero-name { color: var(--rpt2-ink); font-size: 12.5px; font-weight: bold; margin-top: 2px; }
+.rpt3-hero-note { color: var(--rpt2-muted); font-size: 11.5px; margin-top: 2px; }
+.rpt3-hero-list { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--rpt2-hair); list-style: none; font-size: 11.5px; line-height: 1.4; color: var(--rpt2-ink); }
+.rpt3-hero-list li { margin-bottom: 4px; }
+.rpt3-hero-list li:last-child { margin-bottom: 0; }
+.rpt3-hero-list .rpt3-hero-more { color: var(--rpt2-muted); }

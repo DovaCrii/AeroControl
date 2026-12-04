@@ -1,0 +1,116 @@
+{% load report_leaf report_svg %}
+{% comment %}LV-473 · Sección 2 del diseño 3: «Habilitación por Centro de Costo».
+
+Sólo se dibuja con `payload.meta.layout >= 3` (ver `monthly_report.html`). **Reemplaza** la
+sección de permisos por faena, la cobertura, la tabla de drones por faena y la de no
+operativos del diseño 2: la misma faena se leía en cinco lugares con cinco formas.
+
+Responde tres preguntas en una sola mirada: ¿qué faenas pueden volar hoy y hasta cuándo
+están habilitadas?, ¿con cuántos equipos cuenta cada una?, ¿qué hay que arreglar y quién
+responde? Las definiciones se imprimen **una sola vez**, en el recuadro de la primera hoja.
+
+Es sólo dibujo: cada fila sale de `fleet_sheet.habilitation_rows` / `action_rows` /
+`matrix_blocks` (puras, sin consultas) y se reparte con `pagination.hab_sheets`; acá no hay
+reglas de negocio. Toda condición se dice con **símbolo + palabra** (● ▲ ✕ ○), así que la
+hoja se lee igual en gris. Texto en español y sin `{% translate %}`: es el papel que se firma.
+Las personas no se nombran: el responsable es un ROL.{% endcomment %}
+<div class="rpt-page rpt2-page">
+
+  {% include "reporting/_head.html" %}
+
+  <div class="rpt-body rpt2-body">
+
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">2</span><span class="rpt-h2-text">Habilitación por Centro de Costo{% if not sheet.first %} <span class="rpt3-cont">(continuación)</span>{% endif %}</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+
+    {% if sheet.first %}
+    <div class="rpt3-uni">{{ sheet.info.sites }} Centro{{ sheet.info.sites|pluralize:"s" }} de Costo con operación RPA al corte, primero los que no pueden volar. Las cifras totales están en el resumen (sección 1); el detalle permiso a permiso, en el anexo.</div>
+    <div class="rpt3-def"><b>Faena habilitada</b>: con al menos un permiso de vuelo vigente al corte. <b>Dron operativo</b>: seguro JAC vigente, fuera de servicio técnico y sin daño. <b>Puede operar</b>: operativo y nombrado en un permiso vigente de su faena. <b>Puede volar hoy</b>: faena habilitada con al menos un dron que puede operar. <b>Habilitada hasta</b>: el vencimiento más tardío de sus permisos vigentes; <b>1.º vence</b>: el más temprano (cuándo renovar).
+      <br>● opera / puede operar · ▲ opera en parte / operativo sin permiso que lo nombre · ✕ no opera / no operativo · <span class="rpt3-circle">○</span> permiso en trámite / equipo externo prestado, no inscrito.{% if sheet.info.dagger %} † estado a la fecha de emisión{% if payload.meta.built_on %} ({{ payload.meta.built_on|dmy }}){% endif %}: la aplicación no guarda historial de este dato.{% endif %}</div>
+    {% endif %}
+
+    {% for run in sheet.runs %}
+
+    {% if run.kind == "site" %}
+    <div class="rpt3-table">
+      <div class="rpt3-grp"><div></div><div>Hoy</div><div class="rpt3-span2">Permiso de vuelo DGAC</div><div class="rpt3-span1">Equipos de la faena</div></div>
+      <div class="rpt3-hdr"><div>Faena</div><div>¿Puede volar?</div><div class="rpt3-c">Permisos vigentes</div><div>Habilitada hasta</div><div>Drones · estado al corte</div></div>
+      {% for row in run.blocks %}
+      {% with tone=row|hab_tone %}
+      <div class="rpt3-row rpt3-row-{{ tone }}">
+        <div class="rpt3-cc"><strong>{{ row.code }}</strong><div class="rpt3-sub rpt3-ell">{{ row.name }}</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-{{ tone }}">{{ row.symbol }}</b> <strong>{{ row.word }}</strong><div>{{ row.detail }}</div></div>
+        <div class="rpt3-c">{% if row.permits_in_force %}<strong>{{ row.permits_in_force }}</strong>{% else %}<span class="rpt3-dash">0</span>{% endif %}</div>
+        <div>
+          {% if row.enabled_until %}
+          <div class="rpt3-date"><strong>{{ row.enabled_until|dmy }}</strong>{% if row.days_left is not None %} · <span class="rpt3-{{ row.urgency|urgency_band }}">{{ row.days_left }} d</span>{% endif %}</div>
+          {% if row.days_left is not None %}<div class="rpt3-barline">{% permit_bar row %}<span class="rpt3-{{ row.urgency|urgency_band }}">{{ row.urgency|urgency_word }}</span></div>{% endif %}
+          {% if row.multiple_permits %}<div class="rpt3-first">1.º vence {{ row.first_expiry|dm }}{% if row.first_days_left is not None %} <span class="rpt3-{{ row.first_urgency|urgency_band }}">({{ row.first_days_left }} d)</span>{% endif %}</div>{% endif %}
+          {% else %}
+          <span class="rpt3-dash">—</span>
+          {% endif %}
+        </div>
+        <div class="rpt3-toks">{% for drone in row.drones %}{% hab_pill drone row.enabled_until %}{% empty %}<span class="rpt3-dash">Sin drones asignados</span>{% endfor %}</div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+
+    {% elif run.kind == "none_site" or run.kind == "unavailable" %}
+    {% for block in run.blocks %}<div class="rpt3-none">{{ block.text }}</div>{% endfor %}
+
+    {% elif run.kind == "action" or run.kind == "none_action" %}
+    <div>
+      <div class="rpt3-lab">Qué hay que resolver · responsable{% if run.continued %} · continuación{% endif %}</div>
+      {% if run.kind == "action" %}
+      <div class="rpt3-acts">
+        <div class="rpt3-act-h"><div></div><div>Faena / equipo</div><div>Situación</div><div>Acción</div><div>Responsable</div><div>Desde</div></div>
+        {% for action in run.blocks %}
+        <div class="rpt3-act">
+          <div class="rpt3-v-{{ action.symbol|action_tone }}"><b>{{ action.symbol }}</b></div>
+          <div class="rpt3-strong">{% if action.registration %}<span class="rpt2-mono">{{ action.registration }}</span> · {% endif %}<span class="rpt2-mono">{{ action.cost_centre|default:"sin faena" }}</span></div>
+          <div>{{ action.issue }}{% if action.dagger %} †{% endif %}</div>
+          <div>{{ action.action }}</div>
+          <div class="rpt3-who">{{ action.owner_role }}</div>
+          <div>{% if action.since %}{{ action.since }}{% elif action.type == "grounded" %}<span class="rpt-pending">Pendiente</span>{% else %}<span class="rpt3-dash">—</span>{% endif %}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      {% for block in run.blocks %}<div class="rpt3-none"><b class="rpt3-v-ok">●</b> {{ block.text }}</div>{% endfor %}
+      {% endif %}
+    </div>
+
+    {% elif run.kind == "matrix" %}
+    <div>
+      <div class="rpt3-lab">Faenas con más de un permiso · qué permiso nombra a qué dron{% if run.continued %} · continuación{% endif %}</div>
+      {% if not run.continued %}<div class="rpt3-note">● nombrado en el permiso · «·» no nombrado. Un dron puede operar mientras algún permiso vigente de su faena lo nombre: el vencimiento del primer permiso no detiene la faena si sus drones siguen nombrados en otro.</div>{% endif %}
+    </div>
+    {% for block in run.blocks %}
+    <div class="rpt3-mx" style="grid-template-columns: 136px repeat({{ block.permits|length }}, minmax(0, 1fr)) 96px;">
+      <div class="rpt3-mx-corner"><strong>{{ block.code }}</strong> · {{ block.count }} permisos<br><span class="rpt3-sub">Folio{% if block.prefix %} ({{ block.prefix }}…){% endif %} · vence · días</span></div>
+      {% for permit in block.permits %}
+      <div class="rpt3-mx-h"><span class="rpt2-mono">{{ permit.short }}</span><div>{{ permit.until|default:"—" }}</div><div class="rpt3-{{ permit.urgency|urgency_band }}">{% if permit.days is not None %}{{ permit.days }} d{% endif %}</div></div>
+      {% endfor %}
+      <div class="rpt3-mx-corner">Nombrado hasta</div>
+      {% for drone in block.drones %}
+      <div><span class="rpt2-mono rpt3-strong">{{ drone.registration }}</span> <span class="rpt3-v-{{ drone.tone }}">{{ drone.symbol }}</span></div>
+      {% for named in drone.cells %}<div class="rpt3-mx-c">{% if named %}●{% else %}·{% endif %}</div>{% endfor %}
+      <div class="rpt3-mx-end">{% if drone.until %}{{ drone.until }}{% else %}—{% endif %}</div>
+      {% endfor %}
+      <div class="rpt3-sub">Operadores nombrados</div>
+      {% for permit in block.permits %}<div class="rpt3-mx-c rpt3-sub">{{ permit.operators_count|default_if_none:"—" }}</div>{% endfor %}
+      <div></div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% endfor %}
+
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="habilitation_v3" %}
+
+</div>
