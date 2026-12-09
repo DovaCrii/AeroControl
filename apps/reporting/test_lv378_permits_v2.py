@@ -480,6 +480,7 @@ class TestTheV2SnapshotIsFrozenOutput:
         $env:UPDATE_SNAPSHOTS = "1"; uv run pytest apps/reporting/test_lv378_permits_v2.py
     """
 
+    @pytest.mark.usefixtures("example_contact")
     def test_the_monthly_v2_html_does_not_change(self, client, db, monkeypatch):
         from apps.reporting.test_snapshot_monthly import _check
 

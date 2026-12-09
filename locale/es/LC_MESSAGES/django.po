@@ -8104,8 +8104,9 @@ msgid "not in the fleet"
 msgstr "fuera de la flota"
 
 #: apps/reporting/compare.py
-msgid "Note on the Manual (section 5)"
-msgstr "Nota sobre el Manual (sección 5)"
+#, python-format
+msgid "Note on the Manual (section %(section)d)"
+msgstr "Nota sobre el Manual (sección %(section)d)"
 
 #: apps/reporting/compare.py
 msgid "Notes of the cost centres"
@@ -16191,10 +16192,10 @@ msgstr "Nota sobre el Manual de Operaciones"
 
 #: apps/reporting/forms.py
 msgid ""
-"Shown at the end of section 5 (Operations Manual, Act. 19), up to 1200 "
+"Shown at the end of the Operations Manual section (Act. 19), up to 1200 "
 "characters. Optional: leave it empty and nothing is printed."
 msgstr ""
-"Se muestra al final de la sección 5 (Manual de Operaciones, Act. 19), hasta "
+"Se muestra al final de la sección del Manual de Operaciones (Act. 19), hasta "
 "1200 caracteres. Es opcional: si queda vacía, no se imprime nada."
 
 #: apps/reporting/invariants.py
@@ -16232,13 +16233,16 @@ msgstr[1] ""
 
 #: apps/reporting/checks.py
 #, python-format
-msgid "Section 5 has %(count)d pending indicator (no data source yet)."
-msgid_plural "Section 5 has %(count)d pending indicators (no data source yet)."
+msgid ""
+"Section %(section)d has %(count)d pending indicator (no data source yet)."
+msgid_plural ""
+"Section %(section)d has %(count)d pending indicators (no data source yet)."
 msgstr[0] ""
-"La sección 5 tiene %(count)d indicador pendiente (aún sin fuente de datos)."
+"La sección %(section)d tiene %(count)d indicador pendiente (aún sin fuente "
+"de datos)."
 msgstr[1] ""
-"La sección 5 tiene %(count)d indicadores pendientes (aún sin fuente de "
-"datos)."
+"La sección %(section)d tiene %(count)d indicadores pendientes (aún sin "
+"fuente de datos)."
 
 msgid "Previous assessment"
 msgstr "Evaluación anterior"
