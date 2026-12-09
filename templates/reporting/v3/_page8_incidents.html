@@ -27,7 +27,7 @@ español y sin `{% translate %}`: es el documento.{% endcomment %}{% fleet_secti
       {% for card in run.blocks %}
       <div class="rpt2-inc">
         <div class="rpt2-inc-head">
-          <span><b class="rpt2-sym-warning">▲</b> INCIDENTE {{ card.date }} · {% if card.time %}{{ card.time }}{% else %}<span class="rpt-pending">hora Pendiente</span>{% endif %}{% if card.cost_centre %} · <span class="rpt2-mono">{{ card.cost_centre }}</span> (responsable){% endif %}</span>
+          <span><b class="rpt2-sym-warning">▲</b> INCIDENTE <span class="rpt3-date">{{ card.date }}</span> · {% if card.time %}{{ card.time }}{% else %}<span class="rpt-pending">hora Pendiente</span>{% endif %}{% if card.cost_centre %} · <span class="rpt2-mono">{{ card.cost_centre }}</span> (responsable){% endif %}</span>
           <span>{% if card.status %}Estado: <strong>{{ card.status }}</strong>{% endif %}</span>
         </div>
         <div class="rpt2-inc-body">
@@ -40,16 +40,18 @@ español y sin `{% translate %}`: es el documento.{% endcomment %}{% fleet_secti
         </div>
       </div>
       {% endfor %}
+      {% if run.continues %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
 
       {% elif run.kind == "late" %}
       <div class="rpt2-label" style="margin-bottom: 8px;">{{ sec }}.2 Incidentes de meses anteriores registrados tarde{% if run.continued %} · continuación{% endif %}</div>
       {% for block in run.blocks %}
       <ul class="rpt2-late">
         {% for item in block.rows %}
-        <li><b class="rpt2-sym-warning">▲</b> Hecho del {{ item.detected_on }}, cargado el {{ item.loaded_on }}{% if item.cost_centre %} · <span class="rpt2-mono">{{ item.cost_centre }}</span>{% endif %}{% if item.status %} · {{ item.status }}{% endif %}{% if item.title %} · {{ item.title }}{% endif %}</li>
+        <li><b class="rpt2-sym-warning">▲</b> Hecho del <span class="rpt3-date">{{ item.detected_on }}</span>, cargado el <span class="rpt3-date">{{ item.loaded_on }}</span>{% if item.cost_centre %} · <span class="rpt2-mono">{{ item.cost_centre }}</span>{% endif %}{% if item.status %} · {{ item.status }}{% endif %}{% if item.title %} · {{ item.title }}{% endif %}</li>
         {% endfor %}
       </ul>
       {% endfor %}
+      {% if run.continues %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
       {% endif %}
     </div>
     {% endfor %}

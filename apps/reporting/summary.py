@@ -237,7 +237,11 @@ FINDING_TEXT_MAX = 180
 #: Cuántos hallazgos entran en la hoja 2 y cuántas acciones lista «Qué hay que resolver».
 MAX_SUMMARY_FINDINGS = 5
 MAX_SUMMARY_ACTIONS = 5
-SUMMARY_ACTION_MAX = 34
+#: LV-475: de 34 (un renglón de la columna «Acción», que cortaba «En proceso DAN 151…») a 68, dos
+#: renglones. Medido con el peor caso de la hoja 2 (cinco acciones de largo máximo, cinco hallazgos,
+#: comparación con el mes anterior): termina a 1012 px (proto) y 1027 px (pesado) de un pie que
+#: empieza en 1055,5, o sea 28 px libres con 20 exigidos.
+SUMMARY_ACTION_MAX = 68
 #: En la hoja 2 el rol va abreviado (la columna es angosta); la sección 2 lo dice entero.
 SUMMARY_ROLE_SHORT = {"Administrador de contrato": "Adm. de contrato"}
 #: Cuántos nombres lista una línea de «Qué cambió» antes de decir «y N más».

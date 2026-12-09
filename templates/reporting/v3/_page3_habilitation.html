@@ -57,6 +57,7 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
       {% endwith %}
       {% endfor %}
     </div>
+    {% if run.continues %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
 
     {% elif run.kind == "none_site" or run.kind == "unavailable" %}
     {% for block in run.blocks %}<div class="rpt3-none">{{ block.text }}</div>{% endfor %}
@@ -74,10 +75,11 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
           <div>{{ action.issue }}{% if action.dagger %} †{% endif %}</div>
           <div>{{ action.action }}</div>
           <div class="rpt3-who">{{ action.owner_role }}</div>
-          <div>{% if action.since %}{{ action.since }}{% elif action.type == "grounded" %}<span class="rpt-pending">Pendiente</span>{% else %}<span class="rpt3-dash">—</span>{% endif %}</div>
+          <div>{% if action.since %}<span class="rpt3-date">{{ action.since }}</span>{% elif action.type == "grounded" %}<span class="rpt-pending">Pendiente</span>{% else %}<span class="rpt3-dash">—</span>{% endif %}</div>
         </div>
         {% endfor %}
       </div>
+      {% if run.continues %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
       {% else %}
       {% for block in run.blocks %}<div class="rpt3-none"><b class="rpt3-v-ok">●</b> {{ block.text }}</div>{% endfor %}
       {% endif %}
@@ -92,19 +94,20 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
     <div class="rpt3-mx" style="grid-template-columns: 136px repeat({{ block.permits|length }}, minmax(0, 1fr)) 96px;">
       <div class="rpt3-mx-corner"><strong>{{ block.code }}</strong> · {{ block.count }} permisos<br><span class="rpt3-sub">Folio{% if block.prefix %} ({{ block.prefix }}…){% endif %} · vence · días</span></div>
       {% for permit in block.permits %}
-      <div class="rpt3-mx-h"><span class="rpt2-mono">{{ permit.short }}</span><div>{{ permit.until|default:"—" }}</div><div class="rpt3-{{ permit.urgency|urgency_band }}">{% if permit.days is not None %}{{ permit.days }} d{% endif %}</div></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">{{ permit.short }}</span><div class="rpt3-date">{{ permit.until|default:"—" }}</div><div class="rpt3-{{ permit.urgency|urgency_band }}">{% if permit.days is not None %}{{ permit.days }} d{% endif %}</div></div>
       {% endfor %}
       <div class="rpt3-mx-corner">Nombrado hasta</div>
       {% for drone in block.drones %}
       <div><span class="rpt2-mono rpt3-strong">{{ drone.registration }}</span> <span class="rpt3-v-{{ drone.tone }}">{{ drone.symbol }}</span></div>
       {% for named in drone.cells %}<div class="rpt3-mx-c">{% if named %}●{% else %}·{% endif %}</div>{% endfor %}
-      <div class="rpt3-mx-end">{% if drone.until %}{{ drone.until }}{% else %}—{% endif %}</div>
+      <div class="rpt3-mx-end rpt3-date">{% if drone.until %}{{ drone.until }}{% else %}—{% endif %}</div>
       {% endfor %}
       <div class="rpt3-sub">Operadores nombrados</div>
       {% for permit in block.permits %}<div class="rpt3-mx-c rpt3-sub">{{ permit.operators_count|default_if_none:"—" }}</div>{% endfor %}
       <div></div>
     </div>
     {% endfor %}
+    {% if run.continues %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
     {% endif %}
 
     {% endfor %}

@@ -500,6 +500,11 @@ def plan_fits_with_coverage_v2(cost_centres, matrix_rows, outside_rows=0):
     return coverage + plan + V2_SAFETY_PX <= FOOTER_TOP_PX
 
 
+#: LV-475: el anexo del diseño 3 suma la columna «Estado» (92 px) y deja 202 px útiles a los
+#: operadores: a 6,7 px por carácter, el criterio de arriba, son 30 caracteres por renglón.
+V3_ROSTER_CHARS_PER_LINE = 30
+
+
 def roster_row_px_v2(row):
     """El alto estimado de una fila del anexo «registro permiso a permiso»."""
     names = row.get("operators") or []
@@ -507,6 +512,14 @@ def roster_row_px_v2(row):
     # según su largo, y contar dos siempre recortaría las filas de nombres largos.
     chars = sum(len(name) for name in names) + 3 * max(len(names) - 1, 0)
     lines = max(1, -(-chars // V2_ROSTER_CHARS_PER_LINE))
+    return V2_ROSTER_ROW_BASE_PX + V2_ROSTER_LINE_PX * (lines - 1)
+
+
+def roster_row_px_v3(row):
+    """El alto estimado de una fila del anexo del diseño 3 (con la columna «Estado»)."""
+    names = row.get("operators") or []
+    chars = sum(len(name) for name in names) + 3 * max(len(names) - 1, 0)
+    lines = max(1, -(-chars // V3_ROSTER_CHARS_PER_LINE))
     return V2_ROSTER_ROW_BASE_PX + V2_ROSTER_LINE_PX * (lines - 1)
 
 
@@ -711,6 +724,12 @@ def _sheets_with_runs(blocks, *, first_page, estimate, first_top, continuation_t
         sheet["index"] = offset + 1
         sheet["of"] = len(sheets)
         sheet["total"] = len(blocks)
+    # LV-475: una tabla que se parte entre hojas lo dice al pie de la que la deja: la última tanda
+    # de esta hoja y la primera de la siguiente son del mismo tipo y la segunda no abre su
+    # subsección (`continued`), el mismo criterio con que ya se rotula «continuación».
+    for sheet, following in zip(sheets, sheets[1:]):
+        last, first = sheet["runs"][-1], following["runs"][0]
+        last["continues"] = bool(first["continued"] and first["kind"] == last["kind"])
     return sheets
 
 

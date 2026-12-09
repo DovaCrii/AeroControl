@@ -40,7 +40,7 @@ Texto en español y sin `{% translate %}`: es el papel que se firma ante la DGAC
       {% for group in unit.rows %}
       <div class="rpt2-row">
         <span class="rpt2-row-cc"><strong>{{ group.code }}</strong> {{ group.name }}<br><span class="rpt2-row-note">{% if group.reason == "closed" %}Contrato terminado{% elif group.reason == "not_flying" %}No vuela{% else %}Archivada{% endif %}</span></span>
-        <span class="rpt2-row-main">{{ group.folios|join:" · " }} · {% with line=group.lines.0 %}{{ line.valid_from|as_date|date:"d-m"|default:"—" }} → {{ line.valid_until|as_date|date:"d-m-Y" }}{% endwith %}<br><span class="rpt2-row-note">No se renueva: cerrar el permiso o dejarlo vencer.</span></span>
+        <span class="rpt2-row-main">{{ group.folios|join:" · " }} · {% with line=group.lines.0 %}<span class="rpt3-date">{{ line.valid_from|as_date|date:"d-m"|default:"—" }} → {{ line.valid_until|as_date|date:"d-m-Y" }}</span>{% endwith %}<br><span class="rpt2-row-note">No se renueva: cerrar el permiso o dejarlo vencer.</span></span>
         <span class="rpt2-chip rpt2-chip-{{ group.band }}">{{ group.band|band_symbol }} {{ group.days }} d</span>
       </div>
       {% endfor %}
@@ -64,7 +64,7 @@ Texto en español y sin `{% translate %}`: es el papel que se firma ante la DGAC
       {% for item in unit.rows %}
       <div class="rpt2-row">
         <span class="rpt2-row-cc"><strong>{{ item.cost_centre }}</strong> SIGO</span>
-        <span class="rpt2-row-main">{{ item.title }}{% if item.filed_on %} · presentada el {{ item.filed_on|as_date|date:"d-m-Y" }}{% endif %}</span>
+        <span class="rpt2-row-main">{{ item.title }}{% if item.filed_on %} · presentada el <span class="rpt3-date">{{ item.filed_on|as_date|date:"d-m-Y" }}</span>{% endif %}</span>
         <span class="rpt2-state-wait">En proceso</span>
       </div>
       {% endfor %}
@@ -76,7 +76,7 @@ Texto en español y sin `{% translate %}`: es el papel que se firma ante la DGAC
       {% for permit in unit.rows %}
       <div class="rpt2-row">
         <span class="rpt2-row-cc"><strong>{{ permit.cost_centre }}</strong> {{ permit.folio }}</span>
-        <span class="rpt2-row-main">Aprobado, inicia {{ permit.valid_from|as_date|date:"d-m-Y" }}{% if permit.valid_until %} → {{ permit.valid_until|as_date|date:"d-m-Y" }}{% endif %}</span>
+        <span class="rpt2-row-main">Aprobado, inicia <span class="rpt3-date">{{ permit.valid_from|as_date|date:"d-m-Y" }}{% if permit.valid_until %} → {{ permit.valid_until|as_date|date:"d-m-Y" }}{% endif %}</span></span>
         <span class="rpt2-state-wait">Aún no vigente</span>
       </div>
       {% endfor %}
@@ -88,7 +88,7 @@ Texto en español y sin `{% translate %}`: es el papel que se firma ante la DGAC
       {% for permit in unit.rows %}
       <div class="rpt2-row">
         <span class="rpt2-row-cc"><strong>{{ permit.cost_centre }}</strong> {{ permit.folio }}</span>
-        <span class="rpt2-row-main">{{ permit.valid_from|as_date|date:"d-m"|default:"—" }} → {{ permit.valid_until|as_date|date:"d-m-Y" }}</span>
+        <span class="rpt2-row-main"><span class="rpt3-date">{{ permit.valid_from|as_date|date:"d-m"|default:"—" }} → {{ permit.valid_until|as_date|date:"d-m-Y" }}</span></span>
         <span class="rpt2-chip rpt2-chip-critical">✕ {{ permit.days_remaining }} d</span>
       </div>
       {% endfor %}

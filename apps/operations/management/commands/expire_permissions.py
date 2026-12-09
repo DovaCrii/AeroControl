@@ -59,6 +59,12 @@ class Command(BaseCommand):
             folios = [permit.internal_folio for permit in permits]
             if not dry_run:
                 self._expire(permits)
+                if permits:
+                    # LV-476: un permiso caducado ya no es trabajo: sus avisos (y los
+                    # de sus cartas) se cierran ahora y no esperan a las 06:00.
+                    from apps.compliance.alerts import close_alerts_of_finished_subjects
+
+                    close_alerts_of_finished_subjects(today)
             run["summary"] = (
                 f"{'[dry-run] ' if dry_run else ''}{today.isoformat()}: "
                 f"{len(folios)} expired"

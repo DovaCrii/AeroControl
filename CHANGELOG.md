@@ -11,6 +11,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### Changed
 
 - **Informe mensual (diseño 3): arreglos de la auditoría independiente (LV-477).** El equipo y el piloto de un incidente se juzgan contra los permisos vigentes el día del hecho; la tarjeta de incidentes separa los abiertos del período de los de meses anteriores; una faena con permiso y sin drones tiene su acción en «Qué hay que resolver»; las sumas de «pueden operar» se comparan contra las faenas que la hoja dibuja; el aviso de privacidad cubre título y lugar del incidente y la tarjeta ya no imprime el texto libre del equipo externo; la comparación entre dos informes del diseño 3 ve faenas, drones, fechas y notas; el mes anterior es el aprobado, no un borrador; y varios detalles de redacción (seguro vencido, año en fechas de otro año, «…» al recortar un hallazgo). Sin migración.
+- **Informe mensual (diseño 3): letra mínima de 11,3 px, fechas que no se parten y «continúa en la página siguiente» (LV-475).** Ninguna letra impresa del diseño 3 baja de 11,3 px: la portada, el encabezado, el pie y la hoja del plan, que venían del CSS de los informes congelados con 8 a 10,5 px, suben sólo para el diseño 3 (portada propia en `v3/`; v1, v2 y sus snapshots no cambian y no hay que regenerar informes). Las fechas no se parten entre renglones; una tabla que se parte entre hojas lo dice al pie («Continúa en la página siguiente»); en el anexo la nota del ○ sólo sale si la hoja trae una faena sin operación y cada permiso lleva su estado (símbolo y palabra); y la acción de cada fila del resumen cabe en dos renglones (de 34 a 68 caracteres) en vez de cortarse en «En proceso DAN 151…». Guardián en Edge sin cabeza que mide el tamaño calculado de cada texto, las fechas partidas y el desborde de cada hoja.
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Informe mensual (diseño 3): resumen ejecutivo en pirámide invertida y nota de la faena (LV-474).** La hoja 2 se lee de arriba abajo: veredicto en una línea, cuatro cifras (con el mes anterior sólo si ese informe también las trae), «Qué hay que resolver», «Qué cambió», hallazgos y «Cómo leer este informe» (las definiciones, una sola vez). Los hallazgos van recortados (título ≤ 80, texto ≤ 180, máximo 5) para que la hoja no desborde nunca; el formulario de narrativa lo dice con un contador «N/180» y un tope de cinco. La nota del Centro de Costo se imprime en el informe (sección 2 y «Qué hay que resolver»), con un aviso previo a emitir para revisar que no nombre personas.
 - **Informe: «Habilitación por Centro de Costo» ya se dibuja (LV-473, PR3 a PR5).** Los informes nuevos (`meta.layout = 3`) traen la sección 2 con el veredicto «¿puede volar hoy?» por faena, hasta cuándo está habilitada (mini barra de 0 a 90 días), el estado final de cada dron, la lista «Qué hay que resolver · responsable» (por rol, nunca por nombre) y la matriz dron × folio de las faenas con más de un permiso; la hoja 2 suma «Faenas que pueden volar hoy k de n» y quita «Lo próximo que vence» y la fila repetida de Dotación; la sección 3 queda con los vencimientos y trámites, y «Incidentes» sin la flota. Hojas medidas en Edge (caso real: tabla en una hoja y acciones con matriz en la siguiente). Los informes ya emitidos no cambian ni un byte (plantillas v2, CSS v2 y snapshots vigilados por huella). Al desplegar: `collectstatic` (CSS nuevo `report-a4-v3.css`).
 - **Informe: datos y lógica del rediseño «Habilitación por Centro de Costo» (LV-472, PR1 y PR2).** `meta.layout` pasa a 3 en los informes nuevos, con llaves nuevas por dron (`named_in`, `named_until`, `named_elsewhere`) y por faena (`enabled_until`, `permit_matrix`), invariantes I14 e I15 y las funciones puras `habilitation_rows` y `action_rows` (veredicto por faena y lista «Qué hay que resolver · responsable» con roles, no personas). Todavía no se dibuja: los informes nuevos siguen con el diseño 2 hasta las plantillas del diseño 3; los congelados no cambian.
@@ -100,6 +103,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **«Cómo funciona» al día con la Actualización 19 del Manual de Operaciones (`LV-440`, `codex/manual-act19-contenido`).** Registro Único de Misión REG-016 Rev. 2 en lugar de bitácora, check list, NEO y baterías (subida y revisión en 24 h), inspección LVE-002 cada 6 meses o 200 h, mantención por niveles (200 h/6 meses, 400 h/12, 600 h/18), instrucción inicial obligatoria, cuestionario anual y rol «Jefe de Seguridad de Vuelo». Sin migración; sin estáticos.
 
 - **Act. 19 del Manual de Operaciones: tipos de documento (`LV-442`, `codex/act19-tipos-documento`).** El REG-016 Rev. 2 «Registro único de misión» reemplaza la bitácora REG-015, el check list LVE-003, el NEO y el registro de baterías (`flight-log` conserva su clave); LVE-003 queda archivado sin tocar sus documentos; LVE-002 Rev. 1 pasa a la aeronave con vencimiento; nuevos tipos REG-018, REG-019 y REG-020 (códigos provisorios); el cierre mensual cuenta sólo el REG-016. Lleva migración de datos `compliance/0030`; estáticos no.
@@ -142,6 +147,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Una sola cabecera y un solo papel en los informes operativos (`LV-355`, F2).** El PDF del Reporte de vigencia pasa de Carta a **A4 vertical** y el del Catastro de Carta horizontal a **A4 horizontal** (la `Letterhead` de `apps/core/pdf.py` lee los mismos `REPORT_CONTACT_*`; las columnas del catastro se reescalan al ancho útil); la pantalla del Catastro lleva ahora la misma cabecera y pie de papel que el Reporte (`_print_head`/`_print_foot`, LV-319) y el encabezado y el formulario de filtros de ambos no se imprimen. Sistemas de cabecera 3→2 (operativo y DGAC) y tamaños de papel 3→1 (A4). Bajo cada tabla del Catastro y del Reporte se lee el universo («Faenas activas: N · con operación: M», con la definición única de «opera», LV-266) y las tarjetas de permisos del Reporte dicen «al dd-mm-aaaa» (las cifras son de hoy, no del corte del mensual); las cifras no cambian. El informe mensual a la DGAC no se toca: su instantánea y sus 5 hojas (más el Dato Ejecutivo en 1) siguen idénticas. **Lleva estáticos** (`identity.css`: la frase de universo no se separa de su tabla al imprimir) y catálogo `.mo` recompilado; sin migración.
 
 - **Una sola tubería de exportación para los informes operativos (`LV-355`, F1).** `apps/reporting/export.py` (`to_csv`, `to_xlsx`, `to_docx`, `Table`, `dated_filename`, `cost_center_filter`) reemplaza los cuatro escritores XLSX, los CSV con BOM escritos a mano y el bucle de autoancho copiado en Reporte de vigencia, Catastro, informe de tareas y el adjunto del correo ejecutivo; la neutralización de fórmulas (`apps.core.exports.neutralize`) se aplica al escribir, también en pie de totales, preámbulo y encabezados. Contenido idéntico (hojas, filas, columnas, negritas, filtro y anchos), comprobado contra salidas guardadas con el código anterior; solo cambia que el adjunto del correo ahora se autoajusta como la descarga. **Los archivos descargados llevan la fecha**: `aerocontrol-cumplimiento_AAAA-MM-DD.pdf|csv|xlsx|docx`, `aerocontrol-catastro_AAAA-MM-DD.pdf|xlsx|csv`, `aerocontrol-tasks_AAAA-MM-DD.csv|xlsx|docx` y el adjunto del correo (antes `aerocontrol-cumplimiento-AAAA-MM-DD.xlsx`). El informe mensual a la DGAC no cambia. Sin migración ni estáticos.
@@ -174,12 +181,16 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **`gunicorn` 23.0.0 a 26.2.0 (`codex/deps-gunicorn`). Sin migración ni estáticos; la VM sólo necesita `uv sync` y reiniciar `aerocontrol`; no exige cambiar flags ni la unit.** Revisado el changelog 23 a 26: el comando de la VM (`--bind 127.0.0.1:8000 --workers 3 --timeout 60`, worker síncrono) no usa ninguna opción retirada (sólo se quitó el worker `eventlet`); `forwarded_allow_ips` conserva su default (`127.0.0.1,[::1]`) y `X-Forwarded-Proto` sigue llegando a Django desde el proxy local. Cambia que el parser rechaza más peticiones mal formadas (Host/Content-Type duplicados, URI de otra forma que `origin-form`, caracteres de control en cabeceras, chunked truncado), lo que no debería afectar a Tailscale ni a navegadores. `packaging` deja de ser dependencia. Probado en Ubuntu (WSL) con ese mismo comando: `/health/`, login y redirección responden. Producción sin verificar.
 
 - **«Cumplimiento»: todas las faenas siempre visibles en la tabla de permisos (`LV-374`). Sin migración ni estáticos; LLEVA `.mo`.** Se retira el truncado de `LV-367`: la tabla muestra todos los centros de costo, también los vigentes, en el mismo orden de atención; el contador del encabezado es el número de filas y desaparecen «Ver todas (N más)» y «Ver sólo las faenas con problema». `?all=1` se acepta sin efecto. Cifras y cálculo sin cambio; el detalle por faena sigue en una consulta.
 
 - **Lectura de PDF en un solo lugar (`LV-368`, fase 2).** `apps/operations/dgac_pdf.py` pasa a `apps/core/pdf_text.py` con `text_from_pdf(stream, pages=2)`; `folio_from_pdf` y `window_from_pdf` lo usan sin cambiar su comportamiento (`None` ante la duda, nunca lanzan). `dgac_pdf` queda como shim con condición de retiro en su docstring. Sin migración ni estáticos.
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **Asistente de IA endurecido para probar el alcance de NVIDIA (`LV-362`).** Cadena de modelos de respaldo (`NVIDIA_MODEL_FALLBACKS`), `enable_thinking:false` con reintento sin la opción, limpieza del razonamiento, reintento acotado ante 429, errores tipados, cupo devuelto cuando la llamada no llegó a responder y `assistant_probar --models`. El asistente sigue apagado en producción; sin migración ni estáticos.
 
@@ -259,6 +270,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Los chips de «Requiere atención» enlazan a listas que respetan la faena elegida (LV-351).** Con una faena elegida en el panel, «Mantenciones por definir» y «Solicitudes en SIGO» llevan ?cost_center= y las listas lo aplican (acotado al tenant, vacío si no existe o es de otra empresa) y muestran el filtro activo con un botón para quitarlo; la cifra del chip y el total de la lista coinciden con y sin faena.
 
 - **Privacidad: `load_dgac_vigencias` sin datos reales (`LV-339`).** La tabla embebida de vigencias DGAC queda vacía; los datos reales se cargan con `--file` desde un CSV privado fuera del repo.
@@ -279,6 +292,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - **Asistente IA acotado por empresa y sin nombres de faena (`LV-323`).** Las tres herramientas ven sólo los permisos de la empresa de quien pregunta; `cost_centres_permit_status` ya no envía el nombre de la faena. El tope por hora cuenta llamadas al servicio (no preguntas) y se registra `total_tokens`. Sin migración ni estáticos.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **Lista de permisos, ola G del «Visual v2» (`LV-330`).** «Ver» siempre a la vista y renovar/archivar/restaurar en un menú «⋯» (mismos permisos; ya no se corta «Renovar permiso»); filtros en una franja con rótulos; estados con `.id-chip`; hover de fila con filete; regla genérica que acomoda las barras `col-md-*` de las demás listas.
 - **Pulido global (`LV-328`, ola E).** Mensajes con icono y gravedad (`role="alert"` sólo en error), estado vacío unificado con acción sólo con permiso, foco `:focus-visible` uniforme y arreglos a 375 px (insignia desbordada en el panel, cabeceras que envuelven); 30 colores de insignias de estado pasan a tokens `--sev-*`/`--id-ok-*` con el mismo valor. Sin migración.
@@ -394,6 +409,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Una solicitud de permiso no puede pasar del seguro de sus aeronaves (`LV-287`).** El
   techo de tres meses cede ante el vencimiento del seguro más próximo: el permiso puede
   terminar, como máximo, **el día anterior** (seguro hasta el 21 → permiso hasta el 20). Se
@@ -479,6 +496,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
   aeronave no hizo.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **Las insignias ámbar dejan de nombrar la utilidad de Bootstrap (`LV-269`).** Diez
   insignias de las listas de aeronaves, operadores, habilitaciones y solicitudes, de la
@@ -780,6 +799,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Una faena cerrada o sin operación no entra en los registros (`LV-266`).** La
   regla era distinta en cada pantalla; ahora hay una sola definición para la
   cobertura de permisos, el cierre mensual y «¿Puedo volar?». El resumen de
@@ -904,6 +925,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **Dependencias al día: Django 6.1.1, crispy-bootstrap5 2026.9, pytest-django
   4.14.0 y reportlab hasta la 6 (`LV-244`).** Las cinco ramas de Dependabot que
   estaban abiertas, resueltas de una. Dos de ellas **no se podían mergear**: eran
@@ -962,6 +985,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
   baja, y de la prueba de conocimientos toma sólo la última de cada persona.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **El plan geoespacial abre en satélite (`LV-239`).** Pedido del usuario: el área
   de un plan es terreno —un tranque, una ladera, un rajo— y sobre el callejero la
@@ -1323,6 +1348,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **El expediente operativo pierde los dos renglones que no podían cerrarse
   (`LV-194`).** "Solicitud SIGO de origen" y "Vuelos registrados contra este
   permiso" nacían en ámbar y no había forma de resolverlos — el módulo SIGO salió
@@ -1575,6 +1602,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
+
 - **El clima del panel: ahora eliges la ubicación (`LV-147`).** Un desplegable en
   la tarjeta ofrece los permisos vigentes y las faenas con coordenadas en ficha;
   el automático sigue siendo el próximo vuelo. El título cambia con lo elegido, así
@@ -1785,6 +1814,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
   migración.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **Los iconos del menú dejan de repetirse (`R10.3`).** Cuatro pares se veían
   iguales — *Operadores* con *Asignaciones de operador*, *Aeronaves* con
@@ -2017,6 +2048,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
   movimientos exporta la **etiqueta** del recurso, no el UUID crudo.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **El logo pasa a ser de la misma familia que AeroLink y AeroPlanner.** Las tres
   aplicaciones hermanas ya compartían un mismo dron dibujado igual —mismos
@@ -2319,6 +2352,8 @@ AeroLink (`X.1`–`X.3`).
   de diseño, no implementación, que es lo que el bloque pedía.
 
 ### Changed
+
+- **Alertas: lo terminado o reemplazado deja de ser pendiente (LV-476).** Un permiso caducado, rechazado, de una faena sin operación o reemplazado por otro vigente de la misma faena, y los documentos que cuelgan de él, ya no cuentan como alerta pendiente: el motor no los crea, `generate_alerts` y `expire_permissions` resuelven (no borran) las que ya estaban abiertas, y la lista de vencimientos del panel no los muestra. La carta o autorización que repite la fecha de su permiso tampoco genera aviso propio: el aviso es el del permiso. Sin migración.
 
 - **`Aircraft.serial_number` es único y normalizado (`X.1`).** Es la llave de
   cruce con AeroLink y con las carpetas de `Z:`. Las 4 discrepancias contra el

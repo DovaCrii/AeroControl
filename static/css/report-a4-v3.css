@@ -236,3 +236,47 @@
 .rpt3-how-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; }
 .rpt3-how-legend span { display: block; }
 .rpt3-how-line { margin-top: 4px; }
+/* -- LV-475: letra mínima de 11,3 px en todo el diseño 3 ----------------------------------- */
+
+/* El encabezado, el pie, el plan y la portada vienen de `report-a4.css` (que no se toca: son los
+ * de los informes congelados) con letra de 8 a 10,5 px. Este archivo sólo se carga con el diseño
+ * 3, así que acá se sube a 11,3 px sin cambiar ninguna hoja anterior. Un guardián
+ * (`test_lv475_legibility.py`) mide en Edge el tamaño calculado de cada nodo de texto y falla si
+ * alguno baja de ese mínimo. */
+.rpt-page .rpt-head-code { font-size: 11.3px; line-height: 1.35; }
+.rpt-page .rpt-foot { font-size: 11.3px; line-height: 1.35; }
+.rpt-page .rpt-foot-cover { font-size: 11.3px; line-height: 1.45; }
+.rpt-page .rpt-foot-cover .rpt-foot-note { font-size: 11.3px; }
+.rpt-page .rpt-meta th { font-size: 11.3px; }
+.rpt-page .rpt-lede { font-size: 11.3px; line-height: 1.45; }
+.rpt-page .rpt-label { font-size: 11.3px; }
+.rpt-page .rpt-pending { font-size: 11.3px; }
+.rpt-page .rpt-pending-block { font-size: 11.3px; line-height: 1.4; }
+.rpt-page .rpt-note { font-size: 11.3px; line-height: 1.4; }
+.rpt-page .rpt-phase-n { font-size: 11.3px; }
+.rpt-page .rpt-phase-month { font-size: 11.3px; }
+.rpt-page .rpt-phase-title { font-size: 11.3px; }
+.rpt-page .rpt-phase-text { font-size: 11.3px; line-height: 1.3; }
+.rpt-page .rpt-phase-close { font-size: 11.3px; line-height: 1.3; }
+.rpt-page .rpt-matrix-head > div { font-size: 11.3px; }
+.rpt-page .rpt-matrix-row { font-size: 11.3px; }
+.rpt-page .rpt-cell { font-size: 11.3px; }
+.rpt-page .rpt-matrix-legend { font-size: 11.3px; line-height: 1.35; }
+
+/* Una fecha no se parte: «23-12-2026 · 23 d» o «03-06 → 23-12-2026» tienen guiones y espacios
+ * donde el navegador corta, y media fecha en cada renglón se lee como dos datos. */
+.rpt3-date, .rpt3-nw { white-space: nowrap; }
+/* «Continúa en la página siguiente»: al pie de la tabla que se parte entre hojas. Cabe en el
+ * margen de seguridad del reparto (`V2_SAFETY_PX`, 35 px): mide 19 px con su separación. */
+.rpt3-more {
+  text-align: right;
+  font-size: 11.3px;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--rpt2-muted);
+  margin-top: 4px;
+}
+
+/* El anexo con la columna «Estado»: N° JEJ · N° DGAC · CC · Vigencia · Estado · Operadores.
+ * «Vigencia» a 132 px para que «03-06 → 23-12-2026» no se parta; «Estado» a 92 px. */
+.rpt3-roster .rpt3-reg { grid-template-columns: 96px 78px 66px 132px 92px 1fr; }
