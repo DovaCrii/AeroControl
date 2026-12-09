@@ -6,7 +6,12 @@ from django.core.management.base import BaseCommand
 from django.db import models, transaction
 from django.utils import timezone
 
-from apps.compliance.models import Alert, AlertRule
+from apps.compliance.alerts import (
+    close_alerts_of_finished_subjects,
+    finished_permit_ids,
+    redundant_document_ids,
+)
+from apps.compliance.models import Alert, AlertRule, Document
 from apps.compliance.watchables import (
     canonical_entity_type,
     resolve_model,
@@ -26,12 +31,18 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         with record_job_run("generate_alerts") as run:
+            # LV-476: primero se cierra lo que ya no es trabajo (permisos terminados o
+            # reemplazados, documentos redundantes), para que la bandeja de la mañana
+            # no los cuente; el motor tampoco vuelve a crearlos.
+            closed = close_alerts_of_finished_subjects()
             generated, duplicates, tasks_created = self._generate()
             repeated = self._report_repeated()
             run["summary"] = (
                 f"{generated} alerts, {duplicates} duplicates skipped, "
                 f"{tasks_created} follow-up tasks"
             )
+            if closed:
+                run["summary"] += f", {closed} closed (finished subject)"
             # LV-118: sólo cuando hay algo que decir. Un resumen que dice "0
             # repetidas" todos los días enseña a no leerlo, y este resumen es lo
             # que el centro de administración muestra del último run.
@@ -203,6 +214,13 @@ class Command(BaseCommand):
             # `operating_cost_centers`, la misma de cobertura e informe.
             if model is FlightPermission:
                 records = records.filter(cost_center__in=operating_cost_centers())
+                # LV-476: ni uno cuya vigencia ya pasó y que otro permiso vigente de
+                # la misma faena reemplaza.
+                records = records.exclude(pk__in=finished_permit_ids(today))
+            elif model is Document:
+                # LV-476: ni el documento que repite el vencimiento de su permiso
+                # (el aviso es el del permiso) ni el de un permiso/registro terminado.
+                records = records.exclude(pk__in=redundant_document_ids(today))
             # The field is known to be watchable at this point, so branch on its
             # actual type rather than guessing from the name.
             if isinstance(model._meta.get_field(field), models.DateField):
