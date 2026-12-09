@@ -128,13 +128,13 @@ la DGAC diciendo «detalle permiso a permiso». La numeración la asigna
 `MonthlyReportView._sheets`, en un solo lugar: dos sitios decidiéndola es cómo un
 documento termina con dos hojas numeradas igual.{% endcomment %}
 <div class="rpt-doc">
-  {% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}
+  {% if payload.meta.layout >= 3 %}{% include "reporting/v3/_page1_cover.html" with page=1 pages=total_pages %}{% else %}{% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}{% endif %}
   {% if payload.meta.layout >= 3 %}
   {% comment %}LV-473: el diseño 3. El resumen suma «Faenas que pueden volar hoy»; la sección 2
   es «Habilitación por Centro de Costo» y reemplaza los permisos por faena, la cobertura y la
   flota del diseño 2; la 3 trae la tira de vencimientos y los trámites; el plan va en su hoja
   (los partes que no cambian reutilizan las plantillas del diseño 2); los incidentes quedan
-  solos. La portada y el plan no cambian.{% endcomment %}
+  solos. El plan no cambia; la portada es copia propia (LV-475: letra mínima de 11,3 px).{% endcomment %}
   {% include "reporting/v3/_page2_summary.html" with page=2 pages=total_pages %}
   {% for sheet in hab_sheets %}
   {% include "reporting/v3/_page3_habilitation.html" with sheet=sheet page=sheet.page pages=total_pages %}
