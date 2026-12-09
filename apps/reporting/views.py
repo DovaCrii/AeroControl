@@ -291,9 +291,10 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         """LV-473: el reparto y la numeración del diseño 3.
 
         Portada, resumen (hoja 2), **sección 2 «Habilitación por Centro de Costo»**
-        (`hab_sheets`), sección 3 «Vencimientos y trámites» (`permit_sheets`), el plan en su
-        hoja, el Manual si el payload lo trae, los incidentes y el anexo. La numeración de
-        secciones no tiene huecos: 1, 2, 3, 4 (plan), 5 (Manual, si hay) y la de incidentes.
+        (`hab_sheets`), sección 3 «Vencimientos y trámites» (`permit_sheets`), el Manual si el
+        payload lo trae, los incidentes, el Anexo A (registro permiso a permiso) y, hasta
+        `REPORT_PLAN_ANNEX_UNTIL` (LV-478), el Anexo B (plan de normalización). La numeración
+        de secciones no tiene huecos: 1, 2, 3, 4 (Manual, si hay) y la de incidentes.
         """
         from .fleet_sheet import habilitation_blocks, habilitation_info
         from .groups import permit_groups
@@ -364,9 +365,10 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             or row.get("permits_not_started")
         ]
         if layout3:
-            # LV-473: no hay hoja de cobertura; el plan va siempre en su hoja, `after`.
-            plan_joins, coverage_page, plan_page = False, None, after
-            last_fixed = plan_page
+            # LV-473: no hay hoja de cobertura. LV-478: el plan ya no es la hoja `after`:
+            # es el Anexo B, la última hoja del documento (se numera al final, más abajo).
+            plan_joins, coverage_page, plan_page = False, None, None
+            last_fixed = after - 1
         else:
             plan_joins = plan_fits_with_coverage_v2(
                 len(payload.get("cost_centres") or []), matrix_rows, len(outside)
@@ -375,7 +377,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             plan_page = None if plan_joins else after + 1
             last_fixed = coverage_page if plan_joins else plan_page
 
-        # LV-445: la sección 5 (Manual, Act. 19) va después del plan y antes del anexo,
+        # LV-445: la sección del Manual (Act. 19) va después del plan (diseño 3: de los permisos) y antes del anexo,
         # y **sólo si el payload congelado trae la llave `manual`**: los informes
         # emitidos antes no la traen y conservan su paginación y sus hojas.
         manual_sheets = []
@@ -425,7 +427,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         # del anexo, **sólo si el payload trae las llaves de LV-463** y hay algo que
         # decir (un equipo fuera de servicio o un incidente): sin eso no hay hoja y los
         # informes emitidos antes conservan su paginación.
-        from .fleet_sheet import fleet_blocks, incident_blocks
+        from .fleet_sheet import fleet_blocks, incident_blocks, plan_annex_printed
         from .pagination import fleet_sheets
 
         # LV-473: en el diseño 3 la flota ya está en la sección 2; esta hoja sólo trae los
@@ -456,6 +458,12 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             sheet["index"] = offset + 1
             sheet["of"] = len(roster_sheets)
             sheet["total"] = len(rows)
+        total_pages = last_fixed + (len(roster_sheets) if rows else 0)
+        if layout3 and plan_annex_printed(payload):
+            # LV-478: el Anexo B (el plan de normalización) cierra el documento, después del
+            # Anexo A. Con el período fuera de `REPORT_PLAN_ANNEX_UNTIL` no hay hoja.
+            total_pages += 1
+            plan_page = total_pages
         return {
             "permit_sheets": permit_sheets,
             "coverage_page": coverage_page,
@@ -465,7 +473,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             "manual_sheets": manual_sheets,
             "fleet_sheets": fleet_sheets_v2,
             "roster_sheets": roster_sheets if rows else [],
-            "total_pages": last_fixed + (len(roster_sheets) if rows else 0),
+            "total_pages": total_pages,
         }
 
     @staticmethod

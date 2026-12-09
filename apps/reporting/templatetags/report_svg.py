@@ -391,6 +391,14 @@ def fleet_section(payload):
 
 
 @register.simple_tag
+def manual_section(payload):
+    """LV-478: el número de la sección del Manual (Act. 19): 5, y 4 en el diseño 3."""
+    from apps.reporting.fleet_sheet import manual_section_number
+
+    return manual_section_number(payload)
+
+
+@register.simple_tag
 def has_fleet_column(rows):
     """¿Las filas de la cobertura traen `fleet_total`? Sólo los payloads de LV-463."""
     return bool(rows) and all("fleet_total" in row for row in rows)

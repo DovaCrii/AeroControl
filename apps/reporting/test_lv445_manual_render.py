@@ -81,9 +81,11 @@ def _foots(html):
 
 
 class TestTheSheetIsDrawnOnlyWhenThePayloadCarriesIt:
-    def test_a_report_with_manual_draws_section_five_between_the_plan_and_the_annex(
+    def test_a_report_with_manual_draws_section_four_between_the_permits_and_the_annexes(
         self, reader, db
     ):
+        """LV-478: el plan ya no es la sección 4 (es el Anexo B, al final), así que el
+        Manual —que era la 5— es la **4**, y sus subsecciones 4.1 a 4.3."""
         from apps.reporting.v2_case import _permit
 
         sites = make_manual_case()
@@ -93,12 +95,11 @@ class TestTheSheetIsDrawnOnlyWhenThePayloadCarriesIt:
         html = _page(reader, payload).content.decode()
 
         assert "Cumplimiento del Manual de Operaciones (Act. 19)" in html
-        assert "5.1 REG-016 por Centro de Costo" in html
-        assert "5.3 Qué cambió con la Act. 19" in html
-        assert html.index("Cumplimiento del Manual") > html.index(
-            "Plan de normalización"
-        )
-        assert html.index("Cumplimiento del Manual") < html.index("Anexo · Registro")
+        assert "4.1 REG-016 por Centro de Costo" in html
+        assert "4.3 Qué cambió con la Act. 19" in html
+        assert "5.1 REG-016" not in html
+        assert html.index("Cumplimiento del Manual") < html.index("Anexo A · Registro")
+        assert html.index("Anexo A · Registro") < html.index("Anexo B · Plan de")
 
     def test_the_page_numbers_add_up_with_the_new_sheet(self, reader, case_payload):
         html = _page(reader, case_payload).content.decode()

@@ -181,7 +181,7 @@ class PeriodNoteForm(forms.ModelForm):
                 "the note is pending, never that there is nothing to say."
             ),
             "manual_note": _(
-                "Shown at the end of section 5 (Operations Manual, Act. 19), up to "
+                "Shown at the end of the Operations Manual section (Act. 19), up to "
                 "1200 characters. Optional: leave it empty and nothing is printed."
             ),
         }

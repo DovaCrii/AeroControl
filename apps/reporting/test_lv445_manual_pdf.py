@@ -99,9 +99,9 @@ def test_the_manual_sheets_print_where_the_reparto_says(
     )
     print(
         "  5.2 px:",
-        px(_lowest(reader, last, "5.2 OTROS")),
+        px(_lowest(reader, last, "4.2 OTROS")),
         "5.3 px:",
-        px(_lowest(reader, last, "5.3 QU")),
+        px(_lowest(reader, last, "4.3 QU")),
         "fin 5.3 px:",
         px(_lowest(reader, last, "sólo área no poblada")),
     )
@@ -117,4 +117,4 @@ def test_the_manual_sheets_print_where_the_reparto_says(
             "  cont. primera fila px:",
             px(_lowest(reader, last, manual[-1]["rows"][0]["code"], True)),
         )
-    assert re.search(r"5\.1 REG-016", reader.pages[first - 1].extract_text())
+    assert re.search(r"4\.1 REG-016", reader.pages[first - 1].extract_text())

@@ -452,13 +452,45 @@ def late_block(payload):
     }
 
 
+def _layout(payload):
+    return ((payload or {}).get("meta") or {}).get("layout") or 1
+
+
+def manual_section_number(payload):
+    """LV-478: el número de la sección del Manual (Act. 19): 5 hasta el diseño 2 y **4** en
+    el diseño 3, donde el plan de normalización ya no es la sección 4 sino el Anexo B."""
+    return 4 if _layout(payload) >= 3 else 5
+
+
 def fleet_section_number(payload):
     """LV-467: 6 cuando el payload trae la sección 5 del Manual, 5 cuando no.
 
     Los informes congelados con `manual` siguen siendo «sección 6» exactamente como se
     emitieron; los armados con el interruptor apagado no dejan un hueco 4 → 6.
+
+    LV-478: en el diseño 3 el plan salió de las secciones (es el Anexo B), así que los
+    incidentes son la 5 con el Manual y la **4** sin él.
     """
+    if _layout(payload) >= 3:
+        return 5 if payload.get("manual") else 4
     return 6 if payload.get("manual") else 5
+
+
+def plan_annex_printed(payload):
+    """LV-478: ¿el informe imprime el «Anexo B · Plan de normalización»?
+
+    Sólo el diseño 3, y sólo hasta `settings.REPORT_PLAN_ANNEX_UNTIL` (último período
+    AAAA-MM que lo trae; ver su comentario). Se decide por el **período del payload** y no
+    por la fecha de hoy. Un payload sin período declarado no se juzga: se imprime.
+    """
+    from django.conf import settings
+
+    meta = (payload or {}).get("meta") or {}
+    if _layout(payload) < 3:
+        return False
+    period = meta.get("period")
+    until = getattr(settings, "REPORT_PLAN_ANNEX_UNTIL", "")
+    return not (period and until and str(period) > str(until))
 
 
 def fleet_blocks(payload):
