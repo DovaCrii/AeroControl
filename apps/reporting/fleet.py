@@ -408,17 +408,20 @@ def _pilot_state(finding, fleet_permits, folios_of):
 
 def _aircraft_state(finding, fleet, permits):
     """Lo mismo para el equipo: flota al corte, seguro a la fecha, certificado de
-    inscripción y nombrada por un permiso vigente a la fecha de su faena."""
+    inscripción y nombrada por un permiso vigente a la fecha de su faena.
+
+    Devuelve `(estado, causa)`; `causa` es `"insurance"` cuando el equipo no figura
+    inscrito sólo porque su seguro estaba vencido (LV-477), y `None` en el resto."""
     from apps.operations.grounding import registration_enforced, registration_gap
 
     if finding.external_aircraft:
-        return NOT_REGISTERED
+        return NOT_REGISTERED, None
     if finding.aircraft_id is None:
-        return None
+        return None, None
     day = finding.detected_on
     item = fleet.by_pk.get(finding.aircraft_id)
     if item is None or _local_date(item.created_at) > day:
-        return NOT_REGISTERED
+        return NOT_REGISTERED, None
     docs = fleet.docs.get(str(item.pk), [])
     dated = [
         d.expiry_date
@@ -427,10 +430,11 @@ def _aircraft_state(finding, fleet, permits):
     ]
     expiry = max(dated) if dated else item.insurance_expiry
     if expiry is None or expiry < day:
-        return NOT_REGISTERED
+        # LV-477 (7e): la causa propia («seguro vencido»), no «no inscrito en la flota».
+        return NOT_REGISTERED, "insurance"
     # LV-468: solo si la exigencia está encendida (apagada, la falta no se juzga).
     if registration_enforced() and registration_gap(docs):
-        return NOT_REGISTERED
+        return NOT_REGISTERED, None
     centre = finding.cost_center.code if finding.cost_center_id else None
     iso = day.isoformat()
     for row in permits:
@@ -442,8 +446,8 @@ def _aircraft_state(finding, fleet, permits):
             and row["valid_until"]
             and row["valid_from"] <= iso <= row["valid_until"]
         ):
-            return REGISTERED
-    return NOT_NAMED
+            return REGISTERED, None
+    return NOT_NAMED, None
 
 
 def _deadlines(finding):
@@ -487,6 +491,46 @@ def _status_at_cutoff(item, cutoff):
     return state, str(dict(NonConformity.STATUS_CHOICES)[state])
 
 
+def _permits_covering(findings, permits):
+    """Los permisos vivos al corte más los que **cubrían el día de algún hecho** aunque
+    hayan vencido después (o antes del corte). Una sola consulta; filas con la misma forma
+    que las del payload (`cost_centre`, `status`, `folio`, `aircraft`, vigencia)."""
+    from apps.operations.models import FlightPermission
+
+    days = {item.detected_on for item in findings}
+    if not days:
+        return permits
+    known = {row["folio"] for row in permits}
+    extra = list(permits)
+    covered = (
+        FlightPermission.objects.filter(
+            status__in=(
+                FlightPermission.STATUS_APPROVED,
+                FlightPermission.STATUS_COMPLETED,
+                FlightPermission.STATUS_EXPIRED,
+            ),
+            valid_from__lte=max(days),
+            valid_until__gte=min(days),
+        )
+        .exclude(internal_folio__in=known)
+        .select_related("cost_center")
+        .prefetch_related("aircraft_fleet")
+    )
+    for permit in covered:
+        extra.append(
+            {
+                "folio": permit.internal_folio,
+                "cost_centre": permit.cost_center.code,
+                # Estuvo aprobado el día del hecho (hoy puede figurar caducado).
+                "status": FlightPermission.STATUS_APPROVED,
+                "aircraft": [a.registration for a in permit.aircraft_fleet.all()],
+                "valid_from": permit.valid_from.isoformat(),
+                "valid_until": permit.valid_until.isoformat(),
+            }
+        )
+    return extra
+
+
 def collect_incident_log(cutoff, fleet, permits):
     """`{"rows": [...], "late": [...]}`: los incidentes del período, **sin nombres**.
 
@@ -500,6 +544,7 @@ def collect_incident_log(cutoff, fleet, permits):
     """
     from apps.compliance.models import NonConformity
     from apps.operations.models import FlightPermission
+    from apps.reporting.models import ReportRun
 
     start = cutoff.replace(day=1)
     findings = list(
@@ -521,8 +566,15 @@ def collect_incident_log(cutoff, fleet, permits):
         ).values_list("operator_id", "flightpermission__internal_folio"):
             folios_of.setdefault(operator_id, set()).add(folio)
 
+    # LV-477 (1): el estado «nombrado en el permiso vigente» se juzga contra los permisos
+    # que cubrían **el día del hecho**, no contra los vivos al corte: uno que cubría el
+    # día y venció antes del corte ya no está entre los vivos, y su equipo salía «No
+    # nombrado». Se agregan a los vivos (que también valen) sin duplicar el folio.
+    permits = _permits_covering(findings, permits)
+
     rows = []
     for item in findings:
+        aircraft_state, aircraft_why = _aircraft_state(item, fleet, permits)
         rows.append(
             {
                 "detected_on": item.detected_on.isoformat(),
@@ -537,7 +589,9 @@ def collect_incident_log(cutoff, fleet, permits):
                     item.aircraft.registration if item.aircraft_id else None
                 ),
                 "aircraft_external": item.external_aircraft or None,
-                "aircraft": _aircraft_state(item, fleet, permits),
+                "aircraft": aircraft_state,
+                # Sólo si hay causa propia, para no tocar los payloads sin ella.
+                **({"aircraft_why": aircraft_why} if aircraft_why else {}),
                 "pilot": _pilot_state(item, permits, folios_of),
                 "reported_to_dgac_at": _iso(item.reported_to_dgac_at),
                 "status": _status_at_cutoff(item, cutoff)[0],
@@ -548,6 +602,19 @@ def collect_incident_log(cutoff, fleet, permits):
         )
 
     late = []
+    # LV-477 (7a): si el informe de su propio mes se congeló **después** de que se cargó,
+    # ese informe ya lo trae en sus filas (cuenta por la fecha del hecho): listarlo acá
+    # también lo contaría dos veces.
+    frozen_at = {}
+
+    def listed_in_its_month(item):
+        month = item.detected_on.replace(day=1)
+        if month not in frozen_at:
+            following = (month + timedelta(days=32)).replace(day=1)
+            run = ReportRun.previous_month_run(following)
+            frozen_at[month] = run.created_at if run else None
+        return frozen_at[month] is not None and frozen_at[month] >= item.created_at
+
     for item in (
         NonConformity.objects.filter(
             is_active=True,
@@ -562,6 +629,8 @@ def collect_incident_log(cutoff, fleet, permits):
         loaded = _local_date(item.created_at)
         if loaded <= month_bounds(item.detected_on)[1]:
             continue  # se cargó dentro de su propio mes: no es tardío
+        if listed_in_its_month(item):
+            continue
         late.append(
             {
                 "detected_on": item.detected_on.isoformat(),

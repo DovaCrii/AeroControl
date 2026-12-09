@@ -13,7 +13,7 @@ en `missing_fields` — no se rellena con cero, porque un cero es una afirmació
 haría que el informe declarara cumplimiento donde sólo hay un hueco de carga.
 """
 
-from datetime import date, timedelta
+from datetime import date
 
 FIRST_DAY = 1
 
@@ -1146,8 +1146,9 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
     un informe congelado tiene que decir lo mismo el día que se reabra, y
     recomparar contra un informe que entre tanto se reemplazó cambiaría la hoja.
 
-    Se compara contra la revisión más alta del mes anterior (la que quedó
-    vigente), no contra la revisión previa del mismo mes. Sin informe del mes
+    Se compara contra el informe del mes anterior que quedó **aprobado**
+    (`ReportRun.previous_month_run`; LV-477), no contra la revisión previa del mismo mes
+    ni contra un borrador. Sin informe del mes
     anterior devuelve `None`, no una comparación vacía: «sin cambios» y «no hay
     contra qué comparar» son afirmaciones distintas.
     """
@@ -1155,10 +1156,7 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
     from apps.reporting.models import ReportRun
     from apps.reporting.summary import summary_figures
 
-    previous_period = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
-    previous = (
-        ReportRun.objects.filter(period=previous_period).order_by("-revision").first()
-    )
+    previous = ReportRun.previous_month_run(period)
     if previous is None:
         return None
 
@@ -1186,6 +1184,9 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
         "against": {
             "period": f"{previous.period:%Y-%m}",
             "revision": previous.revision,
+            # LV-477 (7b): contra qué estado se comparó (el aviso previo a emitir lo dice
+            # si no era el aprobado).
+            "status": previous.status,
             "cutoff": (before.get("meta") or {}).get("cutoff"),
             "layout": (before.get("meta") or {}).get("layout", 1),
         },

@@ -381,8 +381,11 @@ class TestActions:
     def test_the_three_kinds_come_in_that_order(self, payload):
         kinds = [r["kind"] for r in action_rows(payload)]
 
+        # LV-477: CC-T6 tiene permiso vigente y ningún dron: su fila es `site_no_drones`.
         assert kinds == (
-            ["site_no_permit"] * 2 + ["grounded"] * 3 + ["drone_no_permit"] * 3
+            ["site_no_permit", "site_no_drones", "site_no_permit"]
+            + ["grounded"] * 3
+            + ["drone_no_permit"] * 3
         )
 
     def test_a_site_without_a_permit(self, payload):

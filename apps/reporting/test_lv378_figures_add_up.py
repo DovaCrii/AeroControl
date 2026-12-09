@@ -431,6 +431,7 @@ class TestWhatChangedSinceTheLastReport:
         assert changes["against"] == {
             "period": "2026-09",
             "revision": 0,
+            "status": "draft",  # LV-477: contra qué estado se comparó
             "cutoff": "2026-10-26",
             "layout": 3,
         }

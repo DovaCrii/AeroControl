@@ -246,6 +246,7 @@ SUMMARY_ACTION_MAX = 68
 SUMMARY_ROLE_SHORT = {"Administrador de contrato": "Adm. de contrato"}
 #: Cuántos nombres lista una línea de «Qué cambió» antes de decir «y N más».
 MAX_CHANGE_NAMES = 3
+MAX_CHANGE_LINES = 4
 
 MONTH_ABBR = {
     1: "ene.",
@@ -506,7 +507,7 @@ def _change_lines(raw):
         "month_abbr": MONTH_ABBR[month],
         "revision": against.get("revision"),
         "cutoff": against.get("cutoff"),
-        "lines": lines[:4],
+        "lines": lines[:MAX_CHANGE_LINES],
     }
 
 
@@ -564,6 +565,20 @@ def executive_summary_v3(payload, findings=None):
     changes = _change_lines(raw_changes)
     previous = ((raw_changes or {}).get("previous_figures")) or None
     month = changes["month_abbr"] if changes and previous else None
+    if changes and not previous:
+        # LV-477 (7c): sin cifras del informe anterior (es de otro diseño) las flechas
+        # desaparecían sin avisar; se dice, dentro del tope de cuatro líneas.
+        changes = {
+            **changes,
+            "lines": changes["lines"][: MAX_CHANGE_LINES - 1]
+            + [
+                {
+                    "symbol": "",
+                    "tone": None,
+                    "text": "Sin cifras comparables: el informe anterior es de otro diseño.",
+                }
+            ],
+        }
 
     def compare(now, key):
         return _delta(now, previous.get(key), month) if previous else None
@@ -652,6 +667,19 @@ def executive_summary_v3(payload, findings=None):
     incidents = v2["incidents"]
     damage = _value(payload, "incidents_with_damage")
     injuries = _value(payload, "incidents_with_injuries")
+    # LV-477 (2): `incidents_open` es el acumulado de todos los meses; los «abiertos» de la
+    # tarjeta son los **del período** (el registro) y los de meses anteriores se dicen aparte.
+    log_rows = ((payload.get("incident_log") or {}).get("rows")) or []
+    if "incident_log" in payload:
+        open_period = sum(1 for row in log_rows if row.get("status") != "closed")
+        open_before = max(v2["incidents_open"] - open_period, 0)
+    else:
+        open_period, open_before = v2["incidents_open"], 0
+    before_note = (
+        f"{open_before} {_plural(open_before, 'abierto', 'abiertos')} de meses anteriores"
+        if open_before
+        else ""
+    )
     if incidents:
         inc_tone = _incident_tone(payload)
         inc_note = " · ".join(
@@ -660,11 +688,15 @@ def executive_summary_v3(payload, findings=None):
                 "lesiones pendientes"
                 if injuries is None
                 else f"{injuries} con lesiones",
-                f"{v2['incidents_open']} {_plural(v2['incidents_open'], 'abierto', 'abiertos')}",
+                f"{open_period} {_plural(open_period, 'abierto', 'abiertos')}",
             ]
+            + ([before_note] if before_note else [])
         )
     else:
-        inc_tone, inc_note = "nominal", "Ninguno en el período"
+        inc_tone = "warning" if open_before else "nominal"
+        inc_note = "Ninguno en el período" + (
+            f" · {before_note}" if before_note else ""
+        )
     cards.append(
         {
             "key": "incidents",

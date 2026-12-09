@@ -8075,6 +8075,62 @@ msgstr "Si esta faena opera, la nota aparece en el informe mensual: no escriba n
 msgid "The report prints the note of these cost centres (%(codes)s): check that it names no people."
 msgstr "El informe imprime la nota de estas faenas (%(codes)s): revise que no incluya nombres de personas."
 
+#: apps/reporting/checks.py
+msgid "The report prints the title and place of the incidents of %(dates)s: check that they name no people."
+msgstr "El informe imprime el título y el lugar de los incidentes del %(dates)s: revise que no nombren personas."
+
+#: apps/reporting/checks.py
+msgid "The previous month (revision %(revision)s) is not approved (status: %(status)s): the comparison is against it all the same."
+msgstr "El mes anterior (revisión %(revision)s) no está aprobado (estado: %(status)s): la comparación se hace igualmente contra él."
+
+#: apps/reporting/checks.py
+msgid "no cost centre"
+msgstr "sin faena"
+
+#: apps/reporting/compare.py
+msgid "can operate"
+msgstr "puede operar"
+
+#: apps/reporting/compare.py
+msgid "operational, no permit names it"
+msgstr "operativo, ningún permiso lo nombra"
+
+#: apps/reporting/compare.py
+msgid "not operational"
+msgstr "no operativo"
+
+#: apps/reporting/compare.py
+msgid "not in the fleet"
+msgstr "fuera de la flota"
+
+#: apps/reporting/compare.py
+msgid "Note on the Manual (section 5)"
+msgstr "Nota sobre el Manual (sección 5)"
+
+#: apps/reporting/compare.py
+msgid "Notes of the cost centres"
+msgstr "Notas de las faenas"
+
+#: templates/reporting/compare.html
+msgid "Who can fly"
+msgstr "Quién puede volar"
+
+#: templates/reporting/compare.html
+msgid "Cost centres that can fly"
+msgstr "Faenas que pueden volar"
+
+#: templates/reporting/compare.html
+msgid "Drones that can operate"
+msgstr "Drones que pueden operar"
+
+#: templates/reporting/compare.html
+msgid "Drones whose state changed"
+msgstr "Drones que cambiaron de estado"
+
+#: templates/reporting/compare.html
+msgid "Enabled until, by cost centre"
+msgstr "Habilitada hasta, por faena"
+
 #: apps/reporting/forms.py
 msgid "Write at most %(max)s findings."
 msgstr "Se pueden escribir como máximo %(max)s hallazgos."
@@ -15883,11 +15939,11 @@ msgstr "Una aeronave de la flota. Déjela en blanco si es externa."
 
 #: apps/compliance/forms.py
 msgid ""
-"Model and owner when the aircraft is not on the fleet (for example, on loan "
-"from a supplier)"
+"Model when the aircraft is not on the fleet (for example, on loan from a "
+"supplier). Do not enter the owner or any person."
 msgstr ""
-"Modelo y propietario cuando la aeronave no está en la flota (por ejemplo, "
-"prestada por un proveedor)"
+"Modelo cuando la aeronave no está en la flota (por ejemplo, prestada por un "
+"proveedor). No escriba el propietario ni a ninguna persona."
 
 #: apps/compliance/forms.py
 msgid "A pilot of the roster. Leave blank if it is external."

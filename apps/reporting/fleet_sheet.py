@@ -294,7 +294,7 @@ def incident_kind(row):
     return "Sin lesiones ni daño a la propiedad"
 
 
-def _equipment_item(row):
+def _equipment_item(row, show_external=True):
     state = row.get("aircraft")
     if state is None:
         return _pending_item()
@@ -304,7 +304,15 @@ def _equipment_item(row):
         subject = ""
     else:
         who = {}
-        subject = row.get("aircraft_external") or "Equipo externo"
+        # LV-477 (5): el texto libre del campo puede traer el dueño o una persona; la
+        # tarjeta del diseño 3 no lo imprime (el informe no nombra personas), sólo que es
+        # externo. El diseño 2 se dibuja como se emitió (`show_external=True`).
+        subject = (row.get("aircraft_external") if show_external else None) or (
+            "Equipo externo"
+        )
+    if state == NOT_REGISTERED and row.get("aircraft_why") == "insurance":
+        # LV-477 (7e): estaba en la flota; lo que faltaba era el seguro.
+        return _item("Seguro vencido al día del hecho", "critical", **who)
     if state == NOT_REGISTERED:
         text = (
             f"{subject} — NO INSCRITO en la flota"
@@ -375,8 +383,10 @@ def _deadline_items(row):
 STATUS_WORDS = {"open": "Abierto", "closed": "Cerrado"}
 
 
-def incident_card(row):
-    """La tarjeta de un incidente: encabezado y filas `(rótulo, [ítems])`."""
+def incident_card(row, show_external=True):
+    """La tarjeta de un incidente: encabezado y filas `(rótulo, [ítems])`.
+
+    `show_external=False` (diseño 3, LV-477) no imprime el texto libre del equipo externo."""
     injuries, damage = row.get("injuries"), row.get("property_damage")
     kind = incident_kind(row)
     where = row.get("location")
@@ -405,7 +415,7 @@ def incident_card(row):
                 )
             ],
         ),
-        ("Equipo", [_equipment_item(row)]),
+        ("Equipo", [_equipment_item(row, show_external)]),
         ("Piloto", [_pilot_item(row)]),
         (
             "Descripción",
@@ -1003,6 +1013,23 @@ def action_rows(payload):
 
     rows = []
     for site in sites:
+        if site["verdict"] == "no_drones":
+            # LV-477 (3): con permiso vigente y sin un solo dron la sección 2 dice «No
+            # opera»; sin esta fila nadie sabía qué hacer con esa faena.
+            rows.append(
+                {
+                    "kind": "site_no_drones",
+                    "symbol": SYMBOLS["critical"],
+                    "registration": None,
+                    "cost_centre": site["code"],
+                    "issue": "Permiso de vuelo vigente, sin drones asignados a la faena",
+                    "action": "Asignar un equipo a la faena",
+                    "owner_role": ROLE_CONTRACT,
+                    "since": None,
+                    "dagger": False,
+                }
+            )
+            continue
         if site["permits_in_force"]:
             continue
         awaiting = site["permits_awaiting"]
@@ -1104,10 +1131,17 @@ NO_ACTIONS_TEXT = "Ningún dron ni faena necesita una acción al corte."
 UNAVAILABLE_TEXT = "Este informe no trae el estado de la flota al corte."
 
 
-def fmt_day_month(value):
-    """`dd-mm` desde la fecha ISO del payload, o `None`."""
+def fmt_day_month(value, cutoff=None):
+    """`dd-mm` desde la fecha ISO del payload, o `None`.
+
+    LV-477 (7d): con el corte a la vista, una fecha de **otro año** lleva el año
+    (`05-01-2027`); `dd-mm` a secas, un año después, se leería como del año del corte."""
     full = fmt_date(value)
-    return full[:5] if full else None
+    if not full:
+        return None
+    if cutoff is not None and full[-4:] != str(cutoff.year):
+        return full
+    return full[:5]
 
 
 def short_folios(folios):
@@ -1162,7 +1196,7 @@ def matrix_blocks(payload):
                 {
                     "folio": permit["folio"],
                     "short": short,
-                    "until": fmt_day_month(permit.get("valid_until")),
+                    "until": fmt_day_month(permit.get("valid_until"), cutoff),
                     "days": days,
                     "urgency": urgency_of(days),
                     "operators_count": permit.get("operators_count"),
@@ -1177,7 +1211,7 @@ def matrix_blocks(payload):
                 "cells": [
                     d["registration"] in (p.get("aircraft") or []) for p in permits
                 ],
-                "until": fmt_day_month(d["named_until"]),
+                "until": fmt_day_month(d["named_until"], cutoff),
             }
             for d in site["drones"]
             if d["state"] != "external"
@@ -1242,7 +1276,10 @@ def incident_blocks(payload):
     incidentes ni tardíos no hay hoja: el resumen lo dice."""
     if not has_layout3(payload):
         return []
-    cards = [incident_card(row) for row in _log(payload).get("rows") or []]
+    cards = [
+        incident_card(row, show_external=False)
+        for row in _log(payload).get("rows") or []
+    ]
     late = late_block(payload)
     blocks = []
     for group in (cards, [late] if late else []):

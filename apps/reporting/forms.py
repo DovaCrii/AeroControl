@@ -79,8 +79,12 @@ class FindingForm(forms.Form):
         """
         text = self.cleaned_data["text"]
         if len(text) > FINDING_TEXT_MAX:
+            # LV-477 (7f): con «…» y sin cortar una palabra (antes quedaba una frase
+            # trunca que parecía completa); la vista avisa de cuántos se recortaron.
+            from apps.reporting.fleet_sheet import clip_text
+
             self.truncated = True
-            return text[:FINDING_TEXT_MAX].rstrip()
+            return clip_text(text, FINDING_TEXT_MAX)
         return text
 
 

@@ -266,9 +266,27 @@ def incident_warnings(payload, run):
                 )
                 % {
                     "date": _day_month(row.get("detected_on")),
-                    "centre": row["cost_centre"],
+                    # LV-477 (7g): un incidente sin faena decía «(None)».
+                    "centre": row.get("cost_centre") or _("no cost centre"),
                 }
             )
+    # LV-477 (5): el informe imprime el título y el lugar del incidente tal como se
+    # escribieron; el aviso de «no nombre personas» no puede cubrir sólo la nota de la faena.
+    # Sólo diseño 3: los payloads anteriores se dibujan (y avisan) como se emitieron.
+    layout = (payload.get("meta") or {}).get("layout") or 1
+    printed = [
+        _day_month(row.get("detected_on"))
+        for row in log.get("rows") or []
+        if layout >= 3 and (row.get("title") or row.get("location"))
+    ]
+    if printed:
+        found.append(
+            _(
+                "The report prints the title and place of the incidents of "
+                "%(dates)s: check that they name no people."
+            )
+            % {"dates": ", ".join(printed)}
+        )
     if run is not None and run.created_at:
         from apps.compliance.models import NonConformity
 
@@ -348,6 +366,18 @@ def pre_issue_warnings(payload, run, previous=None):
             )
         if not run.findings:
             warnings.append(_("The findings of the period are still not written."))
+    # LV-477 (7b): la comparación con el mes anterior debe decir contra qué se hizo.
+    if previous is not None and getattr(previous, "status", "approved") != "approved":
+        warnings.append(
+            _(
+                "The previous month (revision %(revision)s) is not approved "
+                "(status: %(status)s): the comparison is against it all the same."
+            )
+            % {
+                "revision": previous.revision,
+                "status": previous.get_status_display().lower(),
+            }
+        )
     change = previous_total_change(payload, previous)
     if change:
         warnings.append(
