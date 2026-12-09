@@ -8,9 +8,9 @@ rótulo de identificación (corte, emisión, revisión y página x de y).{% endc
   <div class="rpt-foot-note">
     {% if section == "cover" %}
     {% report_contact as contact %}
-    <span class="rpt-foot-firm">J.E.J. INGENIERÍA S.A.</span><br>
-    {{ contact.address }}<br>
-    Fono {{ contact.phone }} · {{ contact.email }} · {{ contact.web }}
+    <span class="rpt-foot-firm">J.E.J. INGENIERÍA S.A.</span>{% if contact.any %}<br>{% endif %}
+    {% comment %}LV-480: cada dato sale sólo si existe; sin ninguno, no hay bloque de contacto.{% endcomment %}{% if contact.address_line %}{{ contact.address_line }}{% if contact.reach_line %}<br>{% endif %}{% endif %}
+    {{ contact.reach_line }}
     {% elif section == "summary_v3" %}
     Fuente: AeroControl, corte al <span class="rpt3-date">{{ cutoff_date|date:"d-m-Y" }}</span>. Un campo en ámbar punteado no tenía dato al corte.
     {% elif section == "habilitation_v3" %}

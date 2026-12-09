@@ -157,15 +157,15 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = config("TIME_ZONE", default="America/Santiago")
 USE_I18N = True
 USE_TZ = True
-# Contact block printed on the report letterhead. The defaults are generic on
-# purpose (this repository is public): each deployment sets the real values in
-# its environment, otherwise the reports print the placeholder text.
-REPORT_CONTACT_ADDRESS = config(
-    "REPORT_CONTACT_ADDRESS", default="Calle Ejemplo 123, Ciudad"
-)
-REPORT_CONTACT_WEB = config("REPORT_CONTACT_WEB", default="www.example.com")
-REPORT_CONTACT_PHONE = config("REPORT_CONTACT_PHONE", default="+56 2 0000 0000")
-REPORT_CONTACT_EMAIL = config("REPORT_CONTACT_EMAIL", default="contacto@example.com")
+# Contact block printed on the report letterhead (cover footer, print footer of the
+# catastro). Every field is optional and has NO default: this repository is public and a
+# made-up address printed on a signed document is worse than none (LV-480). Each deployment
+# may set the real values in its environment; a field left empty is simply not printed, and
+# with all four empty there is no contact block at all.
+REPORT_CONTACT_ADDRESS = config("REPORT_CONTACT_ADDRESS", default="")
+REPORT_CONTACT_WEB = config("REPORT_CONTACT_WEB", default="")
+REPORT_CONTACT_PHONE = config("REPORT_CONTACT_PHONE", default="")
+REPORT_CONTACT_EMAIL = config("REPORT_CONTACT_EMAIL", default="")
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"

@@ -45,6 +45,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Fixed
 
+- **El pie del informe ya no imprime datos de contacto de ejemplo (LV-480).** Sin configurar `REPORT_CONTACT_*` (ya no tienen valor por omisión) la portada del informe mensual (v1, v2 y v3), el pie de impresión del catastro y el pie del PDF no imprimen contacto; cada dato configurado sale solo, sin separadores colgando. Sin migración.
+
 - **La credencial DGAC también completa la dirección y las habilitaciones (`LV-452`, `codex/credencial-habilitaciones`).** Al cargarla en «Nuevo: operador» ahora llegan la dirección (campo V) y las habilitaciones (texto de observaciones, copiado tal cual). Sin migración ni estáticos.
 
 - **La credencial DGAC real se lee al dar de alta un operador (`LV-448`, `codex/credencial-formato-dgac`).** El lector reconoce el formato numerado de la DGAC (número, titular, RUT, emisión y vencimiento) y el aviso ya no dice que completó el formulario cuando no reconoció nada. Sin migración ni estáticos; cambia el `.mo`.
