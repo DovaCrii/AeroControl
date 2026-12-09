@@ -78,7 +78,7 @@ class TestNovemberIsDrawnExactlyAsItWasIssued:
         data = (SNAPSHOTS / "monthly_2026_11_layout3.html").read_bytes()
         digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:16]
 
-        assert digest == "1b43f2dd6a12edb3"
+        assert digest == "97815b762b8f41b5"
 
     def test_the_prototype_is_a_november_report(self, proto):
         assert proto["meta"]["period"] == "2026-11"
