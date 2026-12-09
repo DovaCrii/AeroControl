@@ -29,7 +29,7 @@ window.addEventListener('load', function () {
     var node = walker.currentNode;
     if (!node.nodeValue.trim()) continue;
     var el = node.parentElement;
-    if (el.closest('script, style, noscript')) continue;
+    if (!el.closest('.rpt-page') || el.closest('script, style, noscript')) continue;
     var cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') continue;
     var size = parseFloat(cs.fontSize);
@@ -46,7 +46,7 @@ window.addEventListener('load', function () {
   var texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (texts.nextNode()) {
     var tn = texts.currentNode, m;
-    if (tn.parentElement.closest('script, style, #probe-out')) continue;
+    if (!tn.parentElement.closest('.rpt-page') || tn.parentElement.closest('script, style')) continue;
     dateRe.lastIndex = 0;
     while ((m = dateRe.exec(tn.nodeValue))) {
       var range = document.createRange();
