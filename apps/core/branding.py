@@ -51,14 +51,14 @@ FONT_ITALIC = "Helvetica-Oblique"
 LEGAL_NAME = "J.E.J. Ingeniería S.A."
 # The contact data (address, site) is read from settings so that the real values
 # live in each deployment's environment and not in this public repository; the
-# defaults in config/settings/base.py are generic placeholders.
+# settings have no default (LV-480): a field left unset is omitted, never invented.
 ADDRESS = settings.REPORT_CONTACT_ADDRESS
 WEBSITE = settings.REPORT_CONTACT_WEB
 
 # The signature template carries the phone as a per-person placeholder
 # ("(56) Teléfono Fijo – Teléfono Celular"), so there is no corporate number to
 # put here and none is invented.
-FOOTER_LINE = f"{LEGAL_NAME} · {ADDRESS} · {WEBSITE}"
+FOOTER_LINE = " · ".join(part for part in (LEGAL_NAME, ADDRESS, WEBSITE) if part)
 
 LOGO_STATIC_PATH = "img/jej-logo-blue.png"
 

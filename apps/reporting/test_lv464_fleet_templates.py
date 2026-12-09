@@ -753,6 +753,7 @@ class TestTheFleetHtmlSnapshot:
     $env:UPDATE_SNAPSHOTS = "1"; uv run pytest apps/reporting/test_lv464_fleet_templates.py
     """
 
+    @pytest.mark.usefixtures("example_contact")
     def test_the_monthly_report_with_the_fleet_sheet_does_not_change(
         self, client, db, monkeypatch
     ):

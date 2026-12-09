@@ -26,7 +26,7 @@ Las personas no se nombran: el responsable es un ROL.{% endcomment %}
     </div>
 
     {% if sheet.first %}
-    <div class="rpt3-uni">Una fila por Centro de Costo con operación RPA al corte, primero los que no pueden volar. Las definiciones y los símbolos están en «Cómo leer este informe» (sección 1); el detalle permiso a permiso, en el anexo.</div>
+    <div class="rpt3-uni">Una fila por Centro de Costo con operación RPA al corte, primero los que no pueden volar. Las definiciones y los símbolos están en «Cómo leer este informe» (sección 1); el detalle permiso a permiso, en el {% if annex_structure %}Anexo A{% else %}anexo{% endif %}.</div>
     <div class="rpt3-def">● opera / puede operar · ▲ opera en parte / operativo sin permiso que lo nombre · ✕ no opera / no operativo · <span class="rpt3-circle">○</span> permiso en trámite / equipo externo prestado, no inscrito.{% if sheet.info.dagger %} † estado a la fecha de emisión{% if payload.meta.built_on %} ({{ payload.meta.built_on|dmy }}){% endif %}: la aplicación no guarda historial de este dato.{% endif %}</div>
     {% endif %}
 
