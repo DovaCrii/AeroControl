@@ -1565,8 +1565,68 @@ class GlobalSearchView(LoginRequiredMixin, TemplateView):
         # LV-78 step 1: the board and its tasks left the global search. Finding
         # a card here and landing on a screen that is off the menu is worse than
         # not finding it.
-        ("compliance", "Document", "document-list", None, ("title",)),
+        # LV-483: documents have their own page (`document-detail`) and are also
+        # found by document-type name/reference code and by their subject.
+        (
+            "compliance",
+            "Document",
+            "document-list",
+            "document-detail",
+            ("title", "doc_type__name", "doc_type__reference_code"),
+        ),
     )
+
+    # (app_label, model_name, fields) of the records a document can hang from.
+    DOCUMENT_SUBJECT_SOURCES = (
+        ("registry", "CostCenter", ("code", "name")),
+        ("registry", "Aircraft", ("registration",)),
+        ("registry", "Operator", ("employee_id", "full_name")),
+    )
+
+    def _document_subject_condition(self, query):
+        """Q matching documents whose subject (cost center, aircraft, operator) matches.
+
+        Aircraft and operator matches are lazy subqueries (no extra query). A matching
+        cost center brings its own papers and those of its aircraft, permits, etc.,
+        through `documents_for_cost_center` (at most five centers, one query).
+        """
+        from django.contrib.contenttypes.models import ContentType
+        from django.db.models import Q
+
+        from apps.compliance.models import Document
+        from apps.compliance.reports import documents_for_cost_center
+        from apps.core.tenancy import scope_queryset_to_visible_tenants
+        from apps.registry.models import Aircraft, CostCenter, Operator
+
+        user = self.request.user
+        condition = Q(pk__in=[])
+        for model, fields in (
+            (Aircraft, ("registration",)),
+            (Operator, ("employee_id", "full_name")),
+        ):
+            match = Q()
+            for field in fields:
+                match |= Q(**{f"{field}__icontains": query})
+            subjects = scope_queryset_to_visible_tenants(
+                model.objects.filter(match), user
+            )
+            condition |= Q(
+                content_type=ContentType.objects.get_for_model(model),
+                object_id__in=subjects.values("pk"),
+            )
+        centers = scope_queryset_to_visible_tenants(
+            CostCenter.objects.filter(
+                Q(code__icontains=query) | Q(name__icontains=query)
+            ),
+            user,
+        ).order_by("code")[:5]
+        for center in centers:
+            condition |= Q(
+                pk__in=documents_for_cost_center(center, Document.objects.all()).values(
+                    "pk"
+                )
+            )
+        return condition
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1599,10 +1659,18 @@ class GlobalSearchView(LoginRequiredMixin, TemplateView):
                 condition = Q()
                 for field in fields:
                     condition |= Q(**{f"{field}__icontains": query})
+                queryset = model.objects.filter(is_active=True)
+                if model is Document:
+                    # LV-483: a document is also found by its type and by the
+                    # record it hangs from. The subject sits behind a generic
+                    # relation, so its ids are resolved per model (tenant-scoped,
+                    # one query each) and matched on (content_type, object_id).
+                    condition |= self._document_subject_condition(query)
+                    queryset = queryset.select_related("doc_type")
                 # LV-372 (F-08): la búsqueda global devolvía faenas, aeronaves, personas y
                 # documentos de todas las empresas. Los cuatro modelos llevan `tenant` propio.
                 objects = scope_queryset_to_visible_tenants(
-                    model.objects.filter(condition, is_active=True),
+                    queryset.filter(condition),
                     self.request.user,
                 ).order_by("-updated_at")[:10]
                 for obj in objects:
@@ -1611,10 +1679,13 @@ class GlobalSearchView(LoginRequiredMixin, TemplateView):
                         if detail_url
                         else reverse(list_url)
                     )
+                    label = str(obj)
+                    if model is Document:
+                        label = f"{obj.title} · {obj.doc_type.name}"
                     results.append(
                         {
                             "model": model._meta.verbose_name.title(),
-                            "label": str(obj),
+                            "label": label,
                             "url": url,
                             "id": obj.pk,
                         }
