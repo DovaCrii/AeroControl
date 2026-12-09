@@ -160,21 +160,20 @@ class TestTheTemplateIsChosenByLayout:
         ]
         assert positions == sorted(positions)
 
-    def test_the_document_is_cover_summary_habilitation_permits_incidents_and_the_two_annexes(
+    def test_the_document_is_cover_summary_habilitation_permits_plan_incidents_annex(
         self,
         reader,
         proto,
     ):
-        """LV-478: el plan de normalización es el Anexo B y cierra el documento."""
         response = render(reader, proto)
         sheets = response.context
         html = response.content.decode()
 
         assert [s["page"] for s in sheets["hab_sheets"]] == [3, 4]
         assert [s["page"] for s in sheets["permit_sheets"]] == [5]
-        assert [s["page"] for s in sheets["fleet_sheets"]] == [6]
-        assert [s["page"] for s in sheets["roster_sheets"]] == [7]
-        assert sheets["plan_page"] == 8 and sheets["plan_joins_coverage"] is False
+        assert sheets["plan_page"] == 6 and sheets["plan_joins_coverage"] is False
+        assert [s["page"] for s in sheets["fleet_sheets"]] == [7]
+        assert [s["page"] for s in sheets["roster_sheets"]] == [8]
         assert sheets["total_pages"] == 8
         assert len(pages(html)) == 8
         for number in range(1, 9):
@@ -183,11 +182,10 @@ class TestTheTemplateIsChosenByLayout:
     def test_sections_are_numbered_without_gaps(self, reader, proto):
         html = html_of(reader, proto)
 
-        # LV-478: los incidentes son el 4 (sin la sección del Manual); el plan ya no es una
-        # sección: es el Anexo B, después del Anexo A.
-        assert NUM.findall(html) == ["1", "2", "2", "3", "4", "A", "B"]
+        # El plan lleva su propio 4; los incidentes, el 5 (sin la sección del Manual).
+        assert NUM.findall(html) == ["1", "2", "2", "3", "4", "5", "A"]
 
-    def test_with_the_manual_section_the_incidents_are_the_fifth(self, reader, proto):
+    def test_with_the_manual_section_the_incidents_are_the_sixth(self, reader, proto):
         manual = json.loads(
             (SNAPSHOTS / "payload_2026_11_manual.json").read_text("utf-8")
         )["manual"]
@@ -201,7 +199,7 @@ class TestTheTemplateIsChosenByLayout:
             "4",
             "5",
         ]
-        assert "6" not in numbers and numbers[-2:] == ["A", "B"]
+        assert "6" in numbers and numbers[-1] == "A"
         assert len(set(numbers)) == len(numbers) - 1  # sólo el «2» se repite (continúa)
 
     def test_every_section_mentioned_in_the_text_exists(self, reader, proto):

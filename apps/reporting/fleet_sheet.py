@@ -456,10 +456,27 @@ def _layout(payload):
     return ((payload or {}).get("meta") or {}).get("layout") or 1
 
 
+def annex_structure(payload):
+    """LV-478: ¿el informe usa la estructura con el plan como Anexo B (y las secciones
+    renumeradas)? Sólo el diseño 3 **y** sólo desde `settings.REPORT_PLAN_ANNEX_FROM`.
+
+    ⚠️ Un informe de diseño 3 de un período anterior (noviembre de 2026, ya emitido) se dibuja
+    **exactamente como se emitió**: el plan como sección 4 en su sitio. Un payload sin período
+    declarado tampoco se juzga: queda con la estructura de siempre.
+    """
+    from django.conf import settings
+
+    if _layout(payload) < 3:
+        return False
+    period = ((payload or {}).get("meta") or {}).get("period")
+    since = getattr(settings, "REPORT_PLAN_ANNEX_FROM", "")
+    return bool(period and since and str(period) >= str(since))
+
+
 def manual_section_number(payload):
-    """LV-478: el número de la sección del Manual (Act. 19): 5 hasta el diseño 2 y **4** en
-    el diseño 3, donde el plan de normalización ya no es la sección 4 sino el Anexo B."""
-    return 4 if _layout(payload) >= 3 else 5
+    """LV-478: el número de la sección del Manual (Act. 19): 5, y **4** con la estructura del
+    Anexo B, donde el plan de normalización ya no es la sección 4."""
+    return 4 if annex_structure(payload) else 5
 
 
 def fleet_section_number(payload):
@@ -471,7 +488,7 @@ def fleet_section_number(payload):
     LV-478: en el diseño 3 el plan salió de las secciones (es el Anexo B), así que los
     incidentes son la 5 con el Manual y la **4** sin él.
     """
-    if _layout(payload) >= 3:
+    if annex_structure(payload):
         return 5 if payload.get("manual") else 4
     return 6 if payload.get("manual") else 5
 
@@ -479,18 +496,18 @@ def fleet_section_number(payload):
 def plan_annex_printed(payload):
     """LV-478: ¿el informe imprime el «Anexo B · Plan de normalización»?
 
-    Sólo el diseño 3, y sólo hasta `settings.REPORT_PLAN_ANNEX_UNTIL` (último período
-    AAAA-MM que lo trae; ver su comentario). Se decide por el **período del payload** y no
-    por la fecha de hoy. Un payload sin período declarado no se juzga: se imprime.
+    Con la estructura nueva (`annex_structure`) y sólo hasta `settings.REPORT_PLAN_ANNEX_UNTIL`
+    (último período AAAA-MM que lo trae; ver su comentario). Se decide por el **período del
+    payload** y no por la fecha de hoy. Antes de la estructura nueva el plan es la sección 4 y
+    no un anexo: acá devuelve `False`.
     """
     from django.conf import settings
 
-    meta = (payload or {}).get("meta") or {}
-    if _layout(payload) < 3:
+    if not annex_structure(payload):
         return False
-    period = meta.get("period")
+    period = payload["meta"]["period"]
     until = getattr(settings, "REPORT_PLAN_ANNEX_UNTIL", "")
-    return not (period and until and str(period) > str(until))
+    return not (until and str(period) > str(until))
 
 
 def fleet_blocks(payload):

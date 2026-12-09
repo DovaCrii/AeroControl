@@ -343,6 +343,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         apilada y bloque de faenas sin operación) y el anexo «registro permiso a
         permiso», que lista todos los permisos con su N° DGAC y sus operadores.
         """
+        from .fleet_sheet import annex_structure
         from .groups import register_rows
         from .pagination import (
             V2_ROSTER_CONTINUATION_TOP_PX,
@@ -364,11 +365,17 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             or row.get("permits_awaiting")
             or row.get("permits_not_started")
         ]
-        if layout3:
+        annexed = layout3 and annex_structure(payload)
+        if annexed:
             # LV-473: no hay hoja de cobertura. LV-478: el plan ya no es la hoja `after`:
             # es el Anexo B, la última hoja del documento (se numera al final, más abajo).
             plan_joins, coverage_page, plan_page = False, None, None
             last_fixed = after - 1
+        elif layout3:
+            # LV-473: los informes de diseño 3 anteriores a `REPORT_PLAN_ANNEX_FROM` (ya
+            # emitidos) conservan el plan como sección 4, siempre en su hoja, `after`.
+            plan_joins, coverage_page, plan_page = False, None, after
+            last_fixed = plan_page
         else:
             plan_joins = plan_fits_with_coverage_v2(
                 len(payload.get("cost_centres") or []), matrix_rows, len(outside)
@@ -459,7 +466,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             sheet["of"] = len(roster_sheets)
             sheet["total"] = len(rows)
         total_pages = last_fixed + (len(roster_sheets) if rows else 0)
-        if layout3 and plan_annex_printed(payload):
+        if annexed and plan_annex_printed(payload):
             # LV-478: el Anexo B (el plan de normalización) cierra el documento, después del
             # Anexo A. Con el período fuera de `REPORT_PLAN_ANNEX_UNTIL` no hay hoja.
             total_pages += 1
@@ -474,6 +481,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             "fleet_sheets": fleet_sheets_v2,
             "roster_sheets": roster_sheets if rows else [],
             "total_pages": total_pages,
+            "annex_structure": annexed,
         }
 
     @staticmethod

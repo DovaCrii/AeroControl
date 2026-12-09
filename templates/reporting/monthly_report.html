@@ -133,9 +133,10 @@ documento termina con dos hojas numeradas igual.{% endcomment %}
   {% comment %}LV-473: el diseño 3. El resumen suma «Faenas que pueden volar hoy»; la sección 2
   es «Habilitación por Centro de Costo» y reemplaza los permisos por faena, la cobertura y la
   flota del diseño 2; la 3 trae la tira de vencimientos y los trámites; los incidentes quedan
-  solos. LV-478: el plan de normalización ya no es la sección 4: es el «Anexo B», la última hoja
-  (hasta `REPORT_PLAN_ANNEX_UNTIL`; `plan_page` viene vacío después), y el Manual, si lo hay,
-  es la sección 4. La portada es copia propia (LV-475: letra mínima de 11,3 px).{% endcomment %}
+  solos. LV-478: desde `REPORT_PLAN_ANNEX_FROM` (`annex_structure`) el plan de normalización ya no
+  es la sección 4: es el «Anexo B», la última hoja (hasta `REPORT_PLAN_ANNEX_UNTIL`; `plan_page`
+  viene vacío después), y el Manual, si lo hay, es la sección 4. Antes de esa fecha el informe se
+  dibuja como se emitió (plan en la sección 4). La portada es copia propia (LV-475: letra mínima de 11,3 px).{% endcomment %}
   {% include "reporting/v3/_page2_summary.html" with page=2 pages=total_pages %}
   {% for sheet in hab_sheets %}
   {% include "reporting/v3/_page3_habilitation.html" with sheet=sheet page=sheet.page pages=total_pages %}
@@ -143,8 +144,9 @@ documento termina con dos hojas numeradas igual.{% endcomment %}
   {% for sheet in permit_sheets %}
   {% include "reporting/v3/_page4_permits.html" with sheet=sheet page=sheet.page pages=total_pages %}
   {% endfor %}
+  {% if not annex_structure %}{% include "reporting/_page5_plan.html" with page=plan_page pages=total_pages %}{% endif %}
   {% for sheet in manual_sheets %}
-  {% include "reporting/v3/_page5_manual.html" with sheet=sheet page=sheet.page pages=total_pages %}
+  {% if annex_structure %}{% include "reporting/v3/_page5_manual.html" with sheet=sheet page=sheet.page pages=total_pages %}{% else %}{% include "reporting/v2/_page7_manual.html" with sheet=sheet page=sheet.page pages=total_pages %}{% endif %}
   {% endfor %}
   {% for sheet in fleet_sheets %}
   {% include "reporting/v3/_page8_incidents.html" with sheet=sheet page=sheet.page pages=total_pages %}
@@ -152,7 +154,7 @@ documento termina con dos hojas numeradas igual.{% endcomment %}
   {% for sheet in roster_sheets %}
   {% include "reporting/v3/_page_roster.html" with sheet=sheet page=sheet.page pages=total_pages %}
   {% endfor %}
-  {% if plan_page %}
+  {% if annex_structure and plan_page %}
   {% include "reporting/v3/_page_plan_annex.html" with page=plan_page pages=total_pages %}
   {% endif %}
   {% elif payload.meta.layout >= 2 %}

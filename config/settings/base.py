@@ -555,7 +555,13 @@ REPORT_MANUAL_SECTION_ENABLED = config(
     "REPORT_MANUAL_SECTION_ENABLED", default=False, cast=bool
 )
 
-# LV-478 — el plan de normalización del informe mensual (diseño 3) va como «Anexo B» y se
+# LV-478 — el plan de normalización del informe mensual (diseño 3) va como «Anexo B» **desde
+# diciembre de 2026** (`REPORT_PLAN_ANNEX_FROM`, primer período AAAA-MM con la estructura nueva:
+# plan al final y secciones renumeradas) y se **retira desde enero de 2027**. Un informe de diseño 3
+# de un período anterior (el de noviembre, ya emitido) se dibuja como se emitió: plan como sección 4.
+REPORT_PLAN_ANNEX_FROM = "2026-12"
+#
+# El plan de normalización del informe mensual (diseño 3) va como «Anexo B» y se
 # **retira desde enero de 2027**. Decisión del usuario (2026-12-04): el plan de 2026 termina
 # en diciembre y, impreso después, sería una hoja entera con «plan concluido».
 #
