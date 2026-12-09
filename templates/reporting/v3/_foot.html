@@ -21,6 +21,10 @@ rótulo de identificación (corte, emisión, revisión y página x de y).{% endc
     Fuente: AeroControl — Flota y Cumplimiento, corte al <span class="rpt3-date">{{ cutoff_date|date:"d-m-Y" }}</span>.
     {% elif section == "roster_v3" %}
     Registro de cada permiso al <span class="rpt3-date">{{ cutoff_date|date:"d-m-Y" }}</span>, como figura en el permiso. Detalle por faena en las secciones 2 y 3.
+    {% elif section == "manual_v3" %}
+    Fuente: AeroControl — Documentos, corte al <span class="rpt3-date">{{ cutoff_date|date:"d-m-Y" }}</span>. En plazo: cargado a más tardar el día siguiente a la misión (Anexo B del Manual). Lo cargado después de congelar no se cuenta.
+    {% elif section == "plan_annex_v3" %}
+    El informe mensual es obligación del {{ payload.meta.issued_by }} en conjunto con el {{ payload.meta.jointly_with }} (INS-096, 5.4.2 y 6.5).
     {% endif %}
   </div>
   <div class="rpt-foot-id">

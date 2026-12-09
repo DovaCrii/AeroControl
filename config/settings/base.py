@@ -555,6 +555,28 @@ REPORT_MANUAL_SECTION_ENABLED = config(
     "REPORT_MANUAL_SECTION_ENABLED", default=False, cast=bool
 )
 
+# LV-478 — el plan de normalización del informe mensual (diseño 3) va como «Anexo B» **desde
+# diciembre de 2026** (`REPORT_PLAN_ANNEX_FROM`, primer período AAAA-MM con la estructura nueva:
+# plan al final y secciones renumeradas) y se **retira desde enero de 2027**. Un informe de diseño 3
+# de un período anterior (el de noviembre, ya emitido) se dibuja como se emitió: plan como sección 4.
+REPORT_PLAN_ANNEX_FROM = "2026-12"
+#
+# El plan de normalización del informe mensual (diseño 3) va como «Anexo B» y se
+# **retira desde enero de 2027**. Decisión del usuario (2026-12-04): el plan de 2026 termina
+# en diciembre y, impreso después, sería una hoja entera con «plan concluido».
+#
+# Es el **último período (AAAA-MM) que imprime el Anexo B**: `"2026-12"` imprime el de
+# diciembre y no el de enero. Se compara contra `meta.period` del payload, no contra «hoy»,
+# así que reimprimir un informe viejo da siempre el mismo papel. Deliberadamente **no** es
+# una variable de entorno: moverla cambia lo que dibujan los informes ya congelados, y eso
+# es una decisión de código con su PR.
+#
+# Condición de cierre: el plan se retira cuando el informe de diciembre de 2026 está
+# emitido. Para reponerlo (un plan nuevo en 2027, por ejemplo) se sube esta fecha al último
+# mes con plan y se cargan sus fases en «Textos del informe»; no hay que tocar plantillas.
+# Sólo afecta al diseño 3: los informes de diseños anteriores se dibujan como se emitieron.
+REPORT_PLAN_ANNEX_UNTIL = "2026-12"
+
 # LV-468 — el certificado de inscripción de la aeronave (`aircraft-registration`)
 # como motivo de «no operativo» y de bloqueo de «¿Puedo volar?», **apagado por
 # defecto**: los certificados todavía no están cargados en la aplicación para casi toda
