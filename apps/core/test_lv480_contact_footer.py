@@ -85,14 +85,14 @@ def test_configured_the_cover_prints_the_four_values(settings, template):
     _set(
         settings,
         ADDRESS="Calle Real 1, Ciudad",
-        WEB="www.empresa.test",
+        WEB="www.example.com",
         PHONE="+56 2 1111 1111",
-        EMAIL="hola@empresa.test",
+        EMAIL="hola@example.com",
     )
     html = _cover(template)
 
     assert "Calle Real 1, Ciudad<br>" in html
-    assert "Fono +56 2 1111 1111 · hola@empresa.test · www.empresa.test" in html
+    assert "Fono +56 2 1111 1111 · hola@example.com · www.example.com" in html
 
 
 @pytest.mark.parametrize("template", FOOTS)
@@ -100,14 +100,14 @@ def test_configured_the_cover_prints_the_four_values(settings, template):
     "values, expected",
     [
         (
-            {"EMAIL": "hola@empresa.test", "WEB": "www.empresa.test"},
-            "hola@empresa.test · www.empresa.test",
+            {"EMAIL": "hola@example.com", "WEB": "www.example.com"},
+            "hola@example.com · www.example.com",
         ),
         (
-            {"PHONE": "+56 2 1111 1111", "WEB": "www.empresa.test"},
-            "Fono +56 2 1111 1111 · www.empresa.test",
+            {"PHONE": "+56 2 1111 1111", "WEB": "www.example.com"},
+            "Fono +56 2 1111 1111 · www.example.com",
         ),
-        ({"WEB": "www.empresa.test"}, "www.empresa.test"),
+        ({"WEB": "www.example.com"}, "www.example.com"),
         ({"PHONE": "+56 2 1111 1111"}, "Fono +56 2 1111 1111"),
     ],
 )
@@ -138,10 +138,10 @@ def test_the_print_footer_is_omitted_when_unconfigured(settings):
 
 
 def test_the_print_footer_joins_only_what_exists(settings):
-    _set(settings, PHONE="+56 2 1111 1111", WEB="www.empresa.test")
+    _set(settings, PHONE="+56 2 1111 1111", WEB="www.example.com")
     html = render_to_string("reporting/_print_foot.html")
 
-    assert " ".join(html.split()).count("+56 2 1111 1111 · www.empresa.test") == 1
+    assert " ".join(html.split()).count("+56 2 1111 1111 · www.example.com") == 1
     assert "· ·" not in html and "> ·" not in " ".join(html.split())
 
 
@@ -158,9 +158,9 @@ def test_the_pdf_footer_line_has_no_dangling_separator(settings):
 def test_the_tag_reports_whether_there_is_anything_to_print(settings):
     _set(settings)
     assert report_contact()["any"] is False
-    _set(settings, WEB="  www.empresa.test  ")
+    _set(settings, WEB="  www.example.com  ")
     contact = report_contact()
-    assert contact["any"] is True and contact["web"] == "www.empresa.test"
+    assert contact["any"] is True and contact["web"] == "www.example.com"
 
 
 def test_the_layout3_snapshot_carries_no_placeholder_contact():
