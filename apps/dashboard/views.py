@@ -309,7 +309,10 @@ def dashboard(request):
     # al lado de otros que sí lo obedecen.
     alert_count = alerts_for_cost_center(
         scoped(
-            Alert.objects.filter(is_active=True, is_resolved=False),
+            # LV-479: sólo las críticas (las que abre la lista por defecto).
+            Alert.objects.filter(
+                is_active=True, is_resolved=False, level=Alert.LEVEL_CRITICAL
+            ),
             "alert_rule__tenant_id",
         ),
         selected_cost_center,

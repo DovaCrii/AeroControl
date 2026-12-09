@@ -826,6 +826,26 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
     # tanto comparable.
     watched_value = models.CharField(max_length=100, blank=True)
     is_resolved = models.BooleanField(default=False)
+    # LV-479: nivel de la alerta. Decisión del usuario (2026-12-09): "simplificar las alertas:
+    # dejar los críticos, no las cartas de los mandantes". CRÍTICA es lo que pide acción ya
+    # (`apps.compliance.alerts.classify_subject` es la **única** definición); INFORMATIVA se sigue
+    # generando y se ve, pero no cuenta en el contador rojo ni abre la bandeja. El valor por
+    # defecto es CRÍTICA a propósito: ante la duda (una alerta manual, una fila que nadie
+    # clasificó todavía) es preferible de más que de menos. `reclassify_open_alerts` lo recalcula
+    # cada noche porque depende de hoy (el permiso entra a la ventana de 30 días) y de lo demás
+    # (otro permiso pasa a cubrir la faena).
+    LEVEL_CRITICAL = "critical"
+    LEVEL_INFO = "info"
+    LEVEL_CHOICES = [
+        (LEVEL_CRITICAL, _("Critical")),
+        (LEVEL_INFO, _("Informational")),
+    ]
+    level = models.CharField(
+        max_length=10,
+        choices=LEVEL_CHOICES,
+        default=LEVEL_CRITICAL,
+        verbose_name=_("Level"),
+    )
     # Where the linked Kanban task stood before resolving moved it to the
     # completed stage. Without it, undoing could only guess a destination.
     # SET_NULL rather than PROTECT: an archived stage must not block the undo,

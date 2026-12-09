@@ -11,12 +11,13 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   vencimiento y que el digest diario.{% endcomment %}
 {% block worktable_title %}{% translate "Alerts" %}{% endblock %}
 {% block worktable_heading %}{% translate "Alerts" %}{% endblock %}
-{% block worktable_actions %}<a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>{% endblock %}
+{% block worktable_actions %}{% comment %}LV-479: críticas / informativas. Cada enlace conserva sólo su nivel; el resto de los filtros se elige en la barra.{% endcomment %}{% if selected_level == "info" %}<a class="btn btn-outline-danger" href="?level=critical">{% translate "Critical alerts" %}</a>{% else %}<a class="btn btn-outline-secondary" id="info-alerts-link" href="?level=info">{% blocktranslate with count=info_alert_count %}Informational ({{ count }}){% endblocktranslate %}</a>{% endif %}<a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>{% endblock %}
 {% block worktable_filters %}
 <form method="get" class="id-filterbar">
   {% include "generic/_sort_state.html" %}
   <div class="id-filter id-filter--grow"><label class="visually-hidden" for="id-filter-q">{% translate "Search" %}</label><input class="form-control" id="id-filter-q" name="q" value="{{ request.GET.q }}" placeholder="{% translate 'Search alerts...' %}"></div>
   <div class="id-filter"><label class="visually-hidden" for="id-filter-is_resolved">{% translate "Show" %}</label><select class="form-select" id="id-filter-is_resolved" name="is_resolved"><option value="false" {% if selected_is_resolved == 'false' %}selected{% endif %}>{% translate "Unresolved" %}</option><option value="true" {% if selected_is_resolved == 'true' %}selected{% endif %}>{% translate "Resolved" %}</option><option value="all" {% if selected_is_resolved == 'all' %}selected{% endif %}>{% translate "All alerts" %}</option></select></div>
+  <div class="id-filter"><label class="visually-hidden" for="id-filter-level">{% translate "Level" %}</label><select class="form-select" id="id-filter-level" name="level"><option value="critical" {% if selected_level == 'critical' %}selected{% endif %}>{% translate "Critical" %}</option><option value="info" {% if selected_level == 'info' %}selected{% endif %}>{% translate "Informational" %}</option><option value="all" {% if selected_level == 'all' %}selected{% endif %}>{% translate "All levels" %}</option></select></div>
   {% comment %}LV-76: the view has filtered on ?entity_type since it was written,
   but nothing ever rendered the picker -- a working filter with no way to reach
   it.{% endcomment %}

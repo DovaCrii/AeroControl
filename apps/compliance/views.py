@@ -1542,6 +1542,18 @@ class AlertList(ComplianceList):
     # porque el test que fija este comportamiento tiene que poder nombrarlo:
     # es una decisión de producto, no un detalle de implementación.
     DEFAULT_RESOLVED = "false"
+    # LV-479: la bandeja abre en las CRÍTICAS; las informativas están en su pestaña
+    # (`?level=info`) y `all` las junta. Sólo vale como default sobre lo **sin resolver**: el
+    # historial (resueltas / todas) no se recorta, es evidencia y trae los dos niveles.
+    DEFAULT_LEVEL = Alert.LEVEL_CRITICAL
+    LEVEL_VALUES = (Alert.LEVEL_CRITICAL, Alert.LEVEL_INFO, "all")
+
+    def selected_level(self):
+        raw = self.request.GET.get("level")
+        if raw in self.LEVEL_VALUES:
+            return raw
+        resolved = self.request.GET.get("is_resolved") or self.DEFAULT_RESOLVED
+        return self.DEFAULT_LEVEL if resolved == "false" else "all"
 
     def selected_cost_center(self):
         """El centro de costo del filtro, o None. Memoizado: lo piden dos veces.
@@ -1608,6 +1620,9 @@ class AlertList(ComplianceList):
         resolved = self.request.GET.get("is_resolved") or self.DEFAULT_RESOLVED
         if resolved in ("true", "false"):
             queryset = queryset.filter(is_resolved=resolved == "true")
+        level = self.selected_level()
+        if level != "all":
+            queryset = queryset.filter(level=level)
         if self.request.GET.get("entity_type"):
             queryset = queryset.filter(
                 content_type__model=self.request.GET["entity_type"]
@@ -1689,6 +1704,14 @@ class AlertList(ComplianceList):
         # peor que el defecto original: un listado que recorta sin decirlo.
         context["selected_is_resolved"] = (
             self.request.GET.get("is_resolved") or self.DEFAULT_RESOLVED
+        )
+        # LV-479: el nivel elegido y cuántas informativas hay abiertas (el enlace "Informativas
+        # (N)"). El número es de las empresas de quien mira, sin los demás filtros: es una pestaña.
+        context["selected_level"] = self.selected_level()
+        context["info_alert_count"] = (
+            _tenant_alerts(self.request.user)
+            .filter(is_active=True, is_resolved=False, level=Alert.LEVEL_INFO)
+            .count()
         )
         # LV-146: el selector de faena y el chip de cada fila. El pedido textual
         # fue *"las alarmas y el dashboard debe tener claro a qué centro de costo

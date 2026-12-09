@@ -73,7 +73,10 @@ def _alerts(user):
         # alerta es la de su regla; la de una no conformidad, la de su faena (una sin faena no se
         # atribuye a nadie y se sigue viendo); la de un permiso o un entregable, la de su faena.
         scope_queryset_to_visible_tenants(
-            Alert.objects.filter(is_active=True, is_resolved=False),
+            # LV-479: la bandeja sólo trae las críticas; las informativas viven en la lista de alertas.
+            Alert.objects.filter(
+                is_active=True, is_resolved=False, level=Alert.LEVEL_CRITICAL
+            ),
             user,
             "alert_rule__tenant_id",
         )
