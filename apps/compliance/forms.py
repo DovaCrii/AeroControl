@@ -1056,8 +1056,8 @@ class NonConformityForm(AeroModelForm):
             "property_damage": _("Pending means it is not known yet."),
             "aircraft": _("An aircraft of the fleet. Leave blank if it is external."),
             "external_aircraft": _(
-                "Model and owner when the aircraft is not on the fleet (for "
-                "example, on loan from a supplier)"
+                "Model when the aircraft is not on the fleet (for example, on "
+                "loan from a supplier). Do not enter the owner or any person."
             ),
             "pilot": _("A pilot of the roster. Leave blank if it is external."),
             "external_pilot": _(

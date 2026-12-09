@@ -84,6 +84,24 @@ no deja ver contra qué.{% endcomment %}
   {% endif %}
 </section>
 
+{% if flight %}
+<section class="card p-3 mb-3">
+  <h2 class="h5">{% translate "Who can fly" %}</h2>
+  <dl class="row mb-2">
+    <dt class="col-sm-4">{% translate "Cost centres that can fly" %}</dt><dd class="col-sm-8">{{ flight.sites.0 }} → {{ flight.sites.1 }}</dd>
+    <dt class="col-sm-4">{% translate "Drones that can operate" %}</dt><dd class="col-sm-8">{{ flight.drones.0 }} → {{ flight.drones.1 }}</dd>
+  </dl>
+  {% if flight.drone_changes %}
+  <h3 class="h6 mt-2">{% translate "Drones whose state changed" %}</h3>
+  <ul class="mb-2">{% for reg, old, new in flight.drone_changes %}<li>{{ reg }}: {{ old }} → {{ new }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if flight.enabled_until %}
+  <h3 class="h6 mt-2">{% translate "Enabled until, by cost centre" %}</h3>
+  <ul class="mb-0">{% for code, old, new in flight.enabled_until %}<li>{{ code }}: {{ old|default:"—" }} → {{ new|default:"—" }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+
 <section class="card p-3">
   <h2 class="h5">{% translate "Written text" %}</h2>
   {% for block in narrative %}

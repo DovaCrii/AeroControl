@@ -20,8 +20,6 @@ Dos preguntas distintas, y la vista ofrece las dos:
   una reunión de gestión.
 """
 
-from datetime import timedelta
-
 from django.utils.translation import gettext_lazy as _
 
 #: Los indicadores del payload, en el orden en que el informe los presenta.
@@ -149,6 +147,86 @@ def compare_permits(before, after):
     return result
 
 
+DRONE_STATE_LABELS = {
+    "can_operate": _("can operate"),
+    "no_permit": _("operational, no permit names it"),
+    "grounded": _("not operational"),
+    None: _("not in the fleet"),
+}
+
+
+def compare_flight(before, after):
+    """LV-477 (6): lo que el diseño 3 agrega a la pregunta «¿puede volar?», lado a lado.
+
+    Sólo si **los dos** informes son del diseño 3 con flota (`None` si no: un informe
+    anterior no tiene estas cifras y no se inventan). Devuelve
+    `{sites, drones, drone_changes, enabled_until}`:
+
+    - `sites` y `drones`: `(antes, ahora)` de «faenas que pueden volar» y «drones que
+      pueden operar»;
+    - `drone_changes`: `[(matrícula, estado antes, estado ahora)]` de los que cambiaron;
+    - `enabled_until`: `[(faena, antes, ahora)]` de las faenas cuya fecha «habilitada
+      hasta» cambió.
+    """
+    from apps.reporting import fleet_sheet, summary
+
+    if not (fleet_sheet.has_layout3(before) and fleet_sheet.has_layout3(after)):
+        return None
+
+    def states(payload):
+        out = {}
+        for site in fleet_sheet.habilitation_rows(payload):
+            for drone in site["drones"]:
+                if drone["registration"]:
+                    out[drone["registration"]] = drone["state"]
+        # Los sin faena no están en las filas de la hoja: salen de la flota.
+        for row in (payload.get("fleet_status") or {}).get("rows") or []:
+            reg = row.get("registration")
+            if reg and reg not in out:
+                if row.get("reasons"):
+                    out[reg] = "grounded"
+                else:
+                    out[reg] = (
+                        "can_operate"
+                        if fleet_sheet.can_operate_row(row)
+                        else "no_permit"
+                    )
+        return out
+
+    def until(payload):
+        return {
+            row.get("code"): row.get("enabled_until")
+            for row in payload.get("cost_centres") or []
+        }
+
+    old_states, new_states = states(before), states(after)
+    old_until, new_until = until(before), until(after)
+    return {
+        "sites": (
+            fleet_sheet.flight_summary(before)["flying"],
+            fleet_sheet.flight_summary(after)["flying"],
+        ),
+        "drones": (
+            summary.drone_figures(before)["can_operate"],
+            summary.drone_figures(after)["can_operate"],
+        ),
+        "drone_changes": [
+            (
+                reg,
+                DRONE_STATE_LABELS[old_states.get(reg)],
+                DRONE_STATE_LABELS[new_states.get(reg)],
+            )
+            for reg in sorted(set(old_states) | set(new_states))
+            if old_states.get(reg) != new_states.get(reg)
+        ],
+        "enabled_until": [
+            (code, old_until.get(code), new_until.get(code))
+            for code in sorted(set(old_until) | set(new_until), key=str)
+            if old_until.get(code) != new_until.get(code)
+        ],
+    }
+
+
 def compare_narrative(before_run, after_run):
     """Los bloques escritos a mano que cambiaron: hallazgos, observación, acciones.
 
@@ -173,8 +251,28 @@ def compare_narrative(before_run, after_run):
             for item in (run.actions or [])
         ]
 
+    def site_notes(run):
+        # LV-477 (6): la nota de la faena se imprime en el informe y es texto escrito.
+        return [
+            f"{row.get('code')}: {row.get('note')}"
+            for row in (run.payload or {}).get("cost_centres") or []
+            if row.get("note")
+        ]
+
     blocks = [
         ("findings", _("Findings"), findings(before_run), findings(after_run)),
+        (
+            "manual_note",
+            _("Note on the Manual (section 5)"),
+            [before_run.manual_note] if before_run.manual_note else [],
+            [after_run.manual_note] if after_run.manual_note else [],
+        ),
+        (
+            "site_notes",
+            _("Notes of the cost centres"),
+            site_notes(before_run),
+            site_notes(after_run),
+        ),
         (
             "period_note",
             _("Note for the period"),
@@ -199,9 +297,9 @@ def baselines_for(run):
     """Los dos puntos de comparación posibles para `run`, o `None` si no existen.
 
     La revisión anterior es la **inmediatamente** anterior, no la cero: es la que
-    esta revisión corrigió. El mes anterior es su revisión **más alta**, que es la
-    que quedó vigente — comparar contra una reemplazada mediría contra un documento
-    que ya no vale.
+    esta revisión corrigió. El mes anterior es su revisión **aprobada** (LV-477; sin
+    aprobada, la última congelada y sólo al final un borrador): la «más alta» podía ser
+    un borrador en edición que nadie emitió.
     """
     from apps.reporting.models import ReportRun
 
@@ -210,9 +308,6 @@ def baselines_for(run):
         .order_by("-revision")
         .first()
     )
-    # `period` es siempre el día 1 del mes: el día anterior cae en el mes previo.
-    previous_period = (run.period - timedelta(days=1)).replace(day=1)
-    previous_month = (
-        ReportRun.objects.filter(period=previous_period).order_by("-revision").first()
-    )
+    # LV-477 (7b): el aprobado (o, sin él, el último congelado), no un borrador.
+    previous_month = ReportRun.previous_month_run(run.period)
     return {"revision": previous_revision, "month": previous_month}

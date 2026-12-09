@@ -301,6 +301,30 @@ class ReportRun(BaseModel):
         ), True
 
     @classmethod
+    def previous_month_run(cls, period):
+        """LV-477 (7b): el informe del mes anterior contra el que se compara.
+
+        La última revisión **aprobada** (no archivada); sin ninguna, la revisión más alta
+        no archivada (todas son «congeladas»: `freeze` guarda el payload). Antes era
+        siempre «la revisión más alta», que podía ser un borrador posterior al informe que
+        sí se emitió, o una archivada. El que llama dice cuando lo elegido no está aprobado
+        (`status`; ver el aviso previo a emitir)."""
+        from datetime import timedelta
+
+        previous = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
+        rank = models.Case(
+            models.When(status=cls.STATUS_APPROVED, then=0),
+            default=1,
+            output_field=models.IntegerField(),
+        )
+        return (
+            cls.objects.filter(period=previous, is_active=True)
+            .annotate(_pick=rank)
+            .order_by("_pick", "-revision")
+            .first()
+        )
+
+    @classmethod
     def _freeze_early(
         cls, period, generated_by, early_cutoff, reason, latest, start, end, today
     ):

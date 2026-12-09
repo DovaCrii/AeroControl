@@ -151,12 +151,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 payload, run.findings if run else []
             )
         # LV-265: lo que conviene mirar antes de emitir, sólo en pantalla.
-        previous_month = (period.replace(day=1) - timedelta(days=1)).replace(day=1)
-        previous = (
-            ReportRun.objects.filter(period=previous_month)
-            .order_by("-revision")
-            .first()
-        )
+        previous = ReportRun.previous_month_run(period)
         context["warnings"] = pre_issue_warnings(payload, run, previous)
         # LV-375: el botón del corte anticipado sólo existe donde la vía lo acepta.
         context["can_issue_early"] = self._can_issue_early(period, run, today)
@@ -842,6 +837,7 @@ class ReportCompareView(ModelViewPermissionRequiredMixin, TemplateView):
         from .compare import (
             baselines_for,
             compare_kpis,
+            compare_flight,
             compare_narrative,
             compare_permits,
             layout_change,
@@ -874,6 +870,8 @@ class ReportCompareView(ModelViewPermissionRequiredMixin, TemplateView):
                 kpis=kpis,
                 changed_count=sum(1 for row in kpis if row["changed"]),
                 permits=compare_permits(baseline.payload, run.payload),
+                # LV-477: lo del diseño 3 (faenas que vuelan, drones, «habilitada hasta»).
+                flight=compare_flight(baseline.payload, run.payload),
                 narrative=compare_narrative(baseline, run),
                 # LV-378: «Formato del documento: v1 → v2» cuando difiere.
                 layouts=layout_change(baseline.payload, run.payload),

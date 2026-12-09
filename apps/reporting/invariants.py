@@ -254,23 +254,28 @@ def _can_operate_violations(payload, rows, centres):
     """
     if not rows or "permit" not in rows[0]:
         return []
-    outside = payload.get("outside_centres") or []
     keyed = bool(centres) and all("fleet_covered" in row for row in centres)
     can_operate = sum(
         1 for row in rows if not row.get("reasons") and row.get("permit") == "in_force"
     )
     operational = sum(1 for row in rows if not row.get("reasons"))
     by_site = sum(row.get("fleet_covered", 0) for row in centres)
-    listed = {row.get("code") for row in centres + outside}
-    every_site_listed = all(
-        row.get("cost_centre") is None or row.get("cost_centre") in listed
+    # LV-477 (4): se compara contra los drones de las faenas que la hoja **dibuja**; un
+    # dron de una faena sin operación (o sin faena) ya no apaga la comparación entera.
+    # Cuánto de K debe contar el de una faena cerrada es pregunta de negocio abierta.
+    drawn = {row.get("code") for row in centres}
+    can_operate_drawn = sum(
+        1
         for row in rows
+        if not row.get("reasons")
+        and row.get("permit") == "in_force"
+        and row.get("cost_centre") in drawn
     )
     if (
         can_operate > operational
         or operational > len(rows)
         or (keyed and by_site > can_operate)
-        or (keyed and every_site_listed and by_site != can_operate)
+        or (keyed and by_site != can_operate_drawn)
     ):
         return [
             (
@@ -309,7 +314,6 @@ def _habilitation_violations(payload):
         return []
     rows = (payload.get("fleet_status") or {}).get("rows") or []
     centres = payload.get("cost_centres") or []
-    outside = payload.get("outside_centres") or []
     permits = [p for p in payload.get("permits") or [] if p.get("in_force")]
     try:
         cutoff = date.fromisoformat(meta.get("cutoff"))
@@ -328,10 +332,12 @@ def _habilitation_violations(payload):
     can_operate = sum(1 for row in rows if fleet_sheet.can_operate_row(row))
     sites = fleet_sheet.habilitation_rows(payload)
     by_site = sum(row["can_operate_count"] for row in sites)
-    listed = {row.get("code") for row in centres + outside}
-    every_site_listed = all(
-        row.get("cost_centre") is None or row.get("cost_centre") in listed
+    # LV-477 (4): contra las faenas que la hoja dibuja (ver I13), sin saltarse la suma.
+    drawn = {row.get("code") for row in centres}
+    can_operate_drawn = sum(
+        1
         for row in rows
+        if fleet_sheet.can_operate_row(row) and row.get("cost_centre") in drawn
     )
     bad_named = 0
     for row in rows:
@@ -355,7 +361,7 @@ def _habilitation_violations(payload):
             cutoff and expected and date.fromisoformat(expected) < cutoff
         ):
             bad_enabled += 1
-    if (every_site_listed and by_site != can_operate) or bad_named or bad_enabled:
+    if by_site != can_operate_drawn or bad_named or bad_enabled:
         found.append(
             (
                 "I14",
@@ -375,8 +381,16 @@ def _habilitation_violations(payload):
     wanted_drones = [
         row.get("registration") for row in rows if not fleet_sheet.can_operate_row(row)
     ]
+    drones_by_site = {}
+    for row in rows:
+        drones_by_site[row.get("cost_centre")] = (
+            drones_by_site.get(row.get("cost_centre"), 0) + 1
+        )
+    # LV-477 (3): también la faena con permiso vigente y sin un solo dron.
     wanted_sites = [
-        row["code"] for row in centres if not in_force_by_site.get(row["code"])
+        row["code"]
+        for row in centres
+        if not in_force_by_site.get(row["code"]) or not drones_by_site.get(row["code"])
     ]
     actions = fleet_sheet.action_rows(payload)
     drone_rows = [row["registration"] for row in actions if row["registration"]]
