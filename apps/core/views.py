@@ -941,8 +941,11 @@ class AlertCountPartial(LoginRequiredMixin, View):
         # contexto `unresolved_alert_count`, que dibuja el mismo número en cada página).
         from apps.core.tenancy import scope_queryset_to_visible_tenants
 
+        # LV-479: sólo las críticas.
         count = scope_queryset_to_visible_tenants(
-            Alert.objects.filter(is_active=True, is_resolved=False),
+            Alert.objects.filter(
+                is_active=True, is_resolved=False, level=Alert.LEVEL_CRITICAL
+            ),
             request.user,
             "alert_rule__tenant_id",
         ).count()
@@ -1876,13 +1879,16 @@ class AdministrationCenterView(LoginRequiredMixin, TemplateView):
 
             # LV-372 (F-08): estas tres cifras del centro de administración contaban todas las
             # empresas; ahora sólo las de quien mira.
+            # LV-479: sólo las críticas, que son las que abre `alert-list` por defecto.
             count = scoped(
-                Alert.objects.filter(is_active=True, is_resolved=False),
+                Alert.objects.filter(
+                    is_active=True, is_resolved=False, level=Alert.LEVEL_CRITICAL
+                ),
                 "alert_rule__tenant_id",
             ).count()
             metrics.append(
                 {
-                    "label": _("Unresolved alerts"),
+                    "label": _("Critical alerts"),
                     "value": count,
                     "tone": "warn" if count else "ok",
                     "url": reverse("alert-list"),

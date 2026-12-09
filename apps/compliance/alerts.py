@@ -6,12 +6,15 @@ supersedes it; the same shape is needed when a maintenance record is completed
 that logic, generic over the watched object.
 """
 
+from datetime import timedelta
+
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import Exists, OuterRef, Q, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .models import Alert, Document
+from .models import Alert, AlertRule, Document
+from .watchables import canonical_entity_type
 
 
 def resolve_open_alerts_for(obj):
@@ -201,3 +204,178 @@ def close_alerts_of_finished_subjects(today=None):
             alert.resolve(reason=reason, track_effectiveness=False)
             closed += 1
     return closed
+
+
+# ---------------------------------------------------------------------------
+# LV-479: nivel de la alerta (crítica / informativa)
+# ---------------------------------------------------------------------------
+# Decisión del usuario (2026-12-09): «simplificar las alertas: dejar los críticos, no las cartas
+# de los mandantes». Una sola definición, acá, y no repartida por las vistas.
+#
+# CRÍTICA (pide acción ya), y **sólo** estas dos:
+#   * el permiso de vuelo vencido o que vence en <= 30 días **sin** otro permiso aprobado que hoy
+#     cubra la faena, y sólo el aviso más cercano de la cadena (el de 30 días; el de 45 queda
+#     informativo mientras exista el de 30);
+#   * el seguro JAC vencido o que vence en <= 30 días de una aeronave **operativa o nombrada** en
+#     un permiso en curso (una aeronave en mantención o dañada que ningún permiso nombra no frena
+#     a nadie).
+# Todo lo demás —cartas del mandante y demás documentos, habilitaciones, credenciales, mantenciones,
+# revisiones— es INFORMATIVO: se sigue generando y se ve, pero no suena.
+#
+# Las no conformidades con plazo vencido y los incidentes con equipo o piloto no inscrito no pasan
+# por acá: una `NonConformity` es **deliberadamente no una Alert** (ver su docstring), así que no hay
+# fila que clasificar.
+
+# Los 30 días que ya existían (T-30); no se inventa otro umbral.
+CRITICAL_WINDOW_DAYS = 30
+
+# (app_label, model, campo vigilado) que pueden ser críticas.
+CRITICAL_SUBJECT_FIELDS = frozenset(
+    {
+        ("operations", "flightpermission", "valid_until"),
+        ("registry", "aircraft", "insurance_expiry"),
+    }
+)
+
+
+def _permit_is_critical(permit, rule, today, cache):
+    """Permiso: dentro de la ventana, sin cobertura y como aviso principal de la cadena."""
+    until = permit.valid_until
+    if until is None or until > today + timedelta(days=CRITICAL_WINDOW_DAYS):
+        return False
+    # El aviso principal es el de la regla más cercana al vencimiento: con T-45 y T-30 activas,
+    # el de 45 queda informativo y no duplica el rojo del de 30. Si una sola está activa, esa es.
+    tenant_id = rule.tenant_id
+    if tenant_id not in cache:
+        cache[tenant_id] = min(
+            (
+                days
+                for entity_type, days in AlertRule.objects.filter(
+                    tenant_id=tenant_id,
+                    enabled=True,
+                    is_active=True,
+                    field_to_watch="valid_until",
+                ).values_list("entity_type", "days_before_expiry")
+                if canonical_entity_type(entity_type) == "operations.flightpermission"
+            ),
+            default=None,
+        )
+    nearest = cache[tenant_id]
+    if nearest is not None and rule.days_before_expiry > nearest:
+        return False
+    from apps.operations.models import FlightPermission
+
+    covered = (
+        FlightPermission.objects.filter(
+            is_active=True,
+            status=FlightPermission.STATUS_APPROVED,
+            cost_center_id=permit.cost_center_id,
+            valid_from__lte=today,
+            valid_until__gte=today,
+        )
+        .exclude(pk=permit.pk)
+        .exists()
+    )
+    return not covered
+
+
+def _aircraft_is_critical(aircraft, today):
+    """Seguro JAC: dentro de la ventana y de una aeronave que vuela o que un permiso nombra."""
+    expiry = aircraft.insurance_expiry
+    if expiry is None or expiry > today + timedelta(days=CRITICAL_WINDOW_DAYS):
+        return False
+    if aircraft.status in type(aircraft).TERMINAL_STATUSES:
+        return False
+    if aircraft.status == "active":
+        return True
+    from apps.operations.models import FlightPermission
+
+    return (
+        aircraft.flight_permissions.filter(is_active=True)
+        .exclude(status__in=FlightPermission.TERMINAL_STATUSES)
+        .exists()
+    )
+
+
+def classify_subject(rule, subject, today=None, cache=None):
+    """LV-479: el nivel de una alerta de `rule` sobre `subject` (`Alert.LEVEL_*`).
+
+    Se separa de `classify(alert)` para que el motor pueda clasificar **antes** de crear la fila.
+    `cache` es un dict opcional que el llamador comparte entre llamadas para no repetir la consulta
+    de reglas por empresa.
+    """
+    from apps.operations.models import FlightPermission
+    from apps.registry.models import Aircraft
+
+    today = today or timezone.localdate()
+    cache = {} if cache is None else cache
+    critical = False
+    if isinstance(subject, FlightPermission) and rule.field_to_watch == "valid_until":
+        critical = _permit_is_critical(subject, rule, today, cache)
+    elif isinstance(subject, Aircraft) and rule.field_to_watch == "insurance_expiry":
+        critical = _aircraft_is_critical(subject, today)
+    return Alert.LEVEL_CRITICAL if critical else Alert.LEVEL_INFO
+
+
+def classify(alert, today=None, cache=None):
+    """LV-479: el nivel de una alerta ya creada, leído del estado de hoy de su sujeto.
+
+    Un sujeto que ya no existe no se puede clasificar ni atender: informativa.
+    """
+    subject = alert.content_object
+    if subject is None:
+        return Alert.LEVEL_INFO
+    return classify_subject(alert.alert_rule, subject, today, cache)
+
+
+def reclassify_open_alerts(today=None):
+    """LV-479: recalcula el nivel de las alertas abiertas. Devuelve cuántas cambiaron.
+
+    Corre cada noche (`generate_alerts`) porque el nivel depende de hoy y de los demás registros.
+    Sólo las dos clases que pueden ser críticas cargan su sujeto; el resto es informativa sin leer
+    nada. Escribe con `update()` sólo las filas que cambian (no toca `updated_at`: es un derivado).
+    """
+    from apps.operations.models import FlightPermission
+    from apps.registry.models import Aircraft
+
+    today = today or timezone.localdate()
+    cache = {}
+    open_alerts = list(
+        Alert.objects.filter(is_resolved=False, is_active=True).select_related(
+            "alert_rule", "content_type"
+        )
+    )
+    candidates = {}
+    for alert in open_alerts:
+        model = alert.content_type.model_class()
+        key = (
+            (
+                model._meta.app_label,
+                model._meta.model_name,
+                alert.alert_rule.field_to_watch,
+            )
+            if model is not None
+            else None
+        )
+        if key in CRITICAL_SUBJECT_FIELDS:
+            candidates.setdefault(model, []).append(alert)
+    subjects = {
+        model: model.objects.in_bulk({a.object_id for a in alerts})
+        for model, alerts in candidates.items()
+        if model in (FlightPermission, Aircraft)
+    }
+
+    changes = {Alert.LEVEL_CRITICAL: [], Alert.LEVEL_INFO: []}
+    for alert in open_alerts:
+        model = alert.content_type.model_class()
+        subject = subjects.get(model, {}).get(alert.object_id)
+        if subject is None:
+            wanted = Alert.LEVEL_INFO
+        else:
+            wanted = classify_subject(alert.alert_rule, subject, today, cache)
+        if wanted != alert.level:
+            changes[wanted].append(alert.pk)
+    for level, pks in changes.items():
+        if pks:
+            Alert.objects.filter(pk__in=pks).update(level=level)
+    return sum(len(pks) for pks in changes.values())

@@ -16396,3 +16396,23 @@ msgstr ""
 "(cierre automático)"
 
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
+
+# LV-479
+msgid "Critical alerts"
+msgstr "Alertas críticas"
+
+msgid "Informational"
+msgstr "Informativa"
+
+msgid "All levels"
+msgstr "Todos los niveles"
+
+#, python-format
+msgid "Informational (%(count)s)"
+msgstr "Informativas (%(count)s)"
+
+#, python-format
+msgid "%(counter)s critical alert"
+msgid_plural "%(counter)s critical alerts"
+msgstr[0] "%(counter)s alerta crítica"
+msgstr[1] "%(counter)s alertas críticas"

@@ -7,8 +7,10 @@ from django.db import models, transaction
 from django.utils import timezone
 
 from apps.compliance.alerts import (
+    classify_subject,
     close_alerts_of_finished_subjects,
     finished_permit_ids,
+    reclassify_open_alerts,
     redundant_document_ids,
 )
 from apps.compliance.models import Alert, AlertRule, Document
@@ -36,6 +38,8 @@ class Command(BaseCommand):
             # no los cuente; el motor tampoco vuelve a crearlos.
             closed = close_alerts_of_finished_subjects()
             generated, duplicates, tasks_created = self._generate()
+            # LV-479: el nivel depende de hoy y de los demás registros; se recalcula de noche.
+            reclassified = reclassify_open_alerts()
             repeated = self._report_repeated()
             run["summary"] = (
                 f"{generated} alerts, {duplicates} duplicates skipped, "
@@ -43,6 +47,8 @@ class Command(BaseCommand):
             )
             if closed:
                 run["summary"] += f", {closed} closed (finished subject)"
+            if reclassified:
+                run["summary"] += f", {reclassified} reclassified (level)"
             # LV-118: sólo cuando hay algo que decir. Un resumen que dice "0
             # repetidas" todos los días enseña a no leerlo, y este resumen es lo
             # que el centro de administración muestra del último run.
@@ -107,6 +113,7 @@ class Command(BaseCommand):
         duplicates = 0
         tasks_created = 0
         today = timezone.localdate()
+        level_cache = {}  # LV-479: lo comparten todas las altas de esta corrida
         # One query instead of an EXISTS per candidate record: the nightly run
         # grew linearly with history, holding SQLite's write lock the while.
         #
@@ -271,6 +278,7 @@ class Command(BaseCommand):
                         content_type=content_type,
                         object_id=record.pk,
                         watched_value=watched_value,
+                        level=classify_subject(rule, record, today, level_cache),
                         message=f"{rule.name}: {record} ({field}: {value})",
                     )
                     task = alert.ensure_follow_up_task()
