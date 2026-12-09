@@ -1,10 +1,11 @@
+import re
 from pathlib import Path
 from uuid import UUID
 
 from django import forms
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Case, IntegerField, Q, Value, When
 from django.forms.models import ModelChoiceIterator
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -278,6 +279,84 @@ DOCUMENTABLE_MODEL_LABELS = {
 }
 
 
+def _natural_key(text):
+    """LV-482: orden humano -- "CC 99" antes de "CC 684", sin distinguir mayúsculas."""
+    return [
+        (0, int(part), "") if part.isdigit() else (1, 0, part.casefold())
+        for part in re.split(r"(\d+)", str(text))
+        if part
+    ]
+
+
+def ordered_entity_types():
+    """LV-482: los tipos de entidad por el rótulo que ve la persona, no por pp_label.
+
+    El orden de la lista visible es el del rótulo traducido; se expresa como un
+    CASE para que siga siendo un queryset (el campo lo exige).
+    """
+    keys = sorted(
+        DOCUMENTABLE_MODELS,
+        key=lambda key: _natural_key(DOCUMENTABLE_MODEL_LABELS[key]),
+    )
+    allowed = Q()
+    for app_label, model in keys:
+        allowed |= Q(app_label=app_label, model=model)
+    position = Case(
+        *[
+            When(app_label=app_label, model=model, then=Value(index))
+            for index, (app_label, model) in enumerate(keys)
+        ],
+        default=Value(len(keys)),
+        output_field=IntegerField(),
+    )
+    return ContentType.objects.filter(allowed).order_by(position)
+
+
+def ordered_record_choices(records):
+    """LV-482: los registros por su texto (código de faena, matrícula, nombre)."""
+    return sorted(
+        ((str(record.pk), str(record)) for record in records),
+        key=lambda choice: _natural_key(choice[1]),
+    )
+
+
+ISSUE_DATE_HELP = _(
+    "The date written on the document (for example, the date of the report), "
+    "not the date of the event it describes."
+)
+ISSUE_DATE_OPTIONAL_HELP = _(
+    "Optional for this document type. If the document carries a date, enter the "
+    "date written on it."
+)
+ISSUE_DATE_PERMIT_HELP = _(
+    "For a flight permit, leave the dates blank to take the permit's validity."
+)
+ISSUE_DATE_REQUIRED_ERROR = _("This document type requires an issue date.")
+
+
+def issue_date_help(content_type=None, doc_type=None):
+    """LV-482: la ayuda de «Fecha de emisión» según la entidad y el tipo elegidos.
+
+    La frase del permiso sólo sale para un permiso de vuelo: en cualquier otra
+    ficha dejar la fecha en blanco da error, y la ayuda decía lo contrario.
+    """
+    if content_type is not None and (
+        content_type.app_label,
+        content_type.model,
+    ) == ("operations", "flightpermission"):
+        return ISSUE_DATE_PERMIT_HELP
+    if doc_type is not None and not doc_type.requires_issue_date:
+        return ISSUE_DATE_OPTIONAL_HELP
+    return ISSUE_DATE_HELP
+
+
+def issue_date_missing_error(doc_type):
+    """El error nombra el tipo que exige la fecha; sin tipo, el genérico."""
+    if doc_type is None:
+        return _("This field is required.")
+    return ISSUE_DATE_REQUIRED_ERROR
+
+
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
@@ -372,16 +451,14 @@ class DocumentBulkUploadForm(DocTypeHintMixin, EntityScopeMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        allowed_type_filter = Q()
-        for app_label, model in DOCUMENTABLE_MODELS:
-            allowed_type_filter |= Q(app_label=app_label, model=model)
-        self.fields["entity_type"].queryset = ContentType.objects.filter(
-            allowed_type_filter
-        ).order_by("app_label", "model")
+        self.fields["entity_type"].queryset = ordered_entity_types()
         self.fields["entity_type"].label_from_instance = lambda content_type: (
             DOCUMENTABLE_MODEL_LABELS[(content_type.app_label, content_type.model)]
         )
         self.fields["doc_type"].queryset = selectable_document_types()
+        self.fields["issue_date"].help_text = issue_date_help(
+            doc_type=self.selected_doc_type()
+        )
         # LV-94: the same HTMX wiring DocumentForm has. Without it this page
         # only worked when opened from a record's own file (which fills both
         # fields from the URL); reached any other way, "Related record" stayed
@@ -411,10 +488,9 @@ class DocumentBulkUploadForm(DocTypeHintMixin, EntityScopeMixin, forms.Form):
         model = content_type.model_class()
         if model is None:
             return
-        self.fields["object_id"].choices = [
-            (str(record.pk), str(record))
-            for record in self._entity_records(model).order_by("created_at")
-        ]
+        self.fields["object_id"].choices = ordered_record_choices(
+            self._entity_records(model)
+        )
 
     def clean(self):
         cleaned = super().clean()
@@ -441,7 +517,7 @@ class DocumentBulkUploadForm(DocTypeHintMixin, EntityScopeMixin, forms.Form):
             and not cleaned.get("issue_date")
             and issue_date_is_required(doc_type)
         ):
-            self.add_error("issue_date", _("This field is required."))
+            self.add_error("issue_date", issue_date_missing_error(doc_type))
 
         for uploaded in cleaned.get("files") or []:
             for error in upload_errors(uploaded):
@@ -534,9 +610,6 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         # dejarlas en blanco es válido ahí (se resuelve en `clean`). Para cualquier otra
         # entidad `clean` sigue exigiendo la fecha de emisión.
         self.fields["issue_date"].required = False
-        self.fields["issue_date"].help_text = _(
-            "For a flight permit, leave the dates blank to take the permit's validity."
-        )
         if not self.is_bound:
             for name in ("issue_date", "expiry_date"):
                 if self.initial.get(name):
@@ -544,12 +617,7 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
                         "Taken from the linked record. Correct it if the "
                         "document says otherwise."
                     )
-        allowed_type_filter = Q()
-        for app_label, model in DOCUMENTABLE_MODELS:
-            allowed_type_filter |= Q(app_label=app_label, model=model)
-        self.fields["entity_type"].queryset = ContentType.objects.filter(
-            allowed_type_filter
-        ).order_by("app_label", "model")
+        self.fields["entity_type"].queryset = ordered_entity_types()
         self.fields["entity_type"].label_from_instance = lambda content_type: (
             DOCUMENTABLE_MODEL_LABELS[(content_type.app_label, content_type.model)]
         )
@@ -572,6 +640,17 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         raw_entity_type = self.data.get("entity_type") or self.initial.get(
             "entity_type"
         )
+        # LV-482: la ayuda de la fecha depende de la entidad y del tipo; se fija
+        # aquí, ya con el queryset de tipos puesto. «Tomada del registro»
+        # (sólo sin enlazar) sigue ganando.
+        self.fields["issue_date"].help_text = issue_date_help(
+            self._content_type_or_none(raw_entity_type), self.selected_doc_type()
+        )
+        if not self.is_bound and self.initial.get("issue_date"):
+            self.fields["issue_date"].help_text = _(
+                "Taken from the linked record. Correct it if the "
+                "document says otherwise."
+            )
         if raw_entity_type:
             self._populate_object_choices(raw_entity_type)
             self._suggest_document_types(raw_entity_type)
@@ -582,6 +661,15 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
             self.fields["doc_type"].help_text = _(
                 "No document types configured yet. Create one first."
             )
+
+    @staticmethod
+    def _content_type_or_none(content_type_id):
+        if not content_type_id:
+            return None
+        try:
+            return ContentType.objects.filter(pk=content_type_id).first()
+        except (TypeError, ValueError, ValidationError):
+            return None
 
     def _suggest_document_types(self, content_type_id):
         """LV-387: offer first the types usual for the record's kind.
@@ -622,8 +710,7 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         model = content_type.model_class()
         if model is None:
             return
-        records = self._entity_records(model).order_by("created_at")
-        choices = [(str(record.pk), str(record)) for record in records]
+        choices = ordered_record_choices(self._entity_records(model))
         self.fields["object_id"].choices = choices
         self.fields["object_id"].help_text = (
             _("Select the operational record this document belongs to.")
@@ -640,7 +727,8 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
             and (entity_type.app_label, entity_type.model) not in DOCUMENTABLE_MODELS
         ):
             self.add_error(
-                "entity_type", "This entity type cannot receive compliance documents."
+                "entity_type",
+                _("This entity type cannot receive compliance documents."),
             )
         elif entity_type and object_id:
             model = entity_type.model_class()
@@ -663,7 +751,9 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         elif not cleaned.get("issue_date") and issue_date_is_required(
             cleaned.get("doc_type")
         ):
-            self.add_error("issue_date", _("This field is required."))
+            self.add_error(
+                "issue_date", issue_date_missing_error(cleaned.get("doc_type"))
+            )
         uploaded = cleaned.get("file")
         if uploaded:
             for error in upload_errors(uploaded):

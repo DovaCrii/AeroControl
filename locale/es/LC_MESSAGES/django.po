@@ -16087,6 +16087,31 @@ msgstr[0] ""
 msgstr[1] ""
 "Hay %(count)d incidentes del período %(period)s registrados después de "
 "congelar la revisión %(revision)d."
+
+#: apps/compliance/forms.py
+msgid ""
+"The date written on the document (for example, the date of the report), not "
+"the date of the event it describes."
+msgstr ""
+"La fecha escrita en el documento (por ejemplo, la del informe), no la del "
+"hecho que describe."
+
+#: apps/compliance/forms.py
+msgid ""
+"Optional for this document type. If the document carries a date, enter the "
+"date written on it."
+msgstr ""
+"Opcional para este tipo de documento. Si el documento trae una fecha, "
+"ingrese la que está escrita en él."
+
+#: apps/compliance/forms.py
+msgid "This document type requires an issue date."
+msgstr "Este tipo de documento exige una fecha de emisión."
+
+#: apps/compliance/forms.py
+msgid "This entity type cannot receive compliance documents."
+msgstr "Este tipo de registro no puede recibir documentos de cumplimiento."
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 
