@@ -97,7 +97,7 @@ FROZEN = {
     "apps/reporting/snapshots/payload_2026_11_manual.json": "90afc6cb86950149",
     "static/css/report-a4-v2.css": "cb0feaa68d508764",
     "static/css/report-a4.css": "56710d2800f2cf78",
-    "templates/reporting/_foot.html": "d8769534d5a11d47",
+    "templates/reporting/_foot.html": "c3722dd81713f0d4",  # LV-480: el contacto sólo si existe
     "templates/reporting/_head.html": "2e08346f74932772",
     "templates/reporting/_page1_cover.html": "2ae2d80c6698547c",
     "templates/reporting/_page5_plan.html": "6ad6bae040f526a3",
