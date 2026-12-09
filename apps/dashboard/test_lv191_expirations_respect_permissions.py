@@ -92,7 +92,9 @@ def everything(db):
         content_type=ContentType.objects.get_for_model(FlightPermission),
         object_id=permit.pk,
         issue_date=TODAY - timedelta(days=1),
-        expiry_date=SOON,
+        # LV-476: con la fecha del permiso la carta ya no sale (el aviso es el del
+        # permiso); una fecha propia distinta sigue siendo el sexto origen.
+        expiry_date=SOON + timedelta(days=1),
         is_current_version=True,
     )
     return {"aircraft": aircraft, "operator": operator, "permit": permit}

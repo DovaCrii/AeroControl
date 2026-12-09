@@ -30,6 +30,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.compliance.alerts import finished_permit_ids, redundant_document_ids
 from apps.compliance.digest import BUCKET_TEXT_CSS, SUBJECT_TONE_CSS, bucket_for
 from apps.compliance.models import Alert, Document
 from apps.compliance.reports import (
@@ -397,6 +398,10 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
         ),
         "tenant_id",
     ).select_related("doc_type")
+    # LV-476: sin el documento que repite el vencimiento de su permiso (el permiso ya
+    # sale en la lista) ni el de un permiso terminado, reemplazado o de una faena sin
+    # operación: era el ruido del panel sin faena elegida.
+    document_qs = document_qs.exclude(pk__in=redundant_document_ids(today))
     # LV-146: los documentos **pasan a respetar el filtro por faena**. El
     # docstring de esta función decía que iban siempre "porque cuelgan de una
     # relación genérica sin centro de costo directo", y esa premisa ya no se
@@ -441,6 +446,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
             "cost_center__tenant_id",
         )
         .exclude(status__in=terminal_statuses(FlightPermission))
+        # LV-476: ni el reemplazado por otro vigente ni el de una faena sin operación.
+        .exclude(pk__in=finished_permit_ids(today))
         .select_related("cost_center")
     )
     if cost_center:

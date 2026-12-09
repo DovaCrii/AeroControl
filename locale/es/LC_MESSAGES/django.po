@@ -16299,4 +16299,15 @@ msgstr "Registro de vuelo"
 msgid "No mission records to review."
 msgstr "No hay registros de misión por revisar."
 
+#: .\apps\compliance\alerts.py:168
+msgid "Record already finished or replaced (automatic closure)"
+msgstr "Registro ya terminado o reemplazado (cierre automático)"
+
+#: .\apps\compliance\alerts.py:175
+msgid ""
+"Document covered by a finished record or by its permit (automatic closure)"
+msgstr ""
+"Documento cubierto por un registro terminado o por el aviso de su permiso "
+"(cierre automático)"
+
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
