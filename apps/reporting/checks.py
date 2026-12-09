@@ -200,7 +200,8 @@ def early_cutoff_warnings(payload):
 
 
 def manual_warnings(payload):
-    """LV-445: lo que conviene saber de la sección 5 antes de emitir, sólo en pantalla.
+    """LV-445: lo que conviene saber de la sección del Manual (5; 4 en el diseño 3, LV-478)
+    antes de emitir, sólo en pantalla.
 
     Sin bloquear: un REG-016 fuera de plazo es un hecho, no un error del informe; y un
     indicador pendiente es la regla «sin dato, pendiente», no un defecto.
@@ -222,16 +223,19 @@ def manual_warnings(payload):
             % {"count": late["value"]}
         )
     from apps.reporting.builder import find_missing
+    from apps.reporting.fleet_sheet import manual_section_number
 
     pending = len(find_missing(manual))
     if pending:
         found.append(
             ngettext(
-                "Section 5 has %(count)d pending indicator (no data source yet).",
-                "Section 5 has %(count)d pending indicators (no data source yet).",
+                "Section %(section)d has %(count)d pending indicator (no data source "
+                "yet).",
+                "Section %(section)d has %(count)d pending indicators (no data source "
+                "yet).",
                 pending,
             )
-            % {"count": pending}
+            % {"count": pending, "section": manual_section_number(payload)}
         )
     return found
 

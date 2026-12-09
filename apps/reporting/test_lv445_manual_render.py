@@ -388,6 +388,7 @@ class TestTheSnapshot:
     """El HTML normalizado de un informe de noviembre con datos ficticios. Se
     regenera a propósito con `UPDATE_SNAPSHOTS=1` (el payload también)."""
 
+    @pytest.mark.usefixtures("example_contact")
     def test_the_november_report_with_the_manual_section(self, client, db, monkeypatch):
         pin_now(monkeypatch, NOW)
         path = SNAPSHOTS / "payload_2026_11_manual.json"

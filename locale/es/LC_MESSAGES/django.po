@@ -8104,8 +8104,9 @@ msgid "not in the fleet"
 msgstr "fuera de la flota"
 
 #: apps/reporting/compare.py
-msgid "Note on the Manual (section 5)"
-msgstr "Nota sobre el Manual (sección 5)"
+#, python-format
+msgid "Note on the Manual (section %(section)d)"
+msgstr "Nota sobre el Manual (sección %(section)d)"
 
 #: apps/reporting/compare.py
 msgid "Notes of the cost centres"
@@ -16086,6 +16087,31 @@ msgstr[0] ""
 msgstr[1] ""
 "Hay %(count)d incidentes del período %(period)s registrados después de "
 "congelar la revisión %(revision)d."
+
+#: apps/compliance/forms.py
+msgid ""
+"The date written on the document (for example, the date of the report), not "
+"the date of the event it describes."
+msgstr ""
+"La fecha escrita en el documento (por ejemplo, la del informe), no la del "
+"hecho que describe."
+
+#: apps/compliance/forms.py
+msgid ""
+"Optional for this document type. If the document carries a date, enter the "
+"date written on it."
+msgstr ""
+"Opcional para este tipo de documento. Si el documento trae una fecha, "
+"ingrese la que está escrita en él."
+
+#: apps/compliance/forms.py
+msgid "This document type requires an issue date."
+msgstr "Este tipo de documento exige una fecha de emisión."
+
+#: apps/compliance/forms.py
+msgid "This entity type cannot receive compliance documents."
+msgstr "Este tipo de registro no puede recibir documentos de cumplimiento."
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 
@@ -16166,10 +16192,10 @@ msgstr "Nota sobre el Manual de Operaciones"
 
 #: apps/reporting/forms.py
 msgid ""
-"Shown at the end of section 5 (Operations Manual, Act. 19), up to 1200 "
+"Shown at the end of the Operations Manual section (Act. 19), up to 1200 "
 "characters. Optional: leave it empty and nothing is printed."
 msgstr ""
-"Se muestra al final de la sección 5 (Manual de Operaciones, Act. 19), hasta "
+"Se muestra al final de la sección del Manual de Operaciones (Act. 19), hasta "
 "1200 caracteres. Es opcional: si queda vacía, no se imprime nada."
 
 #: apps/reporting/invariants.py
@@ -16207,13 +16233,16 @@ msgstr[1] ""
 
 #: apps/reporting/checks.py
 #, python-format
-msgid "Section 5 has %(count)d pending indicator (no data source yet)."
-msgid_plural "Section 5 has %(count)d pending indicators (no data source yet)."
+msgid ""
+"Section %(section)d has %(count)d pending indicator (no data source yet)."
+msgid_plural ""
+"Section %(section)d has %(count)d pending indicators (no data source yet)."
 msgstr[0] ""
-"La sección 5 tiene %(count)d indicador pendiente (aún sin fuente de datos)."
+"La sección %(section)d tiene %(count)d indicador pendiente (aún sin fuente "
+"de datos)."
 msgstr[1] ""
-"La sección 5 tiene %(count)d indicadores pendientes (aún sin fuente de "
-"datos)."
+"La sección %(section)d tiene %(count)d indicadores pendientes (aún sin "
+"fuente de datos)."
 
 msgid "Previous assessment"
 msgstr "Evaluación anterior"
