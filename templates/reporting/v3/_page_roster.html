@@ -1,6 +1,9 @@
-{% load report_leaf %}{% comment %}LV-473 · Anexo v3 · Registro permiso a permiso. Mismo contenido que el del diseño 2
+{% load report_leaf report_svg %}{% comment %}LV-473 · Anexo v3 · Registro permiso a permiso. Mismo contenido que el del diseño 2
 (`v2/_page6_roster.html`, que no se toca), con el pie del diseño 3: el detalle por faena
-ya no está en una sola sección sino en la 2 (habilitación) y la 3 (vencimientos).{% endcomment %}
+ya no está en una sola sección sino en la 2 (habilitación) y la 3 (vencimientos).
+
+LV-475: columna «Estado» (símbolo + palabra), fechas que no se parten, la nota del ○ sólo cuando la hoja
+trae una faena sin operación, y «continúa en la página siguiente» al pie de la tabla que se parte.{% endcomment %}
 <div class="rpt-page rpt2-page">
 
   {% include "reporting/_head.html" %}
@@ -13,25 +16,28 @@ ya no está en una sola sección sino en la 2 (habilitación) y la 3 (vencimient
 
     <div>
       <div class="rpt2-label" style="margin-bottom: 8px;">{{ sheet.total }} permiso{{ sheet.total|pluralize:"s" }}: vigentes, en trámite y vencidos sin cerrar{% if sheet.of > 1 %} · hoja {{ sheet.index }} de {{ sheet.of }} del anexo{% endif %}</div>
-      <div class="rpt2-table">
-        <div class="rpt2-reg rpt2-reg-head">
+      <div class="rpt2-table rpt3-roster">
+        <div class="rpt2-reg rpt3-reg rpt2-reg-head">
           <div>N° JEJ</div>
           <div>N° DGAC</div>
           <div>CC</div>
           <div>Vigencia</div>
+          <div>Estado</div>
           <div>Operadores designados</div>
         </div>
-        <div class="rpt2-reg rpt2-reg-body">
+        <div class="rpt2-reg rpt3-reg rpt2-reg-body">
           {% for permit in sheet.rows %}
           <div class="rpt2-reg-folio">{{ permit.folio }}</div>
           <div>{% if permit.dgac_number %}{{ permit.dgac_number }}{% elif permit.status == "requested" %}<span class="rpt2-state-wait">En proceso</span>{% else %}<span class="rpt2-dash">—</span>{% endif %}</div>
           <div>{{ permit.cost_centre }}{% if not permit.in_operation %}<span class="rpt2-reg-flag" title="Sin operación">○</span>{% endif %}</div>
-          <div>{% if permit.valid_until %}{{ permit.valid_from|as_date|date:"d-m"|default:"—" }} → {{ permit.valid_until|as_date|date:"d-m-Y" }}{% else %}<span class="rpt2-dash">Sin vigencia resuelta</span>{% endif %}</div>
+          <div>{% if permit.valid_until %}<span class="rpt3-date">{{ permit.valid_from|as_date|date:"d-m"|default:"—" }} → {{ permit.valid_until|as_date|date:"d-m-Y" }}</span>{% else %}<span class="rpt2-dash">Sin vigencia resuelta</span>{% endif %}</div>
+          <div class="rpt3-nw">{% if permit.status == "requested" %}<b class="rpt3-circle rpt2-sym-info">○</b> En trámite{% elif permit.in_force %}<b class="rpt2-sym-{{ permit.band }}">{{ permit.band|band_symbol }}</b> {{ permit.band|band_word }}{% elif permit.not_started %}<b class="rpt3-circle rpt2-sym-info">○</b> Por iniciar{% else %}<b class="rpt2-sym-critical">✕</b> Vencido{% endif %}</div>
           <div class="rpt2-reg-people">{% for name in permit.operators %}{{ name }}{% if not forloop.last %} · {% endif %}{% empty %}<span class="rpt2-dash">—</span>{% endfor %}</div>
           {% endfor %}
         </div>
       </div>
-      <div class="rpt2-note-line">○ junto al CC: faena sin operación (no cuenta en la habilitación ni en las renovaciones).</div>
+      {% if sheet.index < sheet.of %}<div class="rpt3-more">Continúa en la página siguiente</div>{% endif %}
+      {% if sheet.has_outside %}<div class="rpt2-note-line">○ junto al CC: faena sin operación (no cuenta en la habilitación ni en las renovaciones).</div>{% endif %}
     </div>
   </div>
 

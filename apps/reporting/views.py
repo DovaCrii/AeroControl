@@ -355,6 +355,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             V2_SAFETY_PX,
             plan_fits_with_coverage_v2,
             roster_row_px_v2,
+            roster_row_px_v3,
             sheets_for,
         )
 
@@ -445,12 +446,17 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         roster_sheets = sheets_for(
             rows,
             closing_px=V2_ROSTER_NOTE_PX,  # la nota de debajo de la tabla
-            estimate=roster_row_px_v2,
+            estimate=roster_row_px_v3 if layout3 else roster_row_px_v2,
             first_top=V2_ROSTER_FIRST_TOP_PX,
             continuation_top=V2_ROSTER_CONTINUATION_TOP_PX,
             safety=V2_SAFETY_PX,
         )
         for offset, sheet in enumerate(roster_sheets):
+            # LV-475: la nota del ○ sólo si la hoja trae una faena sin operación (la misma
+            # condición con la que la plantilla dibuja el ○).
+            sheet["has_outside"] = any(
+                not row.get("in_operation") for row in sheet["rows"]
+            )
             sheet["page"] = last_fixed + 1 + offset
             sheet["index"] = offset + 1
             sheet["of"] = len(roster_sheets)
