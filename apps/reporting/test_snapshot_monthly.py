@@ -132,6 +132,7 @@ def _check(name, html):
 
 @pytest.mark.django_db
 class TestTheMonthlyReportIsFrozenOutput:
+    @pytest.mark.usefixtures("example_contact")
     def test_the_monthly_report_html_does_not_change(
         self, frozen_report, reader_client
     ):

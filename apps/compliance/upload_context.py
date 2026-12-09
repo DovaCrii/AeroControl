@@ -50,6 +50,20 @@ SUGGESTED_TYPE_CODES = {
         "maintenance-certificate",
         "calibration-certificate",
     ],
+    # LV-481: lo que de verdad se archiva contra una faena. Sólo tipos ya sembrados:
+    # el hecho y su investigación (LV-469), el registro único de misión que se carga
+    # por misión en el centro de costo (REG-016), la carta del mandante, la solicitud
+    # ya presentada y el archivo `.TXT` del portal DGAC. Quedan fuera los papeles que
+    # cuelgan de la aeronave, del operador o de la empresa. Orden y lista son una
+    # propuesta editorial, abierta a que el usuario la ajuste (Q1 del diseño).
+    ("registry", "costcenter"): [
+        "incident-report",
+        "incident-investigation-record",
+        "flight-log",
+        "dgac-flight-permit",
+        "flight-request",
+        "flight-log-txt",
+    ],
     ("geo", "geoplan"): ["flight-request", "dgac-flight-permit"],
     ("operations", "flightrequest"): ["flight-request", "dgac-flight-permit"],
 }

@@ -20,7 +20,7 @@ Dos preguntas distintas, y la vista ofrece las dos:
   una reunión de gestión.
 """
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
 
 #: Los indicadores del payload, en el orden en que el informe los presenta.
 #:
@@ -227,6 +227,16 @@ def compare_flight(before, after):
     }
 
 
+def _manual_note_label(run):
+    """LV-478: el rótulo cita la sección del Manual **del diseño del informe** (5; 4 en el
+    diseño 3, donde el plan pasó a ser el Anexo B)."""
+    from apps.reporting.fleet_sheet import manual_section_number
+
+    return gettext("Note on the Manual (section %(section)d)") % {
+        "section": manual_section_number(run.payload)
+    }
+
+
 def compare_narrative(before_run, after_run):
     """Los bloques escritos a mano que cambiaron: hallazgos, observación, acciones.
 
@@ -263,7 +273,7 @@ def compare_narrative(before_run, after_run):
         ("findings", _("Findings"), findings(before_run), findings(after_run)),
         (
             "manual_note",
-            _("Note on the Manual (section 5)"),
+            _manual_note_label(after_run),
             [before_run.manual_note] if before_run.manual_note else [],
             [after_run.manual_note] if after_run.manual_note else [],
         ),
