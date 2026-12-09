@@ -251,7 +251,7 @@ class TestPublicURLs:
         # B5.1/B5.2: a superuser sees the metrics + the scheduled-jobs block.
         content = auth_client.get(reverse("administration")).content.decode()
         assert "Situación" in content
-        assert "Alertas sin resolver" in content
+        assert "Alertas críticas" in content
         assert "Trabajos programados" in content
 
     def test_audit_log_lists_events_for_a_permitted_user(self, auth_client):
