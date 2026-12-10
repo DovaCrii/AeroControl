@@ -1,7 +1,13 @@
 ---
 name: ui-ux-pro-max
-description: "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 79 searchable styles (50 active), 192 product palettes and reasoning profiles, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types, and 22 stacks."
+description: "Consulta de patrones UI/UX (estilos, paletas, tipografía, gráficos, guías UX) para una pantalla de AeroControl. Usar solo cuando se pide explícitamente diseño visual o UX de una pantalla (por la skill diseno-ui); no para cambios de plantilla rutinarios."
+disable-model-invocation: true
 ---
+
+> **Adaptación local** (ver `.claude/skills/VENDOR.md`): solo cambió el frontmatter (`description` acotada y
+> `disable-model-invocation: true`) y esta nota; la `description` original listaba los datos buscables (79 estilos,
+> 192 paletas, 74 tipografías, 119 guías UX, 105 iconos, 25 gráficos, 22 stacks). Se invoca a mano o por ruta desde
+> `diseno-ui` (`search.py`, solo consulta; nunca `--persist`).
 
 # UI/UX Pro Max - Design Intelligence
 

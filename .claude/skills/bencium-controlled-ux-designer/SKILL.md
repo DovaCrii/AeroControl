@@ -1,9 +1,15 @@
 ---
 name: bencium-controlled-ux-designer
-description: Expert UI/UX design guidance for unique, accessible interfaces. Use for visual decisions, colors, typography, layouts. Always ask before making design decisions. Use this skill when the user asks to build web components, pages, or applications.
+description: Criterio de UX para una pantalla de AeroControl. Usar solo cuando se pide explícitamente diseño visual o UX de una pantalla (por la skill diseno-ui); no para cambios de plantilla rutinarios.
+disable-model-invocation: true
 metadata:
   version: 1.0.0
 ---
+
+> **Adaptación local** (ver `.claude/skills/VENDOR.md`): solo cambió el frontmatter (`description` acotada y
+> `disable-model-invocation: true`) y esta nota. Se invoca a mano o por ruta desde `diseno-ui`. Su regla de
+> «preguntar antes de decidir» aplica a una sesión de diseño pedida; dentro de `/terminar-bloques` (trabajo sin
+> pausas por bloque) lo ambiguo se anota como pregunta abierta, no se detiene el bloque.
 
 # UX Designer
 
