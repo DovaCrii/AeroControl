@@ -10,6 +10,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Skills de diseño vendorizadas sin disparo automático (LV-487).** `bencium-controlled-ux-designer` y `ui-ux-pro-max` pasan a `disable-model-invocation: true` con una `description` acotada al diseño visual/UX explícito de una pantalla (vía `diseno-ui`), para que no se activen en cada cambio de plantilla ni pidan decisiones de diseño a mitad de `/terminar-bloques`. Solo frontmatter y una nota «Adaptación local»; la adaptación queda registrada en `.claude/skills/VENDOR.md`. Sin migración.
 - **El gate y el CI verifican el `.mo` versionado (LV-486).** Antes recompilaban `django.mo` antes de las pruebas y nunca miraban el que llega a producción; el nuevo paso `scripts/check_mo_fresh.py` falla si el `.mo` de git no corresponde a su `.po`, con el mismo paso en `scripts/verify.ps1` y `.github/workflows/ci.yml`. Sin migración.
 - **Política de modelos en las skills (LV-485).** `orquestar`, `pendientes-github`, `diseno-ui` y `AGENTS.md` dicen que Opus solo planifica (solo lectura, `planner`), Sonnet implementa, prueba, revisa, publica y fusiona, y que Haiku deja de ser un rol asignado. Sin migración.
 
