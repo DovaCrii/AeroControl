@@ -21,10 +21,7 @@ Django 6.1 modular (Python 3.12, uv, SQLite, Bootstrap 5 + HTMX), desplegado en 
 
 ## 2. Antes de implementar una fila pendiente
 
-- **El tablero miente en las dos direcciones.** Un `⬜` puede estar hecho (pasó 5 veces) y un `✅` puede tener la premisa vencida. Hacer `grep` del código que la fila describe antes de escribir nada.
-- **Un `⬜` bloqueado por decisión de negocio no se desbloquea programando.** Umbrales de contrato, límites de jornada y metas de KPI los define el usuario; no inventar números.
-- **Un pendiente anotado en un test es una hipótesis**, no un diagnóstico: verificar la causa antes de actuar.
-- Antes de agregar un método a una clase larga, listar los que ya tiene (`grep -n "^    def "`): una segunda definición silencia a la primera sin error.
+- Las cuatro reglas de proceso que más se olvidan: un `⬜` puede estar hecho y un `✅` puede tener la premisa vencida (`grep` del código antes de escribir); un `⬜` bloqueado por decisión de negocio no se programa; un pendiente anotado en un test es una hipótesis; antes de agregar un método a una clase larga, listar los que ya tiene (`grep -n "^    def "`). Historia y las demás: `.claude/skills/aerocontrol/lecciones.md` § Proceso y `.claude/rules/`.
 
 ## 3. Reglas y Definition of Done
 
@@ -32,11 +29,11 @@ Las reglas de dominio, permisos, i18n y la tabla de Definition of Done viven en 
 
 Gate antes de entregar: `pwsh scripts/verify.ps1` (check, migraciones, `pytest -n auto --cov`, `ruff check` **y** `ruff format --check`, bandit, pip-audit). Verificar en navegador antes de marcar `✅`.
 
-## 5. Al cerrar una fila
+## 4. Al cerrar una fila
 
 El commit y su fila van **juntos**: marcar `⬜→✅` en `MASTER_PLAN.md`, entrada en `CHANGELOG.md` `[Unreleased]`, y si cambió algo operativo, `HANDOFF.md`. Comprobar con `plan_query.py --ghosts` (no debe haber IDs `LV-N` del log sin fila).
 
-## 6. Entregar y desplegar
+## 5. Entregar y desplegar
 
 **El agente crea, verifica y fusiona sus PR con el CI verde; el usuario solo despliega** (decisión del 2026-10-05). Tres skills de flujo, en este orden:
 
@@ -50,7 +47,8 @@ Después, `/desplegar-p340` dicta los pasos **uno por bloque** y lee la terminal
 
 | Necesito… | Leer |
 |---|---|
-| Trampas ya vividas (tests, UI, migraciones, service worker) | `AGENTS.md` § Lecciones operativas |
+| Trampas ya vividas por área (tests, i18n, modelos, vistas, frontend) | `.claude/rules/` (cargan solas al tocar archivos de esa área; índice en `AGENTS.md` § Lecciones operativas) |
+| Lecciones de despliegue y de proceso (historia completa) | `.claude/skills/aerocontrol/lecciones.md` |
 | Desplegar, diagnosticar un 500 post-despliegue | `/desplegar-p340` |
 | Entregar un bloque (rama, PR, CI, fusión) | `/abrir-pr` |
 | Cerrar una fila del plan | `/cerrar-tarea` |
