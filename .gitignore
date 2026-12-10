@@ -21,6 +21,8 @@ backups/
 !.claude/skills/
 # Y los subagentes del proyecto (LV-407: auditor-remediacion se perdió por esta regla).
 !.claude/agents/
+# Reglas por ruta (`.claude/rules/*.md` con `paths:`): se versionan, igual que las skills.
+!.claude/rules/
 # Mismo motivo, y ya se coló una vez: el `settings.json` que VS Code escribe
 # solo apunta a `.venv\Scripts\python.exe`, una ruta de Windows que en la VM
 # `p340` no existe. Versionarla le rompería el intérprete a quien trabaje en

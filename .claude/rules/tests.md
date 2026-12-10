@@ -1,0 +1,20 @@
+---
+paths:
+  - "apps/**/test*.py"
+  - "apps/**/tests.py"
+  - "apps/core/testing.py"
+  - "conftest.py"
+  - "scripts/pytest_clockshift.py"
+---
+
+# Reglas de pruebas
+
+Aplica al escribir o ajustar pruebas. Texto movido sin cambios desde `AGENTS.md` § Lecciones operativas (índice allí); tiene su misma autoridad.
+
+**Un test nuevo que sale verde de primera sobre un defecto que acabas de arreglar merece que rompas el arreglo una vez.** Cuatro veces el 2026-09-01 un test pasó por una razón vecina a la que medía: uno por el mixin que corre antes en el MRO, otro por la etiqueta "Vigencia" que la ficha ya dibujaba, otro por la palabra "Región" presente en otro rótulo. La comprobación cuesta un minuto —revertir, correr, restaurar— y es la única forma de saber que el test sirve. Comparar contra el objeto (`Clase.mensaje`, `gettext("literal")`) en vez de contra un texto tecleado a mano evita la mitad de estos casos.
+
+**Un test cuyo verde depende del día en que se corre falla disfrazado de regresión.** `test_only_assessable_deliverables_count` (`LV-223`) empezó a dar `assert 0 == 2` sin que nadie tocara la función medida: el módulo fija la ventana en agosto de 2026 y el test dejaba que el modelo sellara la fecha con **ahora**, así que pasó el 31 de agosto y cayó el 1 de septiembre. Apareció en la misma corrida que un cambio no relacionado y parecía su consecuencia. Cuando un test falla y **el diff no toca nada de lo que afirma**, mirar la fecha antes que el diff. Al escribir un test con ventana fija, **fijar también la fecha del dato**: la fecha es andamio y hay que declararla. **Y se pueden buscar antes de que fallen solos** (`LV-257`): `scripts/pytest_clockshift.py` corre la suite con el reloj movido (`uv run --with time-machine`, sin sumar dependencia). La primera pasada, el 2026-09-23, encontró cuatro tests que caían **todos los últimos días de mes**, una bomba que estallaba el 2027-02-09 (una fecha fija del módulo más «200 días») y un defecto real: «¿Puedo volar?» evaluaba la habilitación por modelo con el día real aunque recibiera otro. Para fijar «hoy» en un test sin dependencias, `apps.core.testing.pin_today_mid_month`.
+
+**Un test que localiza por clase de presentación puede quedarse verde midiendo otra cosa, y el cambio que lo rompe no es el que lo hace fallar.** `test_lv118` afirmaba `"bg-danger" in content` para comprobar que la alerta vencida se dibuja en rojo. `UX-01` movió `BUCKET_BADGE_CSS` de las clases de Bootstrap a los tokens `sev-*`, así que la fila pasó a `sev-critical` — y el `bg-danger` que el test seguía encontrando era el del **contador de la barra lateral**, rojo mientras haya cualquier alerta sin resolver. Habría pasado igual con toda la bandeja en gris, y el gate quedó verde en las dos tandas. Dos reglas que salen de ahí: **comparar contra el objeto** (`BUCKET_BADGE_CSS["overdue"]`) y no contra un nombre de clase tecleado, y **acotar la búsqueda a la región que se afirma** (`content.split('id="table-body"')[-1]`), porque el armazón de la página comparte vocabulario con las filas. Al retirar o renombrar una clase de presentación, `grep` de esa clase en `apps/*/test*.py` antes de dar por hecho que nadie la miraba.
+
+**Un test puede compartir el punto ciego del código que prueba, y entonces el verde no dice nada.** El mismo 2026-09-08, «¿Puedo volar?» (`UX-27`) contestaba **Sí** para una persona que el permiso no nombra: la comprobación se quedaba en *"¿la faena tiene algún permiso vigente?"* y nunca miraba `FlightPermission.operators` / `aircraft_fleet` — el padrón que la DGAC autoriza. Los ocho tests de esa comprobación pasaban, porque **la fixture creaba el permiso con el padrón vacío**: el test no ejercitaba el cruce porque el código tampoco, y ninguno de los dos delataba al otro. Lo encontró el usuario usando la pantalla. Al escribir la fixture de un modelo con relaciones, **poblar las que la regla de negocio usa** —aunque el código todavía no las lea— o el test queda midiendo la mitad fácil. Y cuando una comprobación responde sobre una terna, el test tiene que variar **cada** pata por separado.
