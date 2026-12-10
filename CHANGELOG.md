@@ -10,6 +10,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **El gate y el CI verifican el `.mo` versionado (LV-486).** Antes recompilaban `django.mo` antes de las pruebas y nunca miraban el que llega a producción; el nuevo paso `scripts/check_mo_fresh.py` falla si el `.mo` de git no corresponde a su `.po`, con el mismo paso en `scripts/verify.ps1` y `.github/workflows/ci.yml`. Sin migración.
 - **Política de modelos en las skills (LV-485).** `orquestar`, `pendientes-github`, `diseno-ui` y `AGENTS.md` dicen que Opus solo planifica (solo lectura, `planner`), Sonnet implementa, prueba, revisa, publica y fusiona, y que Haiku deja de ser un rol asignado. Sin migración.
 
 - **Configuración de IA: modelos y agentes (LV-484).** `.claude/settings.json` fija el modelo `opusplan` y el esfuerzo `medium` (permisos sin cambios). Nuevos agentes `planner` (Opus, sólo lectura), `developer` (Sonnet, sin subagentes) y `reviewer` (Sonnet); `auditor-remediacion` queda en solo lectura y deja la revisión de PR a `reviewer`. Sin cambios de código de aplicación.
