@@ -5,7 +5,7 @@ description: Método de diseño visual y UX de AeroControl con las skills extern
 
 # Diseño UI y UX
 
-Política de modelos (`orquestar`): Opus decide y revisa, Sonnet implementa, Haiku corre la auditoría y el contraste.
+Política de modelos (`orquestar`): Opus planifica, Sonnet implementa y corre auditoría y contraste.
 
 ## Fuentes de verdad (mandan sobre cualquier skill externa)
 
