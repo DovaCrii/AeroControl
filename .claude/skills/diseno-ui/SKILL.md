@@ -5,7 +5,7 @@ description: Método de diseño visual y UX de AeroControl con las skills extern
 
 # Diseño UI y UX
 
-Política de modelos (`orquestar`): Opus decide y revisa, Sonnet implementa, Haiku corre la auditoría y el contraste.
+Política de modelos (`orquestar`): Opus planifica, Sonnet implementa y corre auditoría y contraste.
 
 ## Fuentes de verdad (mandan sobre cualquier skill externa)
 
@@ -21,7 +21,7 @@ Política de modelos (`orquestar`): Opus decide y revisa, Sonnet implementa, Hai
 | Fase | Skill | Uso en AeroControl |
 |---|---|---|
 | Entender / Diseñar | `ui-ux-pro-max` | Solo consulta: `python .claude/skills/ui-ux-pro-max/scripts/search.py "<consulta>" --domain ux` (también `charts`, `typography`, `color`). Útil para tablas de trabajo, bandejas, formularios y dashboards. No hay stack Bootstrap en su lista: `--stack html-tailwind` es solo referencia de patrones, traducidos a Bootstrap + `--ac-*`. |
-| Diseñar | `bencium-controlled-ux-designer` | Criterio de UX para una herramienta operativa: coherencia antes que novedad, densidad, revelación progresiva, recuperación de errores. Sus referencias `ACCESSIBILITY.md` y `MOTION-SPEC.md` complementan la sección 4 del plan. Pregunta antes de decidir, como pide el repo. |
+| Diseñar | `bencium-controlled-ux-designer` | Criterio de UX para una herramienta operativa: coherencia antes que novedad, densidad, revelación progresiva, recuperación de errores. Sus referencias `ACCESSIBILITY.md` y `MOTION-SPEC.md` complementan la sección 4 del plan. Pregunta antes de decidir, como pide el repo. Leer `.claude/skills/bencium-controlled-ux-designer/SKILL.md` por ruta con Read (no se invoca con la herramienta Skill). |
 | Verificar | `web-design-guidelines` | Sobre las plantillas tocadas: `/web-design-guidelines templates/<area>/*.html`. Las reglas de React se leen en su equivalente HTML/HTMX. |
 | Verificar | `scripts/contrast.py` | Contraste WCAG de los tokens en claro y oscuro (ver abajo). |
 

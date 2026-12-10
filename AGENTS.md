@@ -213,4 +213,4 @@ decidir con la persona cómo limpiar el historial. Claude Code no lee `.env`, cl
 | `revision-privacidad` | Revisar el diff antes de un PR en repo público |
 | `diseno-ui` | Diseño visual y UX: qué skill externa usar (`ui-ux-pro-max`, `bencium-controlled-ux-designer`, `web-design-guidelines`) y qué se verifica; ver `.claude/skills/VENDOR.md` |
 
-Política de modelos: Opus (esfuerzo medio) diseña y decide, Sonnet (medio) implementa en su worktree, Haiku (medio) revisa y verifica lo mecánico. Al lanzar un subagente se pasa `model` explícito, con dueños de archivos sin cruce, sin `push` ni PR; el cierre de PR, ramas y worktrees sigue `pendientes-github`.
+Política de modelos: Opus (esfuerzo medio) solo planifica, en solo lectura; Sonnet (medio) implementa, depura, prueba, revisa, publica y fusiona; ante un bloqueo de arquitectura se vuelve a planificar con el agente `planner`. Al lanzar un subagente se pasa `model` explícito (`"opus"` solo con `planner`/`auditor-remediacion`), con dueños de archivos sin cruce, sin `push` ni PR; el cierre de PR, ramas y worktrees sigue `pendientes-github`.
