@@ -10,6 +10,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### Changed
 
+- **Política de modelos en las skills (LV-485).** `orquestar`, `pendientes-github`, `diseno-ui` y `AGENTS.md` dicen que Opus solo planifica (solo lectura, `planner`), Sonnet implementa, prueba, revisa, publica y fusiona, y que Haiku deja de ser un rol asignado. Sin migración.
+
 - **Búsqueda global de documentos (LV-483).** Cada resultado de documento abre su ficha en vez de la lista sin filtrar, y la búsqueda encuentra documentos también por el nombre y el código de referencia de su tipo y por su sujeto (matrícula, faena, operador), con los mismos permisos y aislamiento por empresa. Sin migración.
 - **Ficha de la faena: sección de documentos compartida y tipos sugeridos (LV-481).** La pestaña «Documentos» usa la misma sección que las demás fichas (menú «Subir…» por tipo, «Subir varios», emisión, vencimiento y «Ver»), y el menú de una faena ofrece «Informe de incidente», «Investigación de incidente», «Registro único de misión», «Carta del mandante», «Solicitud de vuelo presentada» y «Archivo de registro de vuelo». Subir un informe de incidente llega al formulario con el tipo y la faena puestos en tres clics. Sin migración.
 - **Carga de documentos: formulario más claro (LV-482).** La ayuda de «Fecha de emisión» ya no habla de permisos de vuelo fuera de ellos: dice que es la fecha escrita en el documento, no la del hecho; el error de fecha faltante nombra el tipo que la exige; el tipo de entidad se ordena por su rótulo y los registros por código. Se agrega, sin conectarla aún, la función `suggest_document_type` (tipo sugerido por nombre de archivo).
