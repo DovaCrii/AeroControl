@@ -1,6 +1,6 @@
 ---
 name: pendientes-github
-description: Cierra lo que queda pendiente en GitHub de AeroControl - PR abiertos (propios y de dependabot), ramas ya fusionadas y worktrees sobrantes - con el reparto Opus decide, Sonnet implementa, Haiku revisa. Usar al terminar una tanda, antes de dictar un despliegue o cuando la persona pida «cerrar los pendientes de GitHub».
+description: Cierra lo que queda pendiente en GitHub de AeroControl - PR abiertos (propios y de dependabot), ramas ya fusionadas y worktrees sobrantes - con el reparto Opus planifica, Sonnet implementa y revisa. Usar al terminar una tanda, antes de dictar un despliegue o cuando la persona pida «cerrar los pendientes de GitHub».
 ---
 
 # Cerrar los pendientes de GitHub
@@ -8,16 +8,16 @@ description: Cierra lo que queda pendiente en GitHub de AeroControl - PR abierto
 Complementa a `terminar-bloques` (que hace los bloques de **código**) y a `orquestar` (quién hace qué). Esta skill
 se ocupa de lo que se acumula **alrededor**: PR sueltos, ramas que ya están en `main` y copias de trabajo viejas.
 
-## 1. Inventario (Haiku, solo lectura)
+## 1. Inventario (Sonnet, solo lectura)
 
 ```powershell
 pwsh .claude/skills/pendientes-github/scripts/inventario.ps1
 ```
 
 Da PR abiertos con su estado y quién los abrió, ramas remotas ya fusionadas y worktrees (con cambios sin commitear
-marcados). Un subagente Haiku puede correrlo y resumir; no decide nada.
+marcados). Un subagente Sonnet puede correrlo y resumir; no decide nada.
 
-## 2. Decidir (Opus, esfuerzo medio)
+## 2. Decidir (Sonnet; si es de arquitectura, `planner`; si es de negocio, la persona)
 
 Por cada PR abierto, una de cuatro salidas. Se anota en el informe, no se hace en silencio:
 
@@ -33,10 +33,10 @@ de ruff obliga a correr `ruff format` y revisar el diff. Nunca se mezclan dos de
 
 ## 3. Implementar, revisar y publicar
 
-Según `orquestar` (Sonnet implementa, Haiku revisa, Opus publica) y `abrir-pr` (`open_pr.ps1`, `wait_ci.ps1`, `merge_pr.ps1`). Particular de esta skill:
+Según `orquestar` (Sonnet implementa, el `reviewer` revisa, la sesión principal publica) y `abrir-pr` (`open_pr.ps1`, `wait_ci.ps1`, `merge_pr.ps1`). Particular de esta skill:
 
 - Un agente por PR de dependencia o de limpieza, cada uno en su worktree; `pyproject.toml`/`uv.lock` solo lo toca uno a la vez (cuello de botella).
-- La revisión mecánica de Haiku busca `localStorage` sin try/catch, animaciones fuera de `prefers-reduced-motion`, cadenas sin traducción en el `.po`/`.mo`, datos personales o rutas de VM, y la fila de `MASTER_PLAN.md` y entrada de `CHANGELOG.md`.
+- La revisión del `reviewer` busca `localStorage` sin try/catch, animaciones fuera de `prefers-reduced-motion`, cadenas sin traducción en el `.po`/`.mo`, datos personales o rutas de VM, y la fila de `MASTER_PLAN.md` y entrada de `CHANGELOG.md`.
 
 ## 4. Limpieza
 
