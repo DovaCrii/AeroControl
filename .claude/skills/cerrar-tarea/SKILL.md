@@ -12,7 +12,8 @@ rehacer (`LV-186`), y una marcada sin cumplirse es el tablero mintiendo.
 
 1. **Leer la fila sin abrir el plan entero:**
    `python .claude/skills/aerocontrol/scripts/plan_query.py --id $ARGUMENTS`. Si la fila no existe,
-   se crea (`LV-N` siguiente al último de `plan_query.py --ghosts`/`--id LV-27`).
+   se crea: `LV-N` siguiente al último que aparezca en `git log --oneline -300 | Select-String -AllMatches 'LV-\d+'`
+   (y `plan_query.py --ghosts` para ver los LV que están en el historial y no en el plan).
 2. **Antes de dar la premisa por buena, `grep` del código que la fila describe.** El tablero miente en
    las dos direcciones (un `⬜` ya hecho, un `✅` con premisa vencida).
 3. **El criterio de la fila, comprobado:**
@@ -20,7 +21,9 @@ rehacer (`LV-186`), y una marcada sin cumplirse es el tablero mintiendo.
    - Una pantalla: se **mira** en el demo (`scripts/run-demo.ps1`), no sólo se mide.
    - Una cifra o un color: se **calcula**, no se lee del navegador.
    - Lo que no se pudo comprobar **no se marca ✅**: va 🔶 con qué falta y quién lo cierra.
-4. `/verificar` en verde. «En verde» sólo si se vio la salida en esta sesión.
+4. Gate: en local, las pruebas del área tocada + `ruff check` + `ruff format --check` (+ `pwsh scripts/verify.ps1` completo cuando el
+   cambio toca migraciones, código compartido o `ci.yml`); el gate completo lo corre el CI y no se fusiona con el CI en rojo; el CI tarda
+   ~15-20 min. «En verde» sólo si se vio la salida en esta sesión (`/verificar`).
 5. **`MASTER_PLAN.md`:** la fila en el bloque que corresponde (las `LV` nuevas, arriba, de la más nueva
    a la más antigua), con cifras medidas **y fecha**, lo que **no** se cambió a propósito, y el **paso
    de despliegue**. Un retiro «de pantalla y no de base» lleva escrita su condición de cierre.

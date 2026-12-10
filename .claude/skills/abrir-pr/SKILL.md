@@ -26,9 +26,11 @@ movido, y el `-q` ocultó «Everything up-to-date». Por eso:
 
 ## 1. Rama y verificación
 
-4. Desde `origin/main` actualizado: `git fetch && git checkout -b codex/<área> origin/main`. Si hay trabajo sin commit en otra rama,
+4. Desde `origin/main` actualizado: `git fetch && git checkout -b codex/$ARGUMENTS origin/main` (`$ARGUMENTS` = el área o la fila, p. ej. `t1-3-flightrequest`). Si hay trabajo sin commit en otra rama,
    se rescata con `cherry-pick`, nunca con `reset` ni `--force`.
-5. `/verificar` en verde (`pwsh scripts/verify.ps1`, que incluye el *staging preflight* del CI).
+5. Gate: en local, las pruebas del área tocada + `ruff check` + `ruff format --check` (+ `pwsh scripts/verify.ps1` completo cuando el
+   cambio toca migraciones, código compartido o `ci.yml`); el gate completo lo corre el CI y no se fusiona con el CI en rojo; el CI tarda ~15-20 min.
+   Ver `/verificar`.
 6. La fila y su commit van **juntos** (`/cerrar-tarea`): `MASTER_PLAN.md`, `CHANGELOG.md` y, si cambió
    algo operativo, `HANDOFF.md`. **No se abre un PR sólo para `HANDOFF.md`**: cada uno cuesta una
    ejecución de CI de ~20 min.

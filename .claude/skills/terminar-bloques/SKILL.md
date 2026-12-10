@@ -10,21 +10,23 @@ argument-hint: "[hash que corre la VM - opcional]"
 **Decisión del usuario (2026-10-05 y 2026-10-07):** el agente crea, verifica y **fusiona** sus PR —todo
 hasta GitHub— sin pedir permiso entre bloques; el usuario **sólo emite en la VM `p340`**, y se emite
 **una sola vez al final** (`AGENTS.md`: «Quién fusiona» y «Despliegue por tandas»). Esta skill es el
-recorrido completo. Las skills `/abrir-pr`, `/cerrar-tarea`, `/verificar` y `/desplegar-p340` siguen
-mandando en el detalle de cada paso; acá se encadenan.
+recorrido completo. Las skills `abrir-pr`, `cerrar-tarea`, `verificar` y `desplegar-p340` siguen
+mandando en el detalle de cada paso; acá se encadenan. **`abrir-pr` y `cerrar-tarea` tienen
+`disable-model-invocation`: no se invocan con la herramienta Skill, se leen por ruta**
+(`Read .claude/skills/abrir-pr/SKILL.md`, `Read .claude/skills/cerrar-tarea/SKILL.md`) y se siguen sus pasos.
 
 Los scripts viven en `.claude/skills/terminar-bloques/scripts/` (se llaman con `pwsh -NoProfile -File`):
 
 | Script | Para qué |
 |---|---|
-| `open_pr.ps1 -Title … -BodyFile …` | sube la rama (salida **completa**), la comprueba en `origin` y abre el PR |
-| `wait_ci.ps1 -Number N` | espera el CI hasta 9 min; salida 0 verde, 1 falló, 2 sigue (volver a llamarlo) |
+| `open_pr.ps1 -Title … -BodyFile …` | sube la rama (salida **completa**), comprueba que `origin/<rama>` = `HEAD` y abre el PR; si ya hay uno abierto de la rama, lo reconoce y no crea otro |
+| `wait_ci.ps1 -Number N` | espera el CI hasta 9 min; salida 0 verde, 1 falló (imprime los checks y las líneas FAILED/Error del log, máx. 15), 2 sigue (volver a llamarlo) |
 | `merge_pr.ps1 -Number N` | fusiona **sólo** con todo en verde y `CLEAN`, y comprueba que el commit está en `origin/main` |
 | `deploy_plan.ps1 -From <hash de la VM>` | lista lo que falta subir y escribe **sólo** los bloques de comandos necesarios |
-| `land_branch.ps1 -Branch codex/x -Title "…(LV-N)" -Note "…"` | **el camino corto**: pone la rama al día con `origin/main` (`land.ps1`), abre el PR, espera el CI y fusiona; se detiene al primer fallo. La rama tiene que estar en un worktree propio y commiteada. Correrlo en segundo plano: tarda 10–15 min por el CI |
-| `land.ps1` | lo llama `land_branch`: fusiona `origin/main` resolviendo solo `CHANGELOG`, `MASTER_PLAN` y el `.po` (conserva ambos lados), regenera el `.mo` (`dedupe_po.py`), y **frena** si el PR borraría una migración o un test (guardia de reversión, `LV-409`) o un `LV-N` de los registros (fila fantasma) |
+| `land_branch.ps1 -Branch codex/x -Title "…(LV-N)" -Note "…"` | **el camino corto**: pone la rama al día con `origin/main` (`land.ps1`), abre el PR, espera el CI y fusiona; se detiene al primer fallo (incluido un código de salida distinto de 0 de `land.ps1`: no espera el CI ni fusiona). La rama tiene que estar en un worktree propio y commiteada. **`-WaitBranch codex/y`** (opcional, tope `-WaitMinutes`, 60 por omisión): espera a que `origin/codex/y` esté en `origin/main` antes de sincronizar; si se agota el tiempo **sale con error sin sincronizar ni empujar**. Correrlo en segundo plano y con `-NoProfile` (un perfil como oh-my-posh falla sin consola con `SetValueInvocationException`); tarda ~15–20 min por el CI |
+| `land.ps1` | lo llama `land_branch`: fusiona `origin/main` resolviendo solo `CHANGELOG`, `MASTER_PLAN` y el `.po` (conserva ambos lados), regenera el `.mo` (`dedupe_po.py`; si falla, se detiene), y si el `.po` cambia recompila el `.mo` con polib y corre `apps/core/test_translations.py` (entradas pegadas, msgid duplicados) antes de empujar; no sigue con conflictos ni marcadores sin resolver. **Frena** si el PR borraría una migración o un test (guardia de reversión, `LV-409`) o un `LV-N` de los registros (fila fantasma) |
 
-**Gate local en esta máquina:** el gate completo (`scripts/verify.ps1`) dura 15–45 min y dos a la vez han tumbado el equipo. En PR chicos se corren sólo las pruebas de las apps tocadas, `ruff check`, `ruff format --check` y `privacy_scan`, y decide el CI de GitHub (suite completa). Un solo gate local a la vez, y sólo para cambios grandes o riesgosos.
+**Gate (decisión del usuario, 2026-12-10):** en local, las pruebas del área tocada + `ruff check` + `ruff format --check` (+ `pwsh scripts/verify.ps1` completo cuando el cambio toca migraciones, código compartido o `ci.yml`); el gate completo lo corre el CI y no se fusiona con el CI en rojo; el CI tarda ~15-20 min. Dos gates completos a la vez han tumbado el equipo: uno solo a la vez.
 
 ## 1. Qué bloques se hacen
 
@@ -46,8 +48,9 @@ Los scripts viven en `.claude/skills/terminar-bloques/scripts/` (se llaman con `
 ## 2. Por cada bloque (un PR por intención)
 
 6. Rama nueva **desde `origin/main` actualizado**, la prueba primero (y se ve fallar), implementar, y entonces
-   `/cerrar-tarea` y `/abrir-pr` (rama, gate, PR, CI, fusión y comprobación; los scripts de arriba hacen
-   `open_pr`/`wait_ci`/`merge_pr`). En `/cerrar-tarea` la línea del **«Seguimiento — fusionado sin
+   `cerrar-tarea` y `abrir-pr` (**leerlas por ruta**, `Read .claude/skills/cerrar-tarea/SKILL.md` y
+   `Read .claude/skills/abrir-pr/SKILL.md`, no invocarlas: rama, gate, PR, CI, fusión y comprobación; los scripts de arriba hacen
+   `open_pr`/`wait_ci`/`merge_pr`). En `cerrar-tarea` la línea del **«Seguimiento — fusionado sin
    desplegar»** de `HANDOFF.md` dice **qué lleva migración, qué lleva estáticos y cualquier advertencia**
    (se anota **al fusionar**, no al desplegar).
 7. `git add` **por nombre** (no `-A`) y `git commit -F <archivo>`.
