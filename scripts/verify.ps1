@@ -17,6 +17,9 @@ function Invoke-Step {
     }
 }
 
+# LV-486: el .mo versionado es el que llega a produccion (el despliegue no compila), y el paso
+# siguiente lo regenera, asi que se compara ANTES. Mismo paso que `.github/workflows/ci.yml`.
+Invoke-Step "versioned .mo is fresh" @("run", "python", "scripts/check_mo_fresh.py")
 Invoke-Step "compile translations" @("run", "python", "scripts/compile_translations.py")
 Invoke-Step "manage.py check" @("run", "python", "manage.py", "check")
 Invoke-Step "manage.py check --deploy" @("run", "python", "manage.py", "check", "--deploy")
