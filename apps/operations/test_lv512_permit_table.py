@@ -47,7 +47,7 @@ def _page(client, params=None, **headers):
 
 
 def _summary(html):
-    return html.split('id="permit-summary"', 1)[1].split("</div>", 1)[0]
+    return html.split('id="list-summary"', 1)[1].split("</div>", 1)[0]
 
 
 @pytest.fixture
@@ -99,7 +99,7 @@ class TestTheOneLineHeader:
             login_as("view_flightpermission"), {"q": "nada"}, HTTP_HX_REQUEST="true"
         )
 
-        assert re.search(r'id="permit-summary"[^>]*hx-swap-oob="true"', fragment)
+        assert re.search(r'id="list-summary"[^>]*hx-swap-oob="true"', fragment)
 
 
 @pytest.mark.django_db

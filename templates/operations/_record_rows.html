@@ -1,12 +1,13 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{{ object.pk }}/" class="table-primary-value">{{ object.actual_date|date:"d-m-Y" }}</a></td>
-  <td class="cell-truncate"><a href="{% url 'permission-detail' object.permission_id %}">{{ object.permission }}</a></td>
-  <td class="cell-truncate">{{ object.pilot }}</td>
-  <td class="cell-truncate">{{ object.aircraft }}</td>
-  <td class="cell-numeric" title="{{ object.departure_time|time:'H:i' }} – {{ object.arrival_time|time:'H:i' }}">{{ object.duration_display }}</td>
-  <td class="text-end">
+  <td class="wt-c-number"><a href="{{ object.pk }}/" class="table-primary-value">{{ object.actual_date|date:"d-m-Y" }}</a></td>
+  <td class="cell-truncate wt-c-centre"><a href="{% url 'permission-detail' object.permission_id %}">{{ object.permission }}</a></td>
+  <td class="cell-truncate wt-c-validity">{{ object.pilot }}</td>
+  <td class="cell-truncate wt-extra">{{ object.aircraft }}</td>
+  <td class="cell-numeric wt-extra" title="{{ object.departure_time|time:'H:i' }} – {{ object.arrival_time|time:'H:i' }}">{{ object.duration_display }}</td>
+  <td class="wt-c-actions text-end">
+    {% include "generic/_card_more.html" %}
     <a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>
   </td>
 </tr>
@@ -23,4 +24,4 @@
   </td>
 </tr>
 {% endfor %}
-{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% endif %}
+{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% include "generic/_list_summary.html" with oob=True %}{% endif %}

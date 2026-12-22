@@ -14,7 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.views import View
@@ -29,6 +29,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import capfirst, slugify
 
 from apps.compliance.alerts import resolve_expiry_alerts_for
+from apps.core.list_summary import DATE, list_summary
 from apps.core.audit import add_audit_sibling, set_audit_context
 from apps.core.tenancy import (
     scope_queryset_to_tenant,
@@ -335,44 +336,26 @@ class FlightPermissionList(
             self.request.user,
             PERMISSION_TENANT_PATH,
         ).count()
-        context["active_filters"] = self._active_filters()
-        context["active_date_filters"] = sum(
-            1 for key in ("date_from", "date_to") if self.request.GET.get(key)
+        count = context["page_obj"].paginator.count
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                ("status", _("Status"), FlightPermission.STATUS_CHOICES),
+                ("date_from", _("From date"), DATE),
+                ("date_to", _("To date"), DATE),
+                (
+                    "is_active",
+                    _("Show"),
+                    (("archived", _("Archived")), ("active", _("In force only"))),
+                ),
+            ),
+            more=("date_from", "date_to"),
+            total=ngettext("%(counter)s permit", "%(counter)s permits", count)
+            % {"counter": count},
         )
         return context
-
-    def _active_filters(self):
-        """LV-512: cada filtro puesto, con la URL que quita sólo ese."""
-        get = self.request.GET
-        found = []
-        if get.get("q"):
-            found.append(("q", _("Search"), get["q"]))
-        statuses = dict(FlightPermission.STATUS_CHOICES)
-        if get.get("status") in statuses:
-            found.append(("status", _("Status"), statuses[get["status"]]))
-        for key, label in (("date_from", _("From date")), ("date_to", _("To date"))):
-            if get.get(key):
-                try:
-                    value = date.fromisoformat(get[key]).strftime("%d-%m-%Y")
-                except ValueError:
-                    value = get[key]
-                found.append((key, label, value))
-        shown = {"archived": _("Archived"), "active": _("In force only")}
-        if get.get("is_active") in shown:
-            found.append(("is_active", _("Show"), shown[get["is_active"]]))
-
-        result = []
-        for key, label, value in found:
-            query = get.copy()
-            for drop in (key, "page", "export", "view"):
-                query.pop(drop, None)
-            # Vacíos fuera: el formulario manda todos sus campos, también los sin usar.
-            for name in [n for n in query if not any(query.getlist(n))]:
-                query.pop(name)
-            result.append(
-                {"label": label, "value": value, "url": f"?{query.urlencode()}"}
-            )
-        return result
 
 
 class FlightPermissionCreate(OCreate):
@@ -1617,6 +1600,18 @@ class FlightRecordList(OList):
         )
         context["register_permits"] = permits.select_related("cost_center").order_by(
             "cost_center__code", "valid_from"
+        )
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                (
+                    "is_active",
+                    _("Status"),
+                    (("active", _("Active")), ("archived", _("Archived"))),
+                ),
+            ),
         )
         return context
 

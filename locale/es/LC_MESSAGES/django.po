@@ -16605,9 +16605,13 @@ msgstr[1] "hace %(n)s días"
 #: templates/dashboard/index.html
 #, python-format
 msgid "%(counter)s expiry in total. Each number opens the matching list."
-msgid_plural "%(counter)s expiries in total. Each number opens the matching list."
-msgstr[0] "%(counter)s vencimiento en total. Cada número abre la lista correspondiente."
-msgstr[1] "%(counter)s vencimientos en total. Cada número abre la lista correspondiente."
+msgid_plural ""
+"%(counter)s expiries in total. Each number opens the matching list."
+msgstr[0] ""
+"%(counter)s vencimiento en total. Cada número abre la lista correspondiente."
+msgstr[1] ""
+"%(counter)s vencimientos en total. Cada número abre la lista "
+"correspondiente."
 
 #: apps/dashboard/views.py
 msgctxt "attention status"
@@ -16777,66 +16781,12 @@ msgid_plural "Overdue by %(days)s days."
 msgstr[0] "Atrasada: %(days)s día de atraso."
 msgstr[1] "Atrasada: %(days)s días de atraso."
 
-#~ msgid "Credential file"
-#~ msgstr "Credencial adjunta"
-
-#~ msgid "No qualifications recorded yet."
-#~ msgstr "Aún no hay habilitaciones registradas."
-
-#~ msgid "Enter the employee ID."
-#~ msgstr "Ingrese el ID de empleado."
-
-#~ msgid "SIGO requests"
-#~ msgstr "Solicitudes SIGO"
-
-#~ msgid "Search title or cost center..."
-#~ msgstr "Buscar título o centro de costo..."
-
+#: .\apps\core\list_summary.py:12
 #, python-format
-#~ msgid ""
-#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgid_plural ""
-#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgstr[0] ""
-#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-#~ msgstr[1] ""
-#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-
-#~ msgid "Active Aircraft"
-#~ msgstr "Aeronaves activas"
-
-#~ msgid "Active Operators"
-#~ msgstr "Operadores activos"
-
-#~ msgid "missing or lapsed"
-#~ msgstr "faltantes o vencidos"
-
-#~ msgid "Expiring in 30 days"
-#~ msgstr "Vence en 30 días"
-
-#~ msgid "No documents attached to this permission."
-#~ msgstr "No hay documentos adjuntos a este permiso."
-
-#~ msgid "Split a plan"
-#~ msgstr "Separar un plan"
-
-#~ msgid "No flight requests yet. Split a geospatial plan to create them."
-#~ msgstr ""
-#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
-
-#~ msgid "Smallest circle that encloses it"
-#~ msgstr "La circunferencia más chica que la encierra"
-
-#~ msgid ""
-#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
-#~ "circle per request, and that is the smallest one covering the whole area."
-#~ msgstr ""
-#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
-#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
+msgid "%(counter)s record"
+msgid_plural "%(counter)s records"
+msgstr[0] "%(counter)s registro"
+msgstr[1] "%(counter)s registros"
 
 msgid "Linked drones"
 msgstr "Drones vinculados"
@@ -16909,8 +16859,12 @@ msgstr "Sin datos: no hay información suficiente para concluir."
 msgid "No expired or expiring items in the period."
 msgstr "Sin elementos vencidos ni por vencer en el período."
 
-msgid "Linked drones: active aircraft, not retired, whose cost center is this contract today."
-msgstr "Drones vinculados: aeronaves activas, no dadas de baja, cuyo centro de costo es hoy este contrato."
+msgid ""
+"Linked drones: active aircraft, not retired, whose cost center is this "
+"contract today."
+msgstr ""
+"Drones vinculados: aeronaves activas, no dadas de baja, cuyo centro de costo"
+" es hoy este contrato."
 
 msgid "Other cost centers with linked drones:"
 msgstr "Otros centros de costo con drones vinculados:"
@@ -16951,7 +16905,8 @@ msgstr[1] "%(count)s vencen dentro de %(days)s días."
 
 #, python-format
 msgid "Action required: %(count)s insurance policy or credential expired."
-msgid_plural "Action required: %(count)s insurance policies or credentials expired."
+msgid_plural ""
+"Action required: %(count)s insurance policies or credentials expired."
 msgstr[0] "Requiere acción: %(count)s seguro o credencial vencido."
 msgstr[1] "Requiere acción: %(count)s seguros o credenciales vencidos."
 
@@ -16964,8 +16919,10 @@ msgstr[1] "Renovar el seguro JAC: %(count)s aeronaves con seguro vencido."
 #, python-format
 msgid "Renew the DGAC credential: %(count)s operator expired."
 msgid_plural "Renew the DGAC credential: %(count)s operators expired."
-msgstr[0] "Renovar la credencial DGAC: %(count)s operador con credencial vencida."
-msgstr[1] "Renovar la credencial DGAC: %(count)s operadores con credencial vencida."
+msgstr[0] ""
+"Renovar la credencial DGAC: %(count)s operador con credencial vencida."
+msgstr[1] ""
+"Renovar la credencial DGAC: %(count)s operadores con credencial vencida."
 
 #, python-format
 msgid "Renew flight permits: %(count)s expires within 30 days."
@@ -16982,8 +16939,10 @@ msgstr[1] "Cargar la fecha del seguro JAC: %(count)s aeronaves sin ella."
 #, python-format
 msgid "Enter the DGAC credential date: %(count)s operator without it."
 msgid_plural "Enter the DGAC credential date: %(count)s operators without it."
-msgstr[0] "Cargar la fecha de la credencial DGAC: %(count)s operador sin ella."
-msgstr[1] "Cargar la fecha de la credencial DGAC: %(count)s operadores sin ella."
+msgstr[0] ""
+"Cargar la fecha de la credencial DGAC: %(count)s operador sin ella."
+msgstr[1] ""
+"Cargar la fecha de la credencial DGAC: %(count)s operadores sin ella."
 
 #, python-format
 msgid "Report to the DGAC: %(count)s incident not reported."
@@ -17022,3 +16981,64 @@ msgid "operator listed"
 msgid_plural "operators listed"
 msgstr[0] "operador listado"
 msgstr[1] "operadores listados"
+
+#~ msgid "Credential file"
+#~ msgstr "Credencial adjunta"
+
+#~ msgid "No qualifications recorded yet."
+#~ msgstr "Aún no hay habilitaciones registradas."
+
+#~ msgid "Enter the employee ID."
+#~ msgstr "Ingrese el ID de empleado."
+
+#~ msgid "SIGO requests"
+#~ msgstr "Solicitudes SIGO"
+
+#~ msgid "Search title or cost center..."
+#~ msgstr "Buscar título o centro de costo..."
+
+#, python-format
+#~ msgid ""
+#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgid_plural ""
+#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgstr[0] ""
+#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+#~ msgstr[1] ""
+#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+
+#~ msgid "Active Aircraft"
+#~ msgstr "Aeronaves activas"
+
+#~ msgid "Active Operators"
+#~ msgstr "Operadores activos"
+
+#~ msgid "missing or lapsed"
+#~ msgstr "faltantes o vencidos"
+
+#~ msgid "Expiring in 30 days"
+#~ msgstr "Vence en 30 días"
+
+#~ msgid "No documents attached to this permission."
+#~ msgstr "No hay documentos adjuntos a este permiso."
+
+#~ msgid "Split a plan"
+#~ msgstr "Separar un plan"
+
+#~ msgid "No flight requests yet. Split a geospatial plan to create them."
+#~ msgstr ""
+#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
+
+#~ msgid "Smallest circle that encloses it"
+#~ msgstr "La circunferencia más chica que la encierra"
+
+#~ msgid ""
+#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
+#~ "circle per request, and that is the smallest one covering the whole area."
+#~ msgstr ""
+#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
+#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
