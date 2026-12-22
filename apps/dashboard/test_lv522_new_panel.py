@@ -224,9 +224,9 @@ def test_dated_maintenance_within_30_days_gets_its_own_rows():
     urls = [reverse("maintenance-detail", args=[r.pk]) for r in (overdue, edge)]
     assert [r["url"] for r in own] == urls
     assert [r["group"] for r in own] == ["overdue", "soon"]
-    assert all("RPA-M" in r["where"] for r in own)
+    assert all(r["title"].endswith("RPA-M") for r in own)
     assert [r["date"] for r in own] == [overdue.scheduled_date, edge.scheduled_date]
-    assert own[0]["title"].endswith(overdue.get_maintenance_type_display())
+    assert overdue.get_maintenance_type_display() in own[0]["where"]
     assert "maintenance_to_define" in {r["key"] for r in rows}
     assert f'href="{urls[0]}"' in response.content.decode()
 

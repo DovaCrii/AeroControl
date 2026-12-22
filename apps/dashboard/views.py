@@ -427,12 +427,12 @@ def build_attention_rows(attention, expirations, today, maintenance=()):
                 "text_tone": BUCKET_TEXT_CSS[bucket],
                 "symbol": "✕" if overdue else "◆",
                 "status": _BUCKET_STATUS[bucket](),
-                "title": f"{_('Maintenance')} · {record.get_maintenance_type_display()}",
+                "title": f"{_('Maintenance')} · {record.aircraft.registration}",
                 "where": " · ".join(
                     part
                     for part in (
                         center.code if center else "",
-                        record.aircraft.registration,
+                        record.get_maintenance_type_display(),
                     )
                     if part
                 ),
@@ -457,7 +457,9 @@ def build_attention_rows(attention, expirations, today, maintenance=()):
                 "tone": f"sev-{chip['severity']}",
                 "text_tone": "",
                 "symbol": symbol,
-                "status": {
+                "status": _("No permit")
+                if chip["key"] == "sites_without_permit"
+                else {
                     "overdue": pgettext("attention status", "Overdue"),
                     "define": _("To be defined"),
                     "waiting": _("Waiting"),
@@ -523,7 +525,7 @@ def build_timeline(expirations_90, maintenance, today):
     lectura de mantenciones (`maintenance is None` sin él).
     """
     periods = {
-        "overdue": _("Overdue"),
+        "overdue": pgettext("attention status", "Overdue"),
         "d30": _("Next 30 days"),
         "d60": _("31 to 60 days"),
         "d90": _("61 to 90 days"),
