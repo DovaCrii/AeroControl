@@ -362,6 +362,9 @@ class TestContrast:
     def test_the_stale_source_line_reads_on_the_card_surface(self, theme):
         """`app.css` declara cada token una vez por tema, en ese orden (como lo lee `test_lv352`)."""
         app = (Path(IDENTITY_PATH).parent / "app.css").read_text(encoding="utf-8")
+        app = app.split("LV-523 (R5): papel claro")[
+            0
+        ]  # sin el bloque de papel (LV-523)
 
         def token(name):
             found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", app)
