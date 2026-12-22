@@ -1261,6 +1261,7 @@ def build(period, cutoff=None, early=False, early_reason=""):
     filed = collect_filed_requests(cutoff, operating_codes, alive_pks)
     cost_centres = collect_cost_centres(cutoff, permits, centres, upcoming, filed)
     from apps.reporting import fleet as fleet_module
+    from apps.reporting.brief import collect_linked_drones
     from apps.reporting.manual import collect_manual
 
     # LV-463: la flota y los incidentes **al corte**. Las llaves nuevas (`fleet_status`,
@@ -1296,6 +1297,9 @@ def build(period, cutoff=None, early=False, early_reason=""):
         # LV-463: el estado de cada aeronave al corte y el registro de incidentes con su
         # estado de inscripción (sin nombres). Ver `fleet.py` y `MAPPING.md`.
         "fleet_status": fleet.status,
+        # LV-524: drones vinculados al servicio por faena (hoja del Dato Ejecutivo). Los
+        # payloads anteriores no la traen y su hoja se dibuja como se emitió.
+        "linked_drones": collect_linked_drones(cutoff),
         "incident_log": incident_log,
         # LV-235: el plan de la página 5, con la fase que corresponde al período.
         # Contra el **período** y no contra hoy: reimprimir agosto en diciembre

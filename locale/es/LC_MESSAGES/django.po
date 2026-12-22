@@ -16757,3 +16757,188 @@ msgstr[1] "Atrasada: %(days)s días de atraso."
 #~ msgstr ""
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
+
+msgid "Linked drones"
+msgstr "Drones vinculados"
+
+msgid "No data: there is nothing with an expiry date to measure."
+msgstr "Sin datos: no hay nada con fecha de vencimiento que medir."
+
+#, python-format
+msgid "Everything is up to date: %(total)s with no expiry pending."
+msgstr "Todo al día: %(total)s sin vencimientos pendientes."
+
+#, python-format
+msgid "Expired against the previous period: %(delta)s."
+msgstr "Vencidos respecto del período anterior: %(delta)s."
+
+msgid "Expired: no change against the previous period."
+msgstr "Vencidos: sin cambio respecto del período anterior."
+
+msgid "Expired / expires"
+msgstr "Venció / vence"
+
+#, python-format
+msgid "%(valid)s of %(total)s"
+msgstr "%(valid)s de %(total)s"
+
+#, python-format
+msgid "up to date (%(pct)s%%)"
+msgstr "al día (%(pct)s %%)"
+
+msgid "up to date"
+msgstr "al día"
+
+#, python-format
+msgid "expire within %(days)s days"
+msgstr "vencen en %(days)s días"
+
+#, python-format
+msgid "and %(more)s more."
+msgstr "y %(more)s más."
+
+msgid "What to resolve"
+msgstr "Qué hay que resolver"
+
+msgid "Nothing expired or about to expire."
+msgstr "No hay nada vencido ni por vencer."
+
+msgid "No date entered"
+msgstr "Sin fecha cargada"
+
+msgid "No data: there is nothing registered to measure."
+msgstr "Sin datos: no hay nada registrado que medir."
+
+#, python-format
+msgid "%(count)s with no date entered."
+msgstr "%(count)s sin fecha cargada."
+
+msgid "Attention: there are validities to renew or complete."
+msgstr "Atención: hay vigencias por renovar o completar."
+
+msgid "All insurance policies and credentials are up to date."
+msgstr "Todos los seguros y credenciales están al día."
+
+#, python-format
+msgid "Flight permits in force at the cut-off date: %(count)s."
+msgstr "Permisos de vuelo vigentes al corte: %(count)s."
+
+msgid "No data: there is not enough information to conclude."
+msgstr "Sin datos: no hay información suficiente para concluir."
+
+msgid "No expired or expiring items in the period."
+msgstr "Sin elementos vencidos ni por vencer en el período."
+
+msgid "Linked drones: active aircraft, not retired, whose cost center is this contract today."
+msgstr "Drones vinculados: aeronaves activas, no dadas de baja, cuyo centro de costo es hoy este contrato."
+
+msgid "Other cost centers with linked drones:"
+msgstr "Otros centros de costo con drones vinculados:"
+
+msgctxt "item status"
+msgid "Expired"
+msgstr "Vencido"
+
+#, python-format
+msgid "Action required: %(count)s item expired."
+msgid_plural "Action required: %(count)s items expired."
+msgstr[0] "Requiere acción: %(count)s vencimiento ya cumplido."
+msgstr[1] "Requiere acción: %(count)s vencimientos ya cumplidos."
+
+#, python-format
+msgid "Cost centers affected: %(count)s."
+msgid_plural "Cost centers affected: %(count)s."
+msgstr[0] "Centros de costo afectados: %(count)s."
+msgstr[1] "Centros de costo afectados: %(count)s."
+
+#, python-format
+msgid "%(count)s more expires within %(days)s days."
+msgid_plural "%(count)s more expire within %(days)s days."
+msgstr[0] "Además, %(count)s vence dentro de %(days)s días."
+msgstr[1] "Además, %(count)s vencen dentro de %(days)s días."
+
+#, python-format
+msgid "Attention: %(count)s item expires within %(days)s days."
+msgid_plural "Attention: %(count)s items expire within %(days)s days."
+msgstr[0] "Atención: %(count)s vence dentro de %(days)s días."
+msgstr[1] "Atención: %(count)s vencen dentro de %(days)s días."
+
+#, python-format
+msgid "%(count)s expires within %(days)s days."
+msgid_plural "%(count)s expire within %(days)s days."
+msgstr[0] "%(count)s vence dentro de %(days)s días."
+msgstr[1] "%(count)s vencen dentro de %(days)s días."
+
+#, python-format
+msgid "Action required: %(count)s insurance policy or credential expired."
+msgid_plural "Action required: %(count)s insurance policies or credentials expired."
+msgstr[0] "Requiere acción: %(count)s seguro o credencial vencido."
+msgstr[1] "Requiere acción: %(count)s seguros o credenciales vencidos."
+
+#, python-format
+msgid "Renew the JAC insurance: %(count)s aircraft expired."
+msgid_plural "Renew the JAC insurance: %(count)s aircraft expired."
+msgstr[0] "Renovar el seguro JAC: %(count)s aeronave con seguro vencido."
+msgstr[1] "Renovar el seguro JAC: %(count)s aeronaves con seguro vencido."
+
+#, python-format
+msgid "Renew the DGAC credential: %(count)s operator expired."
+msgid_plural "Renew the DGAC credential: %(count)s operators expired."
+msgstr[0] "Renovar la credencial DGAC: %(count)s operador con credencial vencida."
+msgstr[1] "Renovar la credencial DGAC: %(count)s operadores con credencial vencida."
+
+#, python-format
+msgid "Renew flight permits: %(count)s expires within 30 days."
+msgid_plural "Renew flight permits: %(count)s expire within 30 days."
+msgstr[0] "Renovar permisos de vuelo: %(count)s vence dentro de 30 días."
+msgstr[1] "Renovar permisos de vuelo: %(count)s vencen dentro de 30 días."
+
+#, python-format
+msgid "Enter the JAC insurance date: %(count)s aircraft without it."
+msgid_plural "Enter the JAC insurance date: %(count)s aircraft without it."
+msgstr[0] "Cargar la fecha del seguro JAC: %(count)s aeronave sin ella."
+msgstr[1] "Cargar la fecha del seguro JAC: %(count)s aeronaves sin ella."
+
+#, python-format
+msgid "Enter the DGAC credential date: %(count)s operator without it."
+msgid_plural "Enter the DGAC credential date: %(count)s operators without it."
+msgstr[0] "Cargar la fecha de la credencial DGAC: %(count)s operador sin ella."
+msgstr[1] "Cargar la fecha de la credencial DGAC: %(count)s operadores sin ella."
+
+#, python-format
+msgid "Report to the DGAC: %(count)s incident not reported."
+msgid_plural "Report to the DGAC: %(count)s incidents not reported."
+msgstr[0] "Reportar a la DGAC: %(count)s incidente sin reporte."
+msgstr[1] "Reportar a la DGAC: %(count)s incidentes sin reporte."
+
+#, python-format
+msgid "Action required: %(count)s matter to resolve now."
+msgid_plural "Action required: %(count)s matters to resolve now."
+msgstr[0] "Requiere acción: %(count)s asunto por resolver ahora."
+msgstr[1] "Requiere acción: %(count)s asuntos por resolver ahora."
+
+#, python-format
+msgid "Attention: %(count)s matter to follow up."
+msgid_plural "Attention: %(count)s matters to follow up."
+msgstr[0] "Atención: %(count)s asunto en seguimiento."
+msgstr[1] "Atención: %(count)s asuntos en seguimiento."
+
+msgid "expired item"
+msgid_plural "expired items"
+msgstr[0] "vencido"
+msgstr[1] "vencidos"
+
+msgid "linked drone"
+msgid_plural "linked drones"
+msgstr[0] "dron vinculado"
+msgstr[1] "drones vinculados"
+
+msgid "aircraft listed"
+msgid_plural "aircraft listed"
+msgstr[0] "aeronave listada"
+msgstr[1] "aeronaves listadas"
+
+msgid "operator listed"
+msgid_plural "operators listed"
+msgstr[0] "operador listado"
+msgstr[1] "operadores listados"
