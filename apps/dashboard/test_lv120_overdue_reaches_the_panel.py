@@ -307,4 +307,6 @@ class TestTheTilesStayHonest:
         content = client.get(reverse("dashboard")).content.decode()
 
         assert "Próximos vencimientos" not in content
-        assert "Vencimientos" in content
+        # LV-522: ya no hay una sección «Vencimientos»; lo vencido es una fila de «Requiere atención».
+        assert "Requiere atención" in content
+        assert "RPA-5534" in content and 'data-group="overdue"' in content

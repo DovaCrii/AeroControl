@@ -3,6 +3,27 @@
 // from the #chart-data json_script and each chart's translated series label from
 // the canvas element's data-label attribute. Loads after the deferred Chart.js
 // vendor bundle.
+// LV-522: filtro de «Requiere atención». Las pestañas nacen `hidden`; sin este script no existen y se
+// ven todas las filas. Son botones (teclado: Tab, Enter y Espacio); `aria-pressed` dice cuál está activa.
+(function () {
+  var bar = document.querySelector('[data-attention-filters]');
+  var rows = document.querySelectorAll('.pn-row[data-group]');
+  if (!bar || !rows.length) return;
+  bar.hidden = false;
+  var buttons = bar.querySelectorAll('[data-attention-filter]');
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var wanted = button.getAttribute('data-attention-filter');
+      buttons.forEach(function (other) {
+        other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+      });
+      rows.forEach(function (row) {
+        row.hidden = wanted !== 'all' && row.getAttribute('data-group') !== wanted;
+      });
+    });
+  });
+})();
+
 (function () {
   var dataNode = document.getElementById('chart-data');
   if (!dataNode || typeof Chart === 'undefined') return;

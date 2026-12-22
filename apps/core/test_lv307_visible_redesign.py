@@ -122,20 +122,23 @@ class TestTheDashboardIndicators:
         assert page.count("kpi-ico") >= 4
         # Una barra por cada indicador que tiene porcentaje: sin registros no hay porcentaje, y
         # dibujar una barra vacía afirmaría un 0 % que nadie midió.
-        assert page.count("<meter") == page.count('class="readiness-pct')
-        assert page.count("<meter") >= 1
+        # LV-522: la barra pasó de `<meter>` a un SVG de tramos excluyentes (`class="kpi-bar"`); misma
+        # regla: sólo donde hay porcentaje.
+        assert page.count('<svg class="kpi-bar"') == page.count('class="readiness-pct')
+        assert page.count('<svg class="kpi-bar"') >= 1
 
     def test_the_fleet_bar_carries_the_target_the_card_declares(self, page):
-        meter = re.search(r'<meter class="kpi-meter"[^>]*>', page).group(0)
+        fleet = page.split("kpi-fleet")[1].split("</a>")[0]
+        tick = re.search(r'<rect class="kpi-target"[^>]*>', fleet).group(0)
 
-        assert 'high="90"' in meter  # «meta 90 %» de la tarjeta de flota
-        assert 'low="1"' in meter
-        assert 'optimum="100"' in meter
+        assert (
+            'x="90.00"' in tick
+        )  # «meta 90 %» de la tarjeta de flota, como muesca sobre la barra
 
     def test_the_bar_is_decorative_so_the_number_is_not_read_twice(self, page):
-        assert re.search(r'<meter class="kpi-meter"[^>]*aria-hidden="true"', page)
+        assert re.search(r'<svg class="kpi-bar"[^>]*aria-hidden="true"', page)
 
     def test_the_bar_needs_no_inline_style(self, page):
-        meters = re.findall(r'<meter class="kpi-meter"[^>]*>', page)
+        bars = re.findall(r'<svg class="kpi-bar".*?</svg>', page, re.S)
 
-        assert meters and not any("style=" in meter for meter in meters)
+        assert bars and not any("style=" in bar for bar in bars)

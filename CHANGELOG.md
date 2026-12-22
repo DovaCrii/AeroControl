@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-522 (2026-12-22)
+- Panel principal nuevo: indicadores con barra por estado, «Requiere atención» en una sola lista con filtro, «Entorno hoy» compacto, línea de «Próximos 90 días» (tabla accesible) y bienvenida al final; SIGO y SIPA salen del panel (están en el menú). Sin migración; lleva estáticos.
 ### LV-510 (2026-12-22)
 - Tipografía de pantalla: IBM Plex Sans (400/500/600, latino, OFL 1.1) en lugar de Archivo y JetBrains Mono; sin versalitas ni mayúsculas forzadas en tablas y estados; glifo de orden a 12 px. No cambian los informes, los PDF ni la marca. Sin migración; lleva estáticos.
 ### LV-511 (2026-12-22)

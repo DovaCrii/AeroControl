@@ -16447,3 +16447,42 @@ msgid "%(counter)s critical alert"
 msgid_plural "%(counter)s critical alerts"
 msgstr[0] "%(counter)s alerta crítica"
 msgstr[1] "%(counter)s alertas críticas"
+
+#: templates/dashboard/index.html
+msgid "Waiting"
+msgstr "En espera"
+
+#: templates/dashboard/index.html
+msgid "Filter by status"
+msgstr "Filtrar por estado"
+
+#: apps/dashboard/views.py
+msgid "Next 30 days"
+msgstr "Próximos 30 días"
+
+#: apps/dashboard/views.py
+msgid "31 to 60 days"
+msgstr "De 31 a 60 días"
+
+#: apps/dashboard/views.py
+msgid "61 to 90 days"
+msgstr "De 61 a 90 días"
+
+#: apps/dashboard/views.py
+#, python-format
+msgid "%(type)s, %(period)s: %(count)d"
+msgstr "%(type)s, %(period)s: %(count)d"
+
+#: templates/dashboard/index.html
+#, python-format
+msgid "%(n)s day ago"
+msgid_plural "%(n)s days ago"
+msgstr[0] "hace %(n)s día"
+msgstr[1] "hace %(n)s días"
+
+#: templates/dashboard/index.html
+#, python-format
+msgid "%(counter)s expiry in total. Each number opens the matching list."
+msgid_plural "%(counter)s expiries in total. Each number opens the matching list."
+msgstr[0] "%(counter)s vencimiento en total. Cada número abre la lista correspondiente."
+msgstr[1] "%(counter)s vencimientos en total. Cada número abre la lista correspondiente."

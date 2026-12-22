@@ -113,7 +113,8 @@ class TestWhatWasHidden:
         ).content.decode()
 
         assert ONBOARDING not in html
-        assert "Vencimientos" in html
+        # LV-522: la sección «Vencimientos» ya no existe; sus filas viven en «Requiere atención».
+        assert "Requiere atención" in html
 
     def test_documents_loaded_before_the_fleet_are_not_hidden(self, admin_client_):
         """Sin filtro, y sin flota ni padrón todavía: los documentos de empresa
