@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/aerocontrol-mark.svg" width="140" height="105" alt="Logo de AeroControl" />
+<img src="assets/aerocontrol-mark.svg" width="112" height="112" alt="Logo de AeroControl" />
 
 # AeroControl
 

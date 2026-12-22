@@ -145,24 +145,43 @@ def airspace_text(fact):
     if fact["state"] == "nosnapshot":
         return _("No airspace snapshot has been imported yet")
     date = timezone.localtime(fact["fetched_at"]).strftime("%d-%m")
+    checked = timezone.localtime(fact.get("checked_at") or fact["fetched_at"]).strftime(
+        "%d-%m"
+    )
     km = f"{fact['km']:g}"
+    # LV-494: si la fuente se comprobó después de la foto, se dice «sin cambios desde»; si no, «foto del».
+    unchanged = checked != date
     if not fact["sites"]:
-        text = _(
-            "No sites with a current permit and coordinates to compare · snapshot of %(date)s"
-        ) % {"date": date}
+        if unchanged:
+            text = _(
+                "No sites with a current permit and coordinates to compare · unchanged since %(date)s · checked %(checked)s"
+            ) % {"date": date, "checked": checked}
+        else:
+            text = _(
+                "No sites with a current permit and coordinates to compare · snapshot of %(date)s"
+            ) % {"date": date}
+    elif unchanged:
+        text = ngettext(
+            "%(count)s zone at ≤%(km)s km from sites with a current permit · unchanged since %(date)s · checked %(checked)s",
+            "%(count)s zones at ≤%(km)s km from sites with a current permit · unchanged since %(date)s · checked %(checked)s",
+            fact["count"],
+        ) % {"count": fact["count"], "km": km, "date": date, "checked": checked}
     else:
         text = ngettext(
             "%(count)s zone at ≤%(km)s km from sites with a current permit · snapshot of %(date)s",
             "%(count)s zones at ≤%(km)s km from sites with a current permit · snapshot of %(date)s",
             fact["count"],
         ) % {"count": fact["count"], "km": km, "date": date}
+    if fact.get("check_failed"):
+        text += " · " + _("the source could not be checked")
     if fact["stale"]:
         text += " · " + _("snapshot is more than 30 days old")
     return text
 
 
 def _airspace_line(fact):
-    level = "attention" if fact["state"] == "ok" and fact["stale"] else "info"
+    attention = fact["state"] == "ok" and (fact["stale"] or fact.get("check_failed"))
+    level = "attention" if attention else "info"
     symbol, label = level_info(level)
     return SummaryLine(level, symbol, str(label), airspace_text(fact))
 

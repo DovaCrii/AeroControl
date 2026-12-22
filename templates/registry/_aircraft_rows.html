@@ -1,14 +1,14 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{{ object.pk }}/{% if list_query %}?back={{ list_query|urlencode:'' }}{% endif %}" class="table-primary-value">{{ object.registration }}</a>
+  <td><a href="{{ object.pk }}/{% if list_query %}?back={{ list_query|urlencode:'' }}{% endif %}" class="table-primary-value"><span class="tk-code">{{ object.registration }}</span></a>
     {% if object.model or object.manufacturer %}<span class="table-primary-sub cell-truncate" title="{{ object.model }}{% if object.manufacturer %} · {{ object.manufacturer }}{% endif %}">{{ object.model|default:"—" }}{% if object.manufacturer %} · {{ object.manufacturer }}{% endif %}</span>{% endif %}
     {% comment %}El número de serie, a la vista y no sólo en la ficha: es la
     identidad con la que la aeronave aparece en la garantía, en el registro de la
     DGAC y en las carpetas del repositorio documental, y buscarlo obligaba a
     entrar aeronave por aeronave. La matrícula la ponemos nosotros; el serial lo
     pone el fabricante, y es el que no se puede confundir.{% endcomment %}
-    {% if object.serial_number %}<span class="table-primary-sub cell-truncate font-monospace" title="{% translate "Serial number" %}: {{ object.serial_number }}">S/N {{ object.serial_number }}</span>{% endif %}
+    {% if object.serial_number %}<span class="table-primary-sub cell-truncate" title="{% translate "Serial number" %}: {{ object.serial_number }}"><span class="tk-code">S/N {{ object.serial_number }}</span></span>{% endif %}
   </td>
   {% comment %}LV-422: el estado como `.id-chip` (palabra + color + glifo), con el tono de la
   tabla única `status_tone` para que «Activo» no sea verde aquí y de otro color en otra

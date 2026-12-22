@@ -28,9 +28,9 @@ body {
 .brand-subtitle {
   margin-top: 0.18rem;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 0.58rem;
+  font-size: var(--id-fs-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
@@ -251,7 +251,7 @@ body.is-resizing-sidebar {
 
 .sidebar-label {
   color: #8892a4;
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 0.8rem 0.8rem 0.2rem;
@@ -1052,7 +1052,7 @@ body, .card, .form-control, .form-select, .page-link, .table,
    * fuera: los pasos son los valores más repetidos, redondeados a los que ya
    * dominan. Inventar una escala nueva habría obligado a mover todo el archivo
    * el día que se migre, que es justo lo que se está evitando. */
-  --fs-xs: 0.72rem;   /* pies de tabla, notas al pie */
+  --fs-xs: 0.75rem;   /* pies de tabla, notas al pie */
   --fs-sm: 0.78rem;   /* el cuerpo de las listas -- 22 usos hoy */
   --fs-md: 0.85rem;   /* texto secundario -- 26 usos hoy */
   --fs-base: 1rem;    /* el cuerpo */
@@ -1240,14 +1240,14 @@ main {
     position: absolute;
     top: 4px;
     right: 8px;
-    min-width: 17px;
-    height: 17px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 4px;
     border-radius: 9px;
     border: 2px solid var(--ac-surface);
-    font-size: 0.62rem;
+    font-size: var(--id-fs-xs);
     font-weight: 700;
-    line-height: 13px;
+    line-height: 14px;
     text-align: center;
   }
   .sidebar.is-collapsed .nav-item .badge:empty { display: none; }
@@ -1268,7 +1268,7 @@ main {
 /* The darker step of the same teal: --ac-primary sits at 4.53:1 on white, which
    clears AA by 0.03 and leaves nothing for a slightly different monitor. */
 .eyebrow { color: var(--ac-primary-hover); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.page-eyebrow { display: block; margin-bottom: 0.25rem; color: var(--ac-primary); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+.page-eyebrow { display: block; margin-bottom: 0.25rem; color: var(--ac-primary); font-size: var(--id-fs-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .page-description { margin: 0.35rem 0 0; color: var(--ac-text-secondary); }
 
 .btn {
@@ -1341,6 +1341,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   vertical-align: middle;
 }
 .table td { vertical-align: middle; }
+.table td, .table th { font-variant-numeric: tabular-nums; }
 .table-primary-value { color: var(--ac-text); font-weight: 700; }
 
 .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
@@ -1374,7 +1375,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   border: 1px solid var(--stage-color, var(--ac-border));
   background: color-mix(in srgb, var(--stage-color, var(--ac-border)) 18%, transparent);
   color: var(--ac-text);
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -1542,7 +1543,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 [data-theme="dark"] .badge.bg-dark-subtle      { background-color: #353d48 !important; border-color: #636d7b !important; color: #e2e7ee !important; }
 /* The sidebar alert count keeps its own compact sizing (set earlier); don't let
    the generic bump enlarge it. */
-.sidebar a .badge { font-size: 0.72rem; padding: 0.2em 0.5em; }
+.sidebar a .badge { font-size: var(--id-fs-xs); padding: 0.2em 0.5em; }
 
 /* ── UX-01: la severidad como token, en cinco niveles ──────────────────────
    Del plan UX (`docs/ux-ui-plan.md` §6): hoy la severidad se escribe con
@@ -1836,7 +1837,7 @@ time,
 .summary-card small:first-of-type {
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
 }
 .summary-card strong {
   font-size: 2rem;
@@ -1844,7 +1845,7 @@ time,
 .section-title {
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   font-weight: 700;
   color: var(--ac-text-secondary);
   margin-bottom: 0.5rem;
@@ -2084,7 +2085,7 @@ time,
 .calendar-fallback .calendar-day { min-width: 8rem; height: auto; min-height: 105px; padding: 0.45rem; text-align: left; vertical-align: top; }
 .calendar-day.is-empty { background: var(--ac-bg); }
 .calendar-day.is-today { background: var(--ac-primary-soft); }
-.calendar-event { display: block; overflow: hidden; margin-top: 0.35rem; padding: 0.2rem 0.35rem; border-left: 3px solid currentColor; border-radius: 4px; color: var(--ac-text-secondary); font-size: 0.72rem; text-decoration: none; line-height: 1.25; overflow-wrap: anywhere; }
+.calendar-event { display: block; overflow: hidden; margin-top: 0.35rem; padding: 0.2rem 0.35rem; border-left: 3px solid currentColor; border-radius: 4px; color: var(--ac-text-secondary); font-size: var(--id-fs-xs); text-decoration: none; line-height: 1.25; overflow-wrap: anywhere; }
 .calendar-event:hover { color: var(--ac-text); background: var(--ac-primary-soft); }
 .event-permission { color: #b26900; }
 .event-maintenance { color: #7650c8; }
@@ -2112,7 +2113,7 @@ time,
 [data-theme="dark"] .admin-item-icon, [data-bs-theme="dark"] .admin-item-icon { color: var(--ac-primary); }
 .admin-item-text strong { font-weight: 700; }
 .admin-item small { display: block; margin-top: 0.1rem; color: var(--ac-text-secondary); font-size: 0.85rem; }
-.admin-item-badge { margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ac-border); border-radius: 999px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ac-text-secondary); }
+.admin-item-badge { margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ac-border); border-radius: 999px; font-size: var(--id-fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ac-text-secondary); }
 .admin-item-arrow { color: var(--ac-primary-hover); font-size: 1.1rem; }
 [data-theme="dark"] .admin-item-arrow, [data-bs-theme="dark"] .admin-item-arrow { color: var(--ac-primary); }
 
@@ -2944,7 +2945,7 @@ a.admin-metric:hover { border-color: var(--ac-text-secondary); }
 }
 .quiz-rule-label {
   color: var(--ac-text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2982,7 +2983,7 @@ a.admin-metric:hover { border-color: var(--ac-text-secondary); }
 
 .sigo-field-label {
   color: var(--ac-text-secondary);
-  font-size: 0.66rem;
+  font-size: var(--id-fs-xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
