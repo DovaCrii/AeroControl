@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-501 (2026-12-22)
+- CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
+
 ### Changed
 
 - **Vigencia del espacio aéreo: «sin cambios» ya no se ve como «vencida» (LV-494).** `import_airspace_zones` deja un `JobRun` por corrida y el panel de Entorno mide la antigüedad desde la última comprobación de la fuente, no desde el último cambio: dice «sin cambios desde DD-MM · comprobada DD-MM», y «no se pudo comprobar la fuente» si la última corrida falló. El comando entra a los trabajos vigilados (36 h provisorias, por confirmar). Sin migración ni estáticos; lleva `.mo`. El timer diario en `p340` (`import_airspace_zones --url …`) lo crea el usuario.
