@@ -114,6 +114,8 @@ def test_text_tokens_clear_aa_on_every_layer(dark, light, layer):
 def _severity(theme_index, severity, part):
     """Cada `--sev-*` se declara dos veces en `app.css`: primero el claro y después el oscuro."""
     text = (CSS / "app.css").read_text(encoding="utf-8")
+    # Sólo los temas de pantalla: el bloque de papel (LV-523) no es un tercer tema.
+    text = text.split("LV-523 (R5): papel claro")[0]
     found = re.findall(rf"--sev-{severity}-{part}:\s*(#[0-9a-fA-F]{{6}})", text)
     assert len(found) == 2, (severity, part)
     return found[theme_index]
