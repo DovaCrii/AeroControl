@@ -34,7 +34,8 @@ Invoke-Step "pytest" @("run", "pytest", "-n", "auto", "--cov=apps", "--cov-repor
 Invoke-Step "ruff check" @("run", "ruff", "check", ".")
 Invoke-Step "ruff format --check" @("run", "ruff", "format", "--check", ".")
 Invoke-Step "bandit" @("run", "bandit", "-q", "-c", "pyproject.toml", "-r", "apps", "config")
-Invoke-Step "pip-audit" @("run", "pip-audit")
+# LV-501: excepción temporal de un solo CVE (pillow 13.0.0, sin versión corregida publicada). Igual que en ci.yml.
+Invoke-Step "pip-audit" @("run", "pip-audit", "--ignore-vuln", "CVE-2026-137940")
 # Revisión de privacidad (el repositorio es público). Es el mismo paso que `.github/workflows/ci.yml`:
 # se agregan a los dos el mismo día, que es la regla de LV-271.
 Invoke-Step "privacy scan" @("run", "python", "tools/kit/privacy_scan.py")
