@@ -16,4 +16,22 @@
   (`static/css/imagery.css`), que siguen el `data-theme` de `theme-init.js`. Los dos llevan el mismo `alt`.
 - Los logos de los informes HTML/PDF de `reporting/` son otros archivos y no dependen de estos.
 
+## Fotos generadas con IA (`LV-495`)
+
+Las fotos de `photos/` son de dos clases: libres (CC0 / dominio público, con enlace de origen) y generadas con IA.
+Las segundas siguen este flujo, que vigila `apps/core/test_ai_imagery.py`:
+
+1. **Originales fuera del repo.** El archivo generado se guarda en una carpeta local; su ruta no se versiona.
+2. **Receta.** Se agrega a `tools/imagery/recipes.json` (`id`, `source`, `sha256` del original, `crop` en píxeles del
+   original, `width`, `quality`, `output`).
+3. **Script.** `uv run python tools/imagery/derive_photos.py --source-dir <carpeta> [--only <id>]` verifica el SHA-256,
+   recorta, reduce con LANCZOS (nunca amplía), guarda WebP sin metadatos EXIF/XMP e imprime el peso en KB y la
+   luminancia del percentil 99,5 del recorte.
+4. **Tabla.** Fila en «Imágenes generadas con IA» de `photos/LICENSES.md`, con las nueve celdas llenas.
+5. **Aprobación.** La aprobada la registra el usuario (fecha en la tabla); sin banderas, patentes ni lugares
+   reconocibles, y sin personas salvo de espaldas o a menos de ~10 % de la altura.
+
+Reglas de uso: toda `<img>` de una foto declara `alt`, `width`, `height` y `loading` (o `fetchpriority`); las fotos no van en
+informes, correos, mapas ni evidencia.
+
 Las ilustraciones (`illustrations/`) y las fotos (`photos/`) tienen su propio registro de origen y licencia.
