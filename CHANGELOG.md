@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-501 (2026-12-22)
+- CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
+
 ### Changed
 
 - **Configuración de IA: un solo vocabulario de agentes (LV-492).** Los agentes del repo pasan a los nombres de la política global: `planner`→`architect`, `developer`→`implementer`; `reviewer` se conserva (revisa sin modificar archivos) y `explorer` (Haiku, solo lectura) es global, no se duplica. Haiku se autoriza solo como `explorer`, nunca para implementar, revisar ni decidir. Se actualizan `CLAUDE.md`, `AGENTS.md`, `orquestar`, `pendientes-github` y `auditor-remediacion`; las entradas LV-484…LV-491 conservan los nombres viejos como registro.
