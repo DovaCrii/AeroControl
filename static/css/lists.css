@@ -1,0 +1,51 @@
+/* LV-504 · Listas de Flota y Permisos: identificadores, cabecera fija y celdas del seguro.
+ *
+ * Hoja propia, cargada sólo en esas dos listas (`extrahead`). Sólo estilo: sin tokens ni colores
+ * nuevos. La placa de los identificadores es `.tk-code` (`tech.css`, ya cargada por `base.html`). */
+
+/* Placas de identificador (matrícula, serie y folio), apretadas al mínimo de letra de la app: el
+   folio (12 caracteres) vive en `col-compact`, que a 900 px de tabla deja ~92 px, y un permiso
+   lista varias matrículas. La mono sólo trae 400: sin fijarlo el navegador falsea la negrita. */
+.id-worktable .tk-code {
+  padding-inline: 0.15em;
+  font-size: var(--id-fs-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* El subrayado del enlace no entra en una caja `inline-block`: se repite dentro. */
+.id-worktable a.table-primary-value .tk-code { text-decoration: underline; }
+
+/* La insignia del seguro (fecha y días) no cabe en una línea en la columna flexible: que parta
+   dentro de su celda en vez de invadir la vecina. */
+.table-normalized td.cell-status .badge,
+.table-normalized td.cell-status .id-chip { white-space: normal; }
+
+/* Cabecera fija. Sólo desde 1366 px: por debajo la tabla necesita su scroll horizontal, y un
+ * contenedor con scroll anula `sticky` (ver la nota «Cabecera fija» de `identity.css`). Aquí el
+ * contenedor deja de recortar: la tarjeta pasa a `clip` (recorta las esquinas sin crear scroll) y
+ * el envoltorio de la tabla a `visible`. `min-width: 0` evita que la página desborde cuando el
+ * menú lateral está al máximo (420 px) y quedan menos de 900 px para la tabla. */
+@media screen and (min-width: 1366px) {
+  #table-wrapper.card { overflow: clip; }
+  #table-wrapper > .table-responsive { overflow: visible; }
+  #table-wrapper .table-normalized { min-width: 0; }
+
+  /* Al retroceder con el teclado, el foco no queda bajo la cabecera fija (se suma al
+     `scroll-padding-top` de la barra superior). */
+  #table-wrapper tbody :is(a, button, summary, input) { scroll-margin-top: 2.75rem; }
+
+  #table-wrapper .id-worktable > thead > tr > th {
+    position: sticky;
+    /* Alto real de la barra superior (lo escribe `app.js`); 61 px sin JS. */
+    top: var(--ac-sidebar-top, 61px);
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--ac-border);
+  }
+}
+
+/* En papel la placa va clara aunque la pantalla esté en tema oscuro: el fondo no se imprime y la
+   tinta clara desaparecería. */
+@media print {
+  html .id-worktable .tk-code { background: #ffffff; border-color: #c4ccd8; color: #111827; }
+}
