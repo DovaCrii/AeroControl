@@ -24,8 +24,9 @@ main .page-header--hero h1.mb-0 {
   margin-bottom: 0.75rem;
 }
 
+/* El selector usa todo el ancho: así el nombre de la faena se lee dentro de él. */
 .dash-filter {
-  flex: 1 1 18rem;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
@@ -34,8 +35,20 @@ main .page-header--hero h1.mb-0 {
   color: var(--ac-text-secondary);
 }
 
+/* Desde tablet el nombre ya cabe en el selector: la repetición queda sólo para lector de pantalla. */
+@media (min-width: 768px) {
+  .dash-filter-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .dash-links {
-  flex: 2 1 30rem;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
