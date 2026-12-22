@@ -249,12 +249,20 @@ class TestUpcomingMaintenance:
     def test_each_row_names_the_aircraft_and_links_to_the_record(self, admin_client):
         record = _record(_aircraft("RPA-7777"), scheduled=TODAY + timedelta(days=3))
 
-        content = admin_client.get(reverse("dashboard")).content.decode()
-        section = content.split('id="upcoming-maintenance"')[1].split("</section>")[0]
+        response = admin_client.get(reverse("dashboard"))
+        content = response.content.decode()
 
-        assert "RPA-7777" in section
-        assert record.get_absolute_url() in section
-        assert record.get_maintenance_type_display() in section
+        # LV-522: la tarjeta «Próximas mantenciones» se retiró. La mantención se lee ahora en la línea
+        # de «Próximos 90 días» (fila Mantenimiento, enlace a la lista) y, si falta fecha, en la fila
+        # «por definir» de «Requiere atención». El contexto conserva el registro con su matrícula.
+        assert response.context["upcoming_maintenance"] == [record]
+        assert 'id="upcoming-maintenance"' not in content
+        row = next(
+            r for r in response.context["timeline"]["rows"] if r["key"] == "maintenance"
+        )
+        assert row["total"] == 1
+        assert row["cells"][1]["count"] == 1
+        assert reverse("maintenance-list") in content
 
     def test_the_chosen_cost_centre_narrows_the_list(self, admin_client):
         mine = CostCenter.objects.create(code="CC900", name="Mía")
@@ -313,11 +321,13 @@ class TestTheExpirationRowIsReadableWithoutColour:
         response = admin_client.get(reverse("dashboard"))
         content = response.content.decode()
         section = content.split('id="upcoming-expirations"')[1]
-        row = section.split("border-bottom py-1")[1].split("</a>")[0]
+        # LV-522: la fila es un enlace `pn-row`; su estado lleva símbolo y texto, y la insignia sale de
+        # la misma escala compartida que antes.
+        row = section.split('data-attention="expiry"')[1].split("</a>")[0]
 
         assert (
             response.context["expirations"][0]["badge_css"]
             == (BUCKET_BADGE_CSS["overdue"])
         )
-        assert "●" in row
-        assert f"badge {BUCKET_BADGE_CSS['overdue']}" in row
+        assert "✕" in row
+        assert f"pn-st {BUCKET_BADGE_CSS['overdue']}" in row

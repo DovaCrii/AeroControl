@@ -1,7 +1,7 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{{ object.pk }}/" class="table-primary-value"><span class="tk-code">{{ object }}</span></a><span class="table-primary-sub cell-truncate">{% translate "DGAC" %}: {% if object.permission_number %}{{ object.permission_number }}{% else %}{% translate "In process" %}{% endif %}</span></td>
+  <td class="wt-c-number"><a href="{{ object.pk }}/" class="table-primary-value"><span class="tk-code">{{ object }}</span></a><span class="table-primary-sub cell-truncate">{% translate "DGAC" %}: {% if object.permission_number %}{{ object.permission_number }}{% else %}{% translate "In process" %}{% endif %}</span></td>
   {% comment %}LV-192: el mismo `cc-chip` de la bandeja de alertas y del panel, y
   no texto suelto: un código de faena se reconoce por su forma, y si acá fuera
   texto plano sería el tercer dibujo del mismo dato en la app.
@@ -10,16 +10,12 @@
   .cost_center` es una FK **obligatoria**, así que un permiso sin faena no
   existe. En `Aircraft` y `Operator` sí es nula, y de ahí viene el guion de esas
   otras vistas.{% endcomment %}
-  <td><span class="cc-chip">{{ object.cost_center.code }}</span></td>
-  {% comment %}LV-254: tres nombres y «+N más», con la nómina entera en el `title`.
-  Un permiso real nombra once operadores, y con la columna ya con ancho de verdad
-  la fila crecía a **338 px** —medido en el demo, que tiene la forma de
-  producción—: tres filas por pantalla en la lista que se barre para encontrar un
-  folio. La nómina completa sigue en la ficha, y el informe hizo el mismo recorte
-  (`LV-247`, cantidad + anexo). Sale de la precarga de la vista, sin consultas
-  extra.{% endcomment %}
-  <td>{% with ops=object.operators.all %}{% for operator in ops|slice:":3" %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ops|length > 3 %} <span class="text-body-secondary small text-nowrap" data-more-operators title="{% for operator in ops %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=ops|length|add:"-3" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</span>{% endif %}{% endwith %}</td>
-  <td>{% for aircraft in object.aircraft_fleet.all %}<span class="tk-code">{{ aircraft }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  <td class="wt-c-centre"><span class="cc-chip">{{ object.cost_center.code }}</span></td>
+  {% comment %}LV-254 y LV-512: el primero y «+N más», para que la fila quede en 48 px. El
+  resto se despliega con teclado (`<details>`) y la nómina entera sigue en el `title` y en la
+  ficha. Sale de la precarga de la vista, sin consultas extra.{% endcomment %}
+  <td class="wt-c-operators wt-extra">{% with ops=object.operators.all %}{% if ops %}<div class="wt-roster"><span class="wt-first" title="{{ ops.0 }}">{{ ops.0 }}</span>{% if ops|length > 1 %}<details class="wt-rest" data-more-operators><summary title="{% for operator in ops %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=ops|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for operator in ops|slice:"1:" %}<li>{{ operator }}</li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
+  <td class="wt-c-aircraft wt-extra">{% with fleet=object.aircraft_fleet.all %}{% if fleet %}<div class="wt-roster"><span class="wt-first"><span class="tk-code">{{ fleet.0 }}</span></span>{% if fleet|length > 1 %}<details class="wt-rest" data-more-aircraft><summary title="{% for aircraft in fleet %}{{ aircraft }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=fleet|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for aircraft in fleet|slice:"1:" %}<li><span class="tk-code">{{ aircraft }}</span></li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
   {% comment %}LV-219: sin vigencia la celda mostraba un guion suelto entre dos
   huecos, que se lee como un dato que falta por descuido. Dice qué es: la DGAC
   todavía no ha respondido, y por eso no hay fechas que poner.{% endcomment %}
@@ -27,7 +23,7 @@
   líneas deja de poder compararse con el de la fila de arriba — el usuario lo leyó
   como "letras apretadas". La vigencia vencida va en rojo: es la fecha que explica
   el chip de la columna siguiente.{% endcomment %}
-  <td class="text-nowrap{% if object.has_lapsed %} sev-text-critical{% endif %}">{% if object.valid_from and object.valid_until %}{{ object.valid_from|date:"d-m-Y" }} – {{ object.valid_until|date:"d-m-Y" }}{% else %}<span class="text-body-secondary fst-italic">{% translate "Awaiting the DGAC" %}</span>{% endif %}</td>
+  <td class="wt-c-validity text-nowrap{% if object.has_lapsed %} sev-text-critical{% endif %}">{% if object.valid_from and object.valid_until %}{{ object.valid_from|date:"d-m-Y" }} – {{ object.valid_until|date:"d-m-Y" }}{% else %}<span class="text-body-secondary fst-italic">{% translate "Awaiting the DGAC" %}</span>{% endif %}</td>
   {% comment %}LV-246: **el permiso vencido en rojo, con marca.** Pedido del usuario:
   *"que sea marcado en ROJO con alguna marca"*. `expired` caía en el `else` y salía
   en `bg-warning` —el mismo ámbar que «Solicitado»—, así que un permiso que ya no
@@ -38,7 +34,7 @@
 
   LV-330: ahora con `.id-chip` (texto + color + icono) en vez de `badge bg-*`, y el
   «Archivado» —que vivía en Acciones— junto al estado, que es donde se lee.{% endcomment %}
-  <td class="text-nowrap">{% if object.has_lapsed %}<span class="id-chip id-chip--critical"><span aria-hidden="true">⚠</span> {% translate "Lapsed" context "flight permission" %}</span>{% elif object.status == 'approved' %}<span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {{ object.get_status_display }}</span>{% elif object.status == 'denied' %}<span class="id-chip id-chip--critical"><span aria-hidden="true">✕</span> {{ object.get_status_display }}</span>{% elif object.status == 'completed' %}<span class="id-chip id-chip--info"><span aria-hidden="true">◆</span> {{ object.get_status_display }}</span>{% else %}<span class="id-chip id-chip--warning"><span aria-hidden="true">●</span> {{ object.get_status_display }}</span>{% endif %}{% if not object.is_active %} <span class="id-chip id-chip--neutral"><span aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
+  <td class="wt-c-status text-nowrap">{% if object.has_lapsed %}<span class="id-chip id-chip--critical"><span aria-hidden="true">⚠</span> {% translate "Lapsed" context "flight permission" %}</span>{% elif object.status == 'approved' %}<span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {{ object.get_status_display }}</span>{% elif object.status == 'denied' %}<span class="id-chip id-chip--critical"><span aria-hidden="true">✕</span> {{ object.get_status_display }}</span>{% elif object.status == 'completed' %}<span class="id-chip id-chip--info"><span aria-hidden="true">◆</span> {{ object.get_status_display }}</span>{% else %}<span class="id-chip id-chip--warning"><span aria-hidden="true">●</span> {{ object.get_status_display }}</span>{% endif %}{% if not object.is_active %} <span class="id-chip id-chip--neutral"><span aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
   {% comment %}LV-330: «Ver» siempre a la vista; lo demás —renovar, archivar,
   restaurar— va en el menú «⋯». Antes eran hasta tres botones en 110 px fijos y
   «Renovar permiso» se cortaba en cada fila. Los permisos son los de antes: renovar
@@ -46,7 +42,8 @@
   consulta por fila); archivar, `delete_flightpermission` (como la ficha); restaurar,
   `change_flightpermission`. LV-135: sin «Restaurar» el filtro «Archivados» sería
   una lista sin salida. El parcial no dibuja lo que no trae show_* verdadero.{% endcomment %}
-  <td class="text-end text-nowrap">
+  <td class="wt-c-actions text-end text-nowrap">
+    <details class="wt-card-more"><summary class="btn btn-sm btn-outline-secondary">{% translate "See more" %}</summary></details>
     <div class="id-rowactions">
       <a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>
       {% translate "Renew permit" as renew_label %}{% translate "Archive" as archive_label %}{% translate "Restore" as restore_label %}
@@ -72,4 +69,4 @@ existen y les reparte el ancho de la flexible — medido en operadores: de 424 p
   </td>
 </tr>
 {% endfor %}
-{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% endif %}
+{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% include "operations/_permission_summary.html" with oob=True %}{% endif %}

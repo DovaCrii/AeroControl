@@ -1,13 +1,9 @@
 /* LV-446: capa «técnica» (`--id-tk-*`). Se carga después de identity.css. Sólo define `--id-*`; lee `--ac-*` y no los redefine. Sin animación. Guardián: `apps/core/test_tech_css.py`. */
 
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("../fonts/JetBrainsMono-Latin.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
 :root {
-  --id-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  /* LV-510: los códigos ya no van en monoespaciada; IBM Plex Sans (`--id-sans`, identity.css) con el cero
+     con barra (`zero`) para folios y series. */
+  --id-mono: var(--id-sans, system-ui, "Segoe UI", sans-serif);
   --id-tk-plate: #eef3f8;
   --id-tk-plate-edge: #7d8aa0;
   --id-tk-line: var(--ac-text-secondary);
@@ -38,7 +34,9 @@
   background: var(--id-tk-code-bg);
   color: var(--id-tk-code-ink);
   font-family: var(--id-mono);
+  font-feature-settings: "zero";
   font-size: 0.9em;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
   white-space: nowrap;

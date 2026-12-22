@@ -1,122 +1,103 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{% comment %}LV-80: la pestaña del navegador también es texto visible. Decía
-"Dashboard" en una app en español, escrito a mano en vez de traducido.
-{% endcomment %}
+{% comment %}LV-80: la pestaña del navegador también es texto visible.{% endcomment %}
 {% block title %}{% translate "Operations Dashboard" %} - AeroControl{% endblock %}
 
 {% block content %}
-{% comment %}LV-89: quedaban tres botones y dos eran **navegación duplicada** --
-"Centros de costo" y "Documentos de la empresa" ya están en el menú lateral, a
-dos centímetros. Un encabezado lleva acciones, no atajos a lo que ya está a la
-vista; y de paso desaparece "Abrir registro", que prometía el padrón y llevaba a
-centros de costo.{% endcomment %}
-<div class="page-header page-header--hero">
-  {% comment %}LV-507: curvas de nivel y una ruta corta, sólo decoración (sin datos ni coordenadas). La ruta se traza una vez al entrar; el filtro recarga la página con `?cost_center=`, y con ese parámetro la clase `--enter` no se pone y queda estática. Se oculta bajo 768 px.{% endcomment %}
+{% comment %}LV-522 (AC-28): panel principal nuevo. Orden: estado -> qué hacer -> contexto -> futuro.
+1. Encabezado: título, operaciones y permisos; selector de faena y «Nuevo permiso» en la misma línea.
+2. Cuatro indicadores con barra de tramos excluyentes (`add_bars` en `views.py`).
+3. «Requiere atención»: una lista única (`build_attention_rows`), con filtro por estado (`dashboard.js`;
+   sin JS las pestañas no se dibujan y se ven todas las filas). «Entorno hoy» al costado, por htmx.
+4. «Próximos 90 días»: tabla tipo x franja; es a la vez la línea y su alternativa para lector de pantalla.
+5. Debajo: Cumplimiento por faena (htmx), vuelos por mes y la bienvenida, que se puede ocultar.
+Los enlaces SIGO y SIPA dejaron el panel: están en el menú lateral («Enlaces oficiales») y en «Cómo funciona».
+Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; ninguna regla de negocio acá.{% endcomment %}
+<div class="pn">
+<div class="page-header page-header--hero pn-head">
+  {% comment %}LV-507: curvas de nivel y una ruta corta, sólo decoración (sin datos ni coordenadas). La ruta se traza una vez al entrar; el filtro recarga la página con `?cost_center=`, y con ese parámetro la clase `--enter` no se pone y queda estática. LV-522: va como fondo, detrás del texto y de los controles.{% endcomment %}
   <svg class="hero-sky{% if "cost_center" not in request.GET %} hero-sky--enter{% endif %}" viewBox="40 12 730 128" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false"><g class="hero-contours"><path d="M35 40 C170 -68 300 175 475 46S705 -15 835 64"/><path d="M35 53 C170 -51 300 185 475 59S705 0 835 72"/><path d="M35 66 C170 -34 300 195 475 72S705 15 835 80"/><path d="M35 79 C170 -17 300 205 475 85S705 30 835 88"/><path d="M35 92 C170 0 300 215 475 98S705 45 835 96"/><path d="M35 105 C170 17 300 225 475 111S705 60 835 104"/><path d="M35 118 C170 34 300 235 475 124S705 75 835 112"/><path d="M35 131 C170 51 300 245 475 137S705 90 835 120"/><path d="M35 144 C170 68 300 255 475 150S705 105 835 128"/><path d="M35 157 C170 85 300 265 475 163S705 120 835 136"/><path d="M35 170 C170 102 300 275 475 176S705 135 835 144"/><path d="M35 183 C170 119 300 285 475 189S705 150 835 152"/></g><path class="route-base" d="M82 116 C157 93 197 145 278 111S403 48 489 70 581 108 667 43"/><path class="route-draw" pathLength="1" d="M82 116 C157 93 197 145 278 111S403 48 489 70 581 108 667 43"/><g class="route-stops"><circle cx="278" cy="111" r="3"/><circle cx="489" cy="70" r="3"/><circle cx="667" cy="43" r="4"/></g><path class="route-target" d="M647 43h9m22 0h9M667 23v9m0 22v9"/><circle class="route-target" cx="667" cy="43" r="11"/></svg>
-  <div>
+  <div class="pn-title">
     <p class="hero-greeting mb-1">{% blocktranslate with name=user.get_short_name|default:user.get_username %}Hello, {{ name }}{% endblocktranslate %}</p>
     <h1 class="mb-0">{% translate "Operations Dashboard" %}</h1>
-    {% comment %}`UX-15`: **qué está pasando hoy**, no sólo qué vence.
-
-    Es lo que distingue un panel de cumplimiento de un centro de operaciones:
-    todo lo demás de esta pantalla contesta por vigencias y trabajo pendiente, y
-    ninguna tarjeta decía si hoy voló alguien.
-
-    Va junto al título y no como tarjeta, a propósito: no es un indicador que se
-    compare contra una meta ni que se pinte de color, es el pulso del día — y una
-    tarjeta más en la tira de arriba habría competido con las que sí piden
-    acción. Los vuelos se cuentan por **fecha real de vuelo** y no por fecha de
-    carga: la bitácora se escribe después, a veces al día siguiente.{% endcomment %}
+    {% comment %}`UX-15`: qué está pasando hoy. Los vuelos se cuentan por fecha real de vuelo y no por fecha de carga.{% endcomment %}
     <p class="page-description mb-0">{% blocktranslate with flights=flights_today permits=permits_in_force %}{{ flights }} operations today · {{ permits }} permits in force{% endblocktranslate %}</p>
   </div>
-  <a class="btn btn-primary" href="{% url 'permission-create' %}">+ {% translate "New permission" %}</a>
-</div>
-
-{% comment %}LV-503 (AC-02): filtro y enlaces oficiales comparten una fila compacta, y debajo va lo que
-pide atención; la ayuda y el entorno bajan. Estilo en `static/css/dashboard.css`.{% endcomment %}
-<div class="dash-toolbar">
-<form method="get" class="dash-filter">
-    <label class="visually-hidden" for="id-filter-cost_center">{% translate "Cost center" %}</label>
-    <select class="form-select" id="id-filter-cost_center" name="cost_center" data-autosubmit{% if selected_cost_center %} aria-describedby="dash-filter-full"{% endif %}>
-      <option value="">{% translate "All cost centers" %}</option>
-      {% for cc in cost_centers %}
-      <option value="{{ cc.pk }}" {% if selected_cost_center.pk == cc.pk %}selected{% endif %}>{{ cc }}</option>
-      {% endfor %}
-    </select>
-    {% comment %}LV-503 (AC-03): un `<select>` cerrado no parte líneas y recorta los nombres largos; el
-    centro elegido se repite debajo, entero.{% endcomment %}
-    {% if selected_cost_center %}<p class="dash-filter-full small mb-0 mt-1" id="dash-filter-full">{{ selected_cost_center }}</p>{% endif %}
-  {% comment %}LV-237: acá iba el `<input type="hidden" name="weather">` de LV-147,
-  que conservaba la ubicación del clima al cambiar de faena. `LV-216` retiró la
-  tarjeta y este input quedó atado a `weather_selection`, una variable que la vista
-  dejó de poner en el contexto — o sea que ya no se dibujaba nunca. Se va con el
-  resto del camino del clima.{% endcomment %}
-  <noscript><div class="mt-2"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div></noscript>
-</form>
-<div class="dash-links">{% include "dashboard/_official_links.html" %}</div>
+  <div class="pn-actions">
+    <form method="get" class="dash-filter">
+      <label class="visually-hidden" for="id-filter-cost_center">{% translate "Cost center" %}</label>
+      <select class="form-select" id="id-filter-cost_center" name="cost_center" data-autosubmit{% if selected_cost_center %} aria-describedby="dash-filter-full"{% endif %}>
+        <option value="">{% translate "All cost centers" %}</option>
+        {% for cc in cost_centers %}
+        <option value="{{ cc.pk }}" {% if selected_cost_center.pk == cc.pk %}selected{% endif %}>{{ cc }}</option>
+        {% endfor %}
+      </select>
+      {% comment %}LV-503 (AC-03): un `<select>` cerrado recorta los nombres largos; el centro elegido se repite debajo, entero (en pantallas anchas, sólo para lector de pantalla).{% endcomment %}
+      {% if selected_cost_center %}<p class="dash-filter-full small mb-0 mt-1" id="dash-filter-full">{{ selected_cost_center }}</p>{% endif %}
+      <noscript><div class="mt-2"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div></noscript>
+    </form>
+    <a class="btn btn-primary text-nowrap" href="{% url 'permission-create' %}">+ {% translate "New permission" %}</a>
+  </div>
 </div>
 
 {% if not show_onboarding %}
-{% comment %}LV-310: **«Requiere atención»**, antes de los indicadores. Es lo que alguien
-tiene que hacer hoy, y estaba repartido en una rejilla de seis tarjetas de igual peso
-debajo de la tira de "¿puedo operar?". Cada chip lleva la cifra, qué es y a dónde ir;
-sólo aparecen los que son mayores que cero, y **todo lo que se lee acá sale de lo que
-el panel ya calculó** (ver `attention` en `views.py`). Rojo sólo para lo vencido y la
-faena sin permiso (`LV-246`); el resto es ámbar. El estado se dice con texto además de
-color, y con todo en cero queda una sola línea neutra: «sin nada crítico» es justo lo
-que se viene a leer.{% endcomment %}
-<section id="panel-attention" class="attention mb-3" aria-labelledby="panel-attention-title">
-  <h2 id="panel-attention-title" class="h6 section-title mb-2">{% translate "Needs attention" %}</h2>
-  {% if attention %}
-  <div class="attention-chips">
-    {% for item in attention %}
-    <a class="attention-chip sev-{{ item.severity }}" data-attention="{{ item.key }}" href="{{ item.url }}">
-      <strong class="attention-count">{{ item.count }}</strong>
-      <span class="attention-body">
-        <span class="attention-text">{{ item.label }}{% if item.longest_wait is not None and item.key == "awaiting_sigo" %}<small class="d-block">{% blocktranslate count days=item.longest_wait %}longest wait: {{ days }} day{% plural %}longest wait: {{ days }} days{% endblocktranslate %}</small>{% endif %}</span>
-        <span class="attention-action">{% if item.key == "overdue" %}{% translate "Review expiries" %}{% elif item.key == "sites_without_permit" %}{% translate "Review permits" %}{% elif item.key == "maintenance_to_define" %}{% translate "Plan maintenance" %}{% elif item.key == "awaiting_sigo" %}{% translate "Follow up requests" %}{% else %}{% translate "Close the month" %}{% endif %} <span aria-hidden="true">→</span></span>
-      </span>
+{% comment %}LV-89/LV-129/LV-201/LV-241/LV-243: cada indicador es una fracción con su faltante nombrado, y sale de los mismos campos que vigila el motor de alertas. Un «0/0» no afirma «todo al día» (LV-243): con `total` en cero dice «sin registros». La barra son tramos excluyentes que suman el total; es decorativa (`aria-hidden`) porque el texto de abajo dice lo mismo.{% endcomment %}
+<div class="readiness-strip pn-kpis">
+  {% for item in readiness %}
+  <a class="summary-card summary-card--kpi kpi-{{ item.key }} text-decoration-none" href="{{ item.url }}">
+    <span class="kpi-head">
+      <span class="kpi-ico"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'img/icons.svg' %}#{% if item.key == 'fleet' %}icon-aircraft-list{% elif item.key == 'insurance' %}icon-compliance-report{% elif item.key == 'credentials' %}icon-operator-list{% else %}icon-permission-list{% endif %}"/></svg></span>
+      <small>{{ item.label }}</small>
+    </span>
+    <strong>
+      {{ item.count }}/{{ item.total }}
+      {% if item.pct is not None %}<span class="readiness-pct{% if item.target and item.pct < item.target %} is-below{% endif %}">{{ item.pct|floatformat:0 }}%</span>{% endif %}
+    </strong>
+    {% if item.segments %}<svg class="kpi-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for seg in item.segments %}<rect class="kpi-seg kpi-seg--{{ seg.kind }}" x="{{ seg.x }}" y="0" width="{{ seg.w }}" height="6" rx="1"/>{% endfor %}{% if item.target_x %}<rect class="kpi-target" x="{{ item.target_x }}" y="0" width="0.8" height="6"/>{% endif %}</svg>{% endif %}
+    <small class="kpi-note">
+      {% if item.lapsed or item.missing or item.awaiting or item.not_started %}
+        {% if item.lapsed %}{% blocktranslate count counter=item.lapsed %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
+        {% if item.lapsed and item.missing %}·{% endif %}
+        {% if item.missing %}{% blocktranslate count counter=item.missing %}{{ counter }} with no date on file{% plural %}{{ counter }} with no date on file{% endblocktranslate %}{% endif %}
+        {% if item.awaiting %}{% if item.lapsed or item.missing %}·{% endif %} {% blocktranslate count counter=item.awaiting %}{{ counter }} awaiting approval{% plural %}{{ counter }} awaiting approval{% endblocktranslate %}{% endif %}
+        {% if item.not_started %}{% if item.lapsed or item.missing or item.awaiting %}·{% endif %} {% blocktranslate count counter=item.not_started %}{{ counter }} not started yet{% plural %}{{ counter }} not started yet{% endblocktranslate %}{% endif %}
+      {% elif not item.total %}{% translate "no records" %}{% elif item.shortfall %}{{ item.shortfall }} {{ item.shortfall_label }}{% elif item.target %}{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }}%{% endblocktranslate %}{% else %}{% translate "all up to date" %}{% endif %}
+      {% if item.soon %}· {% blocktranslate count counter=item.soon %}{{ counter }} expires within 30 days{% plural %}{{ counter }} expire within 30 days{% endblocktranslate %}{% endif %}
+    </small>
+  </a>
+  {% endfor %}
+</div>
+
+{% endif %}
+
+<div class="pn-2{% if show_onboarding %} pn-2--solo{% endif %}">
+{% if not show_onboarding %}
+{% comment %}LV-310/LV-522: «Requiere atención». Una lista única con estado (texto y símbolo, no sólo color), qué, dónde, cuánto y acción; primero lo vencido. Cada fila es un enlace. LV-191: las filas de vencimientos ya vienen filtradas por los permisos de lectura de cada fuente. Las pestañas nacen `hidden`: sin JS se ven todas las filas.{% endcomment %}
+<section id="panel-attention" class="pn-card" aria-labelledby="panel-attention-title">
+  <div class="pn-ch">
+    <h2 id="panel-attention-title" class="pn-h2">{% translate "Needs attention" %}</h2>
+    {% if perms.compliance.view_alert %}<a class="pn-lk" href="{% url 'alert-list' %}">{% translate "Work on these in the alert tray" %} <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+  {% if attention_rows %}
+  <div class="pn-tabs" role="group" aria-label="{% translate 'Filter by status' %}" data-attention-filters hidden>
+    {% for key, label, count in attention_tabs %}<button type="button" class="pn-tab" data-attention-filter="{{ key }}" aria-pressed="{% if key == 'all' %}true{% else %}false{% endif %}">{{ label }} <span class="pn-tab-n">{{ count }}</span></button>{% endfor %}
+  </div>
+  <div class="pn-rows" id="upcoming-expirations">
+    {% for row in attention_rows %}
+    <a class="pn-row" data-attention="{{ row.key }}" data-group="{{ row.group }}" href="{{ row.url }}">
+      <span class="pn-st {{ row.tone }}"><span aria-hidden="true">{{ row.symbol }}</span> {{ row.status }}</span>
+      <span class="pn-what"><b>{% if row.show_cc %}{% if row.cost_center %}<span class="cc-chip me-2">{{ row.cost_center }}</span>{% else %}<span class="cc-chip is-empty me-2" title="{% translate 'No cost center on file' %}">—</span>{% endif %}{% endif %}{% if row.kind %}<span class="badge {{ row.kind_css }} me-2">{{ row.kind }}</span>{% endif %}{{ row.title }}</b>{% if row.where %}<span class="pn-sub">{% if row.key == "expiry" %}· {% endif %}{{ row.where }}</span>{% endif %}</span>
+      <span class="pn-when">{% if row.date %}<span class="pn-date {{ row.text_tone }}">{{ row.date|date:"d-m-Y" }}</span>{% if row.days < 0 %}{% blocktranslate count n=row.days_abs %}{{ n }} day ago{% plural %}{{ n }} days ago{% endblocktranslate %}{% elif row.days == 0 %}{% translate "Today" %}{% else %}{% blocktranslate count n=row.days %}in {{ n }} day{% plural %}in {{ n }} days{% endblocktranslate %}{% endif %}{% elif row.wait is not None %}{% blocktranslate count days=row.wait %}longest wait: {{ days }} day{% plural %}longest wait: {{ days }} days{% endblocktranslate %}{% endif %}</span>
+      <span class="pn-go">{{ row.action }} <span aria-hidden="true">→</span></span>
     </a>
     {% endfor %}
   </div>
+  {% if attention_rows_hidden %}<p class="pn-more">{% blocktranslate count counter=attention_rows_hidden %}and {{ counter }} more not shown{% plural %}and {{ counter }} more not shown{% endblocktranslate %}</p>{% endif %}
   {% else %}
-  <p class="attention-clear mb-0"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
+  <p class="attention-clear pn-clear" id="upcoming-expirations"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
   {% endif %}
 </section>
-{% endif %}
-
-{% comment %}LV-398: la puerta a «Cómo funciona». Se puede cerrar y el cierre se recuerda en este navegador
-(`start-card.js`, con `localStorage` envuelto en try/catch). Sin JS la tarjeta se ve siempre y el botón de
-cerrar no aparece (nace con `hidden`): un botón que no hace nada es peor que ninguno. `d-none` y no sólo
-`hidden` para ocultarla, porque el atributo pierde contra `d-flex` (LV-209). La página sigue en el menú.{% endcomment %}
-<section class="card start-card d-flex flex-row flex-wrap align-items-center gap-2 px-3 py-2 mb-3" id="start-card" data-start-card aria-labelledby="start-card-title">
-  <div class="illus-tile start-card-art flex-shrink-0 p-1" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="32" height="32"></div>
-  <div class="flex-grow-1">
-    <h2 id="start-card-title" class="h6 mb-1">{% translate "New to AeroControl?" %}</h2>
-    <p class="text-muted small mb-0">{% translate "See what it is for, what each flight requires and the process step by step." %}</p>
-  </div>
-  <a class="btn btn-primary btn-sm" href="{% url 'start' %}">{% translate "How it works" %}</a>
-  <button type="button" class="btn-close d-none" data-start-card-dismiss hidden aria-label="{% translate 'Hide this card' %}" title="{% translate 'Hide this card' %}"></button>
-</section>
-<script src="{% static 'js/start-card.js' %}"></script>
-{% comment %}LV-358 (E2): la franja «Entorno hoy» reemplaza a las dos tarjetas de la fila anterior (el tiempo, LV-347, y el centelleo GNSS, LV-352). Se carga por htmx desde `/environment/strip/`, así que armar el panel NO sale a la red (el pronóstico se pide en ese fragmento, no acá) ni suma consultas a `test_lv237`. Sólo se dibuja el hueco si hay al menos una celda: la persona tiene el permiso de su fuente y su interruptor (`WEATHER_ENABLED`, `GNSS_SCINTILLATION_ENABLED`) está encendido; sin ninguna no hay franja, ni petición, ni hueco. La tarjeta completa del tiempo, con su escena del cielo, vive ahora en la pestaña Tiempo de «Entorno».{% endcomment %}
-{% load environment_tags %}{% environment_strip_enabled as strip_on %}
-{% if strip_on %}
-<div id="env-strip" class="env-strip env-strip--loading" hx-get="{% url 'environment-strip' %}" hx-trigger="load" hx-swap="outerHTML" hx-request='{"timeout": 10000}' aria-busy="true">
-  {% comment %}LV-353: si la petición falla, `weather-card.js` cambia el esqueleto por este estado de error (htmx no reemplaza respuestas 4xx/5xx ni errores de red).{% endcomment %}
-  <template data-wx-error>{% include "environment/_strip.html" with state="error" %}</template>
-  <div class="wx-skel wx-skel--line"></div>
-  <div class="wx-skel wx-skel--line wx-skel--short"></div>
-  <span class="visually-hidden" role="status">{% translate "Loading environment" %}</span>
-</div>
-{% endif %}
-{% comment %}LV-187: la condición se calcula en la vista (`show_onboarding`) y no
-acá. Eran cuatro términos, uno de ellos —`stages`— inexistente en este contexto
-desde algún refactor, y faltaban los vencimientos: con una faena elegida sin
-flota ni padrón esta tarjeta reemplazaba el panel entero y se comía vencimientos
-reales de esa faena. El porqué de cada término está en `views.py`.{% endcomment %}
-{% if show_onboarding %}
+{% else %}
 <section class="card onboarding-card p-3 mb-3" aria-labelledby="onboarding-title">
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
     <div>
@@ -131,74 +112,26 @@ reales de esa faena. El porqué de cada término está en `views.py`.{% endcomme
     <li>{% translate "Create a flight permission to begin tracking operations" %}</li>
   </ol>
 </section>
-{% else %}
-{% comment %}LV-89: "¿puedo operar hoy?", que es la pregunta con la que se abre
-esta pantalla. Cada indicador es una **fracción con su faltante nombrado**: un
-porcentaje solo te dice que algo anda mal sin decirte cuánto trabajo cuesta
-arreglarlo. Nada de esto es dato nuevo — sale de los mismos campos que vigila el
-motor de alertas, así que un número acá y una alerta en la bandeja no pueden
-contradecirse.{% endcomment %}
-<div class="readiness-strip mb-3">
-  {% for item in readiness %}
-  {% comment %}LV-307: cada indicador lleva su icono y una barra con la meta marcada. La barra es un
-  `<meter>` nativo: accesible, sin estilos en línea, y pasa a ámbar sola cuando el valor queda
-  bajo `low` (la meta). Los números y los textos de abajo no cambian.{% endcomment %}
-  <a class="summary-card summary-card--kpi kpi-{{ item.key }} text-decoration-none" href="{{ item.url }}">
-    <span class="kpi-head">
-      <span class="kpi-ico"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'img/icons.svg' %}#{% if item.key == 'fleet' %}icon-aircraft-list{% elif item.key == 'insurance' %}icon-compliance-report{% elif item.key == 'credentials' %}icon-operator-list{% else %}icon-permission-list{% endif %}"/></svg></span>
-      <small>{{ item.label }}</small>
-    </span>
-    <strong>
-      {{ item.count }}/{{ item.total }}
-      {% if item.pct is not None %}<span class="readiness-pct{% if item.target and item.pct < item.target %} is-below{% endif %}">{{ item.pct|floatformat:0 }}%</span>{% endif %}
-    </strong>
-    {% if item.pct is not None %}<meter class="kpi-meter" min="0" max="100" value="{{ item.pct|floatformat:0 }}" low="1" high="{% if item.target %}{{ item.target|floatformat:0 }}{% else %}100{% endif %}" optimum="100" aria-hidden="true"></meter>{% endif %}
-    {% comment %}LV-129: "5 faltantes o vencidos" era una cifra para dos cosas
-    que se arreglan distinto — cargar una fecha que nadie ingresó, o renovar una
-    póliza que caducó — y que además no cuadraba con ninguna otra tarjeta: los
-    faltantes no generan alerta (un nulo es "nunca se ingresó", `LV-29`) ni
-    salen en la lista de abajo. Separadas, cada número tiene con quién
-    conversar: **vencidos** es el de la tarjeta de vencimientos, y **sin fecha**
-    es el trabajo invisible que ninguna alerta va a recordarte.{% endcomment %}
-    {% comment %}LV-201: `awaiting` se suma como tercer término y no reemplaza a
-    ninguno. Es de la fila de permisos: los otros tres indicadores no tienen a
-    quién esperar, mientras que un permiso solicitado espera a la DGAC — y eso no
-    es lo mismo que uno aprobado cuya vigencia pasó. Mostrar uno **en lugar** del
-    otro sería la cifra única para dos trabajos distintos que el comentario de
-    arriba acaba de describir.{% endcomment %}
-    <small class="text-muted">
-      {% comment %}LV-241: `not_started` entra como cuarto término. Es el permiso
-      aprobado cuya vigencia **todavía no empieza**: existe y habilita, pero no hoy,
-      así que no es ni un atraso ni una espera y necesita decirse por su nombre. Se
-      calculaba desde `LV-233` sin dibujarse en ninguna parte, y por eso la tarjeta
-      mostraba "13/14 · 1" — el faltante caía a la rama de abajo, que además no
-      tiene rótulo en esta fila.{% endcomment %}
-      {% if item.lapsed or item.missing or item.awaiting or item.not_started %}
-        {% if item.lapsed %}{% blocktranslate count counter=item.lapsed %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
-        {% if item.lapsed and item.missing %}·{% endif %}
-        {% if item.missing %}{% blocktranslate count counter=item.missing %}{{ counter }} with no date on file{% plural %}{{ counter }} with no date on file{% endblocktranslate %}{% endif %}
-        {% if item.awaiting %}{% if item.lapsed or item.missing %}·{% endif %} {% blocktranslate count counter=item.awaiting %}{{ counter }} awaiting approval{% plural %}{{ counter }} awaiting approval{% endblocktranslate %}{% endif %}
-        {% if item.not_started %}{% if item.lapsed or item.missing or item.awaiting %}·{% endif %} {% blocktranslate count counter=item.not_started %}{{ counter }} not started yet{% plural %}{{ counter }} not started yet{% endblocktranslate %}{% endif %}
-      {% comment %}LV-243: **"todo al día" sobre un conjunto vacío es una afirmación
-      falsa.** Con `total` en cero no hay nada vencido, nada sin fecha y nada
-      esperando, así que la tarjeta caía a la última rama y declaraba cumplimiento
-      —justo la que existe para contestar "¿puedo operar?"— sobre una faena que no
-      tiene flota ni padrón. Elegir una faena administrativa bastaba para leerlo.
-      Un "0/0 · sin registros" no afirma nada, que es lo correcto cuando no hay
-      nada que afirmar.{% endcomment %}
-      {% elif not item.total %}{% translate "no records" %}{% elif item.shortfall %}{{ item.shortfall }} {{ item.shortfall_label }}{% elif item.target %}{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }}%{% endblocktranslate %}{% else %}{% translate "all up to date" %}{% endif %}
-      {% if item.soon %}· {% blocktranslate count counter=item.soon %}{{ counter }} expires within 30 days{% plural %}{{ counter }} expire within 30 days{% endblocktranslate %}{% endif %}
-    </small>
-  </a>
-  {% endfor %}
+{% endif %}
+
+{% comment %}LV-358 (E2): «Entorno hoy» se carga por htmx desde `/environment/strip/`: armar el panel NO sale a la red ni suma consultas a `test_lv237`. Sólo se dibuja el hueco si hay al menos una celda (permiso de su fuente y su interruptor encendido). LV-522: al costado y compacto (una columna); el parcial conserva su error con reintento, su carga y la advertencia referencial.{% endcomment %}
+{% load environment_tags %}{% environment_strip_enabled as strip_on %}
+{% if strip_on %}
+<aside class="pn-env" aria-label="{% translate 'Environment today' %}">
+<div id="env-strip" class="env-strip env-strip--loading" hx-get="{% url 'environment-strip' %}" hx-trigger="load" hx-swap="outerHTML" hx-request='{"timeout": 10000}' aria-busy="true">
+  {% comment %}LV-353: si la petición falla, `weather-card.js` cambia el esqueleto por este estado de error (htmx no reemplaza respuestas 4xx/5xx ni errores de red).{% endcomment %}
+  <template data-wx-error>{% include "environment/_strip.html" with state="error" %}</template>
+  <div class="wx-skel wx-skel--line"></div>
+  <div class="wx-skel wx-skel--line wx-skel--short"></div>
+  <span class="visually-hidden" role="status">{% translate "Loading environment" %}</span>
+</div>
+</aside>
+{% endif %}
 </div>
 
+{% if not show_onboarding %}
 {% if compliance_incomplete and perms.compliance.add_documenttype %}
-{% comment %}LV-D4: the registry is loaded but compliance is idle (0 types /
-documents / rules), so the digest, alerts and report have nothing to do while
-the tiles read "0 alerts" as if all were well. Redesigned as a compact strip
-whose steps are status pills consistent with the rest of the UI; it disappears
-when the three are done.{% endcomment %}
+{% comment %}LV-D4: el padrón está cargado pero el cumplimiento no se vigila; tres pasos en orden. Desaparece cuando están hechos.{% endcomment %}
 <section class="card compliance-strip p-3 mb-3" aria-labelledby="compliance-setup-title">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
     <div>
@@ -213,179 +146,57 @@ when the three are done.{% endcomment %}
   </div>
 </section>
 {% endif %}
-{# ── LV-D5: lo accionable primero (vencimientos), analítica después ── #}
-<div class="row g-3 mb-3">
-  <div class="col-12">
-    <div class="card p-3" id="upcoming-expirations">
-      {% comment %}LV-120: se llamaba "Próximos vencimientos" y listaba sólo el
-      futuro, así que un seguro vencido hace tres meses no tenía dónde salir. El
-      título cambia con los datos: ahora la sección es lo vencido **y** lo por
-      vencer, en ese orden.{% endcomment %}
-      {% comment %}LV-129: la sección enlaza a la bandeja en vez de traerse su
-      filtro. La bandeja ya filtra, ordena por urgencia, resuelve con motivo
-      (ISO 10.2) y guarda historial; un segundo selector acá serían dos
-      pantallas que aprender para hacer lo mismo peor, y el panel es para mirar.
-      El enlace es lo que convierte "esto está pendiente" en "acá se
-      trabaja".{% endcomment %}
-      <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-        <h3 class="h6 section-title mb-0">{% translate "Expiries" %}</h3>
-        {% if perms.compliance.view_alert %}<a class="small" href="{% url 'alert-list' %}">{% translate "Work on these in the alert tray" %}</a>{% endif %}
-      </div>
-      {% for item in expirations %}
-      {% comment %}
-        R1.1: this row used to be a flat gray badge regardless of how soon
-        something expires -- exactly what the live review flagged as "pasa
-        desapercibida" (its existence goes unnoticed). Reuses the same
-        bucket/label pair as the Kanban card (B3.3) and the compliance
-        report instead of a fourth urgency scale, so "urgent" reads the same
-        everywhere in the app.
-      {% endcomment %}
-      {% comment %}LV-146: la faena **primero**, antes del badge de tipo. Los
-      códigos son de ancho casi uniforme (`CC738`) y los tipos no ("Credencial
-      DGAC" contra "Documento"), así que con el chip segundo caería en una x
-      distinta en cada fila y se perdería justo lo que el usuario pidió:
-      "ubicarlo rápido visualmente". Igual que la sección de SIGO más abajo, que
-      ya abre con el código.
 
-      Sin faena va un guion y no un vacío: acá el chip está **en línea**, así que
-      omitirlo correría el badge y el label hacia la izquierda y rompería la
-      columna en las filas de documentos de empresa.{% endcomment %}
-      <a href="{{ item.url }}" class="d-flex justify-content-between align-items-center border-bottom py-1 text-decoration-none text-body">
-        <span>{% if item.cost_center_code %}<span class="cc-chip me-2">{{ item.cost_center_code }}</span>{% else %}<span class="cc-chip is-empty me-2" title="{% translate 'No cost center on file' %}">—</span>{% endif %}<span class="badge {{ item.kind_css }} me-2">{{ item.kind }}</span>{{ item.label }}{% comment %}LV-186: de qué cuelga, cuando la etiqueta no lo dice. Un documento se
-        llama "Carta Permiso" y hay uno por permiso, así que sin esto la fila obliga a
-        abrirla para saber a cuál se refiere — justo lo que una lista de vencimientos
-        existe para evitar. Las otras cuatro fuentes no lo llevan porque su etiqueta
-        **es** el sujeto: la matrícula, el nombre de la persona.{% endcomment %}{% if item.subject %} <span class="text-body-secondary">· {{ item.subject }}</span>{% endif %}</span>
-        {% comment %}LV-148: el color sale de `item.tone`, que viene de la misma
-        tabla que la insignia de la bandeja (`digest.BUCKET_TEXT_CSS`): una sola escala
-        en toda la aplicación.{% endcomment %}
-        {% comment %}LV-310: el estado se **lee**, no sólo se ve: punto de color más una insignia de texto
-        (misma paleta que la bandeja, `BUCKET_BADGE_CSS`). El color solo no alcanza para quien no lo distingue.{% endcomment %}
-        <span class="text-end text-nowrap {{ item.tone }}">
-          <span aria-hidden="true">●</span> <b>{{ item.date|date:"d-m-Y" }}</b>{% if item.badge_css and item.bucket != "later" %} <span class="badge {{ item.badge_css }} ms-1">{% if item.bucket == "overdue" %}{% translate "Overdue" %}{% elif item.bucket == "due_7" %}{% translate "Due within 7 days" %}{% elif item.bucket == "due_15" %}{% translate "Due within 15 days" %}{% elif item.bucket == "due_30" %}{% translate "Due within 30 days" %}{% endif %}</span>{% endif %}
-        </span>
-      </a>
-      {% empty %}
-      <p class="text-muted my-2">{% translate "Nothing expired or expiring." %}</p>
+{% comment %}LV-522: «Próximos 90 días». Una tabla tipo x franja: es la línea y, a la vez, su alternativa textual (lector de pantalla). Cada número es un enlace a la lista de ese tipo; los ceros no son enlace. Las franjas son excluyentes y suman el total de la fila. Rojo = vencido, ámbar = dentro de 30 días; lo posterior va neutro (el color nunca es lo único: el encabezado de columna lo dice).{% endcomment %}
+<section id="panel-horizon" class="pn-card" aria-labelledby="panel-horizon-title">
+  <div class="pn-ch">
+    <h2 id="panel-horizon-title" class="pn-h2">{% translate "Next 90 days" %}</h2>
+  </div>
+  {% if timeline.total %}
+  <div class="pn-tl-wrap">
+  <table class="pn-tl">
+    <caption class="pn-sub">{% blocktranslate count counter=timeline.total %}{{ counter }} expiry in total. Each number opens the matching list.{% plural %}{{ counter }} expiries in total. Each number opens the matching list.{% endblocktranslate %}</caption>
+    <colgroup><col class="pn-tl-first"></colgroup>
+    <thead><tr><td></td>{% for key, label in timeline.periods %}<th scope="col" class="pn-tl-p pn-tl-p--{{ key }}">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in timeline.rows %}
+      <tr><th scope="row" class="pn-tl-t">{{ row.label }}</th>
+        {% for cell in row.cells %}<td class="pn-tl-c pn-tl-c--{{ cell.period }}">{% if cell.count %}<a class="pn-mark pn-mark--{{ cell.tone }}" href="{{ cell.url }}" aria-label="{{ cell.label }}">{{ cell.count }}</a>{% else %}<span class="pn-none" aria-hidden="true">—</span><span class="visually-hidden">{{ cell.label }}</span>{% endif %}</td>{% endfor %}
+      </tr>
       {% endfor %}
-      {% comment %}LV-242: **la lista se cortaba en diez sin decirlo.** La tarjeta
-      de arriba podía decir 34 y acá había diez filas, sin nada que avisara de las
-      otras veinticuatro — y el único enlace de la sección va a la bandeja de
-      alertas, que **no contiene** lo que todavía no generó alerta: el motor corre
-      a las 06:00, así que un vencimiento cargado hoy no tiene alerta ninguna y no
-      está allá. Tres bloques más abajo, la sección de SIGO ya resolvía esto con su
-      "y N más".{% endcomment %}
-      {% comment %}LV-252: la cuenta viene hecha de la vista. Restaba 10 fijo
-      (`expirations_total|add:"-10"`), así que el número dependía de que el corte
-      de la lista siguiera siendo diez: el día que alguien lo cambiara en la vista,
-      esta línea diría una cantidad falsa sin que nada fallara.{% endcomment %}
-      {% if expirations_hidden %}
-      <p class="small text-muted mb-0 mt-2">{% blocktranslate count counter=expirations_hidden %}and {{ counter }} more not shown{% plural %}and {{ counter }} more not shown{% endblocktranslate %}</p>
-      {% endif %}
-    </div>
+    </tbody>
+  </table>
   </div>
-</div>
-
-{% comment %}R9.6: lo presentado y sin respuesta, con los días que lleva cada
-uno. Va junto a los vencimientos porque responde la misma pregunta —qué está
-pendiente— pero es de otra naturaleza: acá no vence nada, espera. Sin umbral de
-"atrasada": el plazo de la DGAC no está confirmado, y un número inventado que
-resulta corto enseña a ignorar la sección.{% endcomment %}
-{% if awaiting_requests %}
-<div class="row g-3 mb-3">
-  <div class="col-12">
-    <div class="card p-3" id="awaiting-sigo">
-      <h3 class="h6 section-title mb-2">{% translate "Filed in SIGO, awaiting an answer" %}</h3>
-      {% for item in awaiting_requests %}
-      <a href="{{ item.get_absolute_url }}" class="d-flex justify-content-between align-items-center border-bottom py-1 text-decoration-none text-body">
-        <span><span class="badge bg-secondary-subtle text-secondary-emphasis me-2">{{ item.cost_center.code }}</span>{{ item.title }}</span>
-        <span class="text-end text-nowrap">
-          {% with waiting=item.days_waiting %}
-          {% if waiting is not None %}<b>{% blocktranslate count days=waiting %}{{ days }} day waiting{% plural %}{{ days }} days waiting{% endblocktranslate %}</b>{% else %}<span class="text-muted">—</span>{% endif %}
-          {% endwith %}
-        </span>
-      </a>
-      {% endfor %}
-      {% if awaiting_count > awaiting_requests|length %}
-      <a class="small mt-2" href="{% url 'flight-request-list' %}?status=filed">{% translate "See all of them" %}</a>
-      {% endif %}
-    </div>
-  </div>
-</div>
-{% endif %}
-
-{% comment %}LV-359 (fase 4): acá vivía la tabla «Permisos de vuelo por centro de costo» (LV-206, LV-212, LV-214, LV-241, LV-242, LV-246, LV-296). Se mudó a la sección «Cumplimiento» (`_compliance_permits.html`, ancla `#cx-permits`), ordenable y con los días restantes como medidor; el cálculo sigue siendo uno (`kpis.permit_status_by_cost_center`) y el chip «faenas sin permiso» de «Requiere atención» apunta allá. El contexto del panel conserva sólo la cifra (`cost_centres_without_permit`). La historia de la tabla está en git, en el commit anterior a esta fila.{% endcomment %}
-<div class="row g-3 mb-3">
-{% comment %}LV-310: **«Próximas mantenciones»** reemplaza a «Mantenimiento por tipo» (una rosca que
-repetía cuántas hay de cada tipo). Esto dice **cuáles vienen**: las cinco más cercanas sin completar,
-con las que no tienen fecha («por definir») arriba, porque son las que alguien tiene que planificar.
-Nombra matrículas, así que sólo se dibuja con el permiso de lectura de mantenciones (`LV-191`).{% endcomment %}
-{% if can_view_maintenance %}
-<div class="col-lg-6">
-<section class="card p-3 h-100" id="upcoming-maintenance" aria-labelledby="upcoming-maintenance-title">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-    <h2 id="upcoming-maintenance-title" class="h6 mb-0">{% translate "Upcoming maintenance" %}</h2>
-    <a class="small" href="{% url 'maintenance-list' %}">{% translate "Open maintenance" %}</a>
-  </div>
-  {% for record in upcoming_maintenance %}
-  <a href="{{ record.get_absolute_url }}" class="d-flex justify-content-between align-items-center border-bottom py-2 text-decoration-none text-body">
-    <span><span class="cc-chip me-2">{{ record.aircraft.registration }}</span>{{ record.get_maintenance_type_display }}</span>
-    <span class="text-end text-nowrap">{% if record.scheduled_date %}<b>{{ record.scheduled_date|date:"d-m-Y" }}</b>{% else %}<span class="badge sev-warning">{% translate "To be defined" %}</span>{% endif %}</span>
-  </a>
-  {% empty %}
-  <p class="text-muted my-2">{% translate "No maintenance pending." %}</p>
-  {% endfor %}
-</section>
-</div>
-{% endif %}
-</div>
-
-{% comment %}LV-216: acá estaba la tarjeta del clima (R8.4, LV-147). El usuario la
-retiró, y lo pidió dos veces: *"no es necesario que muestre el clima, ya el
-dashboard lo veo innecesario principalmente, además está fallando"* — en su
-pantalla decía "El pronóstico no está disponible por ahora", que es lo que se ve
-cuando el proveedor no contesta.
-
-**La revisión meteorológica no queda huérfana**, que era la objeción que frenó
-esto en LV-206: se registra desde la ficha del plan (weather-review-create,
-R8.1/R8.2) y el expediente ya enlaza ahí con "Abrir el plan". El panel sólo
-ofrecía un atajo más, no el único camino — la advertencia anterior era exagerada.
-
-**Lo que NO se gana**, y conviene decirlo porque la primera versión de este
-comentario lo afirmaba de más: no se ahorra una llamada al proveedor por carga.
-`apps/core/weather.py` cachea por (coordenada redondeada, fecha) **y cachea
-también los fallos** con un centinela, así que el coste ya era bajo. La lógica del
-clima se queda entera —37 de sus tests siguen pasando— y sólo se va la tarjeta;
-reponerla es recuperar este bloque de git.
-
-Se borra en vez de comentarse porque el bloque llevaba comentarios dentro y los
-de Django no anidan: envolverlo rompe la plantilla (probado). El contenido está
-en git, en el commit anterior a esta fila.{% endcomment %}
-
-{% comment %}Analítica: una grilla pareja; los gráficos sin datos se ocultan
-(LV-D5). 'Tasks per Stage' vivía además como lista aparte (redundante); queda
-solo el gráfico.{% endcomment %}
-<div class="row g-3 mb-3">
-  {% comment %}LV-89: acá vivían "Aeronaves por estado" (dos porciones) y
-  "Permisos por estado" (una sola barra). Ocupaban un tercio de la pantalla para
-  repetir números que las tarjetas de arriba ya daban. Los reemplaza la tira de
-  arriba, que responde la pregunta con la que se abre el panel.{% endcomment %}
-  {% comment %}LV-78/LV-89: acá vivía "Tareas por etapa", que dibujaba las
-  etapas del tablero Kanban **dado de baja el 2026-08-12** -- un gráfico de un
-  tablero al que ya nadie llega desde el menú, en la primera pantalla de la app.
-  {% endcomment %}
-  {% if chart_data.monthly_flights %}
-  <div class="col-lg-4">
-    <div class="card p-2 chart-container">
-      <h3 class="h6 section-title mb-2">{% translate "Monthly Flights (6 months)" %}</h3>
-      <canvas id="chart-monthly-flights" data-label="{% translate 'Flights' %}"></canvas>
-    </div>
-  </div>
+  {% else %}
+  <p class="pn-clear">{% translate "Nothing expired or expiring." %}</p>
   {% endif %}
-</div>
-{% comment %}LV-359: la sección «Cumplimiento», al final del panel y por htmx (cuesta 0 consultas).{% endcomment %}
+</section>
+
+{% comment %}LV-359: la sección «Cumplimiento» por faena, y por htmx (cuesta 0 consultas).{% endcomment %}
 {% include "dashboard/_compliance_slot.html" %}
+
+{% comment %}Los gráficos sin datos se ocultan (LV-D5). LV-89/LV-78: los de estado y etapas ya no existen.{% endcomment %}
+{% if chart_data.monthly_flights %}
+<section class="pn-card chart-container pn-chart" aria-labelledby="panel-flights-title">
+  <h2 id="panel-flights-title" class="pn-h2">{% translate "Monthly Flights (6 months)" %}</h2>
+  <canvas id="chart-monthly-flights" data-label="{% translate 'Flights' %}"></canvas>
+</section>
 {% endif %}
+{% endif %}
+
+{% comment %}LV-398: la puerta a «Cómo funciona», ahora al final del panel. Se puede cerrar y el cierre se recuerda en este navegador (`start-card.js`, con `localStorage` envuelto en try/catch). Sin JS la tarjeta se ve siempre y el botón de cerrar no aparece (nace con `hidden`). `d-none` y no sólo `hidden` para ocultarla, porque el atributo pierde contra `d-flex` (LV-209).{% endcomment %}
+<section class="card start-card d-flex flex-row flex-wrap align-items-center gap-2 px-3 py-2 mb-3" id="start-card" data-start-card aria-labelledby="start-card-title">
+  <div class="illus-tile start-card-art flex-shrink-0 p-1" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="32" height="32"></div>
+  <div class="flex-grow-1">
+    <h2 id="start-card-title" class="h6 mb-1">{% translate "New to AeroControl?" %}</h2>
+    <p class="text-muted small mb-0">{% translate "See what it is for, what each flight requires and the process step by step." %}</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'start' %}">{% translate "How it works" %}</a>
+  <button type="button" class="btn-close d-none" data-start-card-dismiss hidden aria-label="{% translate 'Hide this card' %}" title="{% translate 'Hide this card' %}"></button>
+</section>
+<script src="{% static 'js/start-card.js' %}"></script>
+<script src="{% static 'js/start-card.js' %}"></script>
+</div>
 {% endblock %}
 
 {% block extrahead %}

@@ -46,6 +46,11 @@ def theme_blocks(css: str):
             body = css[start:i]
             sel = stack.pop() if stack else ""
             ctx = " ".join(stack + [sel])
+            if (
+                "print" in ctx
+            ):  # LV-522: el papel es siempre claro; su `[data-theme="dark"]` no es el tema oscuro
+                start = i + 1
+                continue
             parts = [p.strip() for p in sel.split(",")]
             if sel and all(THEME_PART.match(p) for p in parts) and "--" in body:
                 dark = "dark" in ctx

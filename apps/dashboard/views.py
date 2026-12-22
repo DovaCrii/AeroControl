@@ -1,15 +1,15 @@
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
 from django.db.models.functions import TruncMonth
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
-from django.utils.translation import gettext as _, ngettext
+from django.utils.translation import gettext as _, ngettext, pgettext
 
-from apps.compliance.digest import BUCKET_BADGE_CSS
+from apps.compliance.digest import BUCKET_BADGE_CSS, BUCKET_TEXT_CSS, bucket_for
 from apps.compliance.reports import alerts_for_cost_center
 from apps.compliance.models import Alert, AlertRule, Document, DocumentType
 
@@ -26,6 +26,81 @@ from apps.registry.selectors import operational_fleet, operational_roster
 
 from .compliance_section import can_see_compliance
 from .selection import resolve_cost_center
+
+
+# LV-522: la barra de cada indicador. Tramos **excluyentes que suman el total**: cada uno toma lo que
+# queda después de los anteriores, así que dos cuentas que se solapan en la base (un seguro «por vencer»
+# cuyo estado no es «activo» no está en `count`) nunca producen más de 100 % ni un hueco. Las
+# posiciones se calculan acá y viajan como texto ya formateado: un `float` en una plantilla en español
+# sale con coma y no es un número válido en un atributo SVG (y la CSP prohíbe el `style` en línea).
+BAR_KINDS = ("ok", "warn", "crit", "none")
+BAR_GAP = 0.5  # unidades de 100: la separación visible entre tramos
+
+
+def bar_segments(total, *parts):
+    """`parts`: pares (tipo, cantidad) en orden; el último absorbe lo que sobre.
+
+    Devuelve `[{"kind", "n", "x", "w"}]` sin tramos vacíos; `sum(n) == total` siempre (o `[]` si
+    `total` es 0).
+    """
+    if not total:
+        return []
+    remaining = total
+    taken = []
+    for kind, amount in parts:
+        n = max(0, min(int(amount or 0), remaining))
+        taken.append([kind, n])
+        remaining -= n
+    if remaining:
+        taken[-1][1] += remaining
+    segments, start = [], 0.0
+    for kind, n in taken:
+        if not n:
+            continue
+        width = n * 100 / total
+        segments.append(
+            {
+                "kind": kind,
+                "n": n,
+                "x": f"{start + BAR_GAP / 2:.2f}",
+                "w": f"{max(width - BAR_GAP, 0.5):.2f}",
+            }
+        )
+        start += width
+    return segments
+
+
+def add_bars(readiness):
+    """LV-522: agrega `segments` a cada indicador, con lo que `panel_readiness` ya calculó.
+
+    Verde = al día; ámbar = al día pero vence en 30 días (o, en permisos, espera a la DGAC o aún no
+    empieza); rojo = vencido; gris = sin dato o no apto. Sin consultas nuevas.
+    """
+    for row in readiness["readiness"]:
+        total, ok = row["total"], row["count"]
+        soon = min(row.get("soon") or 0, ok)
+        lapsed = row.get("lapsed") or 0
+        if row["key"] == "fleet":
+            parts = [("ok", ok), ("none", total - ok)]
+        elif row["key"] == "permits":
+            waiting = (row.get("awaiting") or 0) + (row.get("not_started") or 0)
+            parts = [
+                ("ok", ok - soon),
+                ("warn", soon + waiting),
+                ("crit", lapsed),
+                ("none", 0),
+            ]
+        else:
+            parts = [
+                ("ok", ok - soon),
+                ("warn", soon),
+                ("crit", lapsed),
+                ("none", 0),
+            ]
+        row["segments"] = bar_segments(total, *parts)
+        # La meta acordada (hoy sólo la de flota, 90 %) se marca con una muesca sobre la barra.
+        row["target_x"] = f"{row['target']:.2f}" if row.get("target") else ""
+    return readiness
 
 
 def panel_readiness(today, cost_center=None, user=None):
@@ -274,6 +349,240 @@ def panel_readiness(today, cost_center=None, user=None):
 #
 # Reponer la tarjeta es recuperar este bloque y el de la plantilla de git, en el commit
 # anterior a esta fila.
+ATTENTION_ROW_LIMIT = 12
+
+# LV-522: «Requiere atención» es una lista única. `group` alimenta el filtro (pestañas), `rank` el orden:
+# primero lo vencido y lo crítico, después lo que hay que definir o esperar, al final lo que vence pronto.
+_ATTENTION_ACTIONS = {
+    "sites_without_permit": lambda: _("Review permits"),
+    "maintenance_to_define": lambda: _("Plan maintenance"),
+    "awaiting_sigo": lambda: _("Follow up requests"),
+    "monthly_close": lambda: _("Close the month"),
+}
+_ATTENTION_ROWS = {
+    # clave: (grupo, rango, símbolo)
+    "sites_without_permit": ("overdue", 1, "✕"),
+    "maintenance_to_define": ("define", 2, "●"),
+    "awaiting_sigo": ("waiting", 3, "●"),
+    "monthly_close": ("define", 4, "●"),
+}
+_BUCKET_STATUS = {
+    "overdue": lambda: pgettext("attention status", "Overdue"),
+    "due_7": lambda: _("Due within 7 days"),
+    "due_15": lambda: _("Due within 15 days"),
+    "due_30": lambda: _("Due within 30 days"),
+}
+
+
+def build_attention_rows(attention, expirations, today, maintenance=(), requests=()):
+    """LV-522: reúne en una sola lista lo que antes eran avisos, vencimientos, espera y mantenciones.
+
+    Sale de lo que la vista ya calculó (`attention`, `expirations` y `maintenance`): ninguna consulta nueva.
+    `maintenance` llega vacía sin el permiso de lectura (LV-191).
+    """
+    rows = []
+    for item in expirations:
+        overdue = item["bucket"] == "overdue"
+        rows.append(
+            {
+                "group": "overdue" if overdue else "soon",
+                "rank": 0 if overdue else 5,
+                "sort": item["date"].toordinal(),
+                "severity": "critical" if overdue else "warning",
+                # Una sola escala de urgencia en toda la app (`digest`): la insignia y el color de la fecha.
+                "tone": item.get("badge_css") or BUCKET_BADGE_CSS["later"],
+                "text_tone": item["tone"],
+                "symbol": "✕" if overdue else "◆",
+                "status": _BUCKET_STATUS.get(item["bucket"], lambda: "")(),
+                # LV-146 y LV-217: la faena va como chip y antes del tipo.
+                "show_cc": True,
+                "cost_center": item.get("cost_center_code", ""),
+                "kind": item["kind"],
+                "kind_css": item.get("kind_css", ""),
+                "title": item["label"],
+                "where": item.get("subject") or "",
+                "date": item["date"],
+                "days": (item["date"] - today).days,
+                "days_abs": abs((item["date"] - today).days),
+                "action": _("Review"),
+                "url": item["url"],
+                "key": "expiry",
+            }
+        )
+    # Cada mantención pendiente con fecha dentro de los 30 días (o atrasada) es una fila propia.
+    # Las sin fecha quedan en la fila agregada «por definir».
+    for record in maintenance:
+        date = record.scheduled_date
+        if date is None or (date - today).days > 30:
+            continue
+        bucket = bucket_for(date, today)
+        overdue = bucket == "overdue"
+        center = record.aircraft.cost_center
+        rows.append(
+            {
+                "group": "overdue" if overdue else "soon",
+                "rank": 0 if overdue else 5,
+                "sort": date.toordinal(),
+                "severity": "critical" if overdue else "warning",
+                "tone": BUCKET_BADGE_CSS[bucket],
+                "text_tone": BUCKET_TEXT_CSS[bucket],
+                "symbol": "✕" if overdue else "◆",
+                "status": _BUCKET_STATUS[bucket](),
+                "show_cc": True,
+                "cost_center": center.code if center else "",
+                "title": f"{_('Maintenance')} · {record.aircraft.registration}",
+                "where": record.get_maintenance_type_display(),
+                "date": date,
+                "days": (date - today).days,
+                "days_abs": abs((date - today).days),
+                "action": _("Review"),
+                "url": reverse("maintenance-detail", args=[record.pk]),
+                "key": "maintenance",
+            }
+        )
+    for chip in attention:
+        if chip["key"] == "overdue":
+            continue  # cada vencido ya es una fila propia
+        group, rank, symbol = _ATTENTION_ROWS[chip["key"]]
+        rows.append(
+            {
+                "group": group,
+                "rank": rank,
+                "sort": 0,
+                "severity": chip["severity"],
+                "tone": f"sev-{chip['severity']}",
+                "text_tone": "",
+                "symbol": symbol,
+                "status": _("No permit")
+                if chip["key"] == "sites_without_permit"
+                else {
+                    "overdue": pgettext("attention status", "Overdue"),
+                    "define": _("To be defined"),
+                    "waiting": _("Waiting"),
+                }[group],
+                "title": f"{chip['count']} {chip['label']}",
+                # R9.6: la espera dice cuáles son, no solo cuántas.
+                "where": "; ".join(
+                    f"{request.cost_center.code} · {request.title}"
+                    for request in requests
+                )
+                if chip["key"] == "awaiting_sigo"
+                else "",
+                "date": None,
+                "days": None,
+                "wait": chip.get("longest_wait"),
+                "action": _ATTENTION_ACTIONS[chip["key"]](),
+                "url": chip["url"],
+                "key": chip["key"],
+            }
+        )
+    rows.sort(key=lambda row: (row["rank"], row["sort"]))
+    return rows
+
+
+def limit_attention_rows(rows):
+    """El tope de filas no corta mantenciones: su tarjeta propia ya no existe y ocultarlas perdería
+    la matrícula y la fecha."""
+    others = [row for row in rows if row["key"] != "maintenance"]
+    cut = {id(row) for row in others[ATTENTION_ROW_LIMIT:]}
+    return [row for row in rows if id(row) not in cut]
+
+
+def attention_tabs(rows):
+    """Pestañas del filtro: «Todo» y sólo los grupos que tienen filas, con su cantidad."""
+    labels = (
+        ("overdue", pgettext("attention filter", "Overdue")),
+        ("define", _("To be defined")),
+        ("waiting", _("Waiting")),
+        ("soon", _("Due soon")),
+    )
+    counts = {
+        group: sum(1 for row in rows if row["group"] == group) for group, _l in labels
+    }
+    return [("all", _("All"), len(rows))] + [
+        (group, label, counts[group]) for group, label in labels if counts[group]
+    ]
+
+
+# Las cuatro franjas de la línea de 90 días, de más urgente a más lejana. `tone` decide el color.
+TIMELINE_PERIODS = (
+    ("overdue", "critical"),
+    ("d30", "warning"),
+    ("d60", "ok"),
+    ("d90", "ok"),
+)
+
+
+def _period(date, today):
+    days = (date - today).days
+    if days < 0:
+        return "overdue"
+    return "d30" if days <= 30 else "d60" if days <= 60 else "d90"
+
+
+def build_timeline(expirations_90, maintenance, today):
+    """LV-522: «Próximos 90 días», por tipo y franja. Cuenta lo que `upcoming_expirations` ya trajo.
+
+    Las franjas son excluyentes y la suma de cada fila es su total. Mantenciones sólo con el permiso de
+    lectura de mantenciones (`maintenance is None` sin él).
+    """
+    periods = {
+        "overdue": pgettext("attention status", "Overdue"),
+        "d30": _("Next 30 days"),
+        "d60": _("31 to 60 days"),
+        "d90": _("61 to 90 days"),
+    }
+    types = [
+        ("insurance", _("Insurance"), "aircraft", reverse("aircraft-list")),
+        ("permits", _("Permits"), "permit", reverse("permission-list")),
+        ("credentials", _("Credentials"), "person", reverse("operator-list")),
+        ("documents", _("Documents"), "document", reverse("document-list")),
+    ]
+    overdue_urls = {
+        "insurance": f"{reverse('aircraft-list')}?insurance=attention",
+        "credentials": f"{reverse('operator-list')}?credential=attention",
+    }
+    rows = []
+    for key, label, subject, url in types:
+        counts = dict.fromkeys(periods, 0)
+        for item in expirations_90:
+            if item["subject_kind"] == subject:
+                counts[_period(item["date"], today)] += 1
+        rows.append((key, label, url, counts))
+    if maintenance is not None:
+        counts = dict.fromkeys(periods, 0)
+        end = today + timedelta(days=90)
+        for record in maintenance:
+            if record.scheduled_date and record.scheduled_date <= end:
+                counts[_period(record.scheduled_date, today)] += 1
+        rows.append(
+            ("maintenance", _("Maintenance"), reverse("maintenance-list"), counts)
+        )
+    out = []
+    for key, label, url, counts in rows:
+        cells = []
+        for period, tone in TIMELINE_PERIODS:
+            n = counts[period]
+            cells.append(
+                {
+                    "period": period,
+                    "tone": tone,
+                    "count": n,
+                    "url": overdue_urls.get(key, url) if period == "overdue" else url,
+                    "label": _("%(type)s, %(period)s: %(count)d")
+                    % {"type": label, "period": periods[period], "count": n},
+                }
+            )
+        out.append(
+            {"key": key, "label": label, "cells": cells, "total": sum(counts.values())}
+        )
+    return {
+        "periods": [(p, periods[p]) for p, _t in TIMELINE_PERIODS],
+        "rows": out,
+        "total": sum(row["total"] for row in out),
+    }
+
+
 @login_required
 def dashboard(request):
     # OPS-8 / UX-17: la faena elegida (parámetro, o la recordada en la sesión) se resuelve
@@ -359,9 +668,14 @@ def dashboard(request):
     # documentos que los permisos del usuario no le dan. Lo tapaba por accidente
     # el guard del onboarding, que escondía la sección entera cuando la base
     # estaba vacía — un control de acceso que no era uno, y que `LV-187` retiró.
-    all_expirations = upcoming_expirations(
-        today, cutoff, selected_cost_center, request.user
+    # LV-522: la ventana se amplía a 90 días **una sola vez** (la misma consulta, sin pedido nuevo) para
+    # la línea de «Próximos 90 días»; los contadores y la lista siguen siendo los de 30 días, que se
+    # recortan de ese resultado. Las claves de `bucket` no cambian: lo posterior a 30 días es «later».
+    horizon_end = today + timedelta(days=90)
+    expirations_90 = upcoming_expirations(
+        today, horizon_end, selected_cost_center, request.user
     )
+    all_expirations = [item for item in expirations_90 if item["date"] <= cutoff]
     # Dos contadores y no uno: la tarjeta dice "Vence en 30 días", y meter ahí
     # lo ya vencido la volvería falsa -- la misma forma de defecto que `LV-118`
     # y `LV-119` corrigieron en la bandeja y en los correos. Lo vencido tiene
@@ -490,12 +804,13 @@ def dashboard(request):
     if can_view_maintenance:
         upcoming_maintenance = list(
             maintenance_qs.exclude(status="completed")
-            .select_related("aircraft")
+            .filter(Q(scheduled_date__isnull=True) | Q(scheduled_date__lte=horizon_end))
+            .select_related("aircraft__cost_center")
             .order_by(
                 F("scheduled_date").asc(nulls_first=True),
                 "aircraft__registration",
                 "pk",
-            )[:5]
+            )
         )
 
     # --- R9.6: solicitudes SIGO presentadas y sin respuesta ---
@@ -514,7 +829,9 @@ def dashboard(request):
     )
     if selected_cost_center:
         request_qs = request_qs.filter(cost_center=selected_cost_center)
-    awaiting_requests = list(request_qs.order_by("filed_on")[:5])
+    awaiting_requests = list(
+        request_qs.select_related("cost_center").order_by("filed_on")[:5]
+    )
     awaiting_count = request_qs.count()
     longest_wait = next(
         (
@@ -564,7 +881,7 @@ def dashboard(request):
     # los mismos argumentos, así que la tira se arma primero y el encabezado lee
     # de ella. Dos llamadas separadas además podían llegar a discrepar, que es
     # justo lo que `LV-201` centralizó `permit_counts` para evitar.
-    readiness = panel_readiness(today, selected_cost_center, user)
+    readiness = add_bars(panel_readiness(today, selected_cost_center, user))
     permits_in_force = next(
         row["count"] for row in readiness["readiness"] if row["key"] == "permits"
     )
@@ -670,9 +987,27 @@ def dashboard(request):
             }
         )
 
+    attention_rows = build_attention_rows(
+        attention, expirations, today, upcoming_maintenance, awaiting_requests
+    )
+    shown_rows = limit_attention_rows(attention_rows)
+    timeline = build_timeline(
+        expirations_90,
+        upcoming_maintenance if can_view_maintenance else None,
+        today,
+    )
+
     context = {
         "attention": attention,
-        "upcoming_maintenance": upcoming_maintenance,
+        "attention_rows": shown_rows,
+        # Incluye los vencimientos que no llegaron a ser fila (`expirations` corta en 10).
+        "attention_rows_hidden": len(attention_rows)
+        - len(shown_rows)
+        + len(all_expirations)
+        - len(expirations),
+        "attention_tabs": attention_tabs(shown_rows),
+        "timeline": timeline,
+        "upcoming_maintenance": upcoming_maintenance[:5],
         "can_view_maintenance": can_view_maintenance,
         "flights_today": flights_today.count(),
         # El acompañante que la fila pide en la misma frase ("N operaciones hoy ·

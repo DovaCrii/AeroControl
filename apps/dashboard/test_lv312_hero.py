@@ -193,22 +193,31 @@ class TestChipsSayWhatToDo:
     ):
         response = self._page(admin_client)
         html = response.content.decode()
-        chips = re.findall(r'<a class="attention-chip[^>]*>.*?</a>', html, re.S)
-        assert chips, "el panel no dibujó chips"
+        # LV-522: los chips son filas `pn-row` de «Requiere atención»; mismo contrato (acción con
+        # flecha, enlace y estado con clase `sev-`).
+        chips = re.findall(r'<a class="pn-row"[^>]*>.*?</a>', html, re.S)
+        assert chips, "el panel no dibujó filas"
         for chip in chips:
             assert re.search(
-                r'class="attention-action">[^<]+<span aria-hidden="true">→</span>', chip
+                r'class="pn-go">[^<]+<span aria-hidden="true">→</span>', chip
             )
             assert 'href="' in chip and "sev-" in chip
 
     def test_every_key_has_a_translated_action(self):
+        # LV-522: las acciones salen de la vista (`_ATTENTION_ACTIONS`); los vencidos son filas propias
+        # con la acción «Revisar». Cada clave que `attention` puede emitir tiene la suya, traducida.
+        from apps.dashboard.views import _ATTENTION_ACTIONS
+
         for key in (
-            "overdue",
             "sites_without_permit",
             "maintenance_to_define",
             "awaiting_sigo",
+            "monthly_close",
         ):
-            assert f'item.key == "{key}"' in TEMPLATE
+            assert _ATTENTION_ACTIONS[key]()
+        assert len({action() for action in _ATTENTION_ACTIONS.values()}) == len(
+            _ATTENTION_ACTIONS
+        )
 
     def test_the_greeting_names_the_user(self, admin_client):
         response = admin_client.get(reverse("dashboard"))

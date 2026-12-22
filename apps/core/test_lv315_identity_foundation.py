@@ -155,11 +155,12 @@ class TestChip:
         for variant in VARIANTS:
             assert re.search(rf"(?m)^\.id-chip--{variant}\s*\{{", IDENTITY), variant
 
-    def test_base_is_a_pill_in_small_caps_mono(self):
+    def test_base_is_a_pill_in_the_screen_font_without_small_caps(self):
+        # LV-510: la píldora dejó la monoespaciada y las versalitas (dibujaban el estado a ~9 px).
         decl = _declarations(IDENTITY, r"\.id-chip")
         assert "var(--id-r-pill)" in decl["border-radius"]
-        assert "monospace" in decl["font-family"]
-        assert "small-caps" in decl["font-variant-caps"]
+        assert "var(--id-sans)" in decl["font-family"]
+        assert "font-variant-caps" not in decl
 
     @pytest.mark.parametrize("theme", ["light", "dark"])
     @pytest.mark.parametrize("variant", VARIANTS)

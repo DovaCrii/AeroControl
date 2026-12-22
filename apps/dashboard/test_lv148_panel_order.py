@@ -85,9 +85,12 @@ class TestTheOrderOfTheSections:
 
         content = _panel()
 
+        # LV-522 invierte el orden de LV-310 a propósito: estado -> qué hacer. Los cuatro indicadores
+        # van primero (se ven sin desplazarse a 1366 x 768) y «Requiere atención» justo después, con su
+        # lista de vencimientos dentro; la pregunta del test —qué tramo responde qué— es la misma.
         assert (
-            content.index('id="panel-attention"')
-            < content.index("readiness-strip")
+            content.index("readiness-strip")
+            < content.index('id="panel-attention"')
             < content.index('id="upcoming-expirations"')
         )
         assert "kpi-grid" not in content

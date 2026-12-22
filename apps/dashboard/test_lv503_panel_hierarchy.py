@@ -3,6 +3,9 @@
 En 1366x768 la cabecera, la tarjeta de ayuda, el filtro, los banners de SIGO/SIPA y la franja de
 entorno empujaban la primera excepción bajo el borde. La altura no se puede afirmar desde un test;
 el orden del HTML y la hoja cargada, sí (las capturas cubren lo visual).
+
+LV-522 ajusta dos cosas a propósito: el orden pasa a filtro -> indicadores -> «Requiere atención» ->
+ayuda (el estado va antes de lo que hay que hacer), y SIGO/SIPA dejan el panel (están en el menú).
 """
 
 from datetime import timedelta
@@ -46,24 +49,25 @@ def test_attention_comes_right_after_the_filter_and_before_the_help():
         html.index(marker)
         for marker in (
             'id="id-filter-cost_center"',
-            'id="panel-attention"',
-            'id="start-card"',
             "readiness-strip",
+            'id="panel-attention"',
             'id="upcoming-expirations"',
+            'id="start-card"',
         )
     ]
     assert positions == sorted(positions)
 
 
 @pytest.mark.django_db
-def test_sigo_and_sipa_stay_as_links_in_the_filter_row():
+def test_sigo_and_sipa_left_the_panel_but_stay_in_the_menu():
     _expired_aircraft()
 
     html = _panel()
 
-    toolbar = html.split('class="dash-toolbar"')[1].split('id="panel-attention"')[0]
-    assert 'data-official-link="sigo"' in toolbar
-    assert 'data-official-link="sipa"' in toolbar
+    assert "data-official-link" not in html
+    assert 'id="ol-banners-title"' not in html
+    group = html.split('id="nav-group-official-links"')[-1].split("</nav>")[0]
+    assert group.count('rel="noopener noreferrer"') >= 2
 
 
 @pytest.mark.django_db

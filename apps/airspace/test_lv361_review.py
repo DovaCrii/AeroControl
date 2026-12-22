@@ -230,6 +230,15 @@ def test_the_zone_page_is_translated_and_carries_no_contact(draft):
         assert needle not in page
 
 
+def test_the_open_button_of_a_zone_is_an_action_not_a_state(draft):
+    """`LV-514` (D4): «Open» del botón compartía `msgid` con el estado «Abierta»."""
+    client = _login_as(PERM)
+    client.defaults["HTTP_ACCEPT_LANGUAGE"] = "es"
+    page = client.get(url("snapshot", draft.pk)).content.decode()
+    assert ">Abrir</a>" in page
+    assert ">Abierta</a>" not in page
+
+
 # ── single decisions and the audit trail ────────────────────────────────────
 
 
