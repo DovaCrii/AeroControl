@@ -11,6 +11,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### Changed
 
 - **Pantalla de acceso con foto del dron (LV-502).** El panel de escritorio (desde 992 px) muestra la marca y una foto generada con IA (ilustrativa), sin el titular ni los tres puntos, con el pie «Levantamiento aéreo · Operaciones en terreno» sobre una franja oscura; se retiran la ilustración del dron, el dibujo animado de la ruta y la foto `atacama-andes`. En la tarjeta, la firma de Levantamiento Digital (identidad v2) reemplaza al logo J.E.J. sólo en esta pantalla. El botón de ingreso pasa a turquesa con texto azul marino. El formulario no cambia. Sin migración; lleva estáticos.
+- **Nueva marca de producto «Cordillera» (LV-497).** El ícono de AeroControl (barra superior, acceso, bloqueo, pestaña, aplicación instalable, instantáneas de informes y README) pasa a una línea de montaña turquesa sobre fondo azul noche, cuadrada. Sin migración; lleva estáticos (`collectstatic` al desplegar). No se verificó la similitud con marcas de terceros.
 
 ### Added
 
