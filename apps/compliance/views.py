@@ -64,6 +64,7 @@ from .forms import (
     OwnerForm,
 )
 from .monthly import MONTHLY_RECORD_CODES, filed_on
+from .notices import MAX_NOTICE_ALERTS, build_notice, logo_data_uri
 from .models import (
     Alert,
     AlertRule,
@@ -1720,6 +1721,8 @@ class AlertList(ComplianceList):
             self.request.user, CostCenter, "registry.view_costcenter", "code"
         )
         context["selected_cost_center"] = self.selected_cost_center()
+        # LV-509: la barra de selección ofrece preparar el aviso de las marcadas.
+        context["bulk_notice_url"] = reverse("alert-notice")
         # El mapa se resuelve sobre **las 25 filas de la página**, no sobre el
         # queryset, y se estampa en la instancia (`Alert` no tiene campo
         # `cost_center`, así que no hay colisión). Hay que reasignar la lista:
@@ -1837,6 +1840,50 @@ class AlertList(ComplianceList):
         )
         self._csv_cost_centers = mapping
         return super().render_csv_response(queryset)
+
+
+class AlertNotice(ModelViewPermissionRequiredMixin, TemplateView):
+    """LV-509: el aviso formal de una o varias alertas, para copiar y pegar en Outlook.
+
+    Sólo lectura: no envía correo ni marca nada. `?ids=` se acota a las alertas abiertas que la
+    persona alcanza (`_tenant_alerts`, el mismo alcance que la bandeja); un id ajeno, resuelto,
+    archivado o mal escrito simplemente no aparece.
+    """
+
+    model = Alert
+    template_name = "compliance/alert_notice.html"
+
+    def _requested_ids(self):
+        ids = []
+        for raw in self.request.GET.getlist("ids"):
+            with suppress(ValueError):
+                value = UUID(raw)
+                if value not in ids:
+                    ids.append(value)
+        return ids
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        ids = self._requested_ids()
+        alerts = list(
+            _tenant_alerts(self.request.user)
+            .filter(pk__in=ids[:MAX_NOTICE_ALERTS], is_active=True, is_resolved=False)
+            .select_related("alert_rule", "content_type", "assigned_to")
+            .prefetch_related(
+                GenericPrefetch("content_object", alert_subject_querysets())
+            )
+            .order_by("watched_value", "triggered_at")
+        )
+        context["notice"] = build_notice(
+            alerts,
+            cost_centers_for_refs((a.content_type_id, a.object_id) for a in alerts),
+            self.request.user,
+            timezone.localdate(),
+        )
+        context["truncated"] = len(ids) > MAX_NOTICE_ALERTS
+        context["max_alerts"] = MAX_NOTICE_ALERTS
+        context["logo"] = logo_data_uri()
+        return context
 
 
 def _redirect_back(request, fallback="alert-list"):

@@ -12,7 +12,10 @@ from django.utils.translation import gettext as _
 from django.views.generic import TemplateView, View
 
 from apps.compliance.digest import bucket_for
-from apps.core.exports import neutralize
+from reportlab.lib.pagesizes import A4, landscape
+
+from apps.core import pdf as corepdf
+from apps.core.exports import display_value
 from apps.core.views import ModelPermissionRequiredMixin
 from apps.reporting.export import (
     CSV_TYPE,
@@ -54,16 +57,18 @@ FILENAME_STEM = "aerocontrol-catastro"
 # Ancho útil de A4 horizontal: 841.89 pt menos los dos márgenes laterales de la
 # cabecera única (pps.core.pdf.SIDE_MARGIN, 43.2 pt). Las proporciones son las que
 # LV-167 eligió a mano; sólo se escalan para llenar la hoja.
-USABLE_WIDTH = 841.89 - 2 * 43.2
-
-
-def _fit(widths):
-    scale = USABLE_WIDTH / sum(widths)
-    return [round(width * scale, 1) for width in widths]
-
-
-AIRCRAFT_COL_WIDTHS = _fit([72, 58, 112, 74, 112, 34, 66, 60, 117.6])
-OPERATOR_COL_WIDTHS = _fit([190, 100, 100, 130, 85, 100.6])
+# LV-523: los anchos son **pesos**; `apps.core.pdf.grid_table` los reparte sobre el
+# ancho útil real de la hoja, así que ya no hay una constante de ancho que mantener
+# aquí.
+# Anchos ya ajustados al ancho útil de la hoja apaisada (suman el marco: lo vigila
+# `test_the_roster_tables_fill_the_a4_landscape_frame`).
+AIRCRAFT_COL_WIDTHS = corepdf.fit_widths(
+    [72, 58, 112, 74, 112, 34, 66, 60, 117.6], landscape(A4)
+)
+OPERATOR_COL_WIDTHS = corepdf.fit_widths([190, 100, 100, 130, 85, 100.6], landscape(A4))
+# Lo que `CondPageBreak` exige libre bajo el título de una tabla: el título, el
+# encabezado y un par de filas.
+FIRST_ROWS_SPACE = 90
 
 
 class CatastroMixin(ModelPermissionRequiredMixin):
@@ -105,6 +110,10 @@ class CatastroMixin(ModelPermissionRequiredMixin):
         return build_catastro(request.user, self.filters_for(request))
 
 
+def display_rows(rows):
+    return [[display_value(cell) for cell in row] for row in rows]
+
+
 class CatastroReportView(CatastroMixin, TemplateView):
     template_name = "registry/catastro.html"
 
@@ -116,8 +125,13 @@ class CatastroReportView(CatastroMixin, TemplateView):
             # Object and row side by side: the cells come from the same
             # `*_rows` the PDF prints, so the screen and the paper cannot drift
             # apart, while the object still supplies the link to the ficha.
-            aircraft_table=list(zip(catastro["aircraft"], aircraft_rows(catastro))),
-            operator_table=list(zip(catastro["operators"], operator_rows(catastro))),
+            # LV-523: las filas traen la fecha como `date`; la pantalla la escribe DD-MM-AAAA.
+            aircraft_table=list(
+                zip(catastro["aircraft"], display_rows(aircraft_rows(catastro)))
+            ),
+            operator_table=list(
+                zip(catastro["operators"], display_rows(operator_rows(catastro)))
+            ),
             aircraft_headers=AIRCRAFT_HEADERS,
             operator_headers=OPERATOR_HEADERS,
             sentences=totals_sentence(catastro),
@@ -138,11 +152,11 @@ class CatastroReportView(CatastroMixin, TemplateView):
 class CatastroReportPdfView(CatastroMixin, View):
     def get(self, request):
         from django.utils.html import escape
-        from reportlab.platypus import PageBreak, Paragraph, Spacer, Table
-
-        from apps.core import pdf as corepdf
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.platypus import CondPageBreak, PageBreak, Paragraph, Spacer
 
         catastro = self.catastro_for(request)
+        page = landscape(A4)
         styles = corepdf.executive_stylesheet()
         title = str(_("AeroControl — Fleet and personnel roster"))
         letterhead = corepdf.Letterhead(
@@ -175,27 +189,36 @@ class CatastroReportPdfView(CatastroMixin, View):
                 if expiry is not None
             )
 
-        def table(headers, rows, widths, empty_message, extra=()):
+        def table(headers, rows, widths, empty_message, extra=(), right=()):
+            """`grid_table`: celdas `Paragraph` (el texto largo envuelve), anchos fijos
+            sobre el ancho útil de la hoja y **sin `neutralize`** (LV-523, R4: un
+            PDF no ejecuta fórmulas, y un apóstrofo impreso es ruido)."""
             if not rows:
                 return Paragraph(escape(str(empty_message)), styles["Normal"])
-            # Every cell is a Paragraph, headers included: at these widths
-            # "Manufacturer" has to wrap, and a plain string in a reportlab
-            # table does not wrap -- it overruns into the next column.
-            # `escape` because Paragraph parses its text as mini-HTML, and an
-            # "&" in a manufacturer name would raise instead of printing.
-            data = [
-                [Paragraph(escape(str(head)), styles["CellHeader"]) for head in headers]
+            return corepdf.grid_table(
+                headers,
+                rows,
+                styles,
+                weights=widths,
+                pagesize=page,
+                extra=extra,
+                right=right,
+            )
+
+        # LV-523 (R7): el título de cada tabla **no se pega a la tabla entera**
+        # (`keepWithNext` del estilo), porque una tabla que cabe en una hoja pero no
+        # en lo que queda de la primera se iba entera a la segunda y la primera
+        # quedaba con dos líneas. Aquí el título sólo exige sitio para él y para las
+        # primeras filas (`CondPageBreak`): la tabla empieza donde hay lugar y sigue
+        # en la hoja siguiente con su encabezado repetido.
+        flowing = ParagraphStyle("HeadingFlowing", parent=styles["Heading2"])
+        flowing.keepWithNext = 0
+
+        def heading(text):
+            return [
+                CondPageBreak(FIRST_ROWS_SPACE),
+                Paragraph(escape(str(text)), flowing),
             ]
-            data += [
-                [
-                    Paragraph(escape(str(neutralize(cell))), styles["Cell"])
-                    for cell in row
-                ]
-                for row in rows
-            ]
-            grid = Table(data, colWidths=widths, repeatRows=1)
-            grid.setStyle(corepdf.executive_table_style(extra))
-            return grid
 
         elements = [Paragraph(escape(title), styles["Title"])]
         for sentence in totals_sentence(catastro):
@@ -204,7 +227,7 @@ class CatastroReportPdfView(CatastroMixin, View):
 
         # Escaped like every other Paragraph, catalog string or not: an "&" in a
         # translation is the same crash as an "&" in a manufacturer name.
-        elements.append(Paragraph(escape(str(_("Fleet"))), styles["Heading2"]))
+        elements.extend(heading(_("Fleet")))
         elements.append(
             table(
                 AIRCRAFT_HEADERS,
@@ -212,16 +235,16 @@ class CatastroReportPdfView(CatastroMixin, View):
                 AIRCRAFT_COL_WIDTHS,
                 _("No aircraft registered."),
                 urgency(aircraft_expiries(catastro), AIRCRAFT_EXPIRY_COLUMN),
+                right={5, AIRCRAFT_EXPIRY_COLUMN},
             )
         )
         # LV-164 (pedido del usuario, 2026-08-27): el personal arranca en hoja
         # nueva. Son dos padrones de cosas distintas, y en un documento que se
         # entrega cada tabla se lee —y se fotocopia, y se firma— por separado.
-        # El `keepWithNext` del estilo evita además que cualquiera de los dos
-        # títulos quede huérfano al pie; el salto es la decisión editorial, no
-        # el parche.
+        # El título no queda huérfano al pie (`CondPageBreak`); el salto es la
+        # decisión editorial, no el parche.
         elements.append(PageBreak())
-        elements.append(Paragraph(escape(str(_("Personnel"))), styles["Heading2"]))
+        elements.extend(heading(_("Personnel")))
         elements.append(
             table(
                 OPERATOR_HEADERS,
@@ -229,6 +252,7 @@ class CatastroReportPdfView(CatastroMixin, View):
                 OPERATOR_COL_WIDTHS,
                 _("No operators registered."),
                 urgency(operator_expiries(catastro), OPERATOR_EXPIRY_COLUMN),
+                right={OPERATOR_EXPIRY_COLUMN},
             )
         )
 
@@ -246,13 +270,11 @@ class CatastroReportPdfView(CatastroMixin, View):
 
         # LV-167: horizontal. Ver el comentario de los anchos: con nueve columnas
         # la vertical cortaba la matrícula y el número de serie.
-        from reportlab.lib.pagesizes import A4, landscape
-
         return corepdf.pdf_response(
             elements,
             letterhead,
             dated_filename(FILENAME_STEM, catastro["as_of"], "pdf"),
-            pagesize=landscape(A4),
+            pagesize=page,
         )
 
 
@@ -292,7 +314,7 @@ class CatastroReportCsvView(CatastroMixin, View):
         content = to_csv(
             _tables(catastro),
             preamble=[[_("Fleet and personnel roster")]]
-            + [[sentence] for sentence in totals_sentence(catastro)],
+            + [[sentence] for sentence in totals_sentence(catastro, iso=True)],
             trailing_blank=True,
         )
         return download(

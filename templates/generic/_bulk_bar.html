@@ -26,6 +26,7 @@ catálogo, que es la mitad de la interfaz bilingüe.{% endcomment %}
   <span class="bulk-count" data-template="{{ bulk_template }}"></span>
   <div class="d-flex gap-2">
     <button type="button" class="btn btn-sm btn-outline-secondary" id="bulk-clear">{% translate "Clear selection" %}</button>
+    {% comment %}LV-509: sólo las listas que declaran `bulk_notice_url` (hoy, las alertas).{% endcomment %}{% if bulk_notice_url %}<a class="btn btn-sm btn-outline-primary" id="bulk-notice" href="#" data-base="{{ bulk_notice_url }}" hx-boost="false">{% translate "Prepare notice" %}</a>{% endif %}
     <a class="btn btn-sm btn-primary" id="bulk-export" href="#" hx-boost="false">{% translate "Export the selection" %}</a>
   </div>
 </div>

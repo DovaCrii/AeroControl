@@ -95,7 +95,9 @@ def test_the_cut_off_date_is_declared_and_is_today(world, root):
     catastro = build_catastro(root)
 
     assert catastro["as_of"] == timezone.localdate()
-    assert catastro["as_of"].isoformat() in totals_sentence(catastro)[0]
+    # LV-523: DD-MM-AAAA en la frase; el CSV (`iso=True`) mantiene la fecha ISO.
+    assert catastro["as_of"].strftime("%d-%m-%Y") in totals_sentence(catastro)[0]
+    assert catastro["as_of"].isoformat() in totals_sentence(catastro, iso=True)[0]
 
 
 def test_retired_airframes_are_out_unless_they_are_asked_for(world, root):
@@ -367,7 +369,8 @@ def test_the_fleet_row_ends_with_the_insurance_expiry(root):
 
     con = next(row for row in rows if row[0] == "RPA-CON")
     sin = next(row for row in rows if row[0] == "RPA-SIN")
-    assert con[AIRCRAFT_EXPIRY_COLUMN] == vence.isoformat()
+    # LV-523: la fila entrega la fecha (`date`); cada salida la escribe a su manera.
+    assert con[AIRCRAFT_EXPIRY_COLUMN] == vence
     # Un nulo es "nunca se ingresó", no "vigente": guion, y fuera de todo tramo.
     assert sin[AIRCRAFT_EXPIRY_COLUMN] == BLANK
     assert aircraft_expiries(catastro) == [vence, None] or aircraft_expiries(
@@ -399,7 +402,7 @@ def test_the_personnel_row_ends_with_the_credential_expiry_and_drops_the_id(root
     assert row[0] == "Ana Rivas"
     assert row[1] == "12345678-5"
     assert "RUT-123456785" not in row
-    assert row[OPERATOR_EXPIRY_COLUMN] == vence.isoformat()
+    assert row[OPERATOR_EXPIRY_COLUMN] == vence
     assert operator_expiries(catastro) == [vence]
     encabezados = [str(header).lower() for header in OPERATOR_HEADERS]
     assert not [h for h in encabezados if "employee" in h or "empleado" in h]

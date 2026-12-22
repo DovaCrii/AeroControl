@@ -115,6 +115,7 @@ urlpatterns = [
         name="document-delete",
     ),
     path("alert/", views.AlertList.as_view(), name="alert-list"),
+    path("alert/notice/", views.AlertNotice.as_view(), name="alert-notice"),
     path(
         "alert/<uuid:pk>/resolve/", views.AlertResolve.as_view(), name="alert-resolve"
     ),

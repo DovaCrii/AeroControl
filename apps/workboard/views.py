@@ -325,14 +325,8 @@ class TaskReportDocxView(TaskReportCsvView):
             )
         content = to_docx(
             _("AeroControl — Operational task report"),
-            [
-                (
-                    "paragraph",
-                    _("Generated: %(date)s")
-                    % {"date": timezone.localdate().isoformat()},
-                ),
-                ("table", Table(headers=headers, rows=tuple(rows))),
-            ],
+            [("table", Table(headers=headers, rows=tuple(rows)))],
+            as_of=timezone.localdate(),
         )
         return download(
             content,

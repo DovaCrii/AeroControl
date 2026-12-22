@@ -22,6 +22,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Textos: la opción vacía de los desplegables dice «- Seleccione una opción -» en español (antes salía en inglés) y el botón de la bandeja y de las zonas del espacio aéreo dice «Abrir» en vez de «Abierta». `django.po` vuelve a pasar `msgfmt` (una línea `#~` suelta). Sin migración ni estáticos.
 ### LV-513 (2026-12-22)
 - Volver de una ficha a su lista conserva filtro, orden y página: la miga y los botones «Volver a la lista» de las fichas llevan a la lista con la consulta que tenía en esa pestaña (`static/js/list-return.js`, `sessionStorage`). El menú lateral sigue llevando a la lista limpia; sin JS o con el almacenamiento bloqueado, también. Sin migración; lleva estáticos.
+### LV-523 (2026-12-22)
+- Informes (correcciones R1 a R8): tablas del PDF que no se salen de la hoja; «por vencer en 30 días» con una sola definición (suma de los tres tramos) y tramos rotulados 0–7, 8–15 y 16–30 d; el PDF sin apóstrofo de fórmula; impresión del navegador siempre clara y como tabla; Excel con números y fechas reales (textos siempre neutralizados); catastro en PDF sin hoja casi vacía; Word con membrete y número de página; fechas DD-MM-AAAA y coma decimal en PDF y Word. Cambia la frase de resumen («documentos están al día»). Sin migración ni estáticos nuevos (sí cambian `app.css` e `identity.css`: `collectstatic`).
 ### LV-498 (2026-12-22)
 - Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
 ### LV-505 (2026-12-22)
@@ -30,6 +32,15 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-501 (2026-12-22)
 - CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
 ### Changed
+
+### LV-509 (2026-12-22)
+- Alertas: botón «Preparar aviso» por fila y para las marcadas. Arma un aviso formal (asunto, saludo, situación, acción requerida y firma) para copiar y pegar en Outlook, con formato o sólo texto; la aplicación no envía correo ni genera PDF. Sin migración; **lleva estáticos** (`collectstatic`) y `.mo`.
+### Security
+
+- `pypdf` 6.21.4 → 7.4.2 (CVE-2026-150312) y `sqlparse` 0.6.0 → 0.6.1 (CVE-2026-112307). Requiere `uv sync` al desplegar.
+
+### LV-505 (2026-12-22)
+- Las 16 ilustraciones de estilo caricatura se redibujan como dibujos técnicos de línea (mismos nombres y viewBox, sin animaciones); `maintenance` muestra mantenimiento de un dron y `team` siluetas sin rostro. Sin migración; lleva estáticos.
 
 ### Changed
 

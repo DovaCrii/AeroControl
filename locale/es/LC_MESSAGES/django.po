@@ -818,11 +818,11 @@ msgstr "Período analizado: %(start)s a %(end)s"
 #: .\apps\compliance\report_views.py:262 .\apps\compliance\report_views.py:385
 #, python-format
 msgid ""
-"%(valid)s of %(total)s current documents are valid (%(pct)s%%). %(expired)s "
+"%(valid)s of %(total)s documents are up to date (%(pct)s%%). %(expired)s "
 "expired, %(due)s expiring within %(horizon)s days."
 msgstr ""
-"%(valid)s de %(total)s documentos vigentes están al día (%(pct)s%%). "
-"%(expired)s vencidos, %(due)s por vencer en %(horizon)s días."
+"%(valid)s de %(total)s documentos están al día (%(pct)s%%). %(expired)s "
+"vencidos, %(due)s por vencer en %(horizon)s días."
 
 #: .\apps\compliance\report_views.py:276 .\apps\compliance\report_views.py:423
 #: .\apps\compliance\test_lv144_report_pdf_letterhead.py:146
@@ -4911,8 +4911,8 @@ msgstr "Resumen"
 
 #: .\templates\compliance\email\executive_report.txt:5
 #, python-format
-msgid "%(valid)s of %(total)s current documents are valid (%(pct)s%%)."
-msgstr "%(valid)s de %(total)s documentos vigentes están al día (%(pct)s%%)."
+msgid "%(valid)s of %(total)s documents are up to date (%(pct)s%%)."
+msgstr "%(valid)s de %(total)s documentos están al día (%(pct)s%%)."
 
 #: .\templates\compliance\email\executive_report.txt:6
 #, python-format
@@ -8071,22 +8071,37 @@ msgstr ""
 msgid "Leave no empty finding between two written ones."
 msgstr "No deje un hallazgo vacío entre dos escritos."
 
-#: apps/reporting/forms.py
-#: apps/registry/forms.py
-msgid "If this site operates, the note appears in the monthly report: do not write the names of people."
-msgstr "Si esta faena opera, la nota aparece en el informe mensual: no escriba nombres de personas."
+#: apps/reporting/forms.py apps/registry/forms.py
+msgid ""
+"If this site operates, the note appears in the monthly report: do not write "
+"the names of people."
+msgstr ""
+"Si esta faena opera, la nota aparece en el informe mensual: no escriba "
+"nombres de personas."
 
 #: apps/reporting/checks.py
-msgid "The report prints the note of these cost centres (%(codes)s): check that it names no people."
-msgstr "El informe imprime la nota de estas faenas (%(codes)s): revise que no incluya nombres de personas."
+msgid ""
+"The report prints the note of these cost centres (%(codes)s): check that it "
+"names no people."
+msgstr ""
+"El informe imprime la nota de estas faenas (%(codes)s): revise que no "
+"incluya nombres de personas."
 
 #: apps/reporting/checks.py
-msgid "The report prints the title and place of the incidents of %(dates)s: check that they name no people."
-msgstr "El informe imprime el título y el lugar de los incidentes del %(dates)s: revise que no nombren personas."
+msgid ""
+"The report prints the title and place of the incidents of %(dates)s: check "
+"that they name no people."
+msgstr ""
+"El informe imprime el título y el lugar de los incidentes del %(dates)s: "
+"revise que no nombren personas."
 
 #: apps/reporting/checks.py
-msgid "The previous month (revision %(revision)s) is not approved (status: %(status)s): the comparison is against it all the same."
-msgstr "El mes anterior (revisión %(revision)s) no está aprobado (estado: %(status)s): la comparación se hace igualmente contra él."
+msgid ""
+"The previous month (revision %(revision)s) is not approved (status: "
+"%(status)s): the comparison is against it all the same."
+msgstr ""
+"El mes anterior (revisión %(revision)s) no está aprobado (estado: "
+"%(status)s): la comparación se hace igualmente contra él."
 
 #: apps/reporting/checks.py
 msgid "no cost centre"
@@ -8143,11 +8158,17 @@ msgstr "Se pueden escribir como máximo %(max)s hallazgos."
 
 #: apps/reporting/forms.py
 msgid "At most 180 characters: the summary sheet prints this text as written."
-msgstr "Hasta 180 caracteres: la hoja del resumen imprime este texto tal como se escribe."
+msgstr ""
+"Hasta 180 caracteres: la hoja del resumen imprime este texto tal como se "
+"escribe."
 
 #: apps/reporting/views.py
-msgid "Some finding texts were cut to %(max)s characters, the most the summary sheet shows."
-msgstr "Se recortaron textos de hallazgos a %(max)s caracteres, el máximo que muestra la hoja del resumen."
+msgid ""
+"Some finding texts were cut to %(max)s characters, the most the summary "
+"sheet shows."
+msgstr ""
+"Se recortaron textos de hallazgos a %(max)s caracteres, el máximo que "
+"muestra la hoja del resumen."
 
 #: apps/reporting/models.py
 msgid "Findings must be a list."
@@ -13740,8 +13761,13 @@ msgid "Everything traceable"
 msgstr "Todo trazable"
 
 #: .\templates\core\start.html
-msgid "Permits, credentials, insurance, maintenance and mission records (REG-016) are kept with their dates and their evidence, ready for an audit."
-msgstr "Permisos, credenciales, seguros, mantenciones y registros de misión (REG-016) se guardan con sus fechas y su respaldo, listos para una auditoría."
+msgid ""
+"Permits, credentials, insurance, maintenance and mission records (REG-016) "
+"are kept with their dates and their evidence, ready for an audit."
+msgstr ""
+"Permisos, credenciales, seguros, mantenciones y registros de misión "
+"(REG-016) se guardan con sus fechas y su respaldo, listos para una "
+"auditoría."
 
 #: .\templates\core\start.html
 msgid "Warnings in time"
@@ -13772,8 +13798,9 @@ msgid ""
 "The Head of Air Safety processes it in SIGO. It covers an area, dates, "
 "aircraft and operators: flights stay inside what it authorises."
 msgstr ""
-"Lo tramita el Jefe de Seguridad de Vuelo en SIGO. Cubre un área, unas fechas, "
-"unos drones y unos operadores: se vuela sólo dentro de lo que autoriza."
+"Lo tramita el Jefe de Seguridad de Vuelo en SIGO. Cubre un área, unas "
+"fechas, unos drones y unos operadores: se vuela sólo dentro de lo que "
+"autoriza."
 
 #: .\templates\core\start.html
 msgid "Client letter and KMZ of the area"
@@ -13816,16 +13843,28 @@ msgid "Maintenance up to date"
 msgstr "Mantención al día"
 
 #: .\templates\core\start.html
-msgid "Basic every 200 h or 6 months; medium every 400 h or 12 months; advanced every 600 h or 18 months, whichever comes first, and whenever the aircraft fails. Each RPA has a life record (REG-020, provisional code)."
-msgstr "Básica cada 200 h o 6 meses; media cada 400 h o 12 meses; avanzada cada 600 h o 18 meses, lo que ocurra primero, y siempre que el dron falle. Cada RPA tiene su hoja de vida (REG-020, código provisorio)."
+msgid ""
+"Basic every 200 h or 6 months; medium every 400 h or 12 months; advanced "
+"every 600 h or 18 months, whichever comes first, and whenever the aircraft "
+"fails. Each RPA has a life record (REG-020, provisional code)."
+msgstr ""
+"Básica cada 200 h o 6 meses; media cada 400 h o 12 meses; avanzada cada 600 "
+"h o 18 meses, lo que ocurra primero, y siempre que el dron falle. Cada RPA "
+"tiene su hoja de vida (REG-020, código provisorio)."
 
 #: .\templates\core\start.html
 msgid "Single Mission Record (REG-016)"
 msgstr "Registro Único de Misión (REG-016)"
 
 #: .\templates\core\start.html
-msgid "The REG-016 Rev. 2 single mission record replaces the earlier flight, checklist, NEO and battery forms. It is uploaded to the site folder within 24 h and reviewed within 24 h."
-msgstr "El Registro Único de Misión REG-016 Rev. 2 reemplaza los formularios anteriores de vuelo, check list, NEO y baterías. Se sube a la carpeta de la faena dentro de 24 h y se revisa dentro de 24 h."
+msgid ""
+"The REG-016 Rev. 2 single mission record replaces the earlier flight, "
+"checklist, NEO and battery forms. It is uploaded to the site folder within "
+"24 h and reviewed within 24 h."
+msgstr ""
+"El Registro Único de Misión REG-016 Rev. 2 reemplaza los formularios "
+"anteriores de vuelo, check list, NEO y baterías. Se sube a la carpeta de la "
+"faena dentro de 24 h y se revisa dentro de 24 h."
 
 #: .\templates\core\start.html
 msgid "The process, step by step"
@@ -14032,8 +14071,16 @@ msgid "Initial instruction on the RPA model"
 msgstr "Instrucción inicial en el modelo de RPA"
 
 #: .\templates\core\start.html
-msgid "Mandatory: general exam (75 percent), limitations and emergencies exam per model (100 percent) and one qualified flight shift. A credential listing the model, or the manufacturer's certificate, validates it. Recorded in REG-018 and REG-019 (provisional codes)."
-msgstr "Obligatoria: examen general (75 por ciento), examen de limitaciones y emergencias por modelo (100 por ciento) y un turno de vuelo calificado. La convalida una credencial que incluya el modelo o el certificado del fabricante. Se registra en REG-018 y REG-019 (códigos provisorios)."
+msgid ""
+"Mandatory: general exam (75 percent), limitations and emergencies exam per "
+"model (100 percent) and one qualified flight shift. A credential listing the"
+" model, or the manufacturer's certificate, validates it. Recorded in REG-018"
+" and REG-019 (provisional codes)."
+msgstr ""
+"Obligatoria: examen general (75 por ciento), examen de limitaciones y "
+"emergencias por modelo (100 por ciento) y un turno de vuelo calificado. La "
+"convalida una credencial que incluya el modelo o el certificado del "
+"fabricante. Se registra en REG-018 y REG-019 (códigos provisorios)."
 
 #: .\templates\core\start.html
 msgid "Added to the Operations Manual and the SIGO permit"
@@ -14098,8 +14145,8 @@ msgid ""
 "The ADC notifies operations management, the Head of Air Safety and the Air "
 "Operations Manager."
 msgstr ""
-"El ADC avisa a la gerencia de operaciones, al Jefe de Seguridad de Vuelo y al "
-"Gerente de Operaciones Aéreas."
+"El ADC avisa a la gerencia de operaciones, al Jefe de Seguridad de Vuelo y "
+"al Gerente de Operaciones Aéreas."
 
 #: .\templates\core\start.html
 msgid "Within 24 hours"
@@ -14122,8 +14169,12 @@ msgid "Within 5 days"
 msgstr "En 5 días"
 
 #: .\templates\core\start.html
-msgid "Preliminary analysis and documents in Nextcloud: single mission record (REG-016), photos and what happened."
-msgstr "Análisis preliminar y documentos en Nextcloud: Registro Único de Misión (REG-016), fotos y lo ocurrido."
+msgid ""
+"Preliminary analysis and documents in Nextcloud: single mission record "
+"(REG-016), photos and what happened."
+msgstr ""
+"Análisis preliminar y documentos en Nextcloud: Registro Único de Misión "
+"(REG-016), fotos y lo ocurrido."
 
 #: .\templates\core\start.html
 msgid "Specialist"
@@ -14195,16 +14246,24 @@ msgid "Each flight"
 msgstr "Cada vuelo"
 
 #: .\templates\core\start.html
-msgid "Single Mission Record (REG-016): uploaded to the site folder within 24 h and reviewed within 24 h."
-msgstr "Registro Único de Misión (REG-016): se sube a la carpeta de la faena dentro de 24 h y se revisa dentro de 24 h."
+msgid ""
+"Single Mission Record (REG-016): uploaded to the site folder within 24 h and"
+" reviewed within 24 h."
+msgstr ""
+"Registro Único de Misión (REG-016): se sube a la carpeta de la faena dentro "
+"de 24 h y se revisa dentro de 24 h."
 
 #: .\templates\core\start.html
 msgid "Each month"
 msgstr "Cada mes"
 
 #: .\templates\core\start.html
-msgid "Review permits, insurance and credentials; monthly sampling of mission records."
-msgstr "Revisar permisos, seguros y credenciales; muestreo mensual de los registros de misión."
+msgid ""
+"Review permits, insurance and credentials; monthly sampling of mission "
+"records."
+msgstr ""
+"Revisar permisos, seguros y credenciales; muestreo mensual de los registros "
+"de misión."
 
 #: .\templates\core\start.html
 msgid "Every 3 months"
@@ -14219,16 +14278,22 @@ msgid "Every 6 months or 200 h"
 msgstr "Cada 6 meses o 200 h"
 
 #: .\templates\core\start.html
-msgid "Drone inspection (LVE-002) and basic maintenance, whichever comes first."
-msgstr "Inspección del dron (LVE-002) y mantención básica, lo que ocurra primero."
+msgid ""
+"Drone inspection (LVE-002) and basic maintenance, whichever comes first."
+msgstr ""
+"Inspección del dron (LVE-002) y mantención básica, lo que ocurra primero."
 
 #: .\templates\core\start.html
 msgid "Every year"
 msgstr "Cada año"
 
 #: .\templates\core\start.html
-msgid "Renew the JAC insurance and check the credentials per RPA model, 2 months before; annual efficiency questionnaire."
-msgstr "Renovar el seguro JAC y revisar las credenciales por modelo de RPA, 2 meses antes; cuestionario anual de eficiencia."
+msgid ""
+"Renew the JAC insurance and check the credentials per RPA model, 2 months "
+"before; annual efficiency questionnaire."
+msgstr ""
+"Renovar el seguro JAC y revisar las credenciales por modelo de RPA, 2 meses "
+"antes; cuestionario anual de eficiencia."
 
 #: .\templates\core\start.html
 msgid "Contract administrator (ADC)"
@@ -14272,7 +14337,8 @@ msgstr "Mantener su credencial vigente."
 
 #: .\templates\core\start.html
 msgid "Flies safely and completes the single mission record (REG-016)."
-msgstr "Volar con seguridad y completar el Registro Único de Misión (REG-016)."
+msgstr ""
+"Volar con seguridad y completar el Registro Único de Misión (REG-016)."
 
 #: .\templates\core\start.html
 msgid "Reports incidents immediately."
@@ -14307,8 +14373,11 @@ msgid "Oversees compliance."
 msgstr "Supervisar el cumplimiento."
 
 #: .\templates\core\start.html
-msgid "Reviews each mission record within 24 h, or appoints a deputy in writing."
-msgstr "Revisar cada registro de misión dentro de 24 h, o designar por escrito a un reemplazo."
+msgid ""
+"Reviews each mission record within 24 h, or appoints a deputy in writing."
+msgstr ""
+"Revisar cada registro de misión dentro de 24 h, o designar por escrito a un "
+"reemplazo."
 
 #: .\templates\core\start.html
 msgid "Digital Surveying (head office)"
@@ -14327,8 +14396,14 @@ msgid "Go to AeroControl"
 msgstr "Ir a AeroControl"
 
 #: .\templates\core\start.html
-msgid "Based on the Operations Manual, Update 19 (approved by the DGAC on 10-11-2026), and the visual guide JEJ-GRI-SS-INS-096 Rev. 0. Times are for reference."
-msgstr "Basado en el Manual de Operaciones, Actualización 19 (aprobada por la DGAC el 10-11-2026), y en la guía visual JEJ-GRI-SS-INS-096 Rev. 0. Tiempos referenciales."
+msgid ""
+"Based on the Operations Manual, Update 19 (approved by the DGAC on "
+"10-11-2026), and the visual guide JEJ-GRI-SS-INS-096 Rev. 0. Times are for "
+"reference."
+msgstr ""
+"Basado en el Manual de Operaciones, Actualización 19 (aprobada por la DGAC "
+"el 10-11-2026), y en la guía visual JEJ-GRI-SS-INS-096 Rev. 0. Tiempos "
+"referenciales."
 
 #: .\templates\core\start.html
 msgid "On this page"
@@ -14980,13 +15055,14 @@ msgstr ""
 "Despegó en la comuna de %(comuna)s (provincia de %(provincia)s, %(region)s)."
 
 msgid ""
-"Reference only: the commune comes from the simplified communal boundaries of "
-"the BCN (about 111 m), so near a boundary the neighbouring commune may "
+"Reference only: the commune comes from the simplified communal boundaries of"
+" the BCN (about 111 m), so near a boundary the neighbouring commune may "
 "appear. If the takeoff is outside the mapped communes, no location is shown."
 msgstr ""
-"Referencial: la comuna sale de los límites comunales simplificados de la BCN "
-"(unos 111 m), así que cerca de un límite puede aparecer la comuna vecina. Si "
-"el despegue queda fuera de las comunas mapeadas, no se muestra la ubicación."
+"Referencial: la comuna sale de los límites comunales simplificados de la BCN"
+" (unos 111 m), así que cerca de un límite puede aparecer la comuna vecina. "
+"Si el despegue queda fuera de las comunas mapeadas, no se muestra la "
+"ubicación."
 
 msgid "The DJI key needed to read this log is not configured on the server."
 msgstr ""
@@ -15287,7 +15363,8 @@ msgstr "Trayectoria de vuelo"
 msgid "The flight log is not linked to a permit."
 msgstr "El log de vuelo no está vinculado a un permiso."
 
-msgid "The permit has no area geometry (no KMZ plan and no centre with radius)."
+msgid ""
+"The permit has no area geometry (no KMZ plan and no centre with radius)."
 msgstr ""
 "El permiso no tiene geometría de área (ni plan KMZ ni centro con radio)."
 
@@ -15316,11 +15393,11 @@ msgstr "Todo el vuelo se mantuvo dentro del área autorizada."
 
 #, python-format
 msgid ""
-"The aircraft exceeded the authorized height of %(limit)s m for %(seconds)s s "
-"(up to %(peak)s m above takeoff)."
+"The aircraft exceeded the authorized height of %(limit)s m for %(seconds)s s"
+" (up to %(peak)s m above takeoff)."
 msgstr ""
-"La aeronave superó la altura autorizada de %(limit)s m durante %(seconds)s s "
-"(hasta %(peak)s m sobre el despegue)."
+"La aeronave superó la altura autorizada de %(limit)s m durante %(seconds)s s"
+" (hasta %(peak)s m sobre el despegue)."
 
 #, python-format
 msgid "The whole flight stayed under the authorized height of %(limit)s m."
@@ -15347,7 +15424,8 @@ msgid ""
 "counted as outside only beyond %(tol)s m from the area edge."
 msgstr ""
 "Precisión de posición: el error del GPS suele ser de unos pocos metros, por "
-"eso un punto se cuenta como fuera sólo a más de %(tol)s m del borde del área."
+"eso un punto se cuenta como fuera sólo a más de %(tol)s m del borde del "
+"área."
 
 msgid ""
 "Height reference: the log records height above the takeoff point, not above "
@@ -15363,8 +15441,8 @@ msgid ""
 "This comparison is an aid to review the flight; it does not replace the "
 "pilot's report or the DGAC's assessment."
 msgstr ""
-"Esta comparación es una ayuda para revisar el vuelo; no reemplaza el informe "
-"del piloto ni la evaluación de la DGAC."
+"Esta comparación es una ayuda para revisar el vuelo; no reemplaza el informe"
+" del piloto ni la evaluación de la DGAC."
 
 msgid "outside the area"
 msgstr "fuera del área"
@@ -15494,8 +15572,12 @@ msgstr "La próxima mantención %(level)s quedó programada para el %(date)s."
 msgid "Scheduled %(level)s maintenance (maintenance programme)"
 msgstr "Mantención %(level)s programada (programa de mantención)"
 
-msgid "Comma-separated words matched against the aircraft model. Leave it empty for a programme that applies to every aircraft."
-msgstr "Palabras separadas por comas que se buscan en el modelo de la aeronave. Déjelo vacío para un programa que aplique a todas las aeronaves."
+msgid ""
+"Comma-separated words matched against the aircraft model. Leave it empty for"
+" a programme that applies to every aircraft."
+msgstr ""
+"Palabras separadas por comas que se buscan en el modelo de la aeronave. "
+"Déjelo vacío para un programa que aplique a todas las aeronaves."
 
 msgid "Interval (flight hours)"
 msgstr "Intervalo (horas de vuelo)"
@@ -15518,20 +15600,35 @@ msgstr "libros de aeronaves"
 msgid "Total flight hours of the aircraft when the maintenance was done."
 msgstr "Horas de vuelo totales de la aeronave cuando se hizo la mantención."
 
-msgid "Total flight hours on the baseline date, from the last maintenance certificate. Later flights are added to it."
-msgstr "Horas de vuelo totales a la fecha base, según el último certificado de mantención. Los vuelos posteriores se suman a ellas."
+msgid ""
+"Total flight hours on the baseline date, from the last maintenance "
+"certificate. Later flights are added to it."
+msgstr ""
+"Horas de vuelo totales a la fecha base, según el último certificado de "
+"mantención. Los vuelos posteriores se suman a ellas."
 
 msgid "Enter the date the baseline hours were read."
 msgstr "Ingrese la fecha en que se leyeron las horas base."
 
-msgid "Baseline %(hours)s h on %(date)s, plus the flights recorded after that date."
-msgstr "Base de %(hours)s h al %(date)s, más los vuelos registrados después de esa fecha."
+msgid ""
+"Baseline %(hours)s h on %(date)s, plus the flights recorded after that date."
+msgstr ""
+"Base de %(hours)s h al %(date)s, más los vuelos registrados después de esa "
+"fecha."
 
-msgid "No data: the baseline hours have not been entered, so the next maintenance by hours cannot be shown."
-msgstr "Sin dato: no se han ingresado las horas base, así que no se puede mostrar la próxima mantención por horas."
+msgid ""
+"No data: the baseline hours have not been entered, so the next maintenance "
+"by hours cannot be shown."
+msgstr ""
+"Sin dato: no se han ingresado las horas base, así que no se puede mostrar la"
+" próxima mantención por horas."
 
-msgid "Whichever comes first, flight hours or time, makes the level due. A higher level restarts the lower ones."
-msgstr "Lo que ocurra primero, horas de vuelo o tiempo, deja vencido el nivel. Un nivel superior reinicia los inferiores."
+msgid ""
+"Whichever comes first, flight hours or time, makes the level due. A higher "
+"level restarts the lower ones."
+msgstr ""
+"Lo que ocurra primero, horas de vuelo o tiempo, deja vencido el nivel. Un "
+"nivel superior reinicia los inferiores."
 
 msgid "%(n)s month"
 msgid_plural "%(n)s months"
@@ -15543,16 +15640,28 @@ msgid "Annual efficiency questionnaire"
 msgstr "Cuestionario anual de eficiencia"
 
 #: .\templates\core\start.html
-msgid "Part A 75 percent, Part B (limitations and emergencies) 100 percent. After 6 months without flying the equipment a theory review is mandatory; after 2 years the initial instruction is repeated. The DGAC credential (36 months) is checked at the annual review."
-msgstr "Parte A 75 por ciento, Parte B (limitaciones y emergencias) 100 por ciento. Tras 6 meses sin volar el equipo es obligatorio un repaso teórico; tras 2 años se repite la instrucción inicial. La credencial DGAC (36 meses) se revisa en el control anual."
+msgid ""
+"Part A 75 percent, Part B (limitations and emergencies) 100 percent. After 6"
+" months without flying the equipment a theory review is mandatory; after 2 "
+"years the initial instruction is repeated. The DGAC credential (36 months) "
+"is checked at the annual review."
+msgstr ""
+"Parte A 75 por ciento, Parte B (limitaciones y emergencias) 100 por ciento. "
+"Tras 6 meses sin volar el equipo es obligatorio un repaso teórico; tras 2 "
+"años se repite la instrucción inicial. La credencial DGAC (36 meses) se "
+"revisa en el control anual."
 
 #: .\templates\core\start.html
 msgid "Every 12 to 18 months"
 msgstr "Cada 12 a 18 meses"
 
 #: .\templates\core\start.html
-msgid "Medium maintenance (400 h or 12 months) and advanced (600 h or 18 months) at a technical service, coordinated 1 month before."
-msgstr "Mantención media (400 h o 12 meses) y avanzada (600 h o 18 meses) en servicio técnico, coordinadas 1 mes antes."
+msgid ""
+"Medium maintenance (400 h or 12 months) and advanced (600 h or 18 months) at"
+" a technical service, coordinated 1 month before."
+msgstr ""
+"Mantención media (400 h o 12 meses) y avanzada (600 h o 18 meses) en "
+"servicio técnico, coordinadas 1 mes antes."
 
 msgid "Contact"
 msgstr "Contacto"
@@ -15590,11 +15699,11 @@ msgstr "Elija primero el centro de costo para ver sólo lo suyo."
 #: apps/registry/models.py
 #, python-format
 msgid ""
-"%(aircraft)s is still held by an open maintenance record (%(record)s). Close or "
-"void it first."
+"%(aircraft)s is still held by an open maintenance record (%(record)s). Close"
+" or void it first."
 msgstr ""
-"%(aircraft)s sigue retenida por una mantención abierta (%(record)s). Primero hay "
-"que cerrarla o anularla."
+"%(aircraft)s sigue retenida por una mantención abierta (%(record)s). Primero"
+" hay que cerrarla o anularla."
 
 #: apps/registry/views.py
 #, python-format
@@ -15606,25 +15715,34 @@ msgstr "%(aircraft)s volvió a servicio."
 msgid "%(aircraft)s is not in maintenance."
 msgstr "%(aircraft)s no está en mantenimiento."
 
-#: templates/registry/_aircraft_rows.html templates/registry/aircraft_detail.html
+#: templates/registry/_aircraft_rows.html
+#: templates/registry/aircraft_detail.html
 msgid "Return to service"
 msgstr "Volver a servicio"
 
-#: templates/registry/_aircraft_rows.html templates/registry/aircraft_detail.html
-msgid "Return this aircraft to service? It will be left active at headquarters."
+#: templates/registry/_aircraft_rows.html
+#: templates/registry/aircraft_detail.html
+msgid ""
+"Return this aircraft to service? It will be left active at headquarters."
 msgstr "¿Volver esta aeronave a servicio? Quedará activa en la sede."
 
-#: templates/registry/_aircraft_rows.html templates/registry/aircraft_detail.html
+#: templates/registry/_aircraft_rows.html
+#: templates/registry/aircraft_detail.html
 msgid "View open maintenance"
 msgstr "Ver mantención abierta"
 
-#: apps/registry/model_image_views.py templates/registry/aircraft_model_image_form.html
+#: apps/registry/model_image_views.py
+#: templates/registry/aircraft_model_image_form.html
 msgid "Or use an image already loaded for another model"
 msgstr "O usar una imagen ya cargada para otro modelo"
 
 #: templates/registry/aircraft_model_image_form.html
-msgid "Similar models, such as Mavic 3 Enterprise and Mavic 3E, can share one photo without uploading it again."
-msgstr "Los modelos parecidos, como Mavic 3 Enterprise y Mavic 3E, pueden compartir una foto sin volver a subirla."
+msgid ""
+"Similar models, such as Mavic 3 Enterprise and Mavic 3E, can share one photo"
+" without uploading it again."
+msgstr ""
+"Los modelos parecidos, como Mavic 3 Enterprise y Mavic 3E, pueden compartir "
+"una foto sin volver a subirla."
 
 #: templates/registry/aircraft_model_image_form.html
 msgid "Use this image"
@@ -15639,8 +15757,8 @@ msgid ""
 "No flight since %(date)s; the inactivity review is required before flying "
 "again."
 msgstr ""
-"Sin vuelos desde el %(date)s; se requiere el repaso por inactividad antes de "
-"volver a operar."
+"Sin vuelos desde el %(date)s; se requiere el repaso por inactividad antes de"
+" volver a operar."
 
 #: apps/operations/readiness.py
 msgid ""
@@ -15691,8 +15809,12 @@ msgid "Register it on this aircraft even though the serial is different"
 msgstr "Registrarlo en esta aeronave aunque la serie sea distinta"
 
 #: apps/maintenance/forms.py
-msgid "The date the certificate was issued; it becomes the completion date of the maintenance."
-msgstr "Fecha en que se emitió el certificado; pasa a ser la fecha de término de la mantención."
+msgid ""
+"The date the certificate was issued; it becomes the completion date of the "
+"maintenance."
+msgstr ""
+"Fecha en que se emitió el certificado; pasa a ser la fecha de término de la "
+"mantención."
 
 #: apps/maintenance/forms.py
 msgid "The workshop's number for the job."
@@ -15703,13 +15825,23 @@ msgid "Only used when no open maintenance is found and a new one is recorded."
 msgstr "Sólo se usa si no hay una mantención abierta y se registra una nueva."
 
 #: apps/maintenance/forms.py
-msgid "The level of the maintenance programme this work completes. Leave it empty if it is not a programme level."
-msgstr "Nivel del programa de mantención que este trabajo cumple. Dejarlo vacío si no corresponde a un nivel del programa."
+msgid ""
+"The level of the maintenance programme this work completes. Leave it empty "
+"if it is not a programme level."
+msgstr ""
+"Nivel del programa de mantención que este trabajo cumple. Dejarlo vacío si "
+"no corresponde a un nivel del programa."
 
 #: apps/maintenance/forms.py
 #, python-format
-msgid "The serial on the document (%(serial)s) is not this aircraft's (%(aircraft_serial)s). Check the aircraft, or confirm that the certificate belongs to it."
-msgstr "La serie del documento (%(serial)s) no es la de esta aeronave (%(aircraft_serial)s). Revise la aeronave o confirme que el certificado le corresponde."
+msgid ""
+"The serial on the document (%(serial)s) is not this aircraft's "
+"(%(aircraft_serial)s). Check the aircraft, or confirm that the certificate "
+"belongs to it."
+msgstr ""
+"La serie del documento (%(serial)s) no es la de esta aeronave "
+"(%(aircraft_serial)s). Revise la aeronave o confirme que el certificado le "
+"corresponde."
 
 #: apps/maintenance/certificate_views.py
 #, python-format
@@ -15723,8 +15855,12 @@ msgstr "Tipo de mantención según el documento: %(kind)s"
 
 #: apps/maintenance/certificate_views.py
 #, python-format
-msgid "Interval certified by the workshop: %(hours)s flight hours or %(months)s months"
-msgstr "Intervalo que certifica el taller: %(hours)s horas de vuelo o %(months)s meses"
+msgid ""
+"Interval certified by the workshop: %(hours)s flight hours or %(months)s "
+"months"
+msgstr ""
+"Intervalo que certifica el taller: %(hours)s horas de vuelo o %(months)s "
+"meses"
 
 #: apps/maintenance/certificate_views.py
 #, python-format
@@ -15745,7 +15881,8 @@ msgstr "Elija el certificado y/o el informe técnico que quiere cargar."
 
 #: apps/maintenance/certificate_views.py
 msgid "Upload at most two documents: the certificate and the report."
-msgstr "Se pueden cargar como máximo dos documentos: el certificado y el informe."
+msgstr ""
+"Se pueden cargar como máximo dos documentos: el certificado y el informe."
 
 #: apps/maintenance/certificate_views.py
 msgid "Certificate upload cancelled; nothing was saved."
@@ -15753,8 +15890,12 @@ msgstr "Se canceló el ingreso del certificado; no se guardó nada."
 
 #: apps/maintenance/certificate_views.py
 #, python-format
-msgid "Certificate %(number)s was already registered on this aircraft; the maintenance was not changed."
-msgstr "El certificado %(number)s ya estaba registrado en esta aeronave; la mantención no se modificó."
+msgid ""
+"Certificate %(number)s was already registered on this aircraft; the "
+"maintenance was not changed."
+msgstr ""
+"El certificado %(number)s ya estaba registrado en esta aeronave; la "
+"mantención no se modificó."
 
 #: apps/maintenance/certificate_views.py
 msgid "The missing documents were attached."
@@ -15775,16 +15916,26 @@ msgid "Maintenance report"
 msgstr "Informe técnico de mantención"
 
 #: templates/maintenance/certificate_upload.html
-msgid "Upload the workshop's maintenance certificate and, if you have it, its technical report (one or two PDF files). They are read and shown for you to review; nothing is saved until you confirm."
-msgstr "Cargue el certificado de mantención del taller y, si lo tiene, su informe técnico (uno o dos PDF). Se leen y se muestran para revisarlos; no se guarda nada hasta confirmar."
+msgid ""
+"Upload the workshop's maintenance certificate and, if you have it, its "
+"technical report (one or two PDF files). They are read and shown for you to "
+"review; nothing is saved until you confirm."
+msgstr ""
+"Cargue el certificado de mantención del taller y, si lo tiene, su informe "
+"técnico (uno o dos PDF). Se leen y se muestran para revisarlos; no se guarda"
+" nada hasta confirmar."
 
 #: templates/maintenance/certificate_upload.html
 msgid "Certificate and technical report (PDF)"
 msgstr "Certificado e informe técnico (PDF)"
 
 #: templates/maintenance/certificate_preview.html
-msgid "The documents were read. Check each value against the paper before confirming. Nothing is saved until you confirm."
-msgstr "Los documentos se leyeron. Conviene revisar cada valor contra el papel antes de confirmar. No se guarda nada hasta confirmar."
+msgid ""
+"The documents were read. Check each value against the paper before "
+"confirming. Nothing is saved until you confirm."
+msgstr ""
+"Los documentos se leyeron. Conviene revisar cada valor contra el papel antes"
+" de confirmar. No se guarda nada hasta confirmar."
 
 #: templates/maintenance/certificate_preview.html
 msgid "The documents could not be read; fill in the details by hand."
@@ -15799,8 +15950,13 @@ msgid "Document not recognized; it is attached as it is."
 msgstr "Documento no reconocido; se adjunta tal cual."
 
 #: templates/maintenance/certificate_preview.html
-msgid "This certificate is already registered on this aircraft. Confirming will not change that maintenance; only the documents not yet on file are attached."
-msgstr "Este certificado ya está registrado en esta aeronave. Al confirmar no cambia esa mantención; sólo se adjuntan los documentos que aún no están archivados."
+msgid ""
+"This certificate is already registered on this aircraft. Confirming will not"
+" change that maintenance; only the documents not yet on file are attached."
+msgstr ""
+"Este certificado ya está registrado en esta aeronave. Al confirmar no cambia"
+" esa mantención; sólo se adjuntan los documentos que aún no están "
+"archivados."
 
 #: templates/maintenance/certificate_preview.html
 msgid "Open the registered maintenance"
@@ -15816,8 +15972,12 @@ msgstr "Certificado"
 
 #: templates/maintenance/certificate_preview.html
 #, python-format
-msgid "Level proposed because the workshop certifies %(months)s months, the interval of this level in the programme. Confirm it."
-msgstr "Nivel propuesto porque el taller certifica %(months)s meses, el intervalo de este nivel en el programa. Conviene confirmarlo."
+msgid ""
+"Level proposed because the workshop certifies %(months)s months, the "
+"interval of this level in the programme. Confirm it."
+msgstr ""
+"Nivel propuesto porque el taller certifica %(months)s meses, el intervalo de"
+" este nivel en el programa. Conviene confirmarlo."
 
 #: templates/maintenance/certificate_preview.html
 msgid "Confirm certificate"
@@ -15845,8 +16005,12 @@ msgid "Drones × permits"
 msgstr "Drones × permisos"
 
 #: apps/registry/selectors.py
-msgid "Aircraft whose own cost center is this one. A drone counts as covered only when a permit in force today names it."
-msgstr "Aeronaves cuya faena propia es esta. Un dron cuenta como cubierto solo cuando lo nombra un permiso vigente hoy."
+msgid ""
+"Aircraft whose own cost center is this one. A drone counts as covered only "
+"when a permit in force today names it."
+msgstr ""
+"Aeronaves cuya faena propia es esta. Un dron cuenta como cubierto solo "
+"cuando lo nombra un permiso vigente hoy."
 
 #: apps/registry/selectors.py
 msgid "No drones assigned."
@@ -15864,8 +16028,11 @@ msgstr "%(b)s solo con permiso en trámite o por iniciar"
 
 #: apps/registry/selectors.py
 #, python-format
-msgid "These drones cannot operate until resolved. Responsible cost center: %(code)s."
-msgstr "Estos drones no pueden operar hasta resolverse. Faena responsable: %(code)s."
+msgid ""
+"These drones cannot operate until resolved. Responsible cost center: "
+"%(code)s."
+msgstr ""
+"Estos drones no pueden operar hasta resolverse. Faena responsable: %(code)s."
 
 #: apps/registry/selectors.py
 msgid "Why it cannot operate"
@@ -16048,31 +16215,31 @@ msgid ""
 "%(rows)s, the sites add up to %(sites)s, and the figure of not operational "
 "aircraft (%(grounded)s) does not match the list (%(with_reasons)s)."
 msgstr ""
-"La flota no cuadra: la cifra dice %(kpi)s aeronaves, la lista trae %(rows)s, "
-"las faenas suman %(sites)s y la cifra de aeronaves no operativas "
+"La flota no cuadra: la cifra dice %(kpi)s aeronaves, la lista trae %(rows)s,"
+" las faenas suman %(sites)s y la cifra de aeronaves no operativas "
 "(%(grounded)s) no coincide con la lista (%(with_reasons)s)."
 
 #: apps/reporting/invariants.py
 #, python-format
 msgid ""
-"The drones that can operate do not add up: the sites add up to %(sites)s and "
-"the fleet list has %(can_operate)s, out of %(operational)s operational "
+"The drones that can operate do not add up: the sites add up to %(sites)s and"
+" the fleet list has %(can_operate)s, out of %(operational)s operational "
 "drones in a fleet of %(fleet)s."
 msgstr ""
 "Los drones que pueden operar no cuadran: las faenas suman %(sites)s y la "
-"lista de la flota trae %(can_operate)s, de %(operational)s drones operativos "
-"en una flota de %(fleet)s."
+"lista de la flota trae %(can_operate)s, de %(operational)s drones operativos"
+" en una flota de %(fleet)s."
 
 #: apps/reporting/invariants.py
 #, python-format
 msgid ""
-"The habilitation figures do not add up: the sites add up to %(sites)s drones "
-"that can operate and the fleet list has %(can_operate)s, and %(dates)s dates "
-"do not match the permits in force."
+"The habilitation figures do not add up: the sites add up to %(sites)s drones"
+" that can operate and the fleet list has %(can_operate)s, and %(dates)s "
+"dates do not match the permits in force."
 msgstr ""
-"Las cifras de habilitación no cuadran: las faenas suman %(sites)s drones que "
-"pueden operar y la lista de la flota trae %(can_operate)s, y %(dates)s fechas "
-"no coinciden con los permisos vigentes."
+"Las cifras de habilitación no cuadran: las faenas suman %(sites)s drones que"
+" pueden operar y la lista de la flota trae %(can_operate)s, y %(dates)s "
+"fechas no coinciden con los permisos vigentes."
 
 #: apps/reporting/invariants.py
 #, python-format
@@ -16090,9 +16257,9 @@ msgid ""
 "The incidents do not add up: the figure says %(kpi)s, the log has %(rows)s; "
 "with damage %(damage)s and with injuries %(injuries)s do not match the log."
 msgstr ""
-"Los incidentes no cuadran: la cifra dice %(kpi)s y el registro trae %(rows)s; "
-"con daño (%(damage)s) y con lesiones (%(injuries)s) no coinciden con el "
-"registro."
+"Los incidentes no cuadran: la cifra dice %(kpi)s y el registro trae "
+"%(rows)s; con daño (%(damage)s) y con lesiones (%(injuries)s) no coinciden "
+"con el registro."
 
 #: apps/reporting/checks.py
 #, python-format
@@ -16148,67 +16315,6 @@ msgstr "Levantamiento aéreo"
 msgid "Field operations"
 msgstr "Operaciones en terreno"
 
-#~ msgid "Credential file"
-#~ msgstr "Credencial adjunta"
-
-#~ msgid "No qualifications recorded yet."
-#~ msgstr "Aún no hay habilitaciones registradas."
-
-#~ msgid "Enter the employee ID."
-#~ msgstr "Ingrese el ID de empleado."
-
-#~ msgid "SIGO requests"
-#~ msgstr "Solicitudes SIGO"
-
-#~ msgid "Search title or cost center..."
-#~ msgstr "Buscar título o centro de costo..."
-
-#, python-format
-#~ msgid ""
-#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgid_plural ""
-#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgstr[0] ""
-#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-#~ msgstr[1] ""
-#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-
-#~ msgid "Active Aircraft"
-#~ msgstr "Aeronaves activas"
-
-#~ msgid "Active Operators"
-#~ msgstr "Operadores activos"
-
-#~ msgid "missing or lapsed"
-#~ msgstr "faltantes o vencidos"
-
-#~ msgid "Expiring in 30 days"
-#~ msgstr "Vence en 30 días"
-
-#~ msgid "No documents attached to this permission."
-#~ msgstr "No hay documentos adjuntos a este permiso."
-
-#~ msgid "Split a plan"
-#~ msgstr "Separar un plan"
-
-#~ msgid "No flight requests yet. Split a geospatial plan to create them."
-#~ msgstr ""
-#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
-
-#~ msgid "Smallest circle that encloses it"
-#~ msgstr "La circunferencia más chica que la encierra"
-
-#~ msgid ""
-#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
-#~ "circle per request, and that is the smallest one covering the whole area."
-#~ msgstr ""
-#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
-#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
-
 #: apps/reporting/models.py apps/reporting/forms.py
 #, python-format
 msgid "The Manual observation can have at most %(max)s characters."
@@ -16231,8 +16337,8 @@ msgid ""
 "Shown at the end of the Operations Manual section (Act. 19), up to 1200 "
 "characters. Optional: leave it empty and nothing is printed."
 msgstr ""
-"Se muestra al final de la sección del Manual de Operaciones (Act. 19), hasta "
-"1200 caracteres. Es opcional: si queda vacía, no se imprime nada."
+"Se muestra al final de la sección del Manual de Operaciones (Act. 19), hasta"
+" 1200 caracteres. Es opcional: si queda vacía, no se imprime nada."
 
 #: apps/reporting/invariants.py
 #, python-format
@@ -16248,8 +16354,8 @@ msgstr ""
 #: apps/reporting/invariants.py
 #, python-format
 msgid ""
-"The LVE-002 states add up to %(states)s aircraft and the list names %(gaps)s "
-"without a current inspection, against a fleet of %(fleet)s."
+"The LVE-002 states add up to %(states)s aircraft and the list names %(gaps)s"
+" without a current inspection, against a fleet of %(fleet)s."
 msgstr ""
 "Los estados de la LVE-002 suman %(states)s aeronaves y la lista nombra "
 "%(gaps)s sin inspección vigente, frente a una flota de %(fleet)s."
@@ -16264,8 +16370,8 @@ msgstr[0] ""
 "%(count)d REG-016 se cargó fuera de plazo (después del día siguiente a la "
 "misión)."
 msgstr[1] ""
-"%(count)d REG-016 se cargaron fuera de plazo (después del día siguiente a la "
-"misión)."
+"%(count)d REG-016 se cargaron fuera de plazo (después del día siguiente a la"
+" misión)."
 
 #: apps/reporting/checks.py
 #, python-format
@@ -16341,8 +16447,12 @@ msgstr "No hay examen general registrado."
 msgid "Not taken for the model «%(model)s»."
 msgstr "No se ha rendido para el modelo «%(model)s»."
 
-msgid "No RPA model in the catalog matches this aircraft, so this exam cannot be checked."
-msgstr "Ningún modelo de RPA del catálogo corresponde a esta aeronave, así que no se puede comprobar este examen."
+msgid ""
+"No RPA model in the catalog matches this aircraft, so this exam cannot be "
+"checked."
+msgstr ""
+"Ningún modelo de RPA del catálogo corresponde a esta aeronave, así que no se"
+" puede comprobar este examen."
 
 msgid "No annual questionnaire or initial instruction on file."
 msgstr "No hay cuestionario anual ni instrucción inicial registrados."
@@ -16357,8 +16467,12 @@ msgstr "exigido"
 msgid "%(correct)s of %(total)s correct"
 msgstr "%(correct)s de %(total)s correctas"
 
-msgid "The result is filed on your record. Every part must reach its percentage to pass."
-msgstr "El resultado queda en su ficha. Cada parte debe alcanzar su porcentaje para aprobar."
+msgid ""
+"The result is filed on your record. Every part must reach its percentage to "
+"pass."
+msgstr ""
+"El resultado queda en su ficha. Cada parte debe alcanzar su porcentaje para "
+"aprobar."
 
 # LV-447: revisión de cada REG-016 en 24 h
 msgid "Mission review"
@@ -16386,14 +16500,19 @@ msgid "Can review a mission record (REG-016)"
 msgstr "Puede revisar un registro de misión (REG-016)"
 
 msgid "A mission review comes from a document or from a flight record."
-msgstr "Una revisión de misión nace de un documento o de un registro de vuelo."
+msgstr ""
+"Una revisión de misión nace de un documento o de un registro de vuelo."
 
 #, python-format
 msgid "%(center)s %(date)s marked."
 msgstr "%(center)s %(date)s marcada."
 
-msgid "Each mission record (REG-016) is reviewed within 24 hours of the mission day."
-msgstr "Cada registro de misión (REG-016) se revisa dentro de las 24 horas siguientes al día de la misión."
+msgid ""
+"Each mission record (REG-016) is reviewed within 24 hours of the mission "
+"day."
+msgstr ""
+"Cada registro de misión (REG-016) se revisa dentro de las 24 horas "
+"siguientes al día de la misión."
 
 #, python-format
 msgid "%(on_time)s of %(total)s reviewed on time"
@@ -16526,3 +16645,195 @@ msgstr[1] "%(counter)s pendientes"
 #, python-format
 msgid "Remove filter %(name)s: %(value)s"
 msgstr "Quitar el filtro %(name)s: %(value)s"
+
+# LV-509
+msgid "Renew the JAC insurance and upload the new policy to AeroControl."
+msgstr "Renovar el seguro JAC y cargar la nueva póliza en AeroControl."
+
+msgid "Renew the DGAC credential and update its expiry in AeroControl."
+msgstr "Renovar la credencial DGAC y actualizar su vigencia en AeroControl."
+
+msgid "Renew the qualification and record it in AeroControl."
+msgstr "Renovar la habilitación y registrarla en AeroControl."
+
+msgid "Take the knowledge assessment again and record the result."
+msgstr ""
+"Rendir nuevamente la evaluación de conocimientos y registrar el resultado."
+
+msgid ""
+"Obtain the renewed document and upload it as the new version in AeroControl."
+msgstr ""
+"Obtener el documento renovado y cargarlo como nueva versión en AeroControl."
+
+msgid "Request the renewal of the flight permit if the operation continues."
+msgstr ""
+"Solicitar la renovación del permiso de vuelo si la operación continúa."
+
+msgid "Schedule the maintenance and record it in AeroControl."
+msgstr "Programar la mantención y registrarla en AeroControl."
+
+msgid "Complete the monthly review of the cost center."
+msgstr "Completar la revisión mensual del centro de costo."
+
+msgid "Review the mission record and mark it in AeroControl."
+msgstr "Revisar el registro de la misión y marcarlo en AeroControl."
+
+msgid "Pending; no expiry date is recorded."
+msgstr "Pendiente; no hay fecha de vencimiento registrada."
+
+msgid "Expires today."
+msgstr "Vence hoy."
+
+msgid "Review the record in AeroControl and bring it up to date."
+msgstr "Revisar el registro en AeroControl y regularizarlo."
+
+#, python-format
+msgid "Document: %(type)s"
+msgstr "Documento: %(type)s"
+
+#, python-format
+msgid "Dear %(name)s:"
+msgstr "Estimado/a %(name)s:"
+
+msgid "Dear administrator:"
+msgstr "Estimado/a administrador/a:"
+
+msgid "We are writing to inform you of the following pending expiry."
+msgstr "Se informa el siguiente vencimiento pendiente."
+
+#, python-format
+msgid "%(count)s pending items"
+msgstr "%(count)s pendientes"
+
+msgid "Several cost centers"
+msgstr "Varios centros de costo"
+
+msgid "We are writing to inform you of the following pending items."
+msgstr "Se informan los siguientes pendientes."
+
+msgid ""
+"Please reply to this message with the person responsible, the action to be "
+"taken and the committed date."
+msgstr ""
+"Se solicita responder este mensaje indicando el responsable, la acción a "
+"realizar y la fecha comprometida."
+
+msgid "Kind regards,"
+msgstr "Saludos cordiales,"
+
+msgid "Reality Capture and Modelling"
+msgstr "Captura de Realidad y Modelamiento"
+
+msgid "Required action"
+msgstr "Acción requerida"
+
+msgid "Prepare notice"
+msgstr "Preparar aviso"
+
+msgid ""
+"Copy it and paste it into Outlook. AeroControl does not send any email."
+msgstr "Cópielo y péguelo en Outlook. AeroControl no envía ningún correo."
+
+msgid "Back to alerts"
+msgstr "Volver a las alertas"
+
+msgid "There are no open alerts to notify among the selected ones."
+msgstr "No hay alertas abiertas que avisar entre las seleccionadas."
+
+#, python-format
+msgid "Only the first %(max)s selected alerts are included."
+msgstr "Sólo se incluyen las primeras %(max)s alertas seleccionadas."
+
+msgid "Copied to the clipboard."
+msgstr "Copiado al portapapeles."
+
+msgid "Subject"
+msgstr "Asunto"
+
+msgid "Copy notice"
+msgstr "Copiar aviso"
+
+msgid "Copy text only"
+msgstr "Copiar solo texto"
+
+msgid "Copy subject"
+msgstr "Copiar asunto"
+
+msgid "Subject of the notice"
+msgstr "Materia"
+
+msgid "Plain text version"
+msgstr "Versión en texto plano"
+
+#, python-format
+msgid "About to expire: %(days)s day left."
+msgid_plural "About to expire: %(days)s days left."
+msgstr[0] "Por vencer: queda %(days)s día."
+msgstr[1] "Por vencer: quedan %(days)s días."
+
+#, python-format
+msgid "Overdue by %(days)s day."
+msgid_plural "Overdue by %(days)s days."
+msgstr[0] "Atrasada: %(days)s día de atraso."
+msgstr[1] "Atrasada: %(days)s días de atraso."
+
+#~ msgid "Credential file"
+#~ msgstr "Credencial adjunta"
+
+#~ msgid "No qualifications recorded yet."
+#~ msgstr "Aún no hay habilitaciones registradas."
+
+#~ msgid "Enter the employee ID."
+#~ msgstr "Ingrese el ID de empleado."
+
+#~ msgid "SIGO requests"
+#~ msgstr "Solicitudes SIGO"
+
+#~ msgid "Search title or cost center..."
+#~ msgstr "Buscar título o centro de costo..."
+
+#, python-format
+#~ msgid ""
+#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgid_plural ""
+#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgstr[0] ""
+#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+#~ msgstr[1] ""
+#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+
+#~ msgid "Active Aircraft"
+#~ msgstr "Aeronaves activas"
+
+#~ msgid "Active Operators"
+#~ msgstr "Operadores activos"
+
+#~ msgid "missing or lapsed"
+#~ msgstr "faltantes o vencidos"
+
+#~ msgid "Expiring in 30 days"
+#~ msgstr "Vence en 30 días"
+
+#~ msgid "No documents attached to this permission."
+#~ msgstr "No hay documentos adjuntos a este permiso."
+
+#~ msgid "Split a plan"
+#~ msgstr "Separar un plan"
+
+#~ msgid "No flight requests yet. Split a geospatial plan to create them."
+#~ msgstr ""
+#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
+
+#~ msgid "Smallest circle that encloses it"
+#~ msgstr "La circunferencia más chica que la encierra"
+
+#~ msgid ""
+#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
+#~ "circle per request, and that is the smallest one covering the whole area."
+#~ msgstr ""
+#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
+#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."

@@ -21,7 +21,7 @@
           </td>
           <td style="width:10px;"></td>
           <td style="padding:12px;background:#f4f6f9;border-radius:8px;text-align:center;">
-            <div style="font-size:24px;font-weight:700;color:#d97706;">{{ report.totals.due_30 }}</div>
+            <div style="font-size:24px;font-weight:700;color:#d97706;">{{ report.totals.due_horizon }}</div>
             <div style="font-size:12px;color:#66748c;">{% translate "Expiring (30 d)" %}</div>
           </td>
           <td style="width:10px;"></td>
@@ -39,7 +39,7 @@
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;">{{ row.label }}</td>
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;text-align:right;font-weight:700;">{{ row.current }}</td>
           <td style="padding:7px 0 7px 12px;border-bottom:1px solid #eef1f6;text-align:right;color:{% if row.direction == 'better' %}#1d8a4e{% elif row.direction == 'worse' %}#c0392b{% else %}#66748c{% endif %};">
-            {{ row.delta|stringformat:"+g" }}{% if row.direction == 'better' %} ▲{% elif row.direction == 'worse' %} ▼{% endif %}
+            {{ row.delta_text }}{% if row.direction == 'better' %} ▲{% elif row.direction == 'worse' %} ▼{% endif %}
           </td>
           <td style="padding:7px 0 7px 12px;border-bottom:1px solid #eef1f6;text-align:right;color:#66748c;">{% translate "prev." %} {{ row.previous }}</td>
         </tr>
@@ -59,7 +59,7 @@
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;"><strong>{{ row.code }}</strong> <span style="color:#66748c;">{{ row.name }}</span></td>
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;text-align:right;">{{ row.valid_pct }}%</td>
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;text-align:right;">{{ row.expired }}</td>
-          <td style="padding:7px 0;border-bottom:1px solid #eef1f6;text-align:right;">{{ row.due_30 }}</td>
+          <td style="padding:7px 0;border-bottom:1px solid #eef1f6;text-align:right;">{{ row.due_horizon }}</td>
         </tr>
         {% endfor %}
       </table>
