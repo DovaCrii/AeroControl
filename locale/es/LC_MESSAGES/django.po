@@ -16416,3 +16416,125 @@ msgid "%(counter)s critical alert"
 msgid_plural "%(counter)s critical alerts"
 msgstr[0] "%(counter)s alerta crítica"
 msgstr[1] "%(counter)s alertas críticas"
+
+# LV-509
+msgid "Renew the JAC insurance and upload the new policy to AeroControl."
+msgstr "Renovar el seguro JAC y cargar la nueva póliza en AeroControl."
+
+msgid "Renew the DGAC credential and update its expiry in AeroControl."
+msgstr "Renovar la credencial DGAC y actualizar su vigencia en AeroControl."
+
+msgid "Renew the qualification and record it in AeroControl."
+msgstr "Renovar la habilitación y registrarla en AeroControl."
+
+msgid "Take the knowledge assessment again and record the result."
+msgstr "Rendir nuevamente la evaluación de conocimientos y registrar el resultado."
+
+msgid "Obtain the renewed document and upload it as the new version in AeroControl."
+msgstr "Obtener el documento renovado y cargarlo como nueva versión en AeroControl."
+
+msgid "Request the renewal of the flight permit if the operation continues."
+msgstr "Solicitar la renovación del permiso de vuelo si la operación continúa."
+
+msgid "Schedule the maintenance and record it in AeroControl."
+msgstr "Programar la mantención y registrarla en AeroControl."
+
+msgid "Complete the monthly review of the cost center."
+msgstr "Completar la revisión mensual del centro de costo."
+
+msgid "Review the mission record and mark it in AeroControl."
+msgstr "Revisar el registro de la misión y marcarlo en AeroControl."
+
+msgid "Pending; no expiry date is recorded."
+msgstr "Pendiente; no hay fecha de vencimiento registrada."
+
+msgid "Expires today."
+msgstr "Vence hoy."
+
+msgid "Review the record in AeroControl and bring it up to date."
+msgstr "Revisar el registro en AeroControl y regularizarlo."
+
+#, python-format
+msgid "Document: %(type)s"
+msgstr "Documento: %(type)s"
+
+#, python-format
+msgid "Dear %(name)s:"
+msgstr "Estimado/a %(name)s:"
+
+msgid "Dear administrator:"
+msgstr "Estimado/a administrador/a:"
+
+msgid "We are writing to inform you of the following pending expiry."
+msgstr "Se informa el siguiente vencimiento pendiente."
+
+#, python-format
+msgid "%(count)s pending items"
+msgstr "%(count)s pendientes"
+
+msgid "Several cost centers"
+msgstr "Varios centros de costo"
+
+msgid "We are writing to inform you of the following pending items."
+msgstr "Se informan los siguientes pendientes."
+
+msgid "Please reply to this message with the person responsible, the action to be taken and the committed date."
+msgstr "Se solicita responder este mensaje indicando el responsable, la acción a realizar y la fecha comprometida."
+
+msgid "Kind regards,"
+msgstr "Saludos cordiales,"
+
+msgid "Reality Capture and Modelling"
+msgstr "Captura de Realidad y Modelamiento"
+
+msgid "Required action"
+msgstr "Acción requerida"
+
+msgid "Prepare notice"
+msgstr "Preparar aviso"
+
+msgid "Copy it and paste it into Outlook. AeroControl does not send any email."
+msgstr "Cópielo y péguelo en Outlook. AeroControl no envía ningún correo."
+
+msgid "Back to alerts"
+msgstr "Volver a las alertas"
+
+msgid "There are no open alerts to notify among the selected ones."
+msgstr "No hay alertas abiertas que avisar entre las seleccionadas."
+
+#, python-format
+msgid "Only the first %(max)s selected alerts are included."
+msgstr "Sólo se incluyen las primeras %(max)s alertas seleccionadas."
+
+msgid "Copied to the clipboard."
+msgstr "Copiado al portapapeles."
+
+msgid "Subject"
+msgstr "Asunto"
+
+msgid "Copy notice"
+msgstr "Copiar aviso"
+
+msgid "Copy text only"
+msgstr "Copiar solo texto"
+
+msgid "Copy subject"
+msgstr "Copiar asunto"
+
+msgid "Subject of the notice"
+msgstr "Materia"
+
+msgid "Plain text version"
+msgstr "Versión en texto plano"
+
+#, python-format
+msgid "About to expire: %(days)s day left."
+msgid_plural "About to expire: %(days)s days left."
+msgstr[0] "Por vencer: queda %(days)s día."
+msgstr[1] "Por vencer: quedan %(days)s días."
+
+#, python-format
+msgid "Overdue by %(days)s day."
+msgid_plural "Overdue by %(days)s days."
+msgstr[0] "Atrasada: %(days)s día de atraso."
+msgstr[1] "Atrasada: %(days)s días de atraso."

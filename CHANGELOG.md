@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-509 (2026-12-22)
+- Alertas: botón «Preparar aviso» por fila y para las marcadas. Arma un aviso formal (asunto, saludo, situación, acción requerida y firma) para copiar y pegar en Outlook, con formato o sólo texto; la aplicación no envía correo ni genera PDF. Sin migración; **lleva estáticos** (`collectstatic`) y `.mo`.
+
 ### LV-501 (2026-12-22)
 - CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
 
