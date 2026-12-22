@@ -36,12 +36,16 @@ def _referenced_ids():
     entradas retiradas (`RETIRED`) siguen contando como referenciados: volver una
     entrada al menú es pasarla de ahí a su grupo, y su símbolo tiene que seguir en
     el sprite. Antes los reservaba el enlace comentado de `base.html`.
-    """
-    from apps.core.navigation import RETIRED, all_items
 
-    return {f"icon-{item.icon}" for item in all_items()} | {
-        f"icon-{item.icon}" for item in RETIRED
-    }
+    `LV-508`: más un símbolo por grupo (`icon-group-<clave>`), que inserta `app.js`.
+    """
+    from apps.core.navigation import NAV_GROUPS, RETIRED, all_items
+
+    return (
+        {f"icon-{item.icon}" for item in all_items()}
+        | {f"icon-{item.icon}" for item in RETIRED}
+        | {f"icon-group-{group.key}" for group in NAV_GROUPS}
+    )
 
 
 class TestThereIsOneSpriteAndTheMenuUsesIt:
@@ -57,7 +61,8 @@ class TestThereIsOneSpriteAndTheMenuUsesIt:
         # 30 desde `LV-358`: la sección «Entorno» trae su propio símbolo.
         # 31 desde `LV-398`: «Cómo funciona» (un poste indicador).
         # 32 desde `LV-431`: «Logs de vuelo» (una hoja con la traza de un vuelo).
-        assert len(_symbol_ids()) == 32
+        # 37 desde `LV-508`: cinco símbolos de cabecera de grupo.
+        assert len(_symbol_ids()) == 37
 
     def test_the_menu_no_longer_draws_the_icons_itself(self):
         """El criterio de la fila: `base.html` pierde los `path` de navegación.
@@ -176,7 +181,7 @@ class TestNoTwoSymbolsDrawTheSameThing:
         symbols = re.findall(
             r'<symbol id="([^"]+)"[^>]*>(.*?)</symbol>', _sprite(), re.DOTALL
         )
-        assert len(symbols) == 32
+        assert len(symbols) == 37
 
         by_drawing = {}
         for sid, drawing in symbols:

@@ -1,8 +1,8 @@
 """LV-321: dibujos y movimiento ambiental (OLA F, PR 1); la cabecera del panel cambió en LV-507.
 
 Garantías: los dibujos son SVG en línea y livianos, sin recursos externos; la cabecera del panel no
-lleva movimiento continuo (sólo la portada, bajo `[data-ambient]`); nada parpadea (`steps(` en bucle);
-y el script que pausa el movimiento ambiental no hace llamadas de red.
+lleva movimiento continuo; nada parpadea (`steps(` en bucle); y el script que pausa el movimiento
+ambiental no hace llamadas de red. LV-502: la portada ya no lleva dibujo animado (ahora es una foto).
 """
 
 import re
@@ -43,32 +43,24 @@ def _motion_block():
 class TestTheDrawings:
     def test_inline_svg_within_the_size_cap(self):
         assert len(_panel_svg().encode()) <= 12 * 1024
-        assert len(_svg(LOGIN, "showcase-route").encode()) <= 15 * 1024
 
     def test_no_external_resources(self):
-        for svg in (_panel_svg(), _svg(LOGIN, "showcase-route")):
-            assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
-
-    def test_the_cover_shows_the_quadcopter_with_spinning_props(self):
-        assert _svg(LOGIN, "showcase-route").count("bp-blades") == 4
+        svg = _panel_svg()
+        assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
 
     def test_the_panel_drawing_has_no_blueprint_left(self):
         """LV-507: el panel lleva topografía y ruta; el detalle lo cuida test_lv312_hero."""
         svg = _panel_svg()
         assert "bp-" not in svg and "hero-contours" in svg
 
-    def test_the_cover_drone_flies_the_route_with_a_side_view(self):
-        svg = _svg(LOGIN, "showcase-route")
-        assert "drone-fly" in svg and "bp-side" in svg and "drone-rotor" not in svg
-
 
 class TestAmbientMotion:
-    def test_only_the_cover_loops_and_it_is_marked_ambient(self):
-        assert re.search(r'class="login-showcase"[^>]*\bdata-ambient\b', LOGIN)
-        assert "data-ambient" not in DASHBOARD
-        assert "ambient-motion.js" in LOGIN and "ambient-motion.js" in BASE
-        for page in (LOGIN, BASE):
-            assert re.search(r"ambient-motion\.js[^>]*\bdefer\b", page)
+    def test_neither_the_cover_nor_the_panel_loop(self):
+        """LV-502: un dibujo animado encima de la foto competiría con su dron."""
+        assert "showcase-route" not in LOGIN
+        assert "data-ambient" not in LOGIN and "data-ambient" not in DASHBOARD
+        assert "ambient-motion.js" not in LOGIN
+        assert re.search(r"ambient-motion\.js[^>]*\bdefer\b", BASE)
 
     def test_infinite_lives_only_under_data_ambient_and_can_be_paused(self):
         for line in CSS.splitlines():

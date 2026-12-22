@@ -22,6 +22,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from apps.airspace import kml_import
+from apps.core.jobs import record_job_run
 from apps.geo.kml.errors import KmlImportError
 
 SHOWN = 15
@@ -54,6 +55,14 @@ class Command(BaseCommand):
         path, url = options["file"], options["url"]
         if bool(path) == bool(url):
             raise CommandError("Pass exactly one of --file or --url.")
+        if options["dry_run"]:
+            # LV-494: un ensayo no es una comprobación de la fuente; no deja `JobRun`.
+            self._import(path, url, options, {})
+            return
+        with record_job_run("import_airspace_zones") as run:
+            self._import(path, url, options, run)
+
+    def _import(self, path, url, options, run):
 
         if path:
             try:
@@ -84,6 +93,7 @@ class Command(BaseCommand):
         )
 
         if report.unchanged:
+            run["summary"] = "no changes"
             self.stdout.write(
                 self.style.SUCCESS(
                     f"No changes: the source is identical to the current snapshot "
@@ -91,6 +101,10 @@ class Command(BaseCommand):
                 )
             )
             return
+        run["summary"] = (
+            f"+{len(report.added)} added, {len(report.changed)} changed, "
+            f"{len(report.archived)} archived"
+        )
         prefix = "Would add" if report.dry_run else "Added"
         self.stdout.write(
             self.style.SUCCESS(

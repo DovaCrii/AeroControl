@@ -1,4 +1,4 @@
-"""LV-321 (pedido del usuario): portada con topografía, rumbo, waypoints numerados y telemetría.
+"""LV-321: portada. LV-502 cambió el dibujo (topografía, rumbo, waypoints) por una foto.
 
 Todo es decoración (`aria-hidden`); lo que se vigila es que no le robe lectura al titular y a los
 tres puntos, que el movimiento sea sólo ambiental y que el nombre no se repita en pantalla ancha.
@@ -7,7 +7,7 @@ tres puntos, que el movimiento sea sólo ambiental y que el nombre no se repita 
 import re
 from pathlib import Path
 
-from apps.core.test_lv321_ambient import _motion_block, _svg
+from apps.core.test_lv321_ambient import _motion_block
 
 ROOT = Path(__file__).resolve().parents[2]
 LOGIN = (ROOT / "templates/registration/login.html").read_text(encoding="utf-8")
@@ -32,14 +32,9 @@ def _opacity(selector):
     return float(re.search(r"opacity:\s*([\d.]+)", block.group(1)).group(1))
 
 
-def test_it_carries_contours_compass_numbered_waypoints_and_telemetry():
-    svg = _svg(LOGIN, "showcase-route")
-    assert svg.count('class="topo') >= 12 and "topo-label" in svg
-    assert "RUMBO" in svg and "ALT 120 m" in svg and "BAT 87 %" in svg
-    for number in range(1, 6):
-        assert f"WP-0{number}" in svg
-    assert svg.count("wp-ring") == 5
-    assert "route-trail" in svg and "radar-sweep" in svg
+def test_the_cover_is_a_photo_and_stays_decorative():
+    """LV-502: la foto reemplazó a la topografía, el rumbo y los waypoints dibujados."""
+    assert 'class="showcase-photo"' in LOGIN and "showcase-route" not in LOGIN
     assert '<aside class="login-showcase" aria-hidden="true"' in LOGIN
 
 
