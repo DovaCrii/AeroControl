@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-498 (2026-12-22)
+- Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
 ### LV-501 (2026-12-22)
 - CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
 
