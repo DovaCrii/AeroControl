@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-514 (2026-12-22)
+- Textos: la opción vacía de los desplegables dice «- Seleccione una opción -» en español (antes salía en inglés) y el botón de la bandeja y de las zonas del espacio aéreo dice «Abrir» en vez de «Abierta». `django.po` vuelve a pasar `msgfmt` (una línea `#~` suelta). Sin migración ni estáticos.
 ### LV-513 (2026-12-22)
 - Volver de una ficha a su lista conserva filtro, orden y página: la miga y los botones «Volver a la lista» de las fichas llevan a la lista con la consulta que tenía en esa pestaña (`static/js/list-return.js`, `sessionStorage`). El menú lateral sigue llevando a la lista limpia; sin JS o con el almacenamiento bloqueado, también. Sin migración; lleva estáticos.
 ### LV-498 (2026-12-22)
