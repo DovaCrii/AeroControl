@@ -40,6 +40,6 @@ entero al contexto.
 
 ## Trampas
 
-- Fallos que sólo aparecen en paralelo o que dependen de la fecha: ver `AGENTS.md` § Calidad obligatoria y § Lecciones operativas.
+- Fallos que sólo aparecen en paralelo o que dependen de la fecha: ver `AGENTS.md` § Calidad y gate y § Lecciones operativas.
 - El filtro de comandos de la herramienta rechaza algunas expresiones regulares en línea: ponerlas en
   un script del *scratchpad*.
