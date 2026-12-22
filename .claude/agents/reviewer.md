@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Revisa un diff o PR de AeroControl antes de fusionar - prueba que falla sin el arreglo, permisos y 403, tenant, auditoría, i18n, privacidad, fila y CHANGELOG - y responde aprobado o cambios pedidos con archivo:línea. No edita.
+description: Revisa un diff o PR de AeroControl antes de fusionar - prueba que falla sin el arreglo, permisos y 403, tenant, auditoría, i18n, privacidad, fila y CHANGELOG - y responde aprobado o cambios pedidos con archivo:línea. Revisa sin modificar archivos (no edita).
 tools: Read, Grep, Glob, Bash, PowerShell
 model: sonnet
 effort: medium
