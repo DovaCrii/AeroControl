@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-505 (2026-12-22)
+- Las 16 ilustraciones de estilo caricatura se redibujan como dibujos técnicos de línea (mismos nombres y viewBox, sin animaciones); `maintenance` muestra mantenimiento de un dron y `team` siluetas sin rostro. Sin migración; lleva estáticos.
+
 ### Changed
 
 - **Listas de Flota y Permisos más legibles (LV-504).** Matrícula, serie y folio en placa monoespaciada, cabecera de la tabla fija en pantallas desde 1366 px y la insignia del seguro parte dentro de su celda en vez de invadir la vecina. Sólo estilo (`static/css/lists.css`): sin cambios de datos, filtros ni permisos. Sin migración, lleva estáticos.
