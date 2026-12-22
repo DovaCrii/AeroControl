@@ -16112,6 +16112,12 @@ msgstr "Este tipo de documento exige una fecha de emisión."
 msgid "This entity type cannot receive compliance documents."
 msgstr "Este tipo de registro no puede recibir documentos de cumplimiento."
 
+msgid "Aerial survey"
+msgstr "Levantamiento aéreo"
+
+msgid "Field operations"
+msgstr "Operaciones en terreno"
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 

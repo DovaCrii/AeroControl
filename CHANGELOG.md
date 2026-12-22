@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Pantalla de acceso con foto del dron (LV-502).** El panel de escritorio (desde 992 px) muestra una foto generada con IA (ilustrativa) con el pie «Levantamiento aéreo · Operaciones en terreno» sobre una franja oscura; se retiran la ilustración del dron, el dibujo animado de la ruta y la foto `atacama-andes`. El botón de ingreso pasa a turquesa con texto azul marino. El formulario no cambia. Sin migración; lleva estáticos.
+
 ### Added
 
 - **Gobernanza de imágenes generadas con IA (LV-495).** `tools/imagery/derive_photos.py` y `recipes.json` derivan las fotos web desde originales guardados fuera del repo (verifica SHA-256, recorta, reduce sin ampliar, WebP sin metadatos, imprime peso y luminancia p99,5); `static/img/photos/LICENSES.md` suma la tabla «Imágenes generadas con IA» y sus reglas; `apps/core/test_ai_imagery.py` vigila fila completa, receta, atributos de `<img>` y que ninguna foto llegue a informes, correos, mapas ni evidencia. Aún no se agrega ninguna imagen. Sin migración; sin estáticos nuevos.

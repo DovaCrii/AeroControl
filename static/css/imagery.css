@@ -7,27 +7,94 @@
  * ni `--sev-*`, y no enlaza nada de otro dominio (las fotos se sirven desde la app).
  */
 
-/* Panel de marca del inicio de sesión: la cordillera desde la estación espacial, muy
-   atenuada bajo el degradado de siempre. Sólo en pantallas anchas, que es donde el panel
-   existe: en un teléfono la regla no aplica y el navegador no descarga la foto. El velo
-   oscuro es casi opaco a propósito: el texto claro del panel conserva su contraste. */
+/* LV-502: panel de marca del inicio de sesión con la foto del dron (generada con IA, ilustrativa).
+   La foto es una capa propia con la proporción del recorte, para que el dron se vea entero en
+   anchos angostos; abajo se funde con el azul marino. Sólo en pantallas anchas, que es donde el
+   panel existe: en un teléfono la regla no aplica y el navegador no descarga la foto. El texto va
+   siempre sobre un velo: arriba el de la marca y abajo la franja del pie
+   (`apps/core/test_ai_imagery.py` recalcula su contraste). */
 @media (min-width: 992px) {
   .login-showcase {
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 2rem 3.5rem 0;
+    background: #070f20;
+  }
+
+  /* La cuadrícula técnica de identity.css no va encima de la foto. */
+  .login-showcase::before { display: none; }
+
+  .login-showcase > .showcase-photo {
+    position: absolute;
+    z-index: 0;
+    inset: 0 0 auto;
+    aspect-ratio: 1112 / 941;
+    max-height: 100%;
+    background: url("../img/photos/cordillera-lidar.webp") center top / cover no-repeat;
+  }
+
+  .showcase-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
     background:
-      radial-gradient(720px 440px at 18% 8%, rgb(34 211 197 / 22%), transparent 62%),
-      radial-gradient(640px 420px at 92% 92%, rgb(56 189 248 / 18%), transparent 62%),
-      linear-gradient(160deg, rgb(13 28 58 / 84%), rgb(7 15 32 / 92%)),
-      url("../img/photos/atacama-andes.webp") center 40% / cover no-repeat,
-      #070f20;
+      linear-gradient(180deg, rgb(7 15 32 / 78%) 0, rgb(7 15 32 / 70%) 92px, transparent 230px),
+      linear-gradient(0deg, #070f20 0, transparent 30%);
+  }
+
+  /* La franja oscura del pie: todo su texto empieza bajo el tramo de degradado (`padding-top`). */
+  .showcase-copy,
+  .showcase-caption {
+    margin-inline: -3.5rem;
+    padding-inline: 3.5rem;
+  }
+
+  .showcase-copy {
+    margin-top: auto;
+    padding-block: 4rem 1rem;
+    background: linear-gradient(180deg, transparent 0, rgb(7 15 32 / 86%) 4rem);
+  }
+
+  .showcase-title { max-width: 22ch; font-size: clamp(1.7rem, 2.2vw, 2.4rem); }
+  .showcase-points { margin-top: 1rem; gap: 0.5rem; }
+  .pt-ico { width: 32px; height: 32px; border-radius: 9px; }
+  .pt-ico .nav-icon { width: 18px; height: 18px; }
+  .showcase-copy .showcase-jej { width: 104px; margin-top: 1rem; }
+
+  .showcase-caption {
+    margin-top: -1rem;
+    padding-block: 0.9rem 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 14%);
+    background: rgb(7 15 32 / 92%);
+  }
+
+  .showcase-caption-label {
+    margin: 0 0 0.2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #cdd9f3;
+  }
+
+  .showcase-caption-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: #fff;
   }
 }
 
 /* Con «más contraste» pedido por el sistema, la foto se retira: el panel vuelve al liso. */
 @media (min-width: 992px) and (prefers-contrast: more) {
-  .login-showcase {
-    background: linear-gradient(160deg, #0d1c3a, #070f20);
-  }
+  .login-showcase > .showcase-photo { display: none; }
 }
+
+/* LV-502: botón de ingreso turquesa con texto azul marino (8,9:1 calculado). Sólo se cambia el
+   botón; los tokens `--login-accent*` siguen para el borde de la tarjeta y los campos. */
+.login-card .btn-primary { background: #22d3c5; color: #0d1c3a; }
+.login-card .btn-primary:hover { background: #5eead4; color: #0d1c3a; }
 
 /* LV-398: el logo oficial de J.E.J. en par, uno por tema. El azul va sobre fondos claros y el
    blanco sobre fondos oscuros; la regla sigue el atributo `data-theme` que pone `theme-init.js`
