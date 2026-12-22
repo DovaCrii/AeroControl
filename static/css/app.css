@@ -4,7 +4,8 @@
    so a colour fixed here silently had no effect. */
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* LV-510: IBM Plex Sans (`--id-sans`, identity.css); sin ella, la fuente del sistema. */
+  font-family: var(--id-sans, system-ui, "Segoe UI", sans-serif);
 }
 
 /* ── Navbar ───────────────────────────────────────── */
@@ -680,8 +681,6 @@ body.palette-open { overflow: hidden; }
   font-weight: 600;
   padding: 0.1rem 0.5rem;
   border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   line-height: 1.4;
 }
 
@@ -1070,10 +1069,10 @@ body, .card, .form-control, .form-select, .page-link, .table,
      action colour: the brand turquoise does not clear 4.5:1 on white. */
   --ac-navy: #1B2A4A;
   --ac-turquoise: #2EC4B6;
-  --ac-bg: #f4f7fb;
+  --ac-bg: #eef2f7;
   --ac-surface: #ffffff;
   --ac-surface-raised: #ffffff;
-  --ac-border: #dbe3ee;
+  --ac-border: #ccd6e3;
   /* UX foco-y-bordes: borde de campos y casillas con >= 3:1 (WCAG 1.4.11); mismo valor que el borde de figuras de identity.css. --ac-border queda para tarjetas. */
   --ac-control-border: #7d8aa0;
   /* Un solo anillo de foco: >= 3:1 contra --ac-bg, --ac-surface, --ac-surface-raised y la superficie interna de tarjetas. */
@@ -1087,7 +1086,8 @@ body, .card, .form-control, .form-select, .page-link, .table,
      ("Navegación", the empty-column notice). #626f85 clears it at 5.09:1 and
      still reads as muted. */
   --ac-text-muted: #626f85;
-  --ac-primary: #087f78;
+  /* LV-511: #087f78 -> #077a73. Con el fondo claro nuevo (#eef2f7) el anterior daba 4,33:1; éste, 4,62:1. */
+  --ac-primary: #077a73;
   --ac-primary-hover: #06655f;
   --ac-primary-soft: #d8f5f1;
   /* LV-395: subir = azul corporativo J.E.J., distinto del turquesa de las demás acciones. */
@@ -1105,7 +1105,7 @@ body, .card, .form-control, .form-select, .page-link, .table,
      ya arrastró con los tokens, así que hay un test que exige que el triplete y
      el hex sean el mismo color. Sin ese guardián esto se desincroniza y nadie
      lo nota hasta que un enlace queda de otro color. */
-  --ac-primary-rgb: 8, 127, 120;
+  --ac-primary-rgb: 7, 122, 115;
   --ac-primary-hover-rgb: 6, 101, 95;
   /* En claro manda el paso **oscuro**: `--ac-primary` da 4.53 sobre el fondo,
      que cumple AA por 0,03 y no deja nada para un monitor distinto; el oscuro
@@ -1335,8 +1335,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 .table th {
   color: var(--ac-text-secondary);
   font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -1421,15 +1420,17 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 
 [data-theme="dark"], [data-bs-theme="dark"] {
   color-scheme: dark;
-  --ac-bg: #0d131d;
-  --ac-surface: #161f2d;
-  --ac-surface-raised: #1b2737;
-  --ac-border: #33435b;
-  --ac-control-border: #6c81a3;
+  /* LV-511: cada capa es un paso más clara que la anterior y se reconoce por tono y por línea
+     (docs/rediseno/sistema-visual.md §3). Tarjeta/fondo 1,20:1; control/tarjeta 1,22:1. */
+  --ac-bg: #0a0f17;
+  --ac-surface: #172231;
+  --ac-surface-raised: #223147;
+  --ac-border: #3b4d68;
+  --ac-control-border: #7389ab;
   --ac-focus-ring: #2EC4B6;
   --ac-text: #edf3fb;
-  --ac-text-secondary: #b5c1d1;
-  --ac-text-muted: #9aa7ba;
+  --ac-text-secondary: #b9c5d6;
+  --ac-text-muted: #a0adc0;
   --bs-secondary-color: var(--ac-text-secondary);
   --ac-primary: #42d4c6;
   --ac-primary-hover: #6be0d5;
@@ -1835,8 +1836,6 @@ time,
    sección son uniformes, y la franja de cumplimiento lleva un acento lateral
    para leerse como aviso accionable, no como un bloque más. */
 .summary-card small:first-of-type {
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   font-size: var(--id-fs-xs);
 }
 .summary-card strong {
@@ -2074,7 +2073,7 @@ time,
 .fc .fc-button { background: var(--ac-surface-raised); border-color: var(--ac-border); color: var(--ac-text); min-height: 36px; }
 .fc .fc-button:hover, .fc .fc-button-primary:not(:disabled).fc-button-active { background: var(--ac-primary); border-color: var(--ac-primary); color: #fff; }
 .fc .fc-daygrid-day-number { color: var(--ac-text-secondary); }
-.fc .fc-col-header-cell-cushion { color: var(--ac-text-secondary); font-size: 0.78rem; text-transform: uppercase; }
+.fc .fc-col-header-cell-cushion { color: var(--ac-text-secondary); font-size: 0.78rem; }
 /* Month-view events wrap to two lines instead of clipping mid-word
    ("Maria Gonzale…"), and the cell grows to fit them. */
 .fc-event { border: 0; border-radius: 5px; padding: 0.15rem 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
@@ -2113,7 +2112,7 @@ time,
 [data-theme="dark"] .admin-item-icon, [data-bs-theme="dark"] .admin-item-icon { color: var(--ac-primary); }
 .admin-item-text strong { font-weight: 700; }
 .admin-item small { display: block; margin-top: 0.1rem; color: var(--ac-text-secondary); font-size: 0.85rem; }
-.admin-item-badge { margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ac-border); border-radius: 999px; font-size: var(--id-fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ac-text-secondary); }
+.admin-item-badge { margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ac-border); border-radius: 999px; font-size: var(--id-fs-xs); font-weight: 600; color: var(--ac-text-secondary); }
 .admin-item-arrow { color: var(--ac-primary-hover); font-size: 1.1rem; }
 [data-theme="dark"] .admin-item-arrow, [data-bs-theme="dark"] .admin-item-arrow { color: var(--ac-primary); }
 
@@ -2406,7 +2405,7 @@ time,
 [data-bs-theme="dark"] .view-tab.is-active { color: var(--ac-primary); }
 .workboard-toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 0.8rem; background: var(--ac-surface); border: 1px solid var(--ac-border); border-radius: 10px; }
 .workboard-toolbar .kanban-filter { min-width: 145px; }
-.table-group-row th { background: var(--ac-surface-raised); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ac-text-secondary); }
+.table-group-row th { background: var(--ac-surface-raised); font-size: 0.85rem; color: var(--ac-text-secondary); }
 .kanban-board { min-height: 58vh; padding: 0.15rem 0.15rem 1rem; gap: 0.85rem; }
 .kanban-column { background: var(--ac-surface-raised); border: 1px solid var(--ac-border); border-radius: 12px; min-width: 285px; max-width: 330px; box-shadow: none; }
 .kanban-column-header { background: var(--ac-surface); border-top-width: 4px; color: var(--ac-text); padding: 0.85rem 0.9rem; }
@@ -3333,7 +3332,7 @@ main h1[class],
 /* LV-259: 0,35 dejaba la marca en 1,69 : 1 en claro y 2,59 en oscuro — por
  * debajo del 3 : 1 que pide un indicador de interfaz. A 0,7 sigue más tenue que
  * el rótulo, que es lo que buscaba el comentario de arriba, y se ve. */
-.worktable-sort-mark { opacity: 0.7; font-size: 0.75em; }
+.worktable-sort-mark { opacity: 0.7; font-size: var(--id-fs-xs); }
 .worktable-sort.is-sorted { color: var(--ac-primary); font-weight: 600; }
 .worktable-sort.is-sorted .worktable-sort-mark { opacity: 1; }
 
@@ -3545,8 +3544,6 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     content: attr(data-label);
     flex: 0 0 40%;
     font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: var(--ac-text-muted);
     /* Las columnas numéricas llevan `.text-end`, y el rótulo lo heredaba: en la
      * tarjeta quedaban unos pegados a la izquierda y otros a la derecha, que es

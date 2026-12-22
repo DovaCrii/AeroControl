@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-510 (2026-12-22)
+- Tipografía de pantalla: IBM Plex Sans (400/500/600, latino, OFL 1.1) en lugar de Archivo y JetBrains Mono; sin versalitas ni mayúsculas forzadas en tablas y estados; glifo de orden a 12 px. No cambian los informes, los PDF ni la marca. Sin migración; lleva estáticos.
+### LV-511 (2026-12-22)
+- Capas del tema oscuro más separadas (tarjeta/fondo 1,20:1, control/tarjeta 1,22:1) y claro con fondo y línea nuevos; `--ac-primary` claro `#077a73`. Prueba de contrastes en `test_lv511_dark_layers.py`. Sin migración; lleva estáticos.
 ### LV-498 (2026-12-22)
 - Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
 ### LV-505 (2026-12-22)
