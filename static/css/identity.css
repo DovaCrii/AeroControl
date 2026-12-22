@@ -29,6 +29,7 @@
  * redefine `--ac-*` ni `--sev-*` (lo vigila `test_lv315_identity_foundation.py`). Ninguna regla
  * los usa todavía; esta ola no cambia nada visible. */
 :root {
+  --id-fs-xs: 0.75rem; /* mínimo en pantalla (LV-500) */
   --id-fs-sm: 0.8125rem;
   --id-fs-md: 1rem;
   --id-fs-lg: 1.25rem;
@@ -83,9 +84,9 @@
   border-radius: var(--id-r-pill);
   background: var(--sev-nominal-bg);
   color: var(--sev-nominal-text);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-family: var(--id-mono, ui-monospace, Consolas, monospace);
+  font-size: var(--id-fs-xs);
+  font-weight: 400;
   font-variant-caps: all-small-caps;
   letter-spacing: 0.06em;
   line-height: 1.4;
@@ -247,7 +248,7 @@
 }
 
 .fleet-hero-facts dt {
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -556,7 +557,7 @@
 /* Título de grupo: sin fondo, sin el tramo de color que traía encima (`::before`), con la flecha. */
 .sidebar .sidebar-label {
   color: var(--ac-text-secondary);
-  font-size: 0.7rem;
+  font-size: var(--id-fs-xs);
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -574,7 +575,7 @@
 
 .sidebar .nav-admin-label {
   display: block;
-  font-size: 0.64rem;
+  font-size: var(--id-fs-xs);
   opacity: 0.8;
 }
 
@@ -1762,25 +1763,25 @@ summary:focus-visible {
 .bp-thin { fill: none; stroke: currentColor; stroke-width: 0.8; opacity: 0.3; }
 .bp-ring { stroke-dasharray: 2 3; }
 .bp-center { stroke-dasharray: 8 3 1 3; opacity: 0.22; }
-.bp-text { fill: currentColor; opacity: 0.4; font: 8px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.bp-text { fill: currentColor; opacity: 0.4; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
 .bp-blades { transform-box: fill-box; transform-origin: center; }
 .route-wp circle { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0.45; }
 .hero-sky { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%); mask-image: linear-gradient(90deg, transparent, #000 28%); }
 .showcase-route { color: #9fd8f5; }
 .showcase-route .bp-line { opacity: 0.85; stroke-width: 2; }
 .showcase-route .bp-thin { opacity: 0.55; stroke-width: 1.1; }
-.showcase-route .bp-text { opacity: 0.7; font-size: 11px; }
+.showcase-route .bp-text { opacity: 0.7; }
 
 /* Portada: topografía y telemetría. Capas estáticas bajo el texto en <= 0,2 de opacidad para que el
    titular y los tres puntos sigan en >= 4,5:1 (calculado en test_lv321_ambient); las lecturas de
    telemetría y el rumbo van en las esquinas libres, fuera de las cajas de texto. */
 .topo { fill: none; stroke: currentColor; stroke-width: 0.8; opacity: 0.16; }
 .topo--index { stroke-width: 1.1; opacity: 0.2; }
-.topo-label { fill: currentColor; opacity: 0.2; font: 8px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.topo-label { fill: currentColor; opacity: 0.2; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
 .hud-line { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.35; }
 .hud-dash { stroke-dasharray: 3 4; }
 .hud-fill { fill: currentColor; opacity: 0.35; }
-.hud-text { fill: currentColor; opacity: 0.4; font: 10px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.06em; }
+.hud-text { fill: currentColor; opacity: 0.4; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.06em; }
 .radar-wedge { fill: currentColor; opacity: 0.1; }
 .radar-sweep { transform-origin: 0 0; }
 .route-trail { fill: none; stroke: #7dd3fc; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
@@ -1810,7 +1811,7 @@ summary:focus-visible {
   gap: 0.4rem;
   margin: 0;
   color: var(--ac-text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--id-fs-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1951,7 +1952,7 @@ summary:focus-visible {
 .wx-temp { margin: 0; font-family: var(--id-display); font-size: 3.4rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .wx-cond { margin: 0.2rem 0 0; font-size: var(--id-fs-sm); font-weight: 600; }
 .wx-where { min-width: 0; text-align: right; }
-.wx-title { margin: 0; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ac-text); }
+.wx-title { margin: 0; font-size: var(--id-fs-xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ac-text); }
 .wx-city { margin: 0.1rem 0 0.4rem; font-size: var(--id-fs-lg); font-weight: 700; overflow-wrap: anywhere; }
 .wx-change {
   display: inline-block;
@@ -1990,14 +1991,14 @@ summary:focus-visible {
 .wx-strip-inner { position: relative; }
 .wx-line { display: block; color: var(--ac-primary); }
 .wx-hours { display: flex; margin: 0; padding: 0; list-style: none; }
-.wx-hour { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.72rem; text-align: center; }
+.wx-hour { flex: none; width: 38px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--id-fs-xs); text-align: center; }
 .wx-hour-t { font-size: 0.78rem; }
 .wx-bars { position: relative; display: block; width: 14px; height: 44px; }
 .wx-bars i { position: absolute; bottom: 0; left: 0; display: block; width: 100%; height: max(3px, var(--v)); border-radius: 3px 3px 0 0; }
 .wx-gust { background: var(--sev-warning-border); }
 .wx-bars .wx-wind { left: 20%; width: 60%; background: var(--ac-primary); }
 .wx-hour-w { font-weight: 700; }
-.wx-hour-w small { display: block; font-size: 0.68rem; font-weight: 500; color: var(--ac-text-secondary); }
+.wx-hour-w small { display: block; font-size: var(--id-fs-xs); font-weight: 500; color: var(--ac-text-secondary); }
 .wx-hour-r { color: var(--sev-advisory-text); font-weight: 700; }
 .wx-hour-h { color: var(--ac-text-secondary); }
 /* LV-373: la hora actual y el cambio de día de la franja. Se dicen con TEXTO («Ahora» + hh:mm; «mar 27») además del
@@ -2005,10 +2006,10 @@ summary:focus-visible {
    fondos) y un filo `--id-edge` a la izquierda de la primera columna del día nuevo. Sin animación. */
 .wx-hour.is-now { background: color-mix(in srgb, var(--ac-primary) 14%, transparent); outline: 2px solid var(--ac-primary); outline-offset: -2px; border-radius: var(--id-r-control); }
 .wx-hour.is-newday { border-left: 1px solid var(--id-edge); }
-.wx-hour-m { display: flex; flex-direction: column; align-items: center; min-height: 2.1em; font-size: 0.66rem; line-height: 1.05; color: var(--ac-text-secondary); }
+.wx-hour-m { display: flex; flex-direction: column; align-items: center; min-height: 2.1em; font-size: var(--id-fs-xs); line-height: 1.05; color: var(--ac-text-secondary); }
 .wx-mark-now { font-weight: 800; color: var(--ac-text); }
 .wx-mark-day { display: flex; flex-direction: column; align-items: center; font-weight: 700; }
-.wx-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.4rem 0 0; font-size: 0.72rem; color: var(--ac-text-secondary); }
+.wx-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.4rem 0 0; font-size: var(--id-fs-xs); color: var(--ac-text-secondary); }
 .wx-key i { display: inline-block; width: 10px; height: 10px; margin-right: 0.3rem; border-radius: 2px; }
 .wx-key-wind { background: var(--ac-primary); }
 .wx-key-gust { background: var(--sev-warning-border); }
@@ -2029,13 +2030,13 @@ summary:focus-visible {
 
 .wx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.5rem; margin: 0; }
 .wx-facts div { padding: 0.4rem 0.6rem; border: 1px solid var(--ac-border); border-radius: var(--id-r-control); }
-.wx-facts dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ac-text-secondary); }
+.wx-facts dt { font-size: var(--id-fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ac-text-secondary); }
 .wx-facts dd { margin: 0; font-weight: 700; }
 .wx-arrow { vertical-align: -2px; transform: rotate(var(--rot, 0deg)); }
 
 .wx-events { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 .wx-event { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; align-items: baseline; padding: 0.45rem 0.65rem; border: 1px solid var(--ac-border); border-radius: var(--id-r-control); }
-.wx-lvl { grid-row: span 2; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.wx-lvl { grid-row: span 2; font-size: var(--id-fs-xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
 .wx-event-t { font-size: var(--id-fs-md); }
 .wx-event-v { font-weight: 800; text-align: right; }
 .wx-event-w { grid-column: 2 / -1; font-size: var(--id-fs-sm); }
