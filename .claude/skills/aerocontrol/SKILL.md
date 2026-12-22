@@ -27,7 +27,7 @@ Django 6.1 modular (Python 3.12, uv, SQLite, Bootstrap 5 + HTMX), desplegado en 
 
 Las reglas de dominio, permisos, i18n y la tabla de Definition of Done viven en `AGENTS.md` (§ Convenciones de dominio, § Contrato de permisos, § Definition of Done): no se repiten acá.
 
-Gate antes de entregar: `pwsh scripts/verify.ps1` (check, migraciones, `pytest -n auto --cov`, `ruff check` **y** `ruff format --check`, bandit, pip-audit). Verificar en navegador antes de marcar `✅`.
+Gate antes de entregar, según `AGENTS.md` § Calidad y gate: en local las pruebas del área, `ruff check` **y** `ruff format --check`; `pwsh scripts/verify.ps1` completo solo si toca migraciones, código compartido o `ci.yml`. El gate completo lo corre el CI. Verificar en navegador antes de marcar `✅`.
 
 ## 4. Al cerrar una fila
 
