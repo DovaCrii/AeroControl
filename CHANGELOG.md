@@ -10,6 +10,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-498 (2026-12-22)
 - Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
+### LV-505 (2026-12-22)
+- Las 16 ilustraciones de estilo caricatura se redibujan como dibujos técnicos de línea (mismos nombres y viewBox, sin animaciones); `maintenance` muestra mantenimiento de un dron y `team` siluetas sin rostro. Sin migración; lleva estáticos.
+
 ### LV-501 (2026-12-22)
 - CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
 ### Changed
