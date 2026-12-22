@@ -10,6 +10,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-509 (2026-12-22)
 - Alertas: botón «Preparar aviso» por fila y para las marcadas. Arma un aviso formal (asunto, saludo, situación, acción requerida y firma) para copiar y pegar en Outlook, con formato o sólo texto; la aplicación no envía correo ni genera PDF. Sin migración; **lleva estáticos** (`collectstatic`) y `.mo`.
+### Security
+
+- `pypdf` 6.21.4 → 7.4.2 (CVE-2026-150312) y `sqlparse` 0.6.0 → 0.6.1 (CVE-2026-112307). Requiere `uv sync` al desplegar.
 
 ### LV-505 (2026-12-22)
 - Las 16 ilustraciones de estilo caricatura se redibujan como dibujos técnicos de línea (mismos nombres y viewBox, sin animaciones); `maintenance` muestra mantenimiento de un dron y `team` siluetas sin rostro. Sin migración; lleva estáticos.
