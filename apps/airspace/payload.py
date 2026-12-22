@@ -34,6 +34,7 @@ from .models import (
 HIDDEN_KINDS = (AirspaceFeature.KIND_AUX,)
 COORD_DECIMALS = 5  # ~1 m: more digits only weigh down the JSON.
 STALE_AFTER_DAYS = 30
+IMPORT_COMMAND = "import_airspace_zones"  # el nombre con que deja su `JobRun` (LV-494)
 # AIP-Chile, volume I, section ENR: the official reference for the zones (ENR 5.1).
 AIP_ENR_URL = "https://aipchile.dgac.gob.cl/aip/vol1/seccion/enr"
 
@@ -89,6 +90,28 @@ def current_snapshot():
     return AirspaceSnapshot.objects.filter(
         is_current=True, source_kind=SOURCE_GOOGLE, status=STATUS_PUBLISHED
     ).first()
+
+
+def last_check():
+    """LV-494: cuándo se comprobó la fuente por última vez, aunque no haya cambiado.
+
+    `fetched_at` de la foto sólo avanza cuando la fuente CAMBIA; que nadie la haya tocado y que nadie
+    la haya consultado se veían igual. Cada corrida de `import_airspace_zones` deja un `JobRun`
+    (`ok` si comparó, `error` si la fuente no respondió o no servía). Devuelve
+    `{"ok_at": datetime|None, "failed": bool}`: `failed` es verdadero si la última corrida terminada
+    en error es posterior a la última buena (o no hay ninguna buena).
+    """
+    from apps.core.models import JobRun
+
+    runs = JobRun.objects.filter(command=IMPORT_COMMAND, is_active=True)
+    ok = runs.filter(result=JobRun.RESULT_OK).order_by("-finished_at").first()
+    bad = runs.filter(result=JobRun.RESULT_ERROR).order_by("-finished_at").first()
+    ok_at = (ok.finished_at or ok.started_at) if ok else None
+    bad_at = (bad.finished_at or bad.started_at) if bad else None
+    return {
+        "ok_at": ok_at,
+        "failed": bool(bad_at and (ok_at is None or bad_at > ok_at)),
+    }
 
 
 def active_features():

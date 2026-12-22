@@ -132,7 +132,9 @@ def airspace_near_fact(user, near_km=None, today=None, now=None):
     """El hecho para `user`, o `None` si no puede verlo.
 
     `{"state": "nosnapshot"}` si nunca se importó una foto; si no,
-    `{"state": "ok", count, sites, km, fetched_at, age_days, stale, pairs, more}`.
+    `{"state": "ok", count, sites, km, fetched_at, checked_at, check_failed, age_days, stale, pairs,
+    more}`. `checked_at` es la última comprobación buena de la fuente (nunca anterior a `fetched_at`); `stale`
+    se mide desde ahí y `check_failed` avisa que la última corrida no pudo consultarla (LV-494).
 
     `pairs` (LV-411) son las `PAIRS_SHOWN` zonas más cercanas, cada una con la faena con permiso que
     tiene más cerca y la distancia desde el BORDE del círculo del permiso (0 si la zona lo toca);
@@ -146,6 +148,14 @@ def airspace_near_fact(user, near_km=None, today=None, now=None):
     near_km = payload.near_km() if near_km is None else near_km
     today = today or timezone.localdate()
     info = payload.snapshot_payload(snapshot, now)
+    # LV-494: la vigencia se mide desde la última COMPROBACIÓN de la fuente, no desde que cambió.
+    check = payload.last_check()
+    checked_at = snapshot.fetched_at
+    if check["ok_at"] and check["ok_at"] > checked_at:
+        checked_at = check["ok_at"]
+    stale = info["stale"]
+    if checked_at != snapshot.fetched_at:
+        stale = ((now or timezone.now()) - checked_at).days > payload.STALE_AFTER_DAYS
     sites = _sites(user, today)
     near = []
     if sites:
@@ -194,5 +204,7 @@ def airspace_near_fact(user, near_km=None, today=None, now=None):
         "km": near_km,
         "fetched_at": snapshot.fetched_at,
         "age_days": info["age_days"],
-        "stale": info["stale"],
+        "stale": stale,
+        "checked_at": checked_at,
+        "check_failed": check["failed"],
     }
