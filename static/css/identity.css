@@ -1414,8 +1414,7 @@ form.is-submitting-slow .btn-primary::after {
     line-height: 1.4;
   }
 
-  /* LV-523 (R5): papel claro. Los tokens `--ac-*`, `--sev-*` y `--bs-*` se reasignan en
-   * `app.css` (aquí sólo `--id-*`); va en `html body`, no en `html[data-theme="dark"]`. */
+  /* LV-523 (R5): papel claro; ver `app.css`. */
   html body {
     --id-ok-bg: #e4f6ea;
     --id-ok-border: #a7d9b8;

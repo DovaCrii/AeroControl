@@ -74,7 +74,7 @@ se esperaba. Si dice otro hash, se dicta el despliegue desde **ese** y no desde 
 **B. Entorno y respaldo** — `cd /opt/aerocontrol && bash scripts/deploy.sh --manage deploy_status && bash scripts/deploy.sh --manage backup && bash scripts/deploy.sh --manage verify_backup`
 → debe salir `config.settings.prod`, `Backup created` y `…: restorable.` (`--manage` corre con el entorno de producción vía `systemd-run`; `/etc/aerocontrol.env` es root 600 y `source` da *Permission denied*). **El respaldo va antes del
 `pull`** (es el de la base con el código viejo, y es el que se restaura si algo sale mal). Si el diff
-**no** toca migraciones, el bloque se acorta a la carga y el `echo`, sin respaldo. El `sudo` pide la
+**no** toca migraciones, el bloque se acorta a `bash scripts/deploy.sh --manage deploy_status`, sin respaldo. El `sudo` pide la
 contraseña **del usuario**: nadie la escribe en el chat ni como comando.
 
 **C. Código y migraciones** — `git pull && git log --oneline -1 && bash scripts/deploy.sh --manage migrate --no-input && bash scripts/deploy.sh --manage bootstrap_roles --add-only` (con `uv sync --no-dev` entre el `pull` y el `migrate` si el diff toca `pyproject.toml` o

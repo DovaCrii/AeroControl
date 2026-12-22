@@ -2127,7 +2127,17 @@ time,
   gap: 0.4rem;
   align-items: center;
   justify-content: flex-end;
+  /* LV-509: con «Preparar aviso» son dos botones; se apilan antes que empujar la tabla. */
+  flex-wrap: wrap;
   min-height: 34px;
+}
+
+/* LV-509: la bandeja de alertas desbordaba a 1366 px y recortaba «Acciones». Menos relleno
+   lateral, sólo en esta lista; bajo 768 px la fila es tarjeta y no se toca. */
+@media (min-width: 768px) {
+  .alert-table > :not(caption) > * > * {
+    padding-inline: var(--sp-2);
+  }
 }
 
 /* LV-110: the buttons in this column are all the same width, not the width of
@@ -3596,12 +3606,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   /* El contenedor que hace scroll en pantalla recorta la tabla en papel. */
   .table-responsive { overflow: visible !important; }
 
-  /* LV-523 (R5): **la hoja impresa no es una pantalla angosta.** El ancho útil de un A4 (unos
-   * 680 px) cae bajo los 768 px de `UX-10`, y esa regla apila cada fila como una tarjeta: en
-   * papel salían filas sueltas con marco y el catastro pasaba de 3 a 10 hojas. En papel la tabla
-   * es una tabla; esto deshace, una a una, las reglas de apilado de arriba (mismo selector, más
-   * tarde en la hoja). Los rótulos de celda (`data-label`) dejan de dibujarse: el encabezado
-   * vuelve a estar a la vista. */
+  /* LV-523 (R5): en papel la tabla sigue siendo tabla; deshace el apilado de `UX-10`. */
   .table-responsive .table-normalized { min-width: 0; table-layout: auto; }
   .table-responsive table { display: table; }
   .table-responsive colgroup { display: table-column-group; }
@@ -3635,24 +3640,18 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     padding: 0.3rem 0.3rem;
     border: 0;
     border-bottom: 1px solid #c8ced8;
-    /* `anywhere` (apilado) parte una palabra donde sea para que no desborde la tarjeta;
-     * en una tabla de papel basta partir cuando no cabe. */
+    /* En papel basta partir cuando no cabe. */
     overflow-wrap: break-word;
   }
   .table-responsive tbody td[data-label]::before { content: none; }
-  /* El papel envuelve el texto de las celdas y de los encabezados: `.table th` y la primera
-   * columna fijan `nowrap` para la pantalla, y con nueve columnas eso suma más que la hoja
-   * (medido: 1 380 px de tabla en 639 de ancho útil, la última columna cortada). */
+  /* Sin `nowrap`: nueve columnas no caben en un A4. */
   .table th:not(.text-nowrap),
   .table td:not(.text-nowrap) { white-space: normal !important; }
-  /* Y letra de tabla de papel (8,5 pt): a los 11 pt del cuerpo, nueve columnas con un número de
-   * serie de catorce caracteres no caben en 182 mm. */
+  /* 8,5 pt para que quepan en 182 mm. */
   .table th,
   .table td { font-size: 8.5pt; }
   .table thead th { letter-spacing: 0; }
-  /* Una tarjeta que contiene una tabla se parte entre hojas: `break-inside: avoid` (arriba) la
-   * mandaba entera a la siguiente y dejaba la primera hoja casi vacía. Las filas siguen sin
-   * partirse (`tr`). */
+  /* La tarjeta con tabla puede partirse entre hojas; las filas no. */
   .card:has(> .table-responsive) { break-inside: auto; }
 
   /* Ninguna fila partida entre dos páginas, y el encabezado repetido arriba de
@@ -3679,9 +3678,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     color: #555555;
   }
 
-  /* LV-523 (R5): papel claro sea cual sea el tema: se reasignan los tokens a su valor del tema
-   * claro (lo que lee un token salía oscuro: marco negro, letra invisible). `html body`, no
-   * `html[data-theme="dark"]` (advertencia de `diseno-ui`). */
+  /* LV-523 (R5): papel claro en cualquier tema; `html body` por `diseno-ui`. */
   html body {
     color-scheme: light;
     --ac-bg: #ffffff;
@@ -3751,4 +3748,48 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   min-width: 24px;
   min-height: 24px;
   line-height: 1;
+}
+
+/* LV-509: vista previa del aviso. Es una hoja blanca en los dos temas porque muestra lo que se
+   va a pegar en Outlook (y el membrete es para fondo claro). */
+.alert-notice {
+  background: #fff;
+  color: #1b1b1b;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--ac-radius);
+  padding: var(--sp-6);
+  overflow-wrap: anywhere;
+}
+
+.alert-notice-logo {
+  max-width: 100%;
+  height: auto;
+}
+
+.alert-notice table {
+  border-collapse: collapse;
+  margin-bottom: var(--sp-5);
+}
+
+.alert-notice th,
+.alert-notice td {
+  border: 1px solid #c5d0dc;
+  padding: var(--sp-2) var(--sp-3);
+  vertical-align: top;
+  text-align: left;
+}
+
+.alert-notice th {
+  background: #eaf1f8;
+  color: #0b3d6b;
+}
+
+.alert-notice [data-mail="th-date"],
+.alert-notice [data-mail="td-date"] {
+  white-space: nowrap;
+}
+
+.alert-notice [data-mail="td-overdue"] {
+  color: #a3150f;
+  font-weight: 600;
 }

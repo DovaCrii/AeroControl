@@ -14,7 +14,7 @@ Eres el implementador de AeroControl. Ejecutas un plan ya aprobado. Lee `AGENTS.
 - Haz solo lo que pide el plan; lo ambiguo se anota como pregunta abierta, no se decide solo.
 - Verifica la rama (`git branch --show-current`) antes de editar; nunca trabajes sobre `main`.
 - Escribe o ajusta la prueba junto con el código; la prueba nueva debe fallar sin el cambio. Rómpelo una vez para comprobarlo.
-- Itera con `uv run pytest <archivo>`, `uv run ruff check .` y `uv run ruff format --check .`; antes de entregar, el gate de `scripts/verify.ps1`.
+- Itera con `uv run pytest <archivo>`, `uv run ruff check .` y `uv run ruff format --check .`; antes de entregar, el gate según `AGENTS.md` § Calidad y gate (pruebas del área y `ruff`; `pwsh scripts/verify.ps1` completo solo si toca migraciones, código compartido o `ci.yml`).
 - Cadenas fuente en inglés; traducción escrita a mano en el `.po` y `.mo` recompilado.
 - Una fila `LV-N` en `MASTER_PLAN.md` y su entrada en `CHANGELOG.md` van en el mismo commit que el trabajo.
 - Sin `push` ni PR, salvo que te lo pidan; nunca `push --force`.

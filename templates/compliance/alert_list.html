@@ -39,6 +39,7 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 </form>
 {% endblock %}
+{% block worktable_table_class %}alert-table{% endblock %}
 {% block worktable_header %}
   {% worktable_th _("Entity type") "entity_type" %}
   {% worktable_th _("Entity") "entity" %}
