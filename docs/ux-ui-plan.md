@@ -324,6 +324,9 @@ pasa a ser una redefinición de tokens, que es lo que siempre debió ser.
 
 ### 3.2 · Tipografía y densidad
 
+> **Reemplazado el 2026-12-22** por [docs/rediseno/sistema-visual.md](rediseno/sistema-visual.md) §3.
+> La tabla de abajo queda como registro.
+
 | Decisión | Hoy | Propuesta |
 | --- | --- | --- |
 | Familia | `system-ui` sola | `system-ui` se conserva. **No se agrega fuente web**: local-first, sin CDN, y la ganancia no paga el peso. |
