@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from .catastro import aircraft_rows, build_catastro
 from .models import Aircraft, CostCenter, Operator
+from .report_views import display_rows
 
 ROUTES = [
     "registry-roster",
@@ -180,14 +181,25 @@ def test_no_heading_can_be_orphaned_at_the_foot_of_a_page(reader, capture):
     en cuanto cambian las filas— así que la regla vive en el estilo."""
     reader.get(reverse("registry-roster-pdf"))
 
+    from reportlab.platypus import CondPageBreak
+
+    elements = capture["elements"]
     encabezados = [
-        element
-        for element in capture["elements"]
-        if getattr(getattr(element, "style", None), "name", "") == "Heading2"
+        i
+        for i, element in enumerate(elements)
+        if getattr(getattr(element, "style", None), "name", "")
+        in ("Heading2", "HeadingFlowing")
     ]
 
     assert encabezados, "no se encontró ningún encabezado de sección"
-    assert all(element.style.keepWithNext for element in encabezados)
+    for i in encabezados:
+        # `keepWithNext` (mueve el título con TODA su tabla) o, desde LV-523 (R7), un
+        # `CondPageBreak` justo antes: el título pasa a la hoja siguiente sólo si no caben
+        # sus primeras filas, y la tabla ya no deja la primera hoja con dos líneas.
+        guarded = elements[i].style.keepWithNext or (
+            i > 0 and isinstance(elements[i - 1], CondPageBreak)
+        )
+        assert guarded, f"encabezado {i} sin guarda contra quedar huérfano"
 
 
 def test_the_screen_shows_the_same_cells_the_pdf_prints(reader, world):
@@ -198,16 +210,23 @@ def test_the_screen_shows_the_same_cells_the_pdf_prints(reader, world):
     response = reader.get(reverse("registry-roster"))
 
     on_screen = [row for _obj, row in response.context["aircraft_table"]]
-    assert on_screen == aircraft_rows(build_catastro(root))
+    # LV-523: las filas traen la fecha como `date` y la pantalla la escribe DD-MM-AAAA.
+    assert on_screen == display_rows(aircraft_rows(build_catastro(root)))
 
 
 def test_the_cut_off_date_is_declared_on_the_screen_and_in_the_csv(reader):
     from django.utils import timezone
 
-    today = timezone.localdate().isoformat()
+    today = timezone.localdate()
 
-    assert today in reader.get(reverse("registry-roster")).content.decode()
-    assert today in reader.get(reverse("registry-roster-csv")).content.decode("utf-8")
+    # Pantalla DD-MM-AAAA (LV-523); el CSV mantiene la fecha ISO.
+    assert (
+        today.strftime("%d-%m-%Y")
+        in reader.get(reverse("registry-roster")).content.decode()
+    )
+    assert today.isoformat() in reader.get(
+        reverse("registry-roster-csv")
+    ).content.decode("utf-8")
 
 
 # -- exports are inert -----------------------------------------------------

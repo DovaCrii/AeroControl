@@ -818,11 +818,11 @@ msgstr "Período analizado: %(start)s a %(end)s"
 #: .\apps\compliance\report_views.py:262 .\apps\compliance\report_views.py:385
 #, python-format
 msgid ""
-"%(valid)s of %(total)s current documents are valid (%(pct)s%%). %(expired)s "
+"%(valid)s of %(total)s documents are up to date (%(pct)s%%). %(expired)s "
 "expired, %(due)s expiring within %(horizon)s days."
 msgstr ""
-"%(valid)s de %(total)s documentos vigentes están al día (%(pct)s%%). "
-"%(expired)s vencidos, %(due)s por vencer en %(horizon)s días."
+"%(valid)s de %(total)s documentos están al día (%(pct)s%%). %(expired)s "
+"vencidos, %(due)s por vencer en %(horizon)s días."
 
 #: .\apps\compliance\report_views.py:276 .\apps\compliance\report_views.py:423
 #: .\apps\compliance\test_lv144_report_pdf_letterhead.py:146
@@ -4911,8 +4911,8 @@ msgstr "Resumen"
 
 #: .\templates\compliance\email\executive_report.txt:5
 #, python-format
-msgid "%(valid)s of %(total)s current documents are valid (%(pct)s%%)."
-msgstr "%(valid)s de %(total)s documentos vigentes están al día (%(pct)s%%)."
+msgid "%(valid)s of %(total)s documents are up to date (%(pct)s%%)."
+msgstr "%(valid)s de %(total)s documentos están al día (%(pct)s%%)."
 
 #: .\templates\compliance\email\executive_report.txt:6
 #, python-format

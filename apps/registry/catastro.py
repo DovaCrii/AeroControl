@@ -195,7 +195,12 @@ def operator_rows(catastro):
 
 
 def _date(value):
-    """La fecha en ISO, o un guion cuando no hay.
+    """La fecha (un `date`), o un guion cuando no hay.
+
+    LV-523: antes devolvía el texto ISO. Ahora entrega **la fecha** y cada salida la
+    escribe a su manera: el CSV en ISO, el XLSX como fecha de verdad, el PDF, el Word
+    y la pantalla en DD-MM-AAAA. Un texto ISO no se podía ordenar ni filtrar como
+    fecha en la planilla.
 
     LV-167: **un nulo no se convierte en nada más que un guion.** Buena parte del
     padrón no tiene la fecha cargada (el panel de producción cuenta 7 credenciales
@@ -203,7 +208,7 @@ def _date(value):
     es "nunca se ingresó", no "está vigente". No se pinta de ningún color y no
     entra en ningún tramo de urgencia.
     """
-    return value.isoformat() if value else BLANK
+    return value or BLANK
 
 
 def aircraft_expiries(catastro):
@@ -272,8 +277,11 @@ def closing_total(catastro):
     return _("Total: %(fleet)s and %(personnel)s.") % counted
 
 
-def totals_sentence(catastro):
+def totals_sentence(catastro, iso=False):
     """The one line every output carries, cut-off date included.
+
+    La fecha de corte va `DD-MM-AAAA` (LV-523); `iso=True` (el CSV, que mantiene
+    fechas ISO) la deja `AAAA-MM-DD`.
 
     Returns a list of sentences rather than one string: the second only exists
     when something was left out, and gluing them would put a dangling clause on
@@ -283,7 +291,12 @@ def totals_sentence(catastro):
     counted = _counted(totals["aircraft"], totals["operators"])
     sentences = [
         _("%(fleet)s and %(personnel)s registered as of %(date)s.")
-        % {**counted, "date": catastro["as_of"].isoformat()}
+        % {
+            **counted,
+            "date": catastro["as_of"].isoformat()
+            if iso
+            else catastro["as_of"].strftime("%d-%m-%Y"),
+        }
     ]
     without = (
         totals["aircraft_without_cost_center"],

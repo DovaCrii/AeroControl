@@ -194,6 +194,6 @@ def task_row(task):
         ", ".join(label.name for label in task.labels.all()),
         task.assigned_to.full_name if task.assigned_to else "",
         task.get_priority_display(),
-        task.due_date.isoformat() if task.due_date else "",
+        task.due_date or "",
         f"{progress}%" if total else "No steps",
     ]

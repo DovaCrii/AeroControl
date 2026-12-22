@@ -43,6 +43,9 @@ def _tokens(dark=False):
     servía.
     """
     css = CSS.read_text(encoding="utf-8")
+    # LV-523 (R5): la hoja impresa reasigna estos tokens a sus valores claros dentro de
+    # `@media print` (al final de la hoja): no es un tercer tema, así que no se cuenta.
+    css = css.split("LV-523 (R5): papel claro")[0]
     # Con los dos puntos: `--sev-critical-bg:` es una **declaración**, mientras
     # `var(--sev-critical-bg)` es un uso. Sin ese detalle salían tres anclas y no
     # dos, y el propio assert de abajo lo delató.

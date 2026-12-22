@@ -20,6 +20,7 @@ from io import BytesIO
 
 from django.http import HttpResponse
 from django.utils import timezone
+from django.utils.html import escape
 from django.utils.translation import gettext as _
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
@@ -27,9 +28,10 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
-from reportlab.platypus import SimpleDocTemplate, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
 
 from . import branding
+from .exports import display_value
 
 # -- Page geometry ----------------------------------------------------------
 #
@@ -103,7 +105,8 @@ class Letterhead:
     @property
     def date_text(self):
         stamp = self.generated_on or timezone.localdate()
-        return _("Generated: %(date)s") % {"date": stamp.isoformat()}
+        # LV-523: DD-MM-AAAA, como se escribe en Chile y como ya salía en pantalla.
+        return _("Generated: %(date)s") % {"date": stamp.strftime("%d-%m-%Y")}
 
     def footer_texts(self, page, total):
         """The two footer strings, left and right.
@@ -304,6 +307,11 @@ def executive_stylesheet():
             textColor=HexColor(branding.WHITE),
         )
     )
+    # LV-523: la misma celda con los números a la derecha.
+    styles.add(ParagraphStyle("CellRight", parent=styles["Cell"], alignment=2))
+    styles.add(
+        ParagraphStyle("CellHeaderRight", parent=styles["CellHeader"], alignment=2)
+    )
     styles.add(
         ParagraphStyle(
             "Muted",
@@ -362,6 +370,78 @@ def urgency_commands(ranges):
         if key in BUCKET_BOLD:
             commands.append(("FONTNAME", start, end, branding.FONT_BOLD))
     return commands
+
+
+def usable_width(pagesize=A4):
+    """El ancho útil de la hoja: lo que queda entre los dos márgenes laterales."""
+    return pagesize[0] - 2 * SIDE_MARGIN
+
+
+def fit_widths(weights, pagesize=A4):
+    """Anchos de columna **proporcionales a `weights`** que suman el ancho útil.
+
+    Se redondea hacia abajo: una suma que se pasa de la hoja por una fracción es
+    la tabla que se corta a un lado, y el defecto que este helper existe para
+    que no vuelva (LV-523, R1: `Table(data)` sin `colWidths` sacó el estado
+    documental de la página).
+    """
+    scale = usable_width(pagesize) / sum(weights)
+    return [int(weight * scale * 10) / 10 for weight in weights]
+
+
+def grid_table(headers, rows, styles, weights=None, pagesize=A4, extra=(), right=()):
+    """Una tabla del informe que **no puede salirse de la hoja** (LV-523, R1).
+
+    Cada celda es un `Paragraph` (envuelve el texto largo en vez de desbordar a la
+    columna vecina) y las columnas tienen ancho fijo, repartido por `weights` sobre
+    el ancho útil de `pagesize`. Un nombre de 80 caracteres hace la fila más alta,
+    no más ancha.
+
+    - El texto sale con `display_value` (fecha `DD-MM-AAAA`, coma decimal) y **sin
+      `neutralize`**: un PDF no ejecuta fórmulas, y el apóstrofo salía impreso (R4).
+    - `right`: índices de columna que van alineados a la derecha (números).
+    - `extra`: comandos de `TableStyle`. Un `Paragraph` no obedece `TEXTCOLOR` ni
+      `FONTNAME` de la tabla (el estilo del párrafo manda), así que esos dos se
+      trasladan al estilo de cada celda: sin eso el color de urgencia de
+      `urgency_commands` se quedaba en el comando y no llegaba al papel.
+    """
+    columns = len(headers)
+    weights = list(weights) if weights else [1] * columns
+    right = set(right)
+
+    overrides = {}
+    for command in extra:
+        if command[0] not in ("TEXTCOLOR", "FONTNAME"):
+            continue
+        (c0, r0), (c1, r1) = command[1], command[2]
+        c1 = columns + c1 if c1 < 0 else c1
+        r1 = len(rows) + r1 + 1 if r1 < 0 else r1
+        for row in range(r0, r1 + 1):
+            for column in range(c0, c1 + 1):
+                key = "textColor" if command[0] == "TEXTCOLOR" else "fontName"
+                overrides.setdefault((column, row), {})[key] = command[3]
+
+    def cell(value, row, column, base):
+        style = styles[base + ("Right" if column in right else "")]
+        if (column, row) in overrides:
+            style = ParagraphStyle(
+                f"{style.name}-{row}-{column}", parent=style, **overrides[column, row]
+            )
+        return Paragraph(escape(display_value(value)), style)
+
+    data = [
+        [cell(head, 0, column, "CellHeader") for column, head in enumerate(headers)]
+    ]
+    for row_number, row in enumerate(rows, start=1):
+        data.append(
+            [
+                cell(value, row_number, column, "Cell")
+                for column, value in enumerate(row)
+            ]
+        )
+    grid = Table(data, colWidths=fit_widths(weights, pagesize), repeatRows=1)
+    grid.setStyle(executive_table_style(extra))
+    return grid
 
 
 def build_pdf(elements, letterhead, pagesize=A4):

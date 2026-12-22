@@ -17,15 +17,27 @@ ejecutan una celda que empieza con `=`, `+`, `-` o `@`, y el valor viene de camp
 que alguien escribió. Se aplica **aquí, al escribir**, y no en cada vista: una
 vista nueva que olvide neutralizar sigue siendo inerte. El DOCX no la necesita
 (un párrafo de Word no ejecuta nada) y por eso escribe el texto tal cual.
+
+**LV-523 (R6)**: neutralizar es cosa de **texto**. Un número o una fecha que llega
+como tal (`int`, `float`, `Decimal`, `date`) se escribe en el XLSX como número o
+fecha de verdad, con su formato (`dd-mm-yyyy`, entero, decimal) y alineado a la
+derecha: antes `neutralize` lo volvía texto y no se podía sumar ni ordenar. Un
+**texto** que parece número (`-1`, `+56912345678`) sigue siendo texto y sigue
+neutralizado: la protección depende del tipo que entrega el informe, no de cómo se
+ve el valor.
 """
 
 import csv
 from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
 from io import BytesIO, StringIO
 
 from django.http import HttpResponse
+from django.utils import timezone
+from django.utils.translation import gettext as _
 
-from apps.core.exports import neutralize
+from apps.core.exports import display_value, neutralize
 
 CSV_TYPE = "text/csv; charset=utf-8"
 XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -36,6 +48,14 @@ DOCX_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 MAX_COLUMN_WIDTH = 40
 DOCX_SIDE_MARGIN_IN = 0.6
 BOM = "﻿"  # escrita como escape: un BOM literal en el fuente es invisible
+
+# LV-523 (R6): los formatos de celda del XLSX para lo que no es texto.
+XLSX_DATE_FORMAT = "dd-mm-yyyy"
+XLSX_INTEGER_FORMAT = "0"
+XLSX_DECIMAL_FORMAT = "0.0#"
+# El «sin dato» de un informe (un guion): en una columna de fechas o de números
+# no la vuelve columna de texto.
+PLACEHOLDERS = frozenset({"", "—", "-"})
 
 
 def dated_filename(stem, as_of, extension):
@@ -74,11 +94,59 @@ class Table:
     footer: tuple | None = None
 
 
+def _typed(value):
+    """`(valor, formato)` de una celda de XLSX; el formato es `None` para el texto.
+
+    El **texto** pasa siempre por `neutralize` (`str` que empieza con `=`, `+`, `-`
+    o `@` queda inerte). Sólo lo que llega ya como número o fecha se escribe como
+    tal: un `-5` de verdad es un número, y un `"-5"` que alguien tecleó es texto.
+    """
+    if isinstance(value, bool) or value is None:
+        return neutralize(value), None
+    if isinstance(value, datetime):
+        if timezone.is_aware(value):
+            value = timezone.localtime(value)
+        return value.date(), XLSX_DATE_FORMAT
+    if isinstance(value, date):
+        return value, XLSX_DATE_FORMAT
+    if isinstance(value, int):
+        return value, XLSX_INTEGER_FORMAT
+    if isinstance(value, (float, Decimal)):
+        return float(value), XLSX_DECIMAL_FORMAT
+    return neutralize(value), None
+
+
 def _footer_value(value):
     """Los números de una fila de totales se escriben como números."""
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return value
     return neutralize(value)
+
+
+def _is_numeric_column(rows, column):
+    """¿La columna es de números o fechas? (sus celdas y su encabezado van a la derecha)
+
+    Basta que lo sea todo lo que tiene dato; un guion o una celda vacía no la
+    vuelve de texto.
+    """
+    seen = False
+    for row in rows:
+        if column >= len(row):
+            continue
+        value = row[column]
+        if isinstance(value, str) and value in PLACEHOLDERS or value is None:
+            continue
+        if _typed(value)[1] is None:
+            return False
+        seen = True
+    return seen
+
+
+def _shown_length(value):
+    """Cuántos caracteres ocupa una celda al abrirla (para el ancho de columna)."""
+    if isinstance(value, (datetime, date)):
+        return 10
+    return len(str(value if value is not None else ""))
 
 
 def to_csv(tables, preamble=(), trailing_blank=False):
@@ -123,31 +191,54 @@ def to_xlsx(tables, preamble=()):
     renglón corridos.
     """
     from openpyxl import Workbook
-    from openpyxl.styles import Font
+    from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
 
+    right = Alignment(horizontal="right")
     workbook = Workbook()
     for index, table in enumerate(tables):
         sheet = workbook.active if index == 0 else workbook.create_sheet()
         sheet.title = table.sheet or table.heading or "Hoja"
+        numeric = {
+            column
+            for column in range(len(table.headers))
+            if _is_numeric_column(table.rows, column)
+        }
 
         for offset, sentence in enumerate(preamble, start=1):
             sheet.cell(row=offset, column=1, value=neutralize(sentence))
         header_row = len(preamble) + 2 if preamble else 1
         for column, head in enumerate(table.headers, start=1):
-            sheet.cell(
-                row=header_row, column=column, value=neutralize(head)
-            ).font = Font(bold=True)
+            cell = sheet.cell(row=header_row, column=column, value=neutralize(head))
+            cell.font = Font(bold=True)
+            if column - 1 in numeric:
+                cell.alignment = right
         row_number = header_row
         for row_number, row in enumerate(table.rows, start=header_row + 1):
             for column, value in enumerate(row, start=1):
-                sheet.cell(row=row_number, column=column, value=neutralize(value))
+                typed, number_format = _typed(value)
+                cell = sheet.cell(row=row_number, column=column, value=typed)
+                if number_format:
+                    cell.number_format = number_format
+                    cell.alignment = right
+                elif column - 1 in numeric:
+                    cell.alignment = (
+                        right  # el guion de «sin dato» queda con sus números
+                    )
         if table.footer is not None:
             row_number += 1
             for column, value in enumerate(table.footer, start=1):
-                sheet.cell(
+                cell = sheet.cell(
                     row=row_number, column=column, value=_footer_value(value)
-                ).font = Font(bold=True)
+                )
+                cell.font = Font(bold=True)
+                if isinstance(cell.value, (int, float)):
+                    cell.number_format = (
+                        XLSX_DECIMAL_FORMAT
+                        if isinstance(cell.value, float)
+                        else XLSX_INTEGER_FORMAT
+                    )
+                    cell.alignment = right
 
         sheet.freeze_panes = f"A{header_row + 1}"
         sheet.auto_filter.ref = (
@@ -155,7 +246,7 @@ def to_xlsx(tables, preamble=()):
         )
         for column in sheet.columns:
             sheet.column_dimensions[column[0].column_letter].width = min(
-                max(len(str(cell.value or "")) for cell in column) + 2,
+                max(_shown_length(cell.value) for cell in column) + 2,
                 MAX_COLUMN_WIDTH,
             )
 
@@ -164,18 +255,100 @@ def to_xlsx(tables, preamble=()):
     return output.getvalue()
 
 
-def to_docx(title, blocks):
-    """DOCX con la plantilla controlada: título, y luego los bloques en orden.
+def _field(paragraph, instruction):
+    """Un campo de Word (`PAGE`, `NUMPAGES`) dentro de un párrafo.
+
+    Se escribe como campo simple y no como texto: Word lo recalcula al abrir y al
+    imprimir, así que «Página 2 de 3» es la real y no un número fijo.
+    """
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    run = paragraph.add_run()
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    code = OxmlElement("w:instrText")
+    code.set(qn("xml:space"), "preserve")
+    code.text = f" {instruction} "
+    separate = OxmlElement("w:fldChar")
+    separate.set(qn("w:fldCharType"), "separate")
+    placeholder = OxmlElement("w:t")
+    placeholder.text = "1"
+    end = OxmlElement("w:fldChar")
+    end.set(qn("w:fldCharType"), "end")
+    for part in (begin, code, separate, placeholder, end):
+        run._r.append(part)
+    return run
+
+
+def _docx_letterhead(document, as_of, reference):
+    """Membrete y pie del Word (LV-523, R8): el logo de la J.E.J., la referencia y el
+    corte arriba; la línea legal y «Página X de Y» abajo. Es el mismo membrete que
+    lleva el PDF (`apps.core.pdf`), con los mismos textos (`branding`)."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
+    from docx.shared import Inches, Pt, RGBColor
+
+    from apps.core import branding
+
+    stamp = as_of or timezone.localdate()
+    cut = _("Generated: %(date)s") % {"date": display_value(stamp)}
+    section = document.sections[0]
+    usable = section.page_width - section.left_margin - section.right_margin
+
+    header = section.header
+    header.is_linked_to_previous = False
+    paragraph = header.paragraphs[0]
+    paragraph.paragraph_format.tab_stops.add_tab_stop(usable, WD_TAB_ALIGNMENT.RIGHT)
+    logo = branding.logo_path()
+    if logo is not None:
+        paragraph.add_run().add_picture(str(logo), width=Inches(1.4))
+    else:
+        run = paragraph.add_run(branding.LEGAL_NAME)
+        run.bold = True
+    run = paragraph.add_run("\t" + (f"{reference}\n" if reference else "") + cut)
+    run.font.size = Pt(8)
+    run.font.color.rgb = RGBColor(0x38, 0x42, 0x52)
+
+    footer = section.footer
+    footer.is_linked_to_previous = False
+    paragraph = footer.paragraphs[0]
+    paragraph.paragraph_format.tab_stops.add_tab_stop(usable, WD_TAB_ALIGNMENT.RIGHT)
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    # «Página X de Y» con la misma cadena traducida que el PDF; los dos números son
+    # campos de Word, que escribe el programa y no este código.
+    before, rest = _("Page %(page)s of %(total)s").split("%(page)s")
+    between, after = rest.split("%(total)s")
+    runs = [paragraph.add_run(branding.FOOTER_LINE + "\t" + before)]
+    runs.append(_field(paragraph, "PAGE"))
+    runs.append(paragraph.add_run(between))
+    runs.append(_field(paragraph, "NUMPAGES"))
+    runs.append(paragraph.add_run(after))
+    for run in runs:
+        run.font.size = Pt(8)
+
+
+def to_docx(title, blocks, as_of=None, reference=""):
+    """DOCX con la plantilla controlada: membrete, título, y luego los bloques en orden.
 
     Cada bloque es `("paragraph", texto)`, `("heading", texto)` o
     `("table", Table)`. Las tablas llevan el estilo de la plantilla y los
     márgenes laterales son los de siempre (0,6 pulgadas): cuatro columnas más no
     caben en los 1,25 por defecto de Word.
+
+    LV-523 (R8): el documento lleva **membrete** (logo, referencia y fecha de corte
+    `as_of`, que por omisión es hoy) y **pie con «Página X de Y»**, y las celdas se
+    escriben con `display_value` (fecha `DD-MM-AAAA`, coma decimal), con los números
+    y las fechas a la derecha.
     """
     from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.shared import Inches
 
     document = Document()
+    for section in document.sections:
+        section.left_margin = Inches(DOCX_SIDE_MARGIN_IN)
+        section.right_margin = Inches(DOCX_SIDE_MARGIN_IN)
+    _docx_letterhead(document, as_of, reference)
     document.add_heading(title, 0)
     for kind, payload in blocks:
         if kind == "paragraph":
@@ -185,16 +358,24 @@ def to_docx(title, blocks):
         elif kind == "table":
             grid = document.add_table(rows=1, cols=len(payload.headers))
             grid.style = "Light Shading Accent 1"
-            for cell, header in zip(grid.rows[0].cells, payload.headers):
+            numeric = {
+                column
+                for column in range(len(payload.headers))
+                if _is_numeric_column(payload.rows, column)
+            }
+            for column, (cell, header) in enumerate(
+                zip(grid.rows[0].cells, payload.headers)
+            ):
                 cell.text = str(header)
+                if column in numeric:
+                    cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
             for row in payload.rows:
-                for cell, value in zip(grid.add_row().cells, row):
-                    cell.text = str(value)
+                for column, (cell, value) in enumerate(zip(grid.add_row().cells, row)):
+                    cell.text = display_value(value)
+                    if column in numeric:
+                        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
         else:  # pragma: no cover - un bloque mal escrito es un error del informe
             raise ValueError(f"bloque desconocido: {kind!r}")
-    for section in document.sections:
-        section.left_margin = Inches(DOCX_SIDE_MARGIN_IN)
-        section.right_margin = Inches(DOCX_SIDE_MARGIN_IN)
     output = BytesIO()
     document.save(output)
     return output.getvalue()

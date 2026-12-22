@@ -30,7 +30,12 @@ from apps.weather.models import UserWeatherLocation
 
 ROOT = Path(__file__).resolve().parents[2]
 IDENTITY = (ROOT / "static/css/identity.css").read_text(encoding="utf-8")
-APP_CSS = (ROOT / "static/css/app.css").read_text(encoding="utf-8")
+# Sólo los temas de pantalla: el bloque de papel (LV-523) no es un tercer tema.
+APP_CSS = (
+    (ROOT / "static/css/app.css")
+    .read_text(encoding="utf-8")
+    .split("LV-523 (R5): papel claro")[0]
+)
 PREVIEW_JS = (ROOT / "static/js/sky-preview.js").read_text(encoding="utf-8")
 SANTIAGO = ZoneInfo("America/Santiago")
 FIXTURE = ROOT / "apps/core/testdata/weather_panel_forecast.json"

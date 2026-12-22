@@ -16,6 +16,7 @@ from apps.compliance.digest import HORIZON_DAYS
 from apps.compliance.urgency import URGENCY_BUCKETS
 from apps.compliance.kpis import operational_kpis, permit_counts
 from apps.compliance.models import Alert, Document
+from apps.core.exports import display_value
 from apps.core.tenancy import DEFAULT_TENANT_SLUG, scope_queryset_to_visible_tenants
 from apps.registry.models import Aircraft, CostCenter, Operator
 
@@ -407,6 +408,7 @@ def _cost_center_row(cost_center, doc_type, today):
         "due_7": counters["due_7"],
         "due_15": counters["due_15"],
         "due_30": counters["due_30"],
+        "due_horizon": due_within_horizon(counters),
     }
 
 
@@ -537,6 +539,20 @@ def _resolution_stats(start, end, user=None):
 SNAPSHOT_COUNTERS = ("total", "valid", "expired", "due_7", "due_15", "due_30")
 
 
+def due_within_horizon(counters):
+    """«Vence dentro de 30 días»: **la suma de los tres tramos** (LV-523, R2).
+
+    `due_7`, `due_15` y `due_30` son tramos excluyentes (0-7, 8-15 y 16-30 días): el
+    tercero **no** es «lo que vence en 30 días» sino «lo que vence entre 16 y 30».
+    El resumen sumaba los tres y la comparación leía sólo `due_30`, así que una hoja
+    decía 5 y 0 de lo mismo. Una sola definición, acá: la usan el informe, la
+    comparación, el correo ejecutivo y el período anterior que viene de una
+    instantánea (que guarda los tres tramos por separado, así que el acumulado se
+    reconstruye exacto).
+    """
+    return counters["due_7"] + counters["due_15"] + counters["due_30"]
+
+
 def documentary_rows(centers, doc_type, today):
     """Las filas documentales de cada faena y sus totales: `([(faena, fila)], totales)`.
 
@@ -583,6 +599,7 @@ def build_compliance_report(
     totals["valid_pct"] = (
         round(totals["valid"] * 100 / totals["total"], 1) if totals["total"] else 0.0
     )
+    totals["due_horizon"] = due_within_horizon(totals)
 
     return {
         "generated_on": today,
@@ -682,6 +699,13 @@ def totals_from_snapshot(snapshot):
         "due_7": snapshot.due_7,
         "due_15": snapshot.due_15,
         "due_30": snapshot.due_30,
+        "due_horizon": due_within_horizon(
+            {
+                "due_7": snapshot.due_7,
+                "due_15": snapshot.due_15,
+                "due_30": snapshot.due_30,
+            }
+        ),
         "valid_pct": snapshot.valid_pct,
     }
 
@@ -703,8 +727,22 @@ def previous_period(start, end):
 COMPARED_KPIS = [
     ("valid_pct", _("Valid documents (%)"), False),
     ("expired", _("Expired documents"), True),
-    ("due_30", _("Expiring within 30 days"), True),
+    # LV-523 (R2): el acumulado (0-30 días), no el tramo 16-30 que es `due_30`.
+    ("due_horizon", _("Expiring within 30 days"), True),
 ]
+
+
+def format_delta(delta):
+    """La variación como se lee: `0`, `+2`, `−1` (LV-523, R4).
+
+    Antes se imprimía `f"{delta:+g}"`, que da `+0` para «sin cambio», y en el PDF
+    además se le anteponía el apóstrofo de `neutralize`: `'+0`. El signo menos es el
+    verdadero (U+2212), no el guion, y el decimal lleva coma en español.
+    """
+    if not delta:
+        return "0"
+    sign = "+" if delta > 0 else "−"
+    return sign + display_value(abs(delta))
 
 
 def compare_periods(current, previous):
@@ -728,6 +766,7 @@ def compare_periods(current, previous):
                 "current": now,
                 "previous": before,
                 "delta": delta,
+                "delta_text": format_delta(delta),
                 "direction": direction,
             }
         )
@@ -737,6 +776,10 @@ def compare_periods(current, previous):
             "current": current["resolution"]["resolved_count"],
             "previous": previous["resolution"]["resolved_count"],
             "delta": (
+                current["resolution"]["resolved_count"]
+                - previous["resolution"]["resolved_count"]
+            ),
+            "delta_text": format_delta(
                 current["resolution"]["resolved_count"]
                 - previous["resolution"]["resolved_count"]
             ),
@@ -771,9 +814,11 @@ COST_CENTER_HEADERS = [
     "Vigentes",
     "% vigentes",
     "Vencidos",
-    "Vence <=7d",
-    "Vence <=15d",
-    "Vence <=30d",
+    # LV-523 (R3): son tramos que no se solapan (0-7, 8-15 y 16-30 días); el
+    # rótulo «<=15d» los hacía pasar por acumulados.
+    "Vence 0–7 d",
+    "Vence 8–15 d",
+    "Vence 16–30 d",
 ]
 
 ALERT_HEADERS = ["Entidad", "Tipo", "Regla", "Detectada", "Antigüedad (días)"]

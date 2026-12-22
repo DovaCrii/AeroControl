@@ -503,24 +503,19 @@ class AircraftServiceLifePdf(AircraftServiceLifeMixin, DetailView):
     def render_to_response(self, context, **response_kwargs):
         from django.utils import formats
         from django.utils.html import escape
-        from reportlab.platypus import Paragraph, Spacer, Table
+        from reportlab.platypus import Paragraph, Spacer
 
         from apps.core import pdf as corepdf
-        from apps.core.exports import neutralize
 
         aircraft = context["aircraft"]
         styles = corepdf.executive_stylesheet()
         today = timezone.localdate()
 
-        def cell(value, style="Cell"):
-            return Paragraph(escape(str(neutralize(value))), styles[style])
-
         def grid(headers, rows, widths):
-            data = [[cell(head, "CellHeader") for head in headers]]
-            data += [[cell(value) for value in row] for row in rows]
-            table = Table(data, colWidths=widths, repeatRows=1)
-            table.setStyle(corepdf.executive_table_style())
-            return table
+            # LV-523: `grid_table` reparte los anchos sobre el ancho útil, envuelve el
+            # texto y escribe sin `neutralize` (un PDF no ejecuta fórmulas: un
+            # certificado «-123» salía impreso como «'-123»).
+            return corepdf.grid_table(headers, rows, styles, weights=widths)
 
         def num(value):
             return formats.localize(value, use_l10n=True)

@@ -360,6 +360,10 @@ class TestFrozenReportsDoNotChange:
             "apps/reporting/snapshots",
             # LV-474: el snapshot del diseño 3 se regenera con su hoja 2; no es un congelado.
             ":(exclude)apps/reporting/snapshots/*layout3*",
+            # LV-523: los goldens de las **exportaciones** (catastro, cumplimiento, tareas) se
+            # regeneran a propósito (tipos reales en el XLSX, membrete del Word, fechas
+            # DD-MM-AAAA). Lo congelado es el informe mensual: `monthly_*`, `payload_*`, `brief_*`.
+            ":(exclude)apps/reporting/snapshots/exports/*",
             "templates/reporting/v2",
             "static/css/report-a4-v2.css",
         ]

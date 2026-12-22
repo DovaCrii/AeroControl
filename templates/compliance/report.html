@@ -128,7 +128,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
           <td>{{ row.label }}</td>
           <td class="text-end"><strong>{{ row.current }}</strong></td>
           <td class="text-end {% if row.direction == 'better' %}text-success{% elif row.direction == 'worse' %}text-danger{% else %}text-muted{% endif %}">
-            {{ row.delta|stringformat:"+g" }}{% if row.direction == 'better' %} ▲{% elif row.direction == 'worse' %} ▼{% endif %}
+            {{ row.delta_text }}{% if row.direction == 'better' %} ▲{% elif row.direction == 'worse' %} ▼{% endif %}
           </td>
           <td class="text-end text-muted">{{ row.previous }}</td>
         </tr>
@@ -155,9 +155,9 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
         <th scope="col" class="text-end">{% translate "Documents" %}</th>
         <th scope="col" class="text-end">{% translate "Valid" %}</th>
         <th scope="col" class="text-end">{% translate "Expired" %}</th>
-        <th scope="col" class="text-end">≤7 d</th>
-        <th scope="col" class="text-end">≤15 d</th>
-        <th scope="col" class="text-end">≤30 d</th>
+        <th scope="col" class="text-end text-nowrap">0–7 d</th>
+        <th scope="col" class="text-end text-nowrap">8–15 d</th>
+        <th scope="col" class="text-end text-nowrap">16–30 d</th>
       </tr></thead>
       <tbody>
         {% for row in report.by_cost_center %}

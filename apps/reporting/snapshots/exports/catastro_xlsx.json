@@ -9,10 +9,12 @@
     3
    ],
    "filter": "A3:I4",
+   "formats": {},
    "freeze": "A4",
+   "right": [],
    "rows": [
     [
-     "1 aeronave y 1 operador inscritos al 2026-10-26.",
+     "1 aeronave y 1 operador inscritos al 26-10-2026.",
      null,
      null,
      null,
@@ -73,10 +75,12 @@
     3
    ],
    "filter": "A3:F4",
+   "formats": {},
    "freeze": "A4",
+   "right": [],
    "rows": [
     [
-     "1 aeronave y 1 operador inscritos al 2026-10-26.",
+     "1 aeronave y 1 operador inscritos al 26-10-2026.",
      null,
      null,
      null,
