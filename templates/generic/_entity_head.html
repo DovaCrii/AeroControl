@@ -24,7 +24,7 @@ vista ya calcula (`can_change`, `can_archive`).{% endcomment %}
     </div>
   </div>
   <div class="entity-actions">
-    {% if list_url %}<a href="{{ list_url }}" class="btn btn-outline-secondary">← {% translate "Back to list" %}</a>{% endif %}
+    {% if list_url %}<a href="{{ list_url }}" class="btn btn-outline-secondary" data-list-back>← {% translate "Back to list" %}</a>{% endif %}
     {% if can_change and object.is_active %}<a href="{{ update_url }}" class="btn btn-outline-primary">{% translate "Edit" %}</a>{% endif %}
     {% comment %}LV-369: «Registrar salida de la empresa», sólo donde la vista lo declara
     (`can_depart`, la ficha del operador). Va **antes** de «Archivar»: es lo que casi

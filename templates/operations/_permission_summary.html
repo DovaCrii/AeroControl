@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}LV-512: total, pendientes y filtros activos en la línea del título. La búsqueda en
+vivo lo reemplaza fuera de banda (`oob`), así que no queda con la cifra anterior.{% endcomment %}
+<div id="permit-summary" class="wt-summary"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <span>{% blocktranslate count counter=page_obj.paginator.count %}{{ counter }} permit{% plural %}{{ counter }} permits{% endblocktranslate %}</span>
+  {% if pending_count %}<a href="?status=requested" data-pending>{% blocktranslate count counter=pending_count %}{{ counter }} pending{% plural %}{{ counter }} pending{% endblocktranslate %}</a>{% endif %}
+  {% for filter in active_filters %}<a class="wt-chip" href="{{ filter.url }}" aria-label="{% blocktranslate with name=filter.label value=filter.value %}Remove filter {{ name }}: {{ value }}{% endblocktranslate %}">{{ filter.label }}: {{ filter.value }} <span aria-hidden="true">&times;</span></a>{% endfor %}
+  {% if active_filters %}<a href="{{ request.path }}">{% translate "Clear filters" %}</a>{% endif %}
+</div>

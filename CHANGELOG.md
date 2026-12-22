@@ -8,6 +8,20 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-512 (2026-12-22)
+- Permisos de vuelo: encabezado de una línea con total, pendientes y filtros quitables; filtros, vistas y columnas en una fila; filas de 48 px con «+N» para operadores y aeronaves; en móvil, tarjeta con «Ver más». Sin migración; lleva estáticos.
+- Corrección: la paginación de las listas conserva los filtros (antes los enlaces salían sin ellos).
+### LV-522 (2026-12-22)
+- Panel principal nuevo: indicadores con barra por estado, «Requiere atención» en una sola lista con filtro, «Entorno hoy» compacto, línea de «Próximos 90 días» (tabla accesible) y bienvenida al final; SIGO y SIPA salen del panel (están en el menú). Sin migración; lleva estáticos.
+- Ajustes: el tramo «al día» y las marcas de 31 a 90 días van en verde; lo vencido se rotula «Vencido» (filtro «Vencidos»); las mantenciones con fecha a 30 días o atrasadas son filas propias (no las corta el tope); el aviso «y N más» cuenta también los vencimientos que no caben; la columna de nombres de la tabla de 90 días ya no parte palabras a 390 px.
+### LV-510 (2026-12-22)
+- Tipografía de pantalla: IBM Plex Sans (400/500/600, latino, OFL 1.1) en lugar de Archivo y JetBrains Mono; sin versalitas ni mayúsculas forzadas en tablas y estados; glifo de orden a 12 px. No cambian los informes, los PDF ni la marca. Sin migración; lleva estáticos.
+### LV-511 (2026-12-22)
+- Capas del tema oscuro más separadas (tarjeta/fondo 1,20:1, control/tarjeta 1,22:1) y claro con fondo y línea nuevos; `--ac-primary` claro `#077a73`. Prueba de contrastes en `test_lv511_dark_layers.py`. Sin migración; lleva estáticos.
+### LV-514 (2026-12-22)
+- Textos: la opción vacía de los desplegables dice «- Seleccione una opción -» en español (antes salía en inglés) y el botón de la bandeja y de las zonas del espacio aéreo dice «Abrir» en vez de «Abierta». `django.po` vuelve a pasar `msgfmt` (una línea `#~` suelta). Sin migración ni estáticos.
+### LV-513 (2026-12-22)
+- Volver de una ficha a su lista conserva filtro, orden y página: la miga y los botones «Volver a la lista» de las fichas llevan a la lista con la consulta que tenía en esa pestaña (`static/js/list-return.js`, `sessionStorage`). El menú lateral sigue llevando a la lista limpia; sin JS o con el almacenamiento bloqueado, también. Sin migración; lleva estáticos.
 ### LV-523 (2026-12-22)
 - Informes (correcciones R1 a R8): tablas del PDF que no se salen de la hoja; «por vencer en 30 días» con una sola definición (suma de los tres tramos) y tramos rotulados 0–7, 8–15 y 16–30 d; el PDF sin apóstrofo de fórmula; impresión del navegador siempre clara y como tabla; Excel con números y fechas reales (textos siempre neutralizados); catastro en PDF sin hoja casi vacía; Word con membrete y número de página; fechas DD-MM-AAAA y coma decimal en PDF y Word. Cambia la frase de resumen («documentos están al día»). Sin migración ni estáticos nuevos (sí cambian `app.css` e `identity.css`: `collectstatic`).
 ### LV-498 (2026-12-22)

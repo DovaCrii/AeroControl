@@ -65,13 +65,10 @@ def test_the_layer_loads_after_identity_css():
     assert login.index("tech.css") > login.index("identity.css")
 
 
-def test_the_mono_font_is_served_locally_and_licensed():
+def test_codes_use_the_screen_font_and_no_mono_is_served():
+    """LV-510: JetBrains Mono se retiró de la pantalla; los códigos van en IBM Plex Sans."""
     css = _css(TECH)
-    font = ROOT / "static" / "fonts" / "JetBrainsMono-Latin.woff2"
-    assert font.stat().st_size <= 40 * 1024
-    assert (ROOT / "static" / "fonts" / "OFL-JetBrainsMono.txt").is_file()
-    face = re.search(r"@font-face\s*\{[^}]*JetBrains Mono[^}]*\}", css).group(0)
-    assert "font-display: swap" in face
-    assert 'url("../fonts/JetBrainsMono-Latin.woff2")' in face
-    assert "http" not in face
-    assert re.search(r'--id-mono:\s*"JetBrains Mono",', css)
+    assert "@font-face" not in css
+    assert "JetBrains" not in css
+    assert re.search(r"--id-mono:\s*var\(--id-sans", css)
+    assert 'font-feature-settings: "zero"' in css

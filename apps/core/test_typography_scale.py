@@ -1,5 +1,9 @@
 """`LV-500`: tamaño mínimo de letra en pantalla (0,75 rem = 12 px).
 
+`LV-510`: sin versalitas (`font-variant-caps`) ni mayúsculas forzadas en tablas y estados, glifos de
+orden de 12 px o más, y la fuente de pantalla (IBM Plex Sans) servida desde este servidor. Los
+`font-size` no ven una versalita: dibuja el texto a ~9 px con 12 px declarados.
+
 Sólo mira `app.css` e `identity.css`, fuera de `@media print` (el papel se mide en `pt`/`px`
 propios). Los `em`/`%` son relativos al padre y no se evalúan aquí; `font-size: 0` es la técnica
 de ocultar el texto del menú plegado y no es letra chica.
@@ -77,3 +81,73 @@ def test_table_figures_are_tabular():
         r"\.table td,\s*\.table th\s*\{[^}]*font-variant-numeric:\s*tabular-nums",
         _css("app.css"),
     )
+
+
+# ── LV-510 ─────────────────────────────────────────────────────────────────────────────────────
+
+# Selectores de tablas y estados: ahí la mayúscula forzada y la versalita dibujan el texto chico.
+_TABLE_OR_STATE = re.compile(
+    r"\bth\b|thead|chip|badge|priority|status|\.wx-lvl|cushion|data-label|table-group",
+    re.IGNORECASE,
+)
+
+
+def _screen_sheets():
+    return sorted(
+        p.name for p in CSS.glob("*.css") if not p.name.startswith("report-a4")
+    )
+
+
+def _rules(css):
+    return re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+
+
+@pytest.mark.parametrize("sheet", _screen_sheets())
+def test_no_small_caps_on_screen(sheet):
+    assert "font-variant-caps" not in _without_print(_css(sheet)).replace(
+        "font-variant-caps: normal", ""
+    )
+
+
+@pytest.mark.parametrize("sheet", _screen_sheets())
+def test_no_forced_uppercase_in_tables_and_states(sheet):
+    found = [
+        " ".join(selector.split())
+        for selector, body in _rules(_without_print(_css(sheet)))
+        if re.search(r"text-transform:\s*uppercase", body)
+        and _TABLE_OR_STATE.search(selector)
+    ]
+    assert found == []
+
+
+def test_the_sort_glyph_is_not_drawn_below_the_minimum():
+    mark = re.search(
+        r"(?m)^\.worktable-sort-mark\s*\{([^}]*)\}", _css("app.css")
+    ).group(1)
+    size = re.search(r"font-size:\s*([^;}]+)", mark).group(1).strip()
+    assert size in {"var(--id-fs-xs)", "0.75rem", "0.8125rem"}, size
+
+
+def test_the_screen_font_is_served_locally_and_swaps():
+    css = _css("identity.css")
+    faces = re.findall(r"@font-face\s*\{([^}]*IBM Plex Sans[^}]*)\}", css)
+    assert len(faces) == 3
+    for face in faces:
+        assert "font-display: swap" in face
+        assert "http" not in face
+        url = re.search(r'url\("([^"]+)"\)', face).group(1)
+        assert (CSS / url).resolve().is_file()
+    assert {int(w) for f in faces for w in re.findall(r"font-weight:\s*(\d+)", f)} == {
+        400,
+        500,
+        600,
+    }
+    assert re.search(
+        r'--id-sans:\s*"IBM Plex Sans",\s*system-ui,\s*"Segoe UI",\s*sans-serif', css
+    )
+    assert (CSS.parent / "fonts" / "IBMPlexSans-LICENSE.txt").is_file()
+
+
+def test_the_body_and_the_codes_use_the_screen_font():
+    assert re.search(r"body\s*\{[^}]*font-family:\s*var\(--id-sans", _css("app.css"))
+    assert re.search(r"--id-mono:\s*var\(--id-sans", _css("tech.css"))

@@ -41,7 +41,7 @@ from apps.registry.models import Aircraft, CostCenter, Operator
 # nueva sobre un estado que el resto de sus agregados no mira. Se sube a propósito y
 # queda dicho — que es exactamente la diferencia entre una consulta que se agrega
 # sabiendo y una que se agrega sin que nadie se entere, que es la razón del archivo.
-PANEL_QUERY_BUDGET = 50
+PANEL_QUERY_BUDGET = 49
 #
 # **+1 el 2026-11-03 (`LV-399`), a propósito**: las tarjetas de SIGO y SIPA miran si quien
 # administra cargó su banner oficial (`official_link_cards`, una sola consulta a
@@ -58,7 +58,14 @@ PANEL_QUERY_BUDGET = 50
 # y cambia los `WHERE` del resto sin agregar recorridos. Se mide aparte igualmente:
 # que hoy sea "una más" es justo lo que un techo propio mantiene verdadero. Antes de
 # `LV-237` eran 59.
-PANEL_FILTERED_QUERY_BUDGET = 51  # +1 LV-399, la misma consulta del banner oficial.
+#
+# **-1 el 2026-12-22 (`LV-522`), por el diseño y no por descuido**: el panel nuevo ya no dibuja las
+# tarjetas de SIGO y SIPA (siguen en el menú lateral y en «Cómo funciona»), así que no paga la consulta
+# del banner oficial de `LV-399`. El techo baja a lo medido (49; 50 con una faena elegida): un techo
+# holgado dejaría pasar una consulta nueva sin que nadie se entere. La ventana de vencimientos pasó a
+# 90 días con la **misma** consulta y la línea de «Próximos 90 días» cuenta en Python: ninguna
+# consulta nueva ni una por fila.
+PANEL_FILTERED_QUERY_BUDGET = 50
 
 
 @pytest.fixture

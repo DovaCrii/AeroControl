@@ -61,7 +61,7 @@ traducirse. Los encabezados van llanos, que es como `worktable_th` degrada.{% en
   contrario inventaría un pendiente de gestión que no existe.{% endcomment %}
   <td>{% if row.owner %}{{ row.owner.get_full_name|default:row.owner.username }}{% elif row.source == 'alert' or row.source == 'nonconformity' %}<span class="text-muted fst-italic">{% translate "Unassigned" %}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
   <td>{% if row.due %}<span class="text-nowrap">{{ row.due|date:"d-m-Y" }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
-  <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ row.url }}">{% translate "Open" %}</a></td>
+  <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ row.url }}">{% translate "Open" context "button to open a record" %}</a></td>
 </tr>
 {% empty %}
 {% comment %}`UX-18` anticipado acá porque es la pantalla donde más importa:

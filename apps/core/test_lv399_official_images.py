@@ -281,7 +281,7 @@ class TestOfficialLinkBanner:
     def test_the_card_shows_the_icon_without_a_banner(self, client, django_user_model):
         user = django_user_model.objects.create_user("ol-plain", password="x")
         client.force_login(user)
-        cards = _cards(client.get(reverse("dashboard")).content.decode())
+        cards = _cards(client.get(reverse("start")).content.decode())
         assert len(cards) == 2
         assert all(
             'class="ol-icon"' in card and "ol-logo" not in card for card in cards
@@ -297,7 +297,7 @@ class TestOfficialLinkBanner:
         user = django_user_model.objects.create_user("ol-banner", password="x")
         client.force_login(user)
 
-        cards = _cards(client.get(reverse("dashboard")).content.decode())
+        cards = _cards(client.get(reverse("start")).content.decode())
 
         sigo, sipa = cards
         assert 'class="ol-logo"' in sigo and 'alt="SIGO"' in sigo

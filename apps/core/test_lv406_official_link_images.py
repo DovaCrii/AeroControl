@@ -166,13 +166,13 @@ class TestPanel:
     def _panel(self, client, django_user_model):
         user = django_user_model.objects.create_user("ol-406", password="x")
         client.force_login(user)
-        return client.get(reverse("dashboard")).content.decode()
+        return client.get(reverse("start")).content.decode()
 
     def test_the_panel_no_longer_asks_to_load_a_banner(self, client, django_user_model):
         from apps.core.testing import login_as
 
         admin = login_as("change_officiallinkimage")
-        content = admin.get(reverse("dashboard")).content.decode()
+        content = admin.get(reverse("start")).content.decode()
         assert "ol-manage" not in content
         assert "official-link-image-upload" not in content
         assert "enlaces-oficiales" not in content

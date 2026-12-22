@@ -1,0 +1,88 @@
+/* LV-512 · Tabla de trabajo compacta (patrón: Permisos de vuelo).
+ *
+ * Se carga sólo en las listas que la adoptan (`extrahead`); las demás no cambian hasta `LV-515`.
+ * Sólo tokens existentes. Meta medida a 1366x768: la tabla empieza en y <= 220 y caben 9 filas. */
+
+#main-content { padding-top: 0.75rem !important; }
+
+/* Encabezado de una línea, sin dibujo detrás (D6). */
+#main-content .page-header--module { min-height: 0; padding: 0; margin-bottom: 0.5rem; align-items: center; }
+#main-content .page-header--module::before { display: none; }
+#main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
+#main-content .page-header .module-tag,
+#main-content .page-header h1 { margin: 0; }
+.wt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); }
+.wt-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 24px; padding: 0 0.5rem; border: 1px solid var(--ac-border); border-radius: 999px; background: var(--ac-surface); text-decoration: none; }
+
+/* Filtros, vistas y columnas en una fila. */
+.wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.75rem; }
+.wt-controls > .id-filters { flex: 1 1 36rem; min-width: 0; }
+.wt-controls > .worktable-toolbar { flex: 0 0 auto; margin: 0 0 var(--id-sp-2); }
+.wt-controls > .bulk-bar { order: 3; flex: 1 0 100%; }
+.wt-controls .id-filter { min-width: 8rem; }
+.wt-controls .id-filter--grow { flex: 1 1 10rem; min-width: 10rem; }
+.wt-controls .id-filter--action { min-width: 0; }
+.wt-controls details.wt-more { min-width: 0; }
+.wt-more > summary { list-style: none; }
+.wt-more > summary::-webkit-details-marker { display: none; }
+.wt-more-count { display: inline-block; min-width: 1.25rem; border: 1px solid currentColor; border-radius: 999px; font-size: var(--id-fs-xs); }
+.wt-more-panel { position: absolute; z-index: 20; top: calc(100% + 0.25rem); right: 0; display: flex; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--ac-border); border-radius: var(--id-r-card); background: var(--ac-surface); box-shadow: var(--id-lift); }
+
+/* Fila cómoda de 48 px (compacta de 40): primero más «+N» y acciones discretas. */
+#table-wrapper .id-worktable > tbody > tr > td { padding-block: 0.2rem; line-height: 1.25rem; }
+#table-wrapper .id-worktable > thead > tr > th { padding-block: 0.4rem; }
+#table-wrapper .id-rowactions .btn,
+#table-wrapper .id-rowmenu > summary { padding-block: 0.15rem; }
+[data-density="compact"] #table-wrapper .id-worktable > tbody > tr > td { padding-block: 0.1rem; }
+.wt-roster { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; min-width: 0; }
+#table-wrapper .id-worktable > tbody > tr > td.wt-extra { padding-block: 0.1rem; }
+.wt-first { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wt-rest > summary { display: inline-block; list-style: none; cursor: pointer; min-height: 24px; line-height: 24px; color: var(--ac-primary); font-size: var(--id-fs-sm); white-space: nowrap; }
+.wt-rest > summary::-webkit-details-marker { display: none; }
+.wt-rest[open] { flex-basis: 100%; }
+.wt-rest ul { margin: 0; padding: 0; list-style: none; }
+.wt-card-more { display: none; }
+
+/* Reparto en escritorio, contado desde el final: `worktable.js` antepone la columna de casillas. */
+@media screen and (min-width: 1366px) {
+  #table-wrapper colgroup > col:nth-last-child(7) { width: 142px; }
+  #table-wrapper colgroup > col:nth-last-child(6) { width: 96px; }
+  #table-wrapper colgroup > col:nth-last-child(5) { width: auto; }
+  #table-wrapper colgroup > col:nth-last-child(4) { width: 130px; }
+  #table-wrapper colgroup > col:nth-last-child(3) { width: 208px; }
+  #table-wrapper colgroup > col:nth-last-child(2) { width: 120px; }
+  #table-wrapper colgroup > col:nth-last-child(1) { width: 104px; }
+  /* La casilla injertada: una fila de filtros activos no la ensancha. */
+  #table-wrapper colgroup > col.col-select { width: 36px; }
+}
+
+@media screen and (max-width: 1365.98px) {
+  #table-wrapper td.wt-c-validity { white-space: normal !important; }
+}
+
+/* Móvil: tarjeta con folio, estado, vigencia y centro; el resto en «Ver más». */
+@media screen and (max-width: 767.98px) {
+  .wt-more-panel { position: static; flex-direction: column; margin-top: 0.5rem; box-shadow: none; }
+
+  #table-wrapper .table-responsive tbody tr[data-pk] { display: flex; flex-direction: column; padding: 0.75rem; }
+  #table-wrapper td.wt-c-number { order: 1; }
+  #table-wrapper td.wt-c-status { order: 2; }
+  #table-wrapper td.wt-c-validity { order: 3; }
+  #table-wrapper td.wt-c-centre { order: 4; }
+  #table-wrapper td.wt-extra { order: 5; }
+  #table-wrapper td.wt-c-actions { order: 6; justify-content: space-between; align-items: center; }
+  /* D9: la casilla, entera y dentro de la tarjeta. */
+  #table-wrapper tr[data-pk] > td:has(> .bulk-cell) { order: 0; justify-content: flex-start; padding: 0 0 0.25rem; }
+  #table-wrapper td > .bulk-cell { float: none; width: 1.5rem; height: 1.5rem; margin: 0; }
+
+  #table-wrapper tr[data-pk] > td.wt-extra { display: none; }
+  #table-wrapper tr[data-pk]:has(.wt-card-more[open]) > td.wt-extra { display: flex; }
+  .wt-card-more { display: block; }
+  .wt-card-more > summary { list-style: none; min-height: 32px; }
+  .wt-card-more > summary::-webkit-details-marker { display: none; }
+  .wt-card-more[open] > summary { background: var(--ac-primary-soft); }
+}
+
+@media print {
+  .wt-card-more { display: none; }
+}

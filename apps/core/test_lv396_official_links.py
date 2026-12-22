@@ -21,15 +21,27 @@ def _get_panel(client, django_user_model):
     return client.get(reverse("dashboard")).content.decode()
 
 
+def _get_start(client, django_user_model):
+    """LV-522: las tarjetas dejaron el panel; viven en «Cómo funciona» (y en el menú)."""
+    user = django_user_model.objects.create_user("ol-start", password="x")
+    client.force_login(user)
+    return client.get(reverse("start")).content.decode()
+
+
 def test_registry_urls_are_the_constants():
     urls = {link["key"]: link["url"] for link in registry.OFFICIAL_LINKS}
     assert urls == {"sigo": registry.SIGO_URL, "sipa": registry.SIPA_URL}
 
 
-def test_the_panel_shows_both_banners_with_safe_external_links(
+def test_the_panel_no_longer_shows_the_banners(client, django_user_model):
+    content = _get_panel(client, django_user_model)
+    assert "data-official-link" not in content
+
+
+def test_the_start_page_shows_both_banners_with_safe_external_links(
     client, django_user_model
 ):
-    content = _get_panel(client, django_user_model)
+    content = _get_start(client, django_user_model)
     tags = _banners(content)
     assert len(tags) == len(registry.OFFICIAL_LINKS) == 2
     for tag, link in zip(tags, registry.OFFICIAL_LINKS, strict=True):
