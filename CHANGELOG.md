@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-501 (2026-12-22)
+- CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
+
 ### Changed
 
 - **Configuración de IA: política de modelos a Opus 5.6 y Sonnet 5.6 (LV-496).** `CLAUDE.md` y `AGENTS.md` actualizan los modelos y aclaran que se usan alias (`opus`/`sonnet`/`opusplan`) que resuelven a la versión vigente del entorno, de modo que un cambio de versión solo toca ese texto. Sin migración ni estáticos; no requiere despliegue.
