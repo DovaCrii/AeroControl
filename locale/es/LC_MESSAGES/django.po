@@ -16486,3 +16486,13 @@ msgid "%(counter)s expiry in total. Each number opens the matching list."
 msgid_plural "%(counter)s expiries in total. Each number opens the matching list."
 msgstr[0] "%(counter)s vencimiento en total. Cada número abre la lista correspondiente."
 msgstr[1] "%(counter)s vencimientos en total. Cada número abre la lista correspondiente."
+
+#: apps/dashboard/views.py
+msgctxt "attention status"
+msgid "Overdue"
+msgstr "Vencido"
+
+#: apps/dashboard/views.py
+msgctxt "attention filter"
+msgid "Overdue"
+msgstr "Vencidos"

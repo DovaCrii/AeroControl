@@ -57,7 +57,7 @@
 .pn-kpis .kpi-note { display: block; font-size: 0.8125rem; line-height: 1.125rem; color: var(--ac-text-secondary); min-height: 2.25rem; }
 .kpi-bar { display: block; width: 100%; height: 6px; margin: 0 0 8px; }
 .kpi-seg { fill: var(--ac-text-muted); }
-.kpi-seg--ok { fill: var(--sev-nominal-text); }
+.kpi-seg--ok { fill: var(--id-ok-text); }
 .kpi-seg--warn { fill: var(--sev-warning-text); }
 .kpi-seg--crit { fill: var(--sev-critical-text); }
 .kpi-target { fill: var(--ac-text); }
@@ -126,7 +126,10 @@
 .pn-tl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .pn-tl caption { display: table-caption; caption-side: bottom; padding-top: 8px; text-align: left; }
 .pn-tl thead th { padding: 4px 8px; font-size: 0.75rem; font-weight: 600; text-align: center; color: var(--ac-text-secondary); white-space: nowrap; }
-.pn-tl-t { width: 9rem; overflow-wrap: anywhere; padding: 0 8px 0 0; font-size: 0.875rem; font-weight: 500; text-align: left; }
+.pn-tl-first { width: 9rem; }
+.pn-tl thead td { border-top: 0; }
+.pn-tl thead td::before { content: none; }
+.pn-tl-t { overflow-wrap: anywhere; padding: 0 8px 0 0; font-size: 0.875rem; font-weight: 500; text-align: left; }
 .pn-tl td { position: relative; height: 40px; padding: 0 8px; text-align: center; vertical-align: middle; border-top: 1px solid var(--ac-border); }
 .pn-tl td::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed var(--ac-border); }
 .pn-tl .pn-tl-c--d30 { border-left: 2px solid var(--ac-primary); }
@@ -136,6 +139,7 @@
 .pn-mark { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; border: 1px solid var(--ac-control-border); background: var(--ac-surface); color: var(--ac-text); }
 .pn-mark--critical { background: var(--sev-critical-bg); border-color: var(--sev-critical-border); color: var(--sev-critical-text); }
 .pn-mark--warning { background: var(--sev-warning-bg); border-color: var(--sev-warning-border); color: var(--sev-warning-text); }
+.pn-mark--ok { background: var(--id-ok-bg); border-color: var(--id-ok-text); color: var(--id-ok-text); }
 .pn-mark:hover { text-decoration: underline; }
 
 .pn-chart { padding: 12px 16px 16px; }
@@ -166,7 +170,8 @@
   .pn-what { grid-column: 1 / -1; grid-row: 2; }
   .pn-when { grid-row: 1; grid-column: 2; }
   .pn-go { display: none; }
-  .pn-tl-t { width: 6.75rem; font-size: 0.8125rem; padding-right: 2px; }
+  .pn-tl-first { width: 6.25rem; }
+  .pn-tl-t { font-size: 0.8125rem; padding-right: 2px; }
   .pn-tl td, .pn-tl thead th { padding-left: 2px; padding-right: 2px; }
   .pn-tl thead th { font-size: 0.75rem; white-space: normal; }
 }

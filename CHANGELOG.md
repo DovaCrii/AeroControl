@@ -10,6 +10,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-522 (2026-12-22)
 - Panel principal nuevo: indicadores con barra por estado, «Requiere atención» en una sola lista con filtro, «Entorno hoy» compacto, línea de «Próximos 90 días» (tabla accesible) y bienvenida al final; SIGO y SIPA salen del panel (están en el menú). Sin migración; lleva estáticos.
+- Ajustes: el tramo «al día» y las marcas de 31 a 90 días van en verde; lo vencido se rotula «Vencido» (filtro «Vencidos»); las mantenciones con fecha a 30 días o atrasadas son filas propias (no las corta el tope); el aviso «y N más» cuenta también los vencimientos que no caben; la columna de nombres de la tabla de 90 días ya no parte palabras a 390 px.
 ### LV-510 (2026-12-22)
 - Tipografía de pantalla: IBM Plex Sans (400/500/600, latino, OFL 1.1) en lugar de Archivo y JetBrains Mono; sin versalitas ni mayúsculas forzadas en tablas y estados; glifo de orden a 12 px. No cambian los informes, los PDF ni la marca. Sin migración; lleva estáticos.
 ### LV-511 (2026-12-22)

@@ -1,15 +1,15 @@
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, F
+from django.db.models import Count, F, Q
 from django.db.models.functions import TruncMonth
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
-from django.utils.translation import gettext as _, ngettext
+from django.utils.translation import gettext as _, ngettext, pgettext
 
-from apps.compliance.digest import BUCKET_BADGE_CSS
+from apps.compliance.digest import BUCKET_BADGE_CSS, BUCKET_TEXT_CSS, bucket_for
 from apps.compliance.reports import alerts_for_cost_center
 from apps.compliance.models import Alert, AlertRule, Document, DocumentType
 
@@ -367,17 +367,18 @@ _ATTENTION_ROWS = {
     "monthly_close": ("define", 4, "●"),
 }
 _BUCKET_STATUS = {
-    "overdue": lambda: _("Overdue"),
+    "overdue": lambda: pgettext("attention status", "Overdue"),
     "due_7": lambda: _("Due within 7 days"),
     "due_15": lambda: _("Due within 15 days"),
     "due_30": lambda: _("Due within 30 days"),
 }
 
 
-def build_attention_rows(attention, expirations, today):
+def build_attention_rows(attention, expirations, today, maintenance=()):
     """LV-522: reúne en una sola lista lo que antes eran avisos, vencimientos, espera y mantenciones.
 
-    Sale de lo que la vista ya calculó (`attention` y `expirations`): ninguna consulta nueva.
+    Sale de lo que la vista ya calculó (`attention`, `expirations` y `maintenance`): ninguna consulta nueva.
+    `maintenance` llega vacía sin el permiso de lectura (LV-191).
     """
     rows = []
     for item in expirations:
@@ -407,6 +408,42 @@ def build_attention_rows(attention, expirations, today):
                 "key": "expiry",
             }
         )
+    # Cada mantención pendiente con fecha dentro de los 30 días (o atrasada) es una fila propia.
+    # Las sin fecha quedan en la fila agregada «por definir».
+    for record in maintenance:
+        date = record.scheduled_date
+        if date is None or (date - today).days > 30:
+            continue
+        bucket = bucket_for(date, today)
+        overdue = bucket == "overdue"
+        center = record.aircraft.cost_center
+        rows.append(
+            {
+                "group": "overdue" if overdue else "soon",
+                "rank": 0 if overdue else 5,
+                "sort": date.toordinal(),
+                "severity": "critical" if overdue else "warning",
+                "tone": BUCKET_BADGE_CSS[bucket],
+                "text_tone": BUCKET_TEXT_CSS[bucket],
+                "symbol": "✕" if overdue else "◆",
+                "status": _BUCKET_STATUS[bucket](),
+                "title": f"{_('Maintenance')} · {record.get_maintenance_type_display()}",
+                "where": " · ".join(
+                    part
+                    for part in (
+                        center.code if center else "",
+                        record.aircraft.registration,
+                    )
+                    if part
+                ),
+                "date": date,
+                "days": (date - today).days,
+                "days_abs": abs((date - today).days),
+                "action": _("Review"),
+                "url": reverse("maintenance-detail", args=[record.pk]),
+                "key": "maintenance",
+            }
+        )
     for chip in attention:
         if chip["key"] == "overdue":
             continue  # cada vencido ya es una fila propia
@@ -421,7 +458,7 @@ def build_attention_rows(attention, expirations, today):
                 "text_tone": "",
                 "symbol": symbol,
                 "status": {
-                    "overdue": _("Overdue"),
+                    "overdue": pgettext("attention status", "Overdue"),
                     "define": _("To be defined"),
                     "waiting": _("Waiting"),
                 }[group],
@@ -439,10 +476,18 @@ def build_attention_rows(attention, expirations, today):
     return rows
 
 
+def limit_attention_rows(rows):
+    """El tope de filas no corta mantenciones: su tarjeta propia ya no existe y ocultarlas perdería
+    la matrícula y la fecha."""
+    others = [row for row in rows if row["key"] != "maintenance"]
+    cut = {id(row) for row in others[ATTENTION_ROW_LIMIT:]}
+    return [row for row in rows if id(row) not in cut]
+
+
 def attention_tabs(rows):
     """Pestañas del filtro: «Todo» y sólo los grupos que tienen filas, con su cantidad."""
     labels = (
-        ("overdue", _("Overdue")),
+        ("overdue", pgettext("attention filter", "Overdue")),
         ("define", _("To be defined")),
         ("waiting", _("Waiting")),
         ("soon", _("Due soon")),
@@ -459,8 +504,8 @@ def attention_tabs(rows):
 TIMELINE_PERIODS = (
     ("overdue", "critical"),
     ("d30", "warning"),
-    ("d60", "none"),
-    ("d90", "none"),
+    ("d60", "ok"),
+    ("d90", "ok"),
 )
 
 
@@ -755,12 +800,13 @@ def dashboard(request):
     if can_view_maintenance:
         upcoming_maintenance = list(
             maintenance_qs.exclude(status="completed")
-            .select_related("aircraft")
+            .filter(Q(scheduled_date__isnull=True) | Q(scheduled_date__lte=horizon_end))
+            .select_related("aircraft__cost_center")
             .order_by(
                 F("scheduled_date").asc(nulls_first=True),
                 "aircraft__registration",
                 "pk",
-            )[:60]
+            )
         )
 
     # --- R9.6: solicitudes SIGO presentadas y sin respuesta ---
@@ -935,7 +981,10 @@ def dashboard(request):
             }
         )
 
-    attention_rows = build_attention_rows(attention, expirations, today)
+    attention_rows = build_attention_rows(
+        attention, expirations, today, upcoming_maintenance
+    )
+    shown_rows = limit_attention_rows(attention_rows)
     timeline = build_timeline(
         expirations_90,
         upcoming_maintenance if can_view_maintenance else None,
@@ -944,9 +993,13 @@ def dashboard(request):
 
     context = {
         "attention": attention,
-        "attention_rows": attention_rows[:ATTENTION_ROW_LIMIT],
-        "attention_rows_hidden": max(len(attention_rows) - ATTENTION_ROW_LIMIT, 0),
-        "attention_tabs": attention_tabs(attention_rows[:ATTENTION_ROW_LIMIT]),
+        "attention_rows": shown_rows,
+        # Incluye los vencimientos que no llegaron a ser fila (`expirations` corta en 10).
+        "attention_rows_hidden": len(attention_rows)
+        - len(shown_rows)
+        + len(all_expirations)
+        - len(expirations),
+        "attention_tabs": attention_tabs(shown_rows),
         "timeline": timeline,
         "upcoming_maintenance": upcoming_maintenance[:5],
         "can_view_maintenance": can_view_maintenance,

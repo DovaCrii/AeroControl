@@ -9,13 +9,15 @@
 
 import re
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from apps.core.testing import login_as
-from apps.dashboard.views import bar_segments, build_timeline
+from apps.dashboard.views import bar_segments, build_timeline, limit_attention_rows
 from apps.maintenance.models import MaintenanceRecord
 from apps.registry.models import Aircraft
 
@@ -95,6 +97,10 @@ def test_the_timeline_is_an_accessible_table_with_links():
     table = html.split('class="pn-tl"')[1].split("</table>")[0]
 
     assert "<caption" in table
+    # Con `table-layout: fixed` el ancho de la columna de nombres lo da la primera fila: sin `col`,
+    # las cinco salían iguales y a 390 px «Mantenimiento» se partía en dos.
+    assert '<col class="pn-tl-first">' in table
+    assert ".pn-tl-first { width:" in _css("dashboard.css")
     assert len(re.findall(r'<th scope="col"', table)) == 4
     assert 'th scope="row"' in table
     link = re.search(
@@ -123,7 +129,7 @@ def test_maintenance_enters_the_timeline_only_with_its_read_permission():
     aircraft = _aircraft("RPA-M", 300)
     MaintenanceRecord.objects.create(
         aircraft=aircraft,
-        maintenance_type="preventive",
+        maintenance_type="scheduled",
         scheduled_date=TODAY + timedelta(days=10),
         status="scheduled",
     )
@@ -147,3 +153,112 @@ def test_every_indicator_bar_adds_up_on_the_page():
     for row in context["readiness"]:
         if row["total"]:
             assert sum(s["n"] for s in row["segments"]) == row["total"], row["key"]
+
+
+def _css(name):
+    return (Path(settings.BASE_DIR) / "static" / "css" / name).read_text("utf-8")
+
+
+def _luminance(color):
+    channels = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels
+    ]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def test_the_up_to_date_segments_and_later_marks_are_green():
+    css = _css("dashboard.css")
+
+    assert ".kpi-seg--ok { fill: var(--id-ok-text); }" in css
+    mark = re.search(r"\.pn-mark--ok \{([^}]+)\}", css).group(1)
+    assert "border-color: var(--id-ok-text)" in mark
+    assert re.search(r"(?<!-)color: var\(--id-ok-text\)", mark)
+    # Claro y oscuro, contra la tarjeta (`--ac-surface`): contraste no textual >= 3:1.
+    greens = re.findall(r"--id-ok-text: (#[0-9a-f]{6})", _css("identity.css"))[:2]
+    for green, surface in zip(greens, ("#ffffff", "#172231"), strict=True):
+        assert surface in _css("app.css")
+        high, low = sorted((_luminance(green), _luminance(surface)), reverse=True)
+        assert (high + 0.05) / (low + 0.05) >= 3, (green, surface)
+
+
+@pytest.mark.django_db
+def test_overdue_reads_vencido_in_attention_without_changing_other_uses():
+    _aircraft("RPA-O", -5)
+
+    with translation.override("es"):
+        response = login_as("view_aircraft").get(
+            reverse("dashboard"), HTTP_ACCEPT_LANGUAGE="es"
+        )
+        assert translation.gettext("Overdue") == "Atrasada"
+
+    assert response.context["attention_rows"][0]["status"] == "Vencido"
+    tabs = {key: label for key, label, _n in response.context["attention_tabs"]}
+    assert tabs["overdue"] == "Vencidos"
+
+
+def _maintenance(aircraft, days, kind="scheduled", status="pending"):
+    return MaintenanceRecord.objects.create(
+        aircraft=aircraft,
+        maintenance_type=kind,
+        scheduled_date=None if days is None else TODAY + timedelta(days=days),
+        status=status,
+    )
+
+
+@pytest.mark.django_db
+def test_dated_maintenance_within_30_days_gets_its_own_rows():
+    aircraft = _aircraft("RPA-M", 300)
+    overdue = _maintenance(aircraft, -4)
+    edge = _maintenance(aircraft, 30)
+    _maintenance(aircraft, 31)
+    _maintenance(aircraft, None, kind="to_be_defined")
+    _maintenance(aircraft, 2, status="completed")
+
+    response = login_as("view_aircraft", "view_maintenancerecord").get(
+        reverse("dashboard")
+    )
+
+    rows = response.context["attention_rows"]
+    own = [r for r in rows if r["key"] == "maintenance"]
+    urls = [reverse("maintenance-detail", args=[r.pk]) for r in (overdue, edge)]
+    assert [r["url"] for r in own] == urls
+    assert [r["group"] for r in own] == ["overdue", "soon"]
+    assert all("RPA-M" in r["where"] for r in own)
+    assert [r["date"] for r in own] == [overdue.scheduled_date, edge.scheduled_date]
+    assert own[0]["title"].endswith(overdue.get_maintenance_type_display())
+    assert "maintenance_to_define" in {r["key"] for r in rows}
+    assert f'href="{urls[0]}"' in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_maintenance_rows_need_the_read_permission():
+    record = _maintenance(_aircraft("RPA-M", 300), -4)
+
+    response = login_as("view_aircraft").get(reverse("dashboard"))
+
+    assert all(r["key"] != "maintenance" for r in response.context["attention_rows"])
+    html = response.content.decode()
+    assert "RPA-M" not in html
+    assert reverse("maintenance-detail", args=[record.pk]) not in html
+
+
+def test_the_row_limit_does_not_cut_maintenance():
+    rows = [{"key": "expiry", "n": n} for n in range(13)]
+    rows.append({"key": "maintenance", "n": 13})
+
+    shown = limit_attention_rows(rows)
+
+    assert [row["n"] for row in shown] == [*range(12), 13]
+
+
+@pytest.mark.django_db
+def test_expiries_that_do_not_fit_are_counted():
+    for n in range(14):
+        _aircraft(f"RPA-{n:02}", -20)
+
+    response = login_as("view_aircraft").get(reverse("dashboard"))
+
+    assert len(response.context["attention_rows"]) == 10
+    assert response.context["attention_rows_hidden"] == 4
+    assert 'class="pn-more"' in response.content.decode()

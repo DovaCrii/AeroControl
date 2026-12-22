@@ -294,7 +294,12 @@ class TestTheTilesStayHonest:
         response = client.get(reverse("dashboard"))
 
         assert response.context["overdue_count"] == 0
-        assert "Vencidos" not in response.content.decode()
+        # LV-522: «Vencidos» es también el filtro de la lista (un sitio sin permiso cae en ese grupo),
+        # así que se comprueba que no haya ningún vencimiento vencido, ni fila ni aviso.
+        assert 'data-attention="expiry" data-group="overdue"' not in (
+            response.content.decode()
+        )
+        assert "overdue" not in {c["key"] for c in response.context["attention"]}
 
     @pytest.mark.django_db
     def test_the_section_no_longer_promises_only_the_future(self, cost_center):

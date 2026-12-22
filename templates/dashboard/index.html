@@ -156,6 +156,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   <div class="pn-tl-wrap">
   <table class="pn-tl">
     <caption class="pn-sub">{% blocktranslate count counter=timeline.total %}{{ counter }} expiry in total. Each number opens the matching list.{% plural %}{{ counter }} expiries in total. Each number opens the matching list.{% endblocktranslate %}</caption>
+    <colgroup><col class="pn-tl-first"></colgroup>
     <thead><tr><td></td>{% for key, label in timeline.periods %}<th scope="col" class="pn-tl-p pn-tl-p--{{ key }}">{{ label }}</th>{% endfor %}</tr></thead>
     <tbody>
       {% for row in timeline.rows %}
