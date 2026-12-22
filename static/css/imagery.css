@@ -30,6 +30,9 @@
     inset: 0 0 auto;
     aspect-ratio: 1112 / 941;
     max-height: 100%;
+    /* En paneles angostos la foto baja hasta el pie (recorta apenas las hélices) sin dejar un bloque liso. */
+    min-height: min(76%, 36rem);
+    width: 100%;
     background: url("../img/photos/cordillera-lidar.webp") center top / cover no-repeat;
   }
 
@@ -42,30 +45,11 @@
       linear-gradient(0deg, #070f20 0, transparent 30%);
   }
 
-  /* La franja oscura del pie: todo su texto empieza bajo el tramo de degradado (`padding-top`). */
-  .showcase-copy,
+  /* La franja oscura degradada del pie: todo su texto empieza bajo el tramo de degradado. */
   .showcase-caption {
-    margin-inline: -3.5rem;
-    padding-inline: 3.5rem;
-  }
-
-  .showcase-copy {
-    margin-top: auto;
-    padding-block: 4rem 1rem;
-    background: linear-gradient(180deg, transparent 0, rgb(7 15 32 / 86%) 4rem);
-  }
-
-  .showcase-title { max-width: 22ch; font-size: clamp(1.7rem, 2.2vw, 2.4rem); }
-  .showcase-points { margin-top: 1rem; gap: 0.5rem; }
-  .pt-ico { width: 32px; height: 32px; border-radius: 9px; }
-  .pt-ico .nav-icon { width: 18px; height: 18px; }
-  .showcase-copy .showcase-jej { width: 104px; margin-top: 1rem; }
-
-  .showcase-caption {
-    margin-top: -1rem;
-    padding-block: 0.9rem 1.25rem;
-    border-top: 1px solid rgb(255 255 255 / 14%);
-    background: rgb(7 15 32 / 92%);
+    margin: auto -3.5rem 0;
+    padding: 4rem 3.5rem 1.5rem;
+    background: linear-gradient(180deg, transparent 0, rgb(7 15 32 / 72%) 4rem, rgb(7 15 32 / 88%) 100%);
   }
 
   .showcase-caption-label {
@@ -103,15 +87,6 @@
 .brand-logo--on-dark { display: none; }
 [data-theme="dark"] .brand-logo--on-dark { display: inline-block; }
 [data-theme="dark"] .brand-logo--on-light { display: none; }
-
-/* Panel de marca del inicio de sesión (siempre azul marino): el logo blanco, al pie del texto. */
-.showcase-jej {
-  display: block;
-  width: 132px;
-  height: auto;
-  margin-top: 2rem;
-  opacity: 0.92;
-}
 
 /* Pie de la tarjeta de acceso: el logo junto al rótulo de sistema interno. */
 .login-footer-brand img {

@@ -129,7 +129,6 @@ class TestTheLoginVeil:
     # (selector del velo, texto sobre él: color -> mínimo WCAG)
     VEILS = {
         ".showcase-photo::after": ["#eaf0ff"],  # la marca
-        ".showcase-copy": ["#22d3c5", "#eaf0ff", "#cdd9f3"],
         ".showcase-caption": ["#cdd9f3", "#ffffff"],
     }
 

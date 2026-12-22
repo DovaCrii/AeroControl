@@ -382,7 +382,7 @@
 /* ── Inicio de sesión: presentación de marca + formulario (LV-307) ───────────
  * Pedido del usuario (2026-10-13, con captura): la portada «se ve igual» y la ilustración quedó
  * como una pegatina suelta. Ahora son dos paneles en pantallas anchas: a la izquierda la marca
- * (cuadrícula técnica, ruta de vuelo con un dron animado, mensaje y puntos clave) y a la derecha
+ * (LV-502: la marca, una foto y su pie) y a la derecha
  * el formulario, que no cambia. Bajo 992 px sólo queda el formulario, como antes. */
 .login-page {
   display: grid;
@@ -450,64 +450,7 @@
     font-size: 1.8rem;
     font-weight: 800;
     letter-spacing: -0.01em;
-  }
-
-  .showcase-kicker {
-    margin: 0 0 0.9rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #22d3c5;
-  }
-
-  .showcase-title {
-    margin: 0;
-    max-width: 15ch;
-    font-size: clamp(2.2rem, 3.6vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.04;
-    letter-spacing: -0.03em;
-  }
-
-  .showcase-points {
-    list-style: none;
-    margin: 1.75rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 0.95rem;
-    max-width: 30rem;
-  }
-
-  .showcase-points li {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    color: #cdd9f3;
-    font-size: 1.02rem;
-  }
-
-  .pt-ico {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    border-radius: 12px;
-    background: rgb(34 211 197 / 15%);
-    color: #22d3c5;
-    box-shadow: inset 0 0 0 1px rgb(34 211 197 / 30%);
-  }
-
-  .pt-ico .nav-icon { width: 22px; height: 22px; color: inherit; }
-
-  .showcase-art {
-    align-self: flex-end;
-    width: min(340px, 62%);
-    transform: rotate(2.5deg);
-    box-shadow: 0 24px 50px -22px rgb(0 0 0 / 70%);
-  }
-}
+  }}
 
 /* El dron y la ruta (SVG de fondo del panel de marca). */
 .route-line {
@@ -708,7 +651,6 @@ h1,
 h2,
 .page-title,
 .login-title,
-.showcase-title,
 .showcase-brand,
 .summary-card strong {
   font-family: var(--id-display);
@@ -716,8 +658,7 @@ h2,
 }
 
 h1,
-.page-title,
-.showcase-title { font-weight: 800; letter-spacing: -0.03em; }
+.page-title { font-weight: 800; letter-spacing: -0.03em; }
 
 /* ── Fondo de plano técnico, en toda la aplicación ───────────────────────── */
 body {
