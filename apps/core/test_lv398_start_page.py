@@ -302,7 +302,7 @@ def test_the_pair_follows_the_theme_attribute():
     assert '[data-theme="dark"] .brand-logo--on-light { display: none; }' in css
 
 
-def test_the_login_shows_the_company_logo_only_on_the_card():
+def test_the_login_shows_the_area_logo_only_on_the_card():
     login = LOGIN.read_text(encoding="utf-8")
     showcase = login.split('<aside class="login-showcase"', 1)[1].split("</aside>", 1)[
         0
@@ -311,12 +311,15 @@ def test_the_login_shows_the_company_logo_only_on_the_card():
         "</div>\n    </div>", 1
     )[0]
 
-    # LV-502: el panel de la foto no repite el logo; queda el par del pie de la tarjeta.
-    assert "jej-logo" not in showcase
-    assert login.count("img/jej-logo-") == 2
-    assert "brand-logo--on-light" in footer and "img/jej-logo-blue.webp" in footer
-    assert "brand-logo--on-dark" in footer and "img/jej-logo-white.webp" in footer
-    assert footer.count('alt="J.E.J. Ingeniería S.A."') == 2
+    # LV-502 (decisión del usuario 2026-12-22): en la portada va la firma de Levantamiento Digital, no
+    # la de J.E.J., y sólo en el pie de la tarjeta (el panel de la foto no repite logo).
+    assert "jej-logo" not in login
+    assert "brand-ld" not in showcase
+    assert login.count("img/brand-ld/") == 2
+    assert "brand-logo--on-light" in footer and "LD_movil_claro.svg" in footer
+    assert "brand-logo--on-dark" in footer and "LD_movil_oscuro.svg" in footer
+    alt = 'alt="Levantamiento Digital — Captura de Realidad y Modelamiento"'
+    assert footer.count(alt) == 2
 
 
 def test_the_pdf_letterhead_keeps_its_own_logo():

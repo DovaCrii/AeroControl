@@ -88,9 +88,16 @@
 [data-theme="dark"] .brand-logo--on-dark { display: inline-block; }
 [data-theme="dark"] .brand-logo--on-light { display: none; }
 
-/* Pie de la tarjeta de acceso: el logo junto al rótulo de sistema interno. */
+/* Pie de la tarjeta de acceso: la firma de Levantamiento Digital sobre el rótulo de sistema interno.
+   Entra un poco en el relleno de la tarjeta para que en un teléfono el texto menor no baje de ~12 px. */
+.login-footer-brand {
+  display: flex;
+  justify-content: center;
+  /* El margen negativo vertical absorbe el aire del SVG: a 768 px de alto la tarjeta no hace scroll. */
+  margin: -0.875rem -0.75rem -0.625rem;
+}
 .login-footer-brand img {
-  width: 96px;
+  width: 300px;
+  max-width: 100%;
   height: auto;
-  margin-bottom: 0.35rem;
 }
