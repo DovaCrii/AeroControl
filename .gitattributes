@@ -5,3 +5,6 @@ static/vendor/** -text
 
 # Shell scripts run on Linux: never CRLF (a \r breaks the shebang and every command).
 *.sh text eol=lf
+
+# Seguimiento único (LV-499): se versiona con CRLF, igual en Windows y en Linux.
+docs/rediseno/seguimiento.csv -text

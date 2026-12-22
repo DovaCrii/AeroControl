@@ -83,7 +83,7 @@ _KMH_PER_UNIT = {"km/h": 1.0, "ms": 3.6, "m/s": 3.6, "mph": 1.609344, "kn": 1.85
 _RAIN_CODES = set(range(51, 68)) | {80, 81, 82}
 _SNOW_CODES = {71, 73, 75, 77, 85, 86}
 HOURS_SHOWN = 24
-STRIP_STEP = 34  # px por hora; la línea de temperatura usa el mismo paso
+STRIP_STEP = 38  # px por hora; la línea de temperatura usa el mismo paso
 
 
 def condition_slug(code, wind_kmh=None, gust_kmh=None):
