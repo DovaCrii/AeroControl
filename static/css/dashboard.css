@@ -1,0 +1,115 @@
+/* LV-503 (AC-02/AC-03): jerarquía del panel. Hoja sólo del panel (templates/dashboard/index.html),
+   cargada después de las compartidas. No define colores: usa los tokens de cada tema. */
+
+/* Cabecera compacta: mismo contenido y dibujo, menos alto. */
+main .page-header--hero {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+main .page-header--hero h1.mb-0 {
+  font-size: 1.5rem;
+}
+
+.page-header--hero .hero-greeting {
+  font-size: 0.85rem;
+}
+
+/* Filtro y enlaces oficiales en una fila; se apilan cuando no caben. */
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* El selector usa todo el ancho: así el nombre de la faena se lee dentro de él. */
+.dash-filter {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.dash-filter-full {
+  overflow-wrap: anywhere;
+  color: var(--ac-text-secondary);
+}
+
+/* Desde tablet el nombre ya cabe en el selector: la repetición queda sólo para lector de pantalla. */
+@media (min-width: 768px) {
+  .dash-filter-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.dash-links {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* SIGO y SIPA: enlaces identificables (icono o logo y nombre), sin banner. */
+.dash-links .ol-banners {
+  margin-bottom: 0 !important;
+}
+
+.dash-links .ol-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+}
+
+.dash-links .ol-card {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  min-height: 2.4rem;
+  position: relative;
+  height: 100%;
+  padding: 0.25rem 0.6rem;
+}
+
+.dash-links .ol-banner {
+  flex: 0 0 auto;
+  width: 5rem;
+  height: 1.5rem;
+  padding: 0.1rem 0.25rem;
+}
+
+.dash-links .ol-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.dash-links .ol-name {
+  font-size: 0.82rem;
+}
+
+/* El propósito se sigue anunciando al lector de pantalla. */
+.dash-links .ol-purpose {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Ayuda en una línea. */
+.start-card .start-card-art {
+  width: 2.5rem;
+}
+
+.start-card .flex-grow-1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  min-width: 12rem;
+}
+
+.start-card h2.mb-1 {
+  margin-bottom: 0 !important;
+}
