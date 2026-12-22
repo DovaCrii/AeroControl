@@ -1,5 +1,5 @@
 {% extends "generic/list.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
 {% comment %}LV-254: era la última lista que se escribía la tabla entera a mano
 (sobrescribía `content`), así que se había quedado sin lo que `UX-07` les dio a
 las demás: búsqueda en vivo, selección múltiple, ocultar columnas, filas-tarjeta
@@ -7,6 +7,8 @@ en el teléfono y el vacío que distingue un filtro sin resultados. Y es la pant
 de aterrizaje del rol Maintenance (`UX-31`), o sea la primera que ve esa persona
 cada mañana. Entra por los bloques `list_*` con sus mismas columnas.{% endcomment %}
 
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/work-table.css' %}">{% endblock %}
+{% block worktable_description %}{% include "generic/_list_summary.html" %}{% endblock %}
 {% block list_primary_actions %}
 <a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>
 {% if perms.maintenance.add_maintenancerecord and perms.compliance.add_document %}<a class="btn btn-outline-primary" href="{% url 'maintenance-intake-new' %}">{% translate "Register workshop intake" %}</a>{% endif %}
@@ -21,11 +23,16 @@ cada mañana. Entra por los bloques `list_*` con sus mismas columnas.{% endcomme
 <div class="id-filter id-filter--grow"><label class="visually-hidden" for="id-filter-q">{% translate "Search" %}</label>{% include "generic/_search_input.html" with search_url=request.path input_id="id-filter-q" %}<span id="search-spinner" class="htmx-indicator small text-muted">{% translate "Searching…" %}</span></div>
 <div class="id-filter"><label class="visually-hidden" for="id-filter-status">{% translate "Status" %}</label><select class="form-select" id="id-filter-status" name="status"><option value="">{% translate "All statuses" %}</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
 <div class="id-filter"><label class="visually-hidden" for="id-filter-maintenance_type">{% translate "Type" %}</label><select class="form-select" id="id-filter-maintenance_type" name="maintenance_type"><option value="">{% translate "All types" %}</option>{% for value,label in type_choices %}<option value="{{ value }}" {% if current_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-<div class="id-filter"><select class="form-select" name="sent_by" aria-label="{% translate 'Sent by' %}"><option value="">{% translate "All senders" %}</option>{% for value,label in sent_by_choices %}<option value="{{ value }}" {% if current_sent_by == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<details class="id-filter wt-more">
+  {% include "generic/_more_summary.html" %}
+  <div class="wt-more-panel">
+    <div class="id-filter"><select class="form-select" name="sent_by" aria-label="{% translate 'Sent by' %}"><option value="">{% translate "All senders" %}</option>{% for value,label in sent_by_choices %}<option value="{{ value }}" {% if current_sent_by == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  </div>
+</details>
 <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 {% endblock %}
 
-{% block list_table_class %}table-normalized{% endblock %}
+{% block list_table_class %}table-normalized wt-maintenance{% endblock %}
 {% comment %}La flexible es el estado: sus rótulos son los más largos de la fila
 («Terminada en taller», «En tránsito de vuelta») y pueden llevar al lado la marca
 de permanencia excesiva. El tipo y la fecha son cortos; la aeronave es el

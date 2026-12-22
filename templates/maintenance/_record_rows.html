@@ -4,15 +4,15 @@ búsqueda en vivo tiene que traer **estas** columnas, o el resultado colapsa a l
 genéricas. `data-pk` es lo que habilita la selección múltiple.{% endcomment %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{{ object.pk }}/" class="table-primary-value">{{ object.aircraft }}</a></td>
-  <td>{{ object.get_maintenance_type_display }}</td>
-  <td><span class="text-nowrap">{{ object.scheduled_date|date:"d-m-Y" }}</span></td>
-  <td>
+  <td class="wt-c-number"><a href="{{ object.pk }}/" class="table-primary-value">{{ object.aircraft }}</a></td>
+  <td class="wt-c-centre">{{ object.get_maintenance_type_display }}</td>
+  <td class="wt-c-validity"><span class="text-nowrap">{{ object.scheduled_date|date:"d-m-Y" }}</span></td>
+  <td class="wt-c-status">
     <span class="badge bg-{% if object.status == 'completed' %}success{% elif object.status == 'in_progress' %}warning{% elif object.is_at_workshop_stage %}info text-dark{% else %}secondary{% endif %}">{{ object.get_status_display }}</span>
     {% if object.sent_without_head_office_notice %}<span class="badge sev-caution" data-intake-badge="no-notice">{% translate "Sent without notice to head office" %}</span>{% endif %}
     {% if object.workshop_dwell_is_overdue %}<span class="badge bg-danger" data-dwell-badge title="{% translate 'Dwelling in this status longer than usual' %}"><span aria-hidden="true">⚠</span> {% blocktranslate count days=object.days_in_current_status %}{{ days }} day in this status{% plural %}{{ days }} days in this status{% endblocktranslate %}</span>{% endif %}
   </td>
-  <td class="text-end">
+  <td class="wt-c-actions text-end text-nowrap">
     <a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>
     {% if perms.maintenance.change_maintenancerecord and object.can_be_voided %}
     {% if object.void_kind == "intake" %}{% translate "Void this workshop intake? The record is archived (nothing is deleted) and its documents stay on the aircraft." as void_confirm %}{% else %}{% translate "Void this maintenance? It was never started or sent: it is archived and nothing is deleted." as void_confirm %}{% endif %}
@@ -33,4 +33,4 @@ genéricas. `data-pk` es lo que habilita la selección múltiple.{% endcomment %
   </td>
 </tr>
 {% endfor %}
-{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% endif %}
+{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% include "generic/_list_summary.html" with oob=True %}{% endif %}

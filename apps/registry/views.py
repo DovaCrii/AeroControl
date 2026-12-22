@@ -17,6 +17,7 @@ from django.views import View
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, FormView
 from django.utils.text import capfirst
 import csv
+from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.exports import neutralize
 from apps.core.views import (
     CsvExportMixin,
@@ -1112,6 +1113,39 @@ class OperatorList(RegistryList):
         context["search_placeholder"] = _(
             "Name, RUT, credential, cost center or model…"
         )
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                ("credential", _("Credential"), self.CREDENTIAL_CHOICES),
+                (
+                    "cost_center",
+                    _("Cost center"),
+                    cost_center_choices(context["cost_center_options"], True),
+                ),
+                (
+                    "pdf",
+                    _("Credential PDF"),
+                    (("yes", _("PDF on file")), ("no", _("No PDF"))),
+                ),
+                (
+                    "model",
+                    _("Qualified for"),
+                    [(item, item) for item in context["model_options"]],
+                ),
+                (
+                    "is_active",
+                    _("Status"),
+                    (
+                        ("active", _("Active")),
+                        ("left", _("Former employees")),
+                        ("archived", _("Archived")),
+                    ),
+                ),
+            ),
+            more=("pdf", "model", "is_active"),
+        )
         # El atajo a «Cargar credencial» (LV-405/LV-368) exige lo mismo que el
         # formulario de la ficha: subir un documento y cambiar al operador.
         context["can_upload_credential"] = user.has_perm(
@@ -1381,6 +1415,26 @@ class AircraftList(RegistryList):
         context["is_filtered"] = context.get("is_filtered") or any(params.values())
         context["search_placeholder"] = _(
             "Registration, model, serial number or cost center…"
+        )
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                ("insurance", _("Insurance"), self.INSURANCE_CHOICES),
+                ("condition", _("Status"), self.condition_choices()),
+                (
+                    "cost_center",
+                    _("Cost center"),
+                    cost_center_choices(context["cost_center_options"], True),
+                ),
+                (
+                    "is_active",
+                    _("Records"),
+                    (("active", _("Active")), ("archived", _("Archived"))),
+                ),
+            ),
+            more=("cost_center", "is_active"),
         )
         # LV-423: la consulta de la lista viaja en el enlace a la ficha (`?back=`).
         back = self.request.GET.copy()

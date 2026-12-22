@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-515 (2026-12-22)
+- Aeronaves, operadores, vuelos, logs de vuelo, alertas y mantenciones usan la tabla compacta de `LV-512`: total y filtros quitables en la línea del título, los filtros menos usados en «Más filtros», y en móvil «Ver más». Los informes no cambian. Sin migración; lleva estáticos.
 ### LV-512 (2026-12-22)
 - Permisos de vuelo: encabezado de una línea con total, pendientes y filtros quitables; filtros, vistas y columnas en una fila; filas de 48 px con «+N» para operadores y aeronaves; en móvil, tarjeta con «Ver más». Sin migración; lleva estáticos.
 - Corrección: la paginación de las listas conserva los filtros (antes los enlaces salían sin ellos).
