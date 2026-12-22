@@ -1,12 +1,13 @@
-"""LV-312: cabecera del panel con fondo aeronáutico atenuado y chips con acción.
+"""LV-312 / LV-507: cabecera del panel con fondo atenuado y chips con acción.
 
 Cuatro garantías:
 
-1. **El dibujo es sólo decoración**: sin recursos externos ni scripts, y oculto en pantallas
-   angostas.
-2. **«Nada permanente»**: la cabecera no tiene animación infinita (las hélices giran y frenan, la retícula\n   entra con fundido y la ruta se dibuja una vez); lo continuo vive sólo en la portada (LV-321).
+1. **El dibujo es sólo decoración**: sin recursos externos, scripts, texto ni datos, y oculto en
+   pantallas angostas. Desde LV-507 son curvas de nivel y una ruta corta.
+2. **«Nada permanente»**: la cabecera no tiene animación infinita; la ruta se traza una vez al entrar,
+   sólo sin movimiento reducido, y no otra vez al filtrar.
 3. **El título se lee**: el contraste de título y descripción sobre el fondo (calculado con
-   los colores del CSS en claro y oscuro, peor caso con la cordillera encima) llega a 4,5:1.
+   los colores del CSS en claro y oscuro, peor caso con una curva de nivel debajo) llega a 4,5:1.
 4. **Cada chip de atención dice qué hacer**: una línea de acción con flecha, además del
    enlace y de las clases `sev-*` que ya tenía.
 """
@@ -29,7 +30,7 @@ APP_CSS = (ROOT / "static/css/app.css").read_text(encoding="utf-8")
 
 
 def _hero_svg():
-    match = re.search(r'<svg class="hero-sky".*?</svg>', TEMPLATE, re.S)
+    match = re.search(r'<svg class="hero-sky.*?</svg>', TEMPLATE, re.S)
     assert match, "la cabecera perdió su dibujo"
     return match.group(0)
 
@@ -46,23 +47,24 @@ class TestTheHeroDrawing:
         assert not re.search(r"https?:|<script|<image|<use|href=|on\w+=", svg, re.I)
         assert 'aria-hidden="true"' in svg
 
-    def test_it_is_a_blueprint_over_a_distant_ridge(self):
-        """LV-321: el avión suelto cedió el sitio al plano técnico; la silueta lejana (tres planos)
-        se conserva y el avión pasó a ser el ala fija en planta (`bp-wing`)."""
+    def test_it_is_contour_lines_with_one_short_route(self):
+        """LV-507: curvas de nivel y ruta reemplazan el plano técnico; sin cotas ni coordenadas."""
         svg = _hero_svg()
-        assert svg.count("hero-ridge ") == 3
-        assert "hero-plane" not in svg and "hero-plane" not in IDENTITY
-        assert "bp-wing" in svg and "bp-blades" in svg
-        assert "route-line" in svg and "hero-grid" in svg and "route-wp" in svg
+        assert "<text" not in svg and "bp-" not in svg and "hero-ridge" not in svg
+        assert "hero-contours" in svg
+        assert svg.count('class="route-draw"') == 1
+        assert svg.count('class="route-base"') == 1 and "route-stops" in svg
 
-    def test_ridges_stay_faint(self):
-        for name in ("far", "mid", "near"):
-            opacity = float(
-                re.search(
-                    r"opacity:\s*([\d.]+)", _rule(f".hero-sky .hero-ridge--{name}")
-                ).group(1)
+    def test_contour_lines_stay_faint(self):
+        opacity = float(
+            re.search(r"opacity:\s*([\d.]+)", _rule(".hero-sky .hero-contours")).group(
+                1
             )
-            assert 0.06 <= opacity <= 0.12, name
+        )
+        assert 0.1 <= opacity <= 0.25
+
+    def test_the_drawing_takes_no_pointer(self):
+        assert "pointer-events: none" in _rule(".hero-sky")
 
     def test_it_is_hidden_on_narrow_screens(self):
         assert re.search(
@@ -83,12 +85,36 @@ class TestNothingMovesForever:
         assert "ac-dash" not in IDENTITY and "ac-pulse" not in IDENTITY
 
     def test_the_route_is_drawn_once_and_keeps_its_end(self):
-        line = next(
-            row
-            for row in IDENTITY.splitlines()
-            if ".hero-sky .route-draw { animation" in row
+        rows = [row for row in IDENTITY.splitlines() if "route-draw { animation" in row]
+        assert len(rows) == 1
+        line = rows[0]
+        assert ".hero-sky--enter .route-draw" in line
+        assert "950ms" in line and "both" in line and "infinite" not in line
+        marker = "@media (prefers-reduced-motion: no-preference) {"
+        before = IDENTITY[IDENTITY.index(marker) : IDENTITY.index(line)]
+        assert before.count("{") > before.count("}"), (
+            "la ruta se anima fuera del bloque"
         )
-        assert "1.2s" in line and "forwards" in line and "infinite" not in line
+        # Sin animación la ruta se ve entera.
+        assert "stroke-dashoffset: 0" in _rule(".hero-sky .route-draw")
+
+
+@pytest.mark.django_db
+class TestTheRouteDoesNotReplayOnFilter:
+    def _classes(self, client, query):
+        html = client.get(reverse("dashboard") + query).content.decode()
+        return re.search(r'<svg class="(hero-sky[^"]*)"', html).group(1).split()
+
+    def test_entering_the_panel_traces_it(self, admin_client):
+        assert "hero-sky--enter" in self._classes(admin_client, "")
+
+    def test_every_filter_submit_keeps_it_still(self, admin_client):
+        centre = CostCenter.objects.create(
+            code="CC-9", name="Faena", operates_flights=True
+        )
+        # «Todos los centros» envía el parámetro vacío: también es un cambio de filtro.
+        for query in (f"?cost_center={centre.pk}", "?cost_center="):
+            assert "hero-sky--enter" not in self._classes(admin_client, query)
 
 
 def _luminance(hex_color):
@@ -132,16 +158,19 @@ class TestTheTitleStaysReadable:
         tokens = _tokens(theme)
 
         sky = _mix(tokens["primary"], tokens["surface"], 0.14)
-        # (El gris secundario NO llega a 4,5:1 con la cordillera encima: por eso la cabecera usa `text`.)
-        # Peor caso: el plano más cercano (12 %) de color secundario sobre el cielo más teñido.
+        # Peor caso: una curva de nivel (color secundario) sobre el cielo más teñido.
+        share = float(
+            re.search(r"opacity:\s*([\d.]+)", _rule(".hero-sky .hero-contours")).group(
+                1
+            )
+        )
         sec = tokens["text-secondary"]
         worst = tuple(
-            round(int(sec[i : i + 2], 16) * 0.12 + sky[k] * 0.88)
+            round(int(sec[i : i + 2], 16) * share + sky[k] * (1 - share))
             for k, i in enumerate((1, 3, 5))
         )
-        for name in ("text",):
-            ratio = _contrast(_luminance(tokens[name]), _lum_rgb(worst))
-            assert ratio >= 4.5, (theme, name, ratio)
+        ratio = _contrast(_luminance(tokens["text"]), _lum_rgb(worst))
+        assert ratio >= 4.5, (theme, ratio)
 
 
 def test_the_header_text_uses_the_measured_token():

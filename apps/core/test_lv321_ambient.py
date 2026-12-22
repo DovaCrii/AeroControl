@@ -1,4 +1,4 @@
-"""LV-321: plano técnico de la cabecera del panel y de la portada (OLA F, PR 1).
+"""LV-321: dibujos y movimiento ambiental (OLA F, PR 1); la cabecera del panel cambió en LV-507.
 
 Garantías: los dibujos son SVG en línea y livianos, sin recursos externos; la cabecera del panel no
 lleva movimiento continuo (sólo la portada, bajo `[data-ambient]`); nada parpadea (`steps(` en bucle);
@@ -23,6 +23,12 @@ def _svg(html, css_class):
     return match.group(0)
 
 
+def _panel_svg():
+    match = re.search(r'<svg class="hero-sky.*?</svg>', DASHBOARD, re.S)
+    assert match, "hero-sky"
+    return match.group(0)
+
+
 def _motion_block():
     marker = "@media (prefers-reduced-motion: no-preference) {"
     start = CSS.index(marker)
@@ -36,20 +42,20 @@ def _motion_block():
 
 class TestTheDrawings:
     def test_inline_svg_within_the_size_cap(self):
-        assert len(_svg(DASHBOARD, "hero-sky").encode()) <= 12 * 1024
+        assert len(_panel_svg().encode()) <= 12 * 1024
         assert len(_svg(LOGIN, "showcase-route").encode()) <= 15 * 1024
 
     def test_no_external_resources(self):
-        for svg in (_svg(DASHBOARD, "hero-sky"), _svg(LOGIN, "showcase-route")):
+        for svg in (_panel_svg(), _svg(LOGIN, "showcase-route")):
             assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
 
-    def test_both_show_the_quadcopter_with_spinning_props(self):
-        for svg in (_svg(DASHBOARD, "hero-sky"), _svg(LOGIN, "showcase-route")):
-            assert svg.count("bp-blades") == 4
+    def test_the_cover_shows_the_quadcopter_with_spinning_props(self):
+        assert _svg(LOGIN, "showcase-route").count("bp-blades") == 4
 
-    def test_the_panel_drawing_has_dimension_marks_and_a_fixed_wing(self):
-        svg = _svg(DASHBOARD, "hero-sky")
-        assert "350 mm" in svg and "bp-wing" in svg and svg.count("route-wp") == 1
+    def test_the_panel_drawing_has_no_blueprint_left(self):
+        """LV-507: el panel lleva topografía y ruta; el detalle lo cuida test_lv312_hero."""
+        svg = _panel_svg()
+        assert "bp-" not in svg and "hero-contours" in svg
 
     def test_the_cover_drone_flies_the_route_with_a_side_view(self):
         svg = _svg(LOGIN, "showcase-route")
