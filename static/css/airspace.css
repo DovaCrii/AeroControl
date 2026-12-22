@@ -94,8 +94,8 @@
 .air-attribution { color: var(--ac-text-secondary); }
 .air-attribution a { color: var(--ac-text); font-weight: 600; text-decoration: underline; }
 .air-steps { margin: 0; padding-left: 1.25rem; font-size: var(--id-fs-sm); }
-.air-steps code, .air-point { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.8125rem; overflow-wrap: anywhere; }
-.air-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.air-steps code, .air-point { font-family: var(--id-mono, ui-monospace, Consolas, monospace); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.air-mono { font-family: var(--id-mono, ui-monospace, Consolas, monospace); }
 .air-label { display: block; margin-bottom: 0.2rem; font-size: 0.75rem; font-weight: 700; color: var(--ac-text-secondary); }
 .air-input {
   width: 100%;
@@ -144,7 +144,7 @@
 .air-row-icon--restricted { color: var(--sev-warning-text); }
 .air-row-icon--danger { color: var(--sev-advisory-text); }
 .air-row-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; min-width: 0; }
-.air-row-code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 700; }
+.air-row-code { font-family: var(--id-mono, ui-monospace, Consolas, monospace); font-weight: 400; }
 .air-row-name { overflow-wrap: anywhere; }
 .air-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; grid-column: 2; }
 .air-row-kind {
