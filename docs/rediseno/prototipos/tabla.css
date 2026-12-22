@@ -1,0 +1,33 @@
+:root{--p-font:var(--p-pick),system-ui,"Segoe UI",sans-serif}
+html[data-theme=dark]{--ac-bg:#0a0f17;--ac-surface:#172231;--ac-surface-raised:#223147;--ac-border:#3b4d68;--ac-control-border:#7389ab;--id-edge:#7389ab;--id-tile:#1d2a3c;--ac-text:#eaf0f8;--ac-text-secondary:#b9c5d6;--ac-text-muted:#a0adc0}
+html[data-theme=light]{--ac-bg:#eef2f7;--ac-border:#ccd6e3}
+body{font-family:var(--p-font)!important;font-size:14px;line-height:20px;background-image:none!important}
+h1,h2,h3,.page-title{font-family:var(--p-font)!important;font-stretch:100%!important;letter-spacing:-.01em!important;font-weight:600!important}
+#sidebar,.sidebar{background:color-mix(in srgb,var(--ac-bg) 55%,var(--ac-surface))!important}
+.sidebar a{font-size:14px!important;font-weight:500!important}
+main .btn{font-weight:500!important;font-size:14px!important}
+main .btn-outline-secondary,main .btn-outline-primary,main td .btn,main td summary{border-color:var(--ac-border)!important;color:var(--ac-text)!important;background:transparent!important}
+.page-header::before{display:none!important}
+main .page-header h1{font-size:22px!important;line-height:28px}
+main table th{font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--ac-text-secondary)!important;padding:8px 12px!important;background:var(--ac-surface-raised)!important;height:36px;vertical-align:middle!important;white-space:nowrap}
+main table td{font-size:14px!important;line-height:18px!important;padding:6px 12px!important;height:48px;vertical-align:middle!important;font-variant-numeric:tabular-nums}
+main table tbody tr:hover td{background:color-mix(in srgb,var(--ac-surface-raised) 60%,transparent)!important}
+.tk-code{font-family:var(--p-font)!important;font-weight:600!important;font-size:14px!important;border:0!important;background:none!important;padding:0!important;font-variant-numeric:tabular-nums slashed-zero}
+.id-chip{font-family:var(--p-font)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;padding:2px 8px!important;border-radius:6px!important}
+.p-sub{color:var(--ac-text-muted);font-size:12px;line-height:16px}
+.p-more{color:var(--ac-text-secondary);font-size:12px;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--ac-surface-raised)}
+.p-bar{display:flex;gap:8px;align-items:center;margin:0 0 12px}.p-bar .form-control,.p-bar .form-select{height:36px;min-height:36px;font-size:14px;padding-top:0;padding-bottom:0}
+.p-crumb{font-size:12px;color:var(--ac-text-secondary);margin-bottom:4px}.p-count{font-size:14px;font-weight:400;color:var(--ac-text-secondary);margin-left:10px}
+main{padding-top:16px!important}
+main table th,main table th *{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-family:var(--p-font)!important}
+.id-chip,.id-chip *{font-size:12px!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--p-font)!important;line-height:16px!important}
+.id-chip{text-transform:none!important}
+.p-head{padding:0 0 4px}.p-chip-cc,main .cc-chip{font-size:12px!important;font-weight:500!important;border:0!important;background:var(--ac-surface-raised)!important;border-radius:4px!important;padding:2px 6px!important;letter-spacing:0!important}
+main .form-label,main label{font-size:13px!important;font-weight:600!important}
+main .form-control,main .form-select{font-size:14px!important;min-height:38px!important;height:auto;background-color:var(--ac-surface-raised)!important}
+.sidebar .nav-group-label,.sidebar h6{letter-spacing:.04em!important}
+.p-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.p-card{background:var(--ac-surface);border:1px solid var(--ac-border);border-radius:10px;padding:16px}
+.p-card h2{font-size:16px;line-height:24px;margin:0 0 8px}.p-dl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0}.p-dl div{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ac-border) 60%,transparent)}.p-dl dt{font-size:12px;font-weight:500;color:var(--ac-text-secondary)}.p-dl dd{margin:0;font-size:14px}
+.p-todo{border-left:3px solid var(--sev-warning-text);padding:8px 12px;margin-top:8px;background:var(--sev-warning-bg);color:var(--sev-warning-text);border-radius:4px;font-size:14px}
+.p-step{display:flex;gap:8px;font-size:13px;align-items:center;padding:6px 0;color:var(--ac-text-secondary)}.p-step b{color:var(--ac-text)}
+main *{font-variant-caps:normal!important}main .p-more{white-space:nowrap}main table td:nth-child(5){white-space:nowrap}
