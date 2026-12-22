@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### Added
+
+- **Gobernanza de imágenes generadas con IA (LV-495).** `tools/imagery/derive_photos.py` y `recipes.json` derivan las fotos web desde originales guardados fuera del repo (verifica SHA-256, recorta, reduce sin ampliar, WebP sin metadatos, imprime peso y luminancia p99,5); `static/img/photos/LICENSES.md` suma la tabla «Imágenes generadas con IA» y sus reglas; `apps/core/test_ai_imagery.py` vigila fila completa, receta, atributos de `<img>` y que ninguna foto llegue a informes, correos, mapas ni evidencia. Aún no se agrega ninguna imagen. Sin migración; sin estáticos nuevos.
+
 ### Changed
 
 - **Configuración de IA: `AGENTS.md` y `CLAUDE.md` compactos (LV-491).** `AGENTS.md` pasa de 215 a 111 líneas (≈ 14 970 caracteres): el gate se corrige para coincidir con `scripts/verify.ps1` (privacy scan, shellcheck y *staging preflight*) y recoge la decisión de correr en local solo las pruebas del área más `ruff`, dejando el gate completo al CI; Git, privacidad, stack y comandos se fusionan sin repetirse; se corrige la cita rota a `test_lv200_step2_the_file_is_reused` y la nota del `deny` de `Read` (no impide leer `.env` desde la shell). `CLAUDE.md` queda en 23 líneas, con la política de modelos vigente (Opus planifica, Sonnet ejecuta y revisa, Haiku sin rol), comandos, arquitectura clave y la tabla de skills y agentes. Se conservan todas las reglas no negociables y el índice de las 39 lecciones. Sin cambios de código de aplicación.
