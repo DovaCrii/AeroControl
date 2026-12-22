@@ -7112,6 +7112,11 @@ msgstr "Actualizar contraseña"
 msgid "Open"
 msgstr "Abierta"
 
+#: templates/core/tray.html templates/airspace/review_snapshot.html
+msgctxt "button to open a record"
+msgid "Open"
+msgstr "Abrir"
+
 #: .\templates\registry\_assignment_table_body.html:8
 #: .\templates\registry\assignment_list.html:20
 #: .\templates\registry\assignment_list.html:42
@@ -16426,8 +16431,6 @@ msgstr ""
 "Documento cubierto por un registro terminado o por el aviso de su permiso "
 "(cierre automático)"
 
-#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
-
 # LV-479
 msgid "Critical alerts"
 msgstr "Alertas críticas"
@@ -16496,3 +16499,8 @@ msgstr "Vencido"
 msgctxt "attention filter"
 msgid "Overdue"
 msgstr "Vencidos"
+
+# LV-514
+#: apps/core/apps.py
+msgid "- Select an option -"
+msgstr "- Seleccione una opción -"

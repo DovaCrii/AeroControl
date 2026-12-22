@@ -374,7 +374,7 @@ _BUCKET_STATUS = {
 }
 
 
-def build_attention_rows(attention, expirations, today, maintenance=()):
+def build_attention_rows(attention, expirations, today, maintenance=(), requests=()):
     """LV-522: reúne en una sola lista lo que antes eran avisos, vencimientos, espera y mantenciones.
 
     Sale de lo que la vista ya calculó (`attention`, `expirations` y `maintenance`): ninguna consulta nueva.
@@ -394,12 +394,13 @@ def build_attention_rows(attention, expirations, today, maintenance=()):
                 "text_tone": item["tone"],
                 "symbol": "✕" if overdue else "◆",
                 "status": _BUCKET_STATUS.get(item["bucket"], lambda: "")(),
-                "title": f"{item['kind']} · {item['label']}",
-                "where": " · ".join(
-                    part
-                    for part in (item.get("cost_center_code"), item.get("subject"))
-                    if part
-                ),
+                # LV-146 y LV-217: la faena va como chip y antes del tipo.
+                "show_cc": True,
+                "cost_center": item.get("cost_center_code", ""),
+                "kind": item["kind"],
+                "kind_css": item.get("kind_css", ""),
+                "title": item["label"],
+                "where": item.get("subject") or "",
                 "date": item["date"],
                 "days": (item["date"] - today).days,
                 "days_abs": abs((item["date"] - today).days),
@@ -427,15 +428,10 @@ def build_attention_rows(attention, expirations, today, maintenance=()):
                 "text_tone": BUCKET_TEXT_CSS[bucket],
                 "symbol": "✕" if overdue else "◆",
                 "status": _BUCKET_STATUS[bucket](),
+                "show_cc": True,
+                "cost_center": center.code if center else "",
                 "title": f"{_('Maintenance')} · {record.aircraft.registration}",
-                "where": " · ".join(
-                    part
-                    for part in (
-                        center.code if center else "",
-                        record.get_maintenance_type_display(),
-                    )
-                    if part
-                ),
+                "where": record.get_maintenance_type_display(),
                 "date": date,
                 "days": (date - today).days,
                 "days_abs": abs((date - today).days),
@@ -465,7 +461,13 @@ def build_attention_rows(attention, expirations, today, maintenance=()):
                     "waiting": _("Waiting"),
                 }[group],
                 "title": f"{chip['count']} {chip['label']}",
-                "where": "",
+                # R9.6: la espera dice cuáles son, no solo cuántas.
+                "where": "; ".join(
+                    f"{request.cost_center.code} · {request.title}"
+                    for request in requests
+                )
+                if chip["key"] == "awaiting_sigo"
+                else "",
                 "date": None,
                 "days": None,
                 "wait": chip.get("longest_wait"),
@@ -827,7 +829,9 @@ def dashboard(request):
     )
     if selected_cost_center:
         request_qs = request_qs.filter(cost_center=selected_cost_center)
-    awaiting_requests = list(request_qs.order_by("filed_on")[:5])
+    awaiting_requests = list(
+        request_qs.select_related("cost_center").order_by("filed_on")[:5]
+    )
     awaiting_count = request_qs.count()
     longest_wait = next(
         (
@@ -984,7 +988,7 @@ def dashboard(request):
         )
 
     attention_rows = build_attention_rows(
-        attention, expirations, today, upcoming_maintenance
+        attention, expirations, today, upcoming_maintenance, awaiting_requests
     )
     shown_rows = limit_attention_rows(attention_rows)
     timeline = build_timeline(

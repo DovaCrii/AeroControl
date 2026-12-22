@@ -58,7 +58,7 @@
           <td>{{ row.status }}{% if row.flagged and row.feature.review_status != "approved" and row.feature.review_status != "rejected" %} <span aria-hidden="true">▲</span><span class="visually-hidden">{% translate "carries a warning" %}</span>{% endif %}</td>
           <td class="text-end">{{ row.warnings }}</td>
           <td class="small">{% if row.check %}{% if row.check.max_vertex_m is not None %}{% blocktranslate with max=row.check.max_vertex_m median=row.check.median_m %}up to {{ max }} m (median {{ median }} m){% endblocktranslate %}{% if row.check.result == "discrepancy" %} · {{ row.check.get_result_display }}{% endif %}{% else %}{{ row.check.get_result_display }}{% endif %}{% else %}—{% endif %}</td>
-          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'airspace-review-zone' snapshot.pk row.feature.pk %}">{% translate "Open" %}</a></td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'airspace-review-zone' snapshot.pk row.feature.pk %}">{% translate "Open" context "button to open a record" %}</a></td>
         </tr>
         {% empty %}
         <tr><td colspan="7" class="text-muted">{% translate "No zone matches this filter." %}</td></tr>

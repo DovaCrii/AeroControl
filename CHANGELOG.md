@@ -15,6 +15,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Tipografía de pantalla: IBM Plex Sans (400/500/600, latino, OFL 1.1) en lugar de Archivo y JetBrains Mono; sin versalitas ni mayúsculas forzadas en tablas y estados; glifo de orden a 12 px. No cambian los informes, los PDF ni la marca. Sin migración; lleva estáticos.
 ### LV-511 (2026-12-22)
 - Capas del tema oscuro más separadas (tarjeta/fondo 1,20:1, control/tarjeta 1,22:1) y claro con fondo y línea nuevos; `--ac-primary` claro `#077a73`. Prueba de contrastes en `test_lv511_dark_layers.py`. Sin migración; lleva estáticos.
+### LV-514 (2026-12-22)
+- Textos: la opción vacía de los desplegables dice «- Seleccione una opción -» en español (antes salía en inglés) y el botón de la bandeja y de las zonas del espacio aéreo dice «Abrir» en vez de «Abierta». `django.po` vuelve a pasar `msgfmt` (una línea `#~` suelta). Sin migración ni estáticos.
+### LV-513 (2026-12-22)
+- Volver de una ficha a su lista conserva filtro, orden y página: la miga y los botones «Volver a la lista» de las fichas llevan a la lista con la consulta que tenía en esa pestaña (`static/js/list-return.js`, `sessionStorage`). El menú lateral sigue llevando a la lista limpia; sin JS o con el almacenamiento bloqueado, también. Sin migración; lleva estáticos.
 ### LV-498 (2026-12-22)
 - Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
 ### LV-505 (2026-12-22)

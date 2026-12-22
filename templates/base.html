@@ -188,6 +188,10 @@
   fila se pueda apilar como tarjeta en pantalla angosta. Va después de `app.js`,
   que es quien engancha htmx.{% endcomment %}
   <script src="{% static 'js/worktable.js' %}"></script>
+  {% comment %}`LV-513`: volver de una ficha a su lista conserva filtro, orden y página. Sólo se carga en
+  listas con fichas y en las fichas (`sidebar_menu.tracks_list_state`): el resto de las páginas, los informes
+  emitidos incluidos, no cambian. Sin JS o sin almacenamiento, la miga sigue llevando a la lista limpia.{% endcomment %}
+  {% if sidebar_menu.tracks_list_state %}<script src="{% static 'js/list-return.js' %}"></script>{% endif %}
   {% if assistant_panel %}{% include "assistant/_panel.html" %}{% endif %}
   {% block extrascripts %}{% endblock %}
 </body>

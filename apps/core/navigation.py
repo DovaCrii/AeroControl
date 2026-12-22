@@ -492,6 +492,7 @@ class ResolvedItem:
     active: bool
     badge: bool
     ficha: bool = False  # la página actual es una ficha de este destino
+    list_with_ficha: bool = False  # la página actual es esta lista y tiene fichas
 
     @property
     def aria_current(self) -> str:
@@ -524,6 +525,24 @@ class SidebarMenu:
     top: tuple[ResolvedItem, ...]
     groups: tuple[ResolvedGroup, ...]
     footer: tuple[ResolvedItem, ...]
+
+    @property
+    def tracks_list_state(self) -> bool:
+        """¿La página es una lista con fichas o una ficha? (`LV-513`).
+
+        Sólo ahí `base.html` carga `list-return.js`: la lista guarda su consulta
+        y la ficha la restituye en la miga. En el resto de las pantallas (los
+        informes emitidos, que se comparan byte a byte, entre ellas) la página
+        no cambia.
+        """
+        return any(
+            item.ficha or item.list_with_ficha
+            for item in (
+                *self.top,
+                *(i for group in self.groups for i in group.items),
+                *self.footer,
+            )
+        )
 
     @property
     def breadcrumbs(self) -> tuple[Crumb, ...]:
@@ -569,6 +588,7 @@ def _resolve(item: NavItem, user, url_name: str) -> ResolvedItem | None:
         active=url_name in item.active_names,
         badge=item.badge,
         ficha=url_name in item.detail_url_names,
+        list_with_ficha=bool(item.detail_url_names) and url_name == item.url_name,
     )
 
 
