@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-512 (2026-12-22)
+- Permisos de vuelo: encabezado de una línea con total, pendientes y filtros quitables; filtros, vistas y columnas en una fila; filas de 48 px con «+N» para operadores y aeronaves; en móvil, tarjeta con «Ver más». Sin migración; lleva estáticos.
+- Corrección: la paginación de las listas conserva los filtros (antes los enlaces salían sin ellos).
 ### LV-522 (2026-12-22)
 - Panel principal nuevo: indicadores con barra por estado, «Requiere atención» en una sola lista con filtro, «Entorno hoy» compacto, línea de «Próximos 90 días» (tabla accesible) y bienvenida al final; SIGO y SIPA salen del panel (están en el menú). Sin migración; lleva estáticos.
 - Ajustes: el tramo «al día» y las marcas de 31 a 90 días van en verde; lo vencido se rotula «Vencido» (filtro «Vencidos»); las mantenciones con fecha a 30 días o atrasadas son filas propias (no las corta el tope); el aviso «y N más» cuenta también los vencimientos que no caben; la columna de nombres de la tabla de 90 días ya no parte palabras a 390 px.

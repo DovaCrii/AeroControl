@@ -27,8 +27,6 @@ Cada fecha lleva su rótulo: un `placeholder` no se ve en un `type=date` con val
     {% endfor %}
   </select>
 </div>
-<div class="id-filter id-filter--date"><label class="id-filter-label" for="id-filter-from">{% translate "From date" %}</label><input class="form-control" id="id-filter-from" name="date_from" type="date" value="{{ request.GET.date_from }}"></div>
-<div class="id-filter id-filter--date"><label class="id-filter-label" for="id-filter-to">{% translate "To date" %}</label><input class="form-control" id="id-filter-to" name="date_to" type="date" value="{{ request.GET.date_to }}"></div>
 {% comment %}LV-135: el filtro que deja ver lo archivado. Sin él, un permiso
 archivado no tendría desde dónde restaurarse.{% endcomment %}
 <div class="id-filter">
@@ -39,10 +37,19 @@ archivado no tendría desde dónde restaurarse.{% endcomment %}
     <option value="active" {% if current_is_active == "active" %}selected{% endif %}>{% translate "In force only" %}</option>
   </select>
 </div>
-<div class="id-filter id-filter--action">
-  <div class="d-flex gap-2"><button class="btn btn-outline-primary">{% translate "Filter" %}</button><a href="{{ request.path }}" class="btn btn-outline-secondary">{% translate "Clear" %}</a></div>
-</div>
+{% comment %}LV-512: las fechas van detrás de «Más filtros»; el contador dice cuántas están
+puestas y cada una aparece además como filtro quitable en el encabezado.{% endcomment %}
+<details class="id-filter wt-more">
+  <summary class="btn btn-outline-secondary">{% translate "More filters" %}{% if active_date_filters %} <span class="wt-more-count">{{ active_date_filters }}</span>{% endif %}</summary>
+  <div class="wt-more-panel">
+    <div class="id-filter id-filter--date"><label class="id-filter-label" for="id-filter-from">{% translate "From date" %}</label><input class="form-control" id="id-filter-from" name="date_from" type="date" value="{{ request.GET.date_from }}"></div>
+    <div class="id-filter id-filter--date"><label class="id-filter-label" for="id-filter-to">{% translate "To date" %}</label><input class="form-control" id="id-filter-to" name="date_to" type="date" value="{{ request.GET.date_to }}"></div>
+  </div>
+</details>
+<div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 {% endblock %}
+
+{% block worktable_description %}{% include "operations/_permission_summary.html" %}{% endblock %}
 
 {% block list_intro %}
 {% comment %}LV-198: el aviso de que hay borradores sin terminar, **fuera del
@@ -82,7 +89,7 @@ es el orden correcto: sin JS —o antes de que cargue— no se promete nada.{% e
 </div>
 {% endblock %}
 
-{% block extrahead %}<link rel="stylesheet" href="{% static 'css/lists.css' %}">{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/lists.css' %}"><link rel="stylesheet" href="{% static 'css/work-table.css' %}">{% endblock %}
 
 {% block list_table_class %}table-normalized{% endblock %}
 

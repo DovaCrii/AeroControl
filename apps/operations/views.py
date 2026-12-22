@@ -8,7 +8,7 @@ from urllib.parse import quote
 from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -206,7 +206,12 @@ class FlightPermissionList(
         queryset = (
             super()
             .get_queryset()
-            .prefetch_related("operators", "aircraft_fleet")
+            # LV-512: `Operator` no tiene orden propio y la fila muestra «el primero +N»;
+            # sin esto, cuál sale primero cambiaba de una carga a otra.
+            .prefetch_related(
+                Prefetch("operators", queryset=Operator.objects.order_by("full_name")),
+                "aircraft_fleet",
+            )
             # LV-325: ¿tiene ya una renovación viva? Una sola subconsulta en la
             # misma consulta de la lista, para ofrecer «Renovar» sin una por fila.
             .annotate(
@@ -322,7 +327,52 @@ class FlightPermissionList(
             "one": _("You have %(count)s unfinished draft in this browser."),
             "many": _("You have %(count)s unfinished drafts in this browser."),
         }
+        # LV-512: el encabezado de una línea (total, pendientes y filtros activos).
+        context["pending_count"] = scope_queryset_to_tenant(
+            FlightPermission.objects.filter(
+                is_active=True, status=FlightPermission.STATUS_REQUESTED
+            ),
+            self.request.user,
+            PERMISSION_TENANT_PATH,
+        ).count()
+        context["active_filters"] = self._active_filters()
+        context["active_date_filters"] = sum(
+            1 for key in ("date_from", "date_to") if self.request.GET.get(key)
+        )
         return context
+
+    def _active_filters(self):
+        """LV-512: cada filtro puesto, con la URL que quita sólo ese."""
+        get = self.request.GET
+        found = []
+        if get.get("q"):
+            found.append(("q", _("Search"), get["q"]))
+        statuses = dict(FlightPermission.STATUS_CHOICES)
+        if get.get("status") in statuses:
+            found.append(("status", _("Status"), statuses[get["status"]]))
+        for key, label in (("date_from", _("From date")), ("date_to", _("To date"))):
+            if get.get(key):
+                try:
+                    value = date.fromisoformat(get[key]).strftime("%d-%m-%Y")
+                except ValueError:
+                    value = get[key]
+                found.append((key, label, value))
+        shown = {"archived": _("Archived"), "active": _("In force only")}
+        if get.get("is_active") in shown:
+            found.append(("is_active", _("Show"), shown[get["is_active"]]))
+
+        result = []
+        for key, label, value in found:
+            query = get.copy()
+            for drop in (key, "page", "export", "view"):
+                query.pop(drop, None)
+            # Vacíos fuera: el formulario manda todos sus campos, también los sin usar.
+            for name in [n for n in query if not any(query.getlist(n))]:
+                query.pop(name)
+            result.append(
+                {"label": label, "value": value, "url": f"?{query.urlencode()}"}
+            )
+        return result
 
 
 class FlightPermissionCreate(OCreate):

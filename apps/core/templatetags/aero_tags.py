@@ -121,10 +121,26 @@ def model_verbose_name_plural(model):
     return ""
 
 
-@register.inclusion_tag("generic/_pagination.html")
-def render_pagination(page_obj):
-    """Render pagination controls for a page object."""
-    return {"page_obj": page_obj}
+@register.inclusion_tag("generic/_pagination.html", takes_context=True)
+def render_pagination(context, page_obj):
+    """Render pagination controls for a page object.
+
+    LV-512: an inclusion tag renders with a fresh context, so without passing
+    `request` along every page link lost the active filters.
+    """
+    return {"page_obj": page_obj, "request": context.get("request")}
+
+
+@register.simple_tag(takes_context=True)
+def pager_query(context):
+    """The current query string without `page` (nor `export`), for page links."""
+    request = context.get("request")
+    if request is None:
+        return ""
+    query = request.GET.copy()
+    for key in ("page", "export"):
+        query.pop(key, None)
+    return query.urlencode()
 
 
 @register.inclusion_tag("generic/_worktable_th.html", takes_context=True)

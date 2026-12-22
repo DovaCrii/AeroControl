@@ -53,7 +53,7 @@ class TestThePermitRowNamesThreeOperators:
         permit.operators.set(operators)
         return operators
 
-    def test_a_long_roster_is_cut_to_three_with_the_rest_counted(self, admin_client):
+    def test_a_long_roster_shows_the_first_and_counts_the_rest(self, admin_client):
         """Once operadores, como un permiso real: la fila crecía a 338 px."""
         operators = self._permit_with(11)
         shown = sorted(str(operator) for operator in operators)
@@ -62,9 +62,10 @@ class TestThePermitRowNamesThreeOperators:
         cell = rows.split("data-more-operators")[0]
 
         assert "data-more-operators" in rows
-        assert "+8" in rows
-        visible = [name for name in shown if f">{name}" in cell or f", {name}" in cell]
-        assert len(visible) == 3, visible
+        # LV-512: la fila de 48 px muestra el primero y cuenta los demás.
+        assert "+10" in rows
+        visible = [name for name in shown if f">{name}" in cell]
+        assert len(visible) == 1, visible
 
     def test_the_title_keeps_the_whole_roster(self, admin_client):
         operators = self._permit_with(5)
@@ -76,7 +77,7 @@ class TestThePermitRowNamesThreeOperators:
             assert str(operator) in title
 
     def test_a_short_roster_is_not_cut(self, admin_client):
-        self._permit_with(3)
+        self._permit_with(1)
 
         rows = _rows(admin_client.get(reverse("permission-list")).content.decode())
 
