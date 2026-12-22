@@ -67,7 +67,9 @@ jobs:
       # equipo de desarrollo bajó la suite de 18m55s a 2m57s (ver scripts/verify.ps1).
       - run: uv run pytest -n auto --cov=apps --cov-report=term-missing
       - run: uv run bandit -q -c pyproject.toml -r apps config
-      - run: uv run pip-audit
+      # LV-501: excepción temporal de un solo CVE (pillow 13.0.0, sin versión corregida publicada).
+      # Se retira cuando exista: lo exige apps/core/test_lv501_pip_audit_exception.py.
+      - run: uv run pip-audit --ignore-vuln CVE-2026-137940
       - name: Staging preflight
         run: |
           # `migrate` primero: la base de este paso es un archivo **vacío** en

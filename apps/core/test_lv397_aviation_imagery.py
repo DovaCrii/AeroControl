@@ -165,16 +165,21 @@ class TestThePhotos:
         assert len(self._photos()) >= 2
 
     def test_every_photo_has_its_licence_row(self):
+        """Fila en la tabla de fotos libres (7 columnas, origen https) o en la de IA (`LV-495`, 9 columnas)."""
         licences = LICENSES.read_text(encoding="utf-8")
         rows = [line for line in licences.splitlines() if line.startswith("| `")]
         for photo in self._photos():
             row = next((r for r in rows if r.startswith(f"| `{photo.name}`")), None)
             assert row is not None, photo.name
-            # Archivo, título, origen, autor, licencia, fecha y cambios: siete columnas llenas.
             cells = [c.strip() for c in row.strip().strip("|").split("|")]
-            assert len(cells) == 7 and all(cells), photo.name
-            assert cells[2].startswith("https://"), photo.name
-            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[5]), photo.name
+            assert all(cells), photo.name
+            if len(cells) == 7:
+                # Archivo, título, origen, autor, licencia, fecha y cambios.
+                assert cells[2].startswith("https://"), photo.name
+                assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[5]), photo.name
+            else:
+                # Tabla de imágenes generadas con IA: el detalle lo vigila test_ai_imagery.
+                assert len(cells) == 9, photo.name
 
     def test_every_licence_row_has_its_photo(self):
         """Una fila sin archivo es un registro que miente: se borra junto con la foto."""
@@ -249,5 +254,5 @@ class TestTheLoginShowsThePhoto:
         inside = css[start : _block_end(css, start)]
         outside = css[:start] + css[_block_end(css, start) :]
 
-        assert "img/photos/atacama-andes.webp" in inside
+        assert "img/photos/cordillera-lidar.webp" in inside
         assert "img/photos/" not in outside

@@ -9,15 +9,16 @@ description: Reparte una ronda de trabajo de AeroControl entre subagentes - Opus
 
 | Modelo | Rol | Ejemplos |
 |---|---|---|
-| **Opus** (esfuerzo medio) | Solo planifica, en solo lectura: no escribe ni ejecuta | Planes y propuestas de diseño (`planner`, modo Plan), replanificar ante un bloqueo de arquitectura |
+| **Opus** (esfuerzo medio) | Solo planifica, en solo lectura: no escribe ni ejecuta | Planes y propuestas de diseño (`architect`, modo Plan), replanificar ante un bloqueo de arquitectura |
+| **Haiku** | Solo `explorer` (agente global, solo lectura): recopila contexto y responde consultas factuales; nunca implementa, revisa ni decide | Ubicar archivos, símbolos y documentación antes de repartir |
 | **Sonnet** (esfuerzo medio) | Implementa, depura, prueba, revisa, publica y fusiona | Código y pruebas, documentos, un PR por worktree, revisión rutinaria (`reviewer`), inventarios (`pendientes-github`), buscar dónde está algo, `/verificar`, PR y fusión con el CI verde |
 
-Al lanzar un subagente pasa siempre `model` explícito: `"opus"` solo con `subagent_type: "planner"` o `"auditor-remediacion"` (solo leen y proponen); `"sonnet"` en todo lo demás (`developer`, `reviewer`, exploración). Regla de la persona: **Opus solo planifica, Sonnet implementa, prueba y revisa**; ante un bloqueo de arquitectura se vuelve a planificar con `planner`, no se escala a Opus para ejecutar. El cierre de PR, ramas y worktrees sigue `pendientes-github`.
+Al lanzar un subagente pasa siempre `model` explícito: `"opus"` solo con `subagent_type: "architect"` o `"auditor-remediacion"` (solo leen y proponen); `"haiku"` solo con `explorer`; `"sonnet"` en todo lo demás (`implementer`, `reviewer`). Regla de la persona: **Opus solo planifica, Sonnet implementa, prueba y revisa**; ante un bloqueo de arquitectura se vuelve a planificar con `architect`, no se escala a Opus para ejecutar. El cierre de PR, ramas y worktrees sigue `pendientes-github`.
 
 ## Orden
 
-1. **Planificar (`planner` o modo Plan, Opus).** Separar el pedido en partes independientes; lo que dependa de una decisión de la persona se pregunta antes.
-2. **Explorar (Sonnet, opcional).** Ubicar archivos y dueños antes de repartir.
+1. **Planificar (`architect` o modo Plan, Opus).** Separar el pedido en partes independientes; lo que dependa de una decisión de la persona se pregunta antes.
+2. **Explorar (`explorer`, Haiku, opcional).** Ubicar archivos y dueños antes de repartir.
 3. **Repartir (Sonnet, en paralelo).** Un agente por parte, con **dueños de archivos sin cruce**: el prompt dice qué edita y
    qué no toca. Si trabajan en el mismo repo, cada uno en su propio `git worktree`. Sin `git push` ni PR en los subagentes.
 4. **Integrar (Sonnet, sesión principal).** Leer el informe, mirar el diff y correr `/verificar`.

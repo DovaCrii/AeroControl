@@ -11259,6 +11259,31 @@ msgstr[1] ""
 msgid "snapshot is more than 30 days old"
 msgstr "la foto tiene más de 30 días"
 
+#, python-format
+msgid ""
+"No sites with a current permit and coordinates to compare · unchanged since "
+"%(date)s · checked %(checked)s"
+msgstr ""
+"No hay faenas con permiso vigente y coordenadas para comparar · sin cambios "
+"desde el %(date)s · comprobada el %(checked)s"
+
+#, python-format
+msgid ""
+"%(count)s zone at ≤%(km)s km from sites with a current permit · unchanged "
+"since %(date)s · checked %(checked)s"
+msgid_plural ""
+"%(count)s zones at ≤%(km)s km from sites with a current permit · unchanged "
+"since %(date)s · checked %(checked)s"
+msgstr[0] ""
+"%(count)s zona a ≤%(km)s km de faenas con permiso vigente · sin cambios "
+"desde el %(date)s · comprobada el %(checked)s"
+msgstr[1] ""
+"%(count)s zonas a ≤%(km)s km de faenas con permiso vigente · sin cambios "
+"desde el %(date)s · comprobada el %(checked)s"
+
+msgid "the source could not be checked"
+msgstr "no se pudo comprobar la fuente"
+
 msgid "Open the map"
 msgstr "Abrir el mapa"
 
@@ -16111,6 +16136,12 @@ msgstr "Este tipo de documento exige una fecha de emisión."
 #: apps/compliance/forms.py
 msgid "This entity type cannot receive compliance documents."
 msgstr "Este tipo de registro no puede recibir documentos de cumplimiento."
+
+msgid "Aerial survey"
+msgstr "Levantamiento aéreo"
+
+msgid "Field operations"
+msgstr "Operaciones en terreno"
 
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"

@@ -57,6 +57,9 @@ DAILY_JOBS = {
     "check_client_letters": 48,
     "sync_batteries": 48,
     "generate_monthly_report": 24 * 35,
+    # LV-494: el espejo del mapa de espacio aéreo. Diario; 36 h deja pasar una corrida perdida sin
+    # gritar y avisa a la segunda. [NEEDS CLARIFICATION: horas máximas; propuesta 36 h]
+    "import_airspace_zones": 36,
 }
 WATCHED_JOBS = [
     "generate_alerts",
@@ -69,6 +72,8 @@ WATCHED_JOBS = [
     # LV-250: sin esto, que el borrador del informe no se congelara el día 1 se
     # descubría el día 5, cuando alguien abría la pantalla para firmarlo.
     "generate_monthly_report",
+    # LV-494: sin esto, «nadie consultó la fuente en 40 días» y «la fuente no cambió» se veían igual.
+    "import_airspace_zones",
 ]
 
 
