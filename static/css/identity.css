@@ -628,6 +628,68 @@
 }
 
 
+/* ── Iconos del menú (LV-508) ────────────────────────────────────────────────
+ * Los símbolos con dos tonos marcan su detalle con `.ac-icon-detail`. Las reglas de esta hoja
+ * no alcanzan lo que `<use>` trae de otro archivo (medido en Edge), así que el propio símbolo
+ * pide `var(--id-icon-detail, currentColor)` y acá sólo se define la variable, que sí se
+ * hereda. Fuera del menú (y sin CSS) el icono es monocromo. El segundo tono es el color de la
+ * sección mezclado con el del texto: no agrega un color nuevo ni mezcla secciones (`LV-207`). */
+.sidebar .nav-icon { --id-icon-detail: color-mix(in srgb, currentColor 62%, var(--ac-text)); }
+
+/* Caja del icono de cada enlace: 28 px con margen -5 px, así ocupa los mismos 18 px de siempre
+ * y el relieve aparece sin mover el texto. */
+.sidebar .nav-item .nav-icon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  margin: -5px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: var(--id-r-control);
+}
+
+/* Relieve sólo en la página actual y al apuntar o enfocar. La marca lateral del activo y el
+ * contorno de foco son reglas aparte y no dependen de esto. */
+.sidebar a.active .nav-icon,
+.sidebar a.nav-item:hover .nav-icon,
+.sidebar a.nav-item:focus-visible .nav-icon {
+  border-color: color-mix(in srgb, currentColor 40%, var(--ac-border));
+  background: linear-gradient(180deg, var(--ac-surface-raised), var(--id-tile));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+}
+
+/* Cabecera de grupo: el icono lo inserta `app.js` junto al botón y no recibe clics. */
+.sidebar .nav-group { position: relative; }
+.sidebar .nav-group > .nav-group-icon {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.8rem;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  pointer-events: none;
+}
+.sidebar.has-group-icons .nav-group-toggle { padding-left: calc(0.8rem + 16px + 0.4rem); }
+
+@media (min-width: 769px) {
+  /* Con la barra estrecha el rótulo no se dibuja y el icono nombra el bloque. */
+  .sidebar.is-collapsed .nav-group > .nav-group-icon {
+    position: static;
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: 0 auto var(--id-sp-1);
+  }
+
+  /* El relieve del activo es del menú abierto; en modo icono quedan la marca y el fondo. */
+  .sidebar.is-collapsed a.active:not(:hover):not(:focus-visible) .nav-icon {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+
 /* ── Tipografía de AeroAcademy (LV-307) ──────────────────────────────────────
  * Archivo, variable (peso 100–900 y ancho 62–125 %), **servida desde este mismo servidor**: sin
  * CDN ni pedido a terceros, licencia SIL OFL 1.1 (`static/fonts/OFL-Archivo.txt`). Sólo para

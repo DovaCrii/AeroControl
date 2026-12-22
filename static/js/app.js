@@ -228,6 +228,32 @@
     }
   }
   var navToggles = document.querySelectorAll('.nav-group-toggle');
+  // LV-508: icono de cada grupo (`icon-group-<clave>` del sprite). Se inserta
+  // aqui y no en la plantilla: el HTML del menu forma parte de los informes
+  // congelados. Es decorativo (sin JS no hay icono y nada se pierde) y va como
+  // hermano del boton para seguir visible en modo icono, donde el rotulo no se
+  // dibuja. «Enlaces oficiales» no tiene simbolo.
+  var NAV_GROUP_ICONS = ['flight', 'compliance', 'reports', 'fleet', 'sites'];
+  var spriteUse = document.querySelector('.sidebar .nav-icon use');
+  if (spriteUse) {
+    var spriteUrl = spriteUse.getAttribute('href').split('#')[0];
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    navToggles.forEach(function (toggle) {
+      var key = toggle.dataset.navGroup;
+      if (NAV_GROUP_ICONS.indexOf(key) === -1) return;
+      var icon = document.createElementNS(SVG_NS, 'svg');
+      icon.setAttribute('class', 'nav-icon nav-group-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.setAttribute('focusable', 'false');
+      var use = document.createElementNS(SVG_NS, 'use');
+      use.setAttribute('href', spriteUrl + '#icon-group-' + key);
+      icon.appendChild(use);
+      // `nav-<clave>` en el contenedor: toma el color de seccion (`LV-207`).
+      toggle.parentNode.classList.add('nav-' + key);
+      toggle.parentNode.insertBefore(icon, toggle);
+      toggle.closest('.sidebar').classList.add('has-group-icons');
+    });
+  }
   if (navToggles.length) {
     // El grupo que contiene la pagina actual **siempre** esta abierto y no se
     // puede cerrar: si no, la pantalla en la que estas parado no aparece en el
