@@ -17,7 +17,7 @@ pwsh .claude/skills/pendientes-github/scripts/inventario.ps1
 Da PR abiertos con su estado y quién los abrió, ramas remotas ya fusionadas y worktrees (con cambios sin commitear
 marcados). Un subagente Sonnet puede correrlo y resumir; no decide nada.
 
-## 2. Decidir (Sonnet; si es de arquitectura, `planner`; si es de negocio, la persona)
+## 2. Decidir (Sonnet; si es de arquitectura, `architect`; si es de negocio, la persona)
 
 Por cada PR abierto, una de cuatro salidas. Se anota en el informe, no se hace en silencio:
 
