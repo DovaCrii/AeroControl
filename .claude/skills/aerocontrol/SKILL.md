@@ -41,6 +41,8 @@ El commit y su fila van **juntos**: marcar `⬜→✅` en `MASTER_PLAN.md`, entr
 2. `/verificar` — el gate (`pwsh scripts/verify.ps1`, que corre lo mismo que el CI).
 3. `/abrir-pr` — rama `codex/…`, PR, espera del CI y fusión; termina comprobando que el hash llegó a `origin/main`.
 
+`cerrar-tarea`, `abrir-pr` y `desplegar-p340` tienen `disable-model-invocation`: el agente no las invoca con la herramienta Skill, las lee por ruta (`Read .claude/skills/<nombre>/SKILL.md`) y sigue sus pasos.
+
 Después, `/desplegar-p340` dicta los pasos **uno por bloque** y lee la terminal del usuario. Reglas en **`/desplegar-p340`** (camino principal `scripts/deploy.sh`): el primer comando es `git status --short --branch`, `git pull` no se omite, y la prueba de que llegó es el hash de `git log --oneline -1` en la VM. El agente no tiene SSH.
 
 ## Dónde mirar según la tarea

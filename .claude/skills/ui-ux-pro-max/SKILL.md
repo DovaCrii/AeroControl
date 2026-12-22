@@ -91,28 +91,9 @@ This aggregates product/style/color/landing/typography matches, applies reasonin
 python ".claude/skills/ui-ux-pro-max/scripts/search.py" "beauty spa wellness service" --design-system -p "Serenity Spa"
 ```
 
-### Step 2b: Persist Design System (Master + Overrides Pattern)
+### Step 2b: Persisting is not used in this repository
 
-To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
-
-```bash
-python ".claude/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
-```
-
-This creates:
-- `design-system/<project-slug>/MASTER.md` — Global Source of Truth
-- `design-system/<project-slug>/pages/` — Folder for page-specific overrides
-
-With a page-specific override, add `--page "dashboard"` to also create `design-system/<project-slug>/pages/dashboard.md`. If Master already exists, a new page file is created without changing Master; an existing page file is skipped unless `--force` is explicitly authorized.
-
-If `design-system/<project-slug>/MASTER.md` already exists, `--persist` **skips writing and leaves it untouched** unless you also pass `--force` — check whether it exists first (and read it) before regenerating, so you don't silently discard prior decisions the user or a teammate made.
-
-Read an existing `MASTER.md` before deciding whether `--force` is justified. Never use `--force` without explicit user authorization.
-
-**Retrieval when building a specific page:**
-1. Read `design-system/<project-slug>/MASTER.md`
-2. Check if `design-system/<project-slug>/pages/<page-name>.md` exists — if so, its rules override Master
-3. Otherwise use Master rules exclusively
+Never run the script with `--persist`: AeroControl keeps its design system in `docs/ux-ui-plan.md` and `static/css/app.css`.
 
 ### Step 2c: Design Dials (optional)
 

@@ -6,7 +6,7 @@ Origen de la selección: artículo de Snyk «Las 8 mejores Claude Skills para in
 
 | Skill | Origen | Commit | Licencia | Cambios locales |
 |---|---|---|---|---|
-| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | `56ea9cf` (2026-10-15) | MIT | Rutas de `search.py` relativas a la raíz del repo; sin `scripts/tests/`; frontmatter acotado + `disable-model-invocation: true` y nota «Adaptación local» (LV-487) |
+| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | `56ea9cf` (2026-10-15) | MIT | Rutas de `search.py` relativas a la raíz del repo; sin `scripts/tests/`; frontmatter acotado + `disable-model-invocation: true` y nota «Adaptación local» (LV-487); sin el paso 2b de `--persist` y `MASTER.md`, que este repo prohíbe (al re-vendorizar, volver a quitarlo) |
 | `web-design-guidelines` | vercel-labs/agent-skills + vercel-labs/web-interface-guidelines | `063bee9` / `434b7f9` | MIT | Reglas locales en `rules/command.md`; nota de equivalencias HTML; `argument-hint` subido al primer nivel del frontmatter (LV-487) |
 | `bencium-controlled-ux-designer` | bencium/bencium-claude-code-design-skill | `5de46a3` (2026-10-04) | MIT | Frontmatter acotado + `disable-model-invocation: true` y nota «Adaptación local» (LV-487) |
 | `diseno-ui` | propia | — | la del repo | Método del repo y `scripts/contrast.py` (biblioteca estándar) |

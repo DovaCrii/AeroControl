@@ -37,7 +37,7 @@ Si un plan externo propone una convención que choca con lo vigente aquí (ramas
 - Lógica de negocio en modelos ("fat models, thin views"). Sin reglas de negocio en templates, forms-only (sin espejo en `clean()`/constraint) ni serializers (`ARCHITECTURE.md`).
 - Interfaz bilingüe ES/EN: todo string visible usa `gettext`/`gettext_lazy`, nunca texto crudo ni `_(variable)` (no extraíble por `makemessages`). **Las cadenas fuente se escriben en inglés**; el español vive en el catálogo.
 - **El español del catálogo es neutral, sin voseo** (nada de *"podés"*, *"escribí"*, *"revisá"*: es rioplatense y la organización es chilena): impersonal o trato de usted (*"escriba a…"*). Se coló en ocho cadenas y **lo detectó el usuario, no un test**.
-- **GNU gettext es obligatorio** (`scoop install gettext` / `apt install gettext`): sin él el catálogo se desincroniza en silencio. Flujo: `makemessages -l es` → traducir → `compilemessages -l es`; `scripts/compile_translations.py` solo compila. `apps/core/test_translations.py` vigila la deriva (duplicados, vacías, *fuzzy*, ausentes, fuente en español).
+- **GNU gettext es obligatorio** (`scoop install gettext` / `apt install gettext`): sin él el catálogo se desincroniza en silencio. Flujo: escribir la entrada a mano en el `.po` → compilar (`scripts/compile_translations.py`); el detalle está en `.claude/rules/i18n.md`. `apps/core/test_translations.py` vigila la deriva (duplicados, vacías, *fuzzy*, ausentes, fuente en español).
 - En producción los estáticos llevan hash (`STORAGES` en `prod.py`): `collectstatic` es **obligatorio** antes de servir (sin `staticfiles.json` falla todo `{% static %}`; `build.sh` ya lo corre).
 - Auditoría: toda mutación autenticada relevante queda en `AuditEvent` (append-only) vía `apps.core.audit.set_audit_context` en la vista.
 
@@ -65,7 +65,7 @@ Si un plan externo propone una convención que choca con lo vigente aquí (ramas
 
 ## Calidad y gate
 
-- **En local** (decisión del usuario): las pruebas del área tocada (`uv run pytest apps/<app>/tests.py`) + `ruff check .` + `ruff format --check .`, y `pwsh scripts/verify.ps1` completo **cuando el cambio toca migraciones, código compartido o `ci.yml`**. El gate completo lo corre el CI (~15-20 min) y **no se fusiona con el CI en rojo** (`gh run list` antes de confiar en una luz verde).
+- **En local** (decisión del usuario): las pruebas del área tocada (`uv run pytest apps/<app>`) + `ruff check .` + `ruff format --check .`, y `pwsh scripts/verify.ps1` completo **cuando el cambio toca migraciones, código compartido o `ci.yml`**. El gate completo lo corre el CI (~15-20 min) y **no se fusiona con el CI en rojo** (`gh run list` antes de confiar en una luz verde).
 - **Gate completo** (`verify.ps1` = CI): compilar traducciones, `check` y `check --deploy`, `makemigrations --check --dry-run`, `pytest -n auto --cov=apps` (umbral 83 %), `ruff check` y `format --check`, `bandit`, `pip-audit`, privacy scan, `shellcheck scripts/*.sh` (local: se omite si falta) y *staging preflight* (`migrate`, `scale_readiness`, `backup`, `verify_backup` sobre base temporal).
 - Suite en paralelo (`-n auto`): cada worker tiene su base, pero se cruzan el **disco fuera de `tmp_path`** y el **estado de proceso**. Un test que escribe archivos usa `tmp_path` y apunta `settings.DOCUMENTS_ROOT` ahí (`apps/geo/test_views.py`); un techo de consultas calienta la caché de `ContentType` antes de medir (`test_lv237_panel_query_budget`). Si un fallo sólo sale en paralelo, correr ese archivo sin `-n`.
 
