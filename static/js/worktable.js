@@ -91,6 +91,15 @@
       });
       link.setAttribute("href", url.pathname + url.search);
     }
+    // LV-509: el aviso lleva sólo los ids marcados.
+    var notice = strip.querySelector("#bulk-notice");
+    if (notice) {
+      var query = new URLSearchParams();
+      ids.forEach(function (id) {
+        query.append("ids", id);
+      });
+      notice.setAttribute("href", notice.dataset.base + "?" + query.toString());
+    }
   }
 
   function box(checked) {

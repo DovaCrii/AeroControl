@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% comment %}LV-509: el aviso se copia y se pega en Outlook; la aplicación no envía nada.
+La vista previa no lleva `style=`: `static/js/alert-notice.js` copia este bloque a un documento
+aparte y le pone allí los estilos en línea según `data-mail`.{% endcomment %}
+{% block title %}{% translate "Prepare notice" %} - AeroControl{% endblock %}
+{% block content %}
+<div class="page-header">
+  {% translate "Prepare notice" as page_title %}{% translate "Copy it and paste it into Outlook. AeroControl does not send any email." as page_description %}
+  {% include "generic/_page_header.html" %}
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'alert-list' %}">{% translate "Back to alerts" %}</a></div>
+</div>
+
+{% if not notice %}
+<div class="alert alert-warning" role="status">{% translate "There are no open alerts to notify among the selected ones." %}</div>
+{% else %}
+{% if truncated %}<div class="alert alert-warning">{% blocktranslate with max=max_alerts %}Only the first {{ max }} selected alerts are included.{% endblocktranslate %}</div>{% endif %}
+{% translate "Copied to the clipboard." as copied_label %}
+{% translate "Could not copy. Select the text and copy it by hand." as failed_label %}
+<div class="card mb-3"><div class="card-body">
+  <label class="form-label" for="notice-subject">{% translate "Subject" %}</label>
+  <input class="form-control mb-3" id="notice-subject" value="{{ notice.subject }}" readonly>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary" data-notice-copy="notice-preview" data-label-copied="{{ copied_label }}" data-label-failed="{{ failed_label }}">{% translate "Copy notice" %}</button>
+    <button type="button" class="btn btn-outline-primary" data-copy="{{ notice.text }}" data-label-copied="{{ copied_label }}" data-label-failed="{{ failed_label }}">{% translate "Copy text only" %}</button>
+    <button type="button" class="btn btn-outline-secondary" data-copy="{{ notice.subject }}" data-label-copied="{{ copied_label }}" data-label-failed="{{ failed_label }}">{% translate "Copy subject" %}</button>
+  </div>
+  <p id="copy-status" class="mt-2 mb-0" role="status" aria-live="polite"></p>
+</div></div>
+
+<div class="alert-notice" id="notice-preview" data-mail="root">
+  {% if logo %}<p><img class="alert-notice-logo" src="{{ logo }}" width="320" height="94" alt="Levantamiento Digital" data-mail="logo"></p>{% endif %}
+  <p data-mail="p">{{ notice.greeting }}</p>
+  <p data-mail="p">{{ notice.intro }}</p>
+  <div class="table-responsive">
+  {% if notice.single %}
+    {% with item=notice.items.0 %}
+    <table data-mail="table">
+      <tbody>
+        <tr><th scope="row" data-mail="th">{% translate "Subject of the notice" %}</th><td data-mail="td">{{ item.what }}: {{ item.entity }}</td></tr>
+        {% if item.cost_center %}<tr><th scope="row" data-mail="th">{% translate "Cost center" %}</th><td data-mail="td">{{ item.cost_center }}</td></tr>{% endif %}
+        {% if item.due_text %}<tr><th scope="row" data-mail="th-date">{% translate "Expiry" %}</th><td data-mail="td-date">{{ item.due_text }}</td></tr>{% endif %}
+        <tr><th scope="row" data-mail="th">{% translate "Situation" %}</th><td data-mail="{% if item.tone == 'overdue' %}td-overdue{% else %}td{% endif %}">{{ item.situation }}</td></tr>
+        <tr><th scope="row" data-mail="th">{% translate "Rule" %}</th><td data-mail="td">{{ item.rule }}</td></tr>
+        <tr><th scope="row" data-mail="th">{% translate "Required action" %}</th><td data-mail="td">{{ item.action }}</td></tr>
+      </tbody>
+    </table>
+    {% endwith %}
+  {% else %}
+    <table data-mail="table">
+      <thead><tr>
+        <th scope="col" data-mail="th">{% translate "Subject of the notice" %}</th>
+        <th scope="col" data-mail="th">{% translate "Cost center" %}</th>
+        <th scope="col" data-mail="th-date">{% translate "Expiry" %}</th>
+        <th scope="col" data-mail="th">{% translate "Situation" %}</th>
+        <th scope="col" data-mail="th">{% translate "Required action" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for item in notice.items %}<tr>
+          <td data-mail="td">{{ item.what }}: {{ item.entity }}</td>
+          <td data-mail="td">{{ item.cost_center|default:"—" }}</td>
+          <td data-mail="td-date">{{ item.due_text|default:"—" }}</td>
+          <td data-mail="{% if item.tone == 'overdue' %}td-overdue{% else %}td{% endif %}">{{ item.situation }}</td>
+          <td data-mail="td">{{ item.action }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  </div>
+  <p data-mail="p">{{ notice.reply }}</p>
+  <p data-mail="p">{{ notice.closing }}</p>
+  <p data-mail="signature">{% for line in notice.signature %}{% if forloop.first %}<strong>{{ line }}</strong>{% else %}{{ line }}{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+</div>
+
+<details class="mt-3">
+  <summary>{% translate "Plain text version" %}</summary>
+  <textarea class="form-control mt-2" rows="18" readonly aria-label="{% translate 'Plain text version' %}" id="notice-text">{{ notice.text }}</textarea>
+</details>
+{% endif %}
+{% endblock %}
+{% block extrascripts %}
+<script src="{% static 'js/sigo-copy.js' %}"></script>
+<script src="{% static 'js/alert-notice.js' %}"></script>
+{% endblock %}
