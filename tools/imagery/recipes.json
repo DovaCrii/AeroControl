@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "02-cordillera-lidar",
+    "source": "02-cordillera-lidar.png",
+    "sha256": "f44f5d0f745be9770f5b9046a1e0be3abc23fb66a4768dab6a400ca5d56e3265",
+    "crop": [560, 0, 1672, 941],
+    "width": 1112,
+    "quality": 70,
+    "output": "cordillera-lidar.webp"
+  }
+]

@@ -19,7 +19,6 @@ IP de cada persona a terceros ni se depende de salida a internet en la intranet.
 
 | Archivo | Título original | Origen | Autor | Licencia | Obtenida | Cambios |
 |---|---|---|---|---|---|---|
-| `atacama-andes.webp` | ISS062-E-96331 - View of Chile | https://commons.wikimedia.org/wiki/File:ISS062-E-96331_-_View_of_Chile.jpg | NASA Johnson Space Center (Earth Science and Remote Sensing Unit) | Dominio público (PD-USGov-NASA) | 2026-11-03 | Redimensionada a 1600×1067, convertida a WebP, metadatos quitados |
 | `aerial-orthophoto.webp` | Orthophoto may 2023 | https://commons.wikimedia.org/wiki/File:Orthophoto_may_2023.jpg | DrMCf | CC0 1.0 | 2026-11-03 | Redimensionada a 1280×750, convertida a WebP, metadatos quitados |
 
 ## Imágenes generadas con IA
@@ -30,3 +29,4 @@ Cada imagen de esta tabla tiene también su receta (lo vigila `apps/core/test_ai
 
 | Archivo | Descripción | Generada con | Encargo (id catálogo) | SHA-256 del original | Derechos | Generada | Aprobada | Cambios |
 |---|---|---|---|---|---|---|---|---|
+| `cordillera-lidar.webp` | Dron con sensor LiDAR ante cordillera nevada y valle desértico (escena ilustrativa) | no informada por el generador | 02 | f44f5d0f745be9770f5b9046a1e0be3abc23fb66a4768dab6a400ca5d56e3265 | Generada con IA sin autor humano, uso interno en AeroControl según los términos del proveedor, escena ilustrativa | 2026-12-21 | 2026-12-21 | Recorte 1112×941 (x 560–1672), WebP calidad 70, metadatos quitados |

@@ -11,6 +11,7 @@
         crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/imagery.css' %}">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/aerocontrol-mark.svg' %}">
   <script src="{% static 'js/theme-init.js' %}"></script>
 </head>
@@ -29,7 +30,10 @@ de error terminó apoyada en el orden de los middleware.{% endcomment %}
 <body>
   <div class="login-page">
     <div class="login-card">
-      <div class="login-logo"><img src="{% static 'img/aerocontrol-mark.svg' %}" alt="AeroControl"></div>
+      <div class="login-logo">
+        <img class="brand-logo brand-logo--on-light" src="{% static 'img/aerocontrol-line-on-light.svg' %}" alt="AeroControl">
+        <img class="brand-logo brand-logo--on-dark" src="{% static 'img/aerocontrol-line-on-dark.svg' %}" alt="AeroControl">
+      </div>
       <h1 class="login-title">{% translate "Account held" %}</h1>
       <div class="login-subtitle">{% translate "Too many failed sign-in attempts." %}</div>
 

@@ -254,5 +254,5 @@ class TestTheLoginShowsThePhoto:
         inside = css[start : _block_end(css, start)]
         outside = css[:start] + css[_block_end(css, start) :]
 
-        assert "img/photos/atacama-andes.webp" in inside
+        assert "img/photos/cordillera-lidar.webp" in inside
         assert "img/photos/" not in outside

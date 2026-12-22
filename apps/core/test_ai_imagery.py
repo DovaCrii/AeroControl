@@ -11,7 +11,9 @@ import json
 import re
 from pathlib import Path
 
-import pytest
+from PIL import Image
+
+from tools.imagery.derive_photos import p995_luminance
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "templates"
@@ -116,8 +118,53 @@ class TestWhereThePhotosMayAppear:
 
 
 class TestTheLoginVeil:
+    """LV-502: el texto del panel de acceso va sobre la foto, así que su contraste se calcula.
+
+    Peor caso: el píxel del percentil 99,5 de la foto servida (como gris) bajo el velo más
+    liviano que puede quedar detrás de cada texto. Los alfas salen de `imagery.css`.
+    """
+
+    PHOTO = PHOTOS / "cordillera-lidar.webp"
+    NAVY = (7, 15, 32)  # #070f20
+    # (selector del velo, texto sobre él: color -> mínimo WCAG)
+    VEILS = {
+        ".showcase-photo::after": ["#eaf0ff"],  # la marca
+        ".showcase-caption": ["#cdd9f3", "#ffffff"],
+    }
+
+    @staticmethod
+    def _luminance(rgb):
+        lin = [
+            c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            for c in (v / 255 for v in rgb)
+        ]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    def _ratio(self, one, two):
+        high, low = sorted((self._luminance(one), self._luminance(two)), reverse=True)
+        return (high + 0.05) / (low + 0.05)
+
+    def _veil_alpha(self, selector):
+        css = (ROOT / "static" / "css" / "imagery.css").read_text(encoding="utf-8")
+        rule = re.search(
+            rf"(?m)^\s*{re.escape(selector)}\s*\{{([^}}]*background:[^}}]*)\}}", css
+        )
+        assert rule, selector
+        alphas = [int(a) for a in re.findall(r"rgb\(7 15 32 / (\d+)%\)", rule.group(1))]
+        assert alphas, selector
+        return min(alphas) / 100
+
     def test_the_login_veil_keeps_the_text_readable(self):
-        """Esqueleto: se activa en el PR2, cuando exista una foto IA bajo el velo del acceso."""
-        if not _ai_photos():
-            pytest.skip("todavía no hay fotos generadas con IA en el repo")
-        pytest.skip("pendiente del PR2: medir el contraste del texto sobre el velo")
+        with Image.open(self.PHOTO) as photo:
+            gray = p995_luminance(photo)
+        for selector, colours in self.VEILS.items():
+            alpha = self._veil_alpha(selector)
+            background = tuple(n * alpha + gray * (1 - alpha) for n in self.NAVY)
+            for colour in colours:
+                text = tuple(int(colour[i : i + 2], 16) for i in (1, 3, 5))
+                ratio = self._ratio(text, background)
+                assert ratio >= 4.5, f"{selector} {colour}: {ratio:.2f}"
+
+    def test_the_turquoise_button_reads_with_navy_text(self):
+        for fill in ((34, 211, 197), (94, 234, 212)):
+            assert self._ratio((13, 28, 58), fill) >= 4.5
