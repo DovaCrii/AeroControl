@@ -39,6 +39,36 @@ nuevos; la tipografía de trabajo, las tablas, las fichas y los formularios son 
 | P7 | El rótulo de sección no coincide con el menú | Aeronaves dice «Padrón»; Bandeja y Vigencias dicen «Cumplimiento» |
 | P8 | La barra superior gasta el lugar más visible en acciones raras | «Cambiar contraseña» y «Cerrar sesión» siempre a la vista; en móvil, tres filas |
 
+### Panel principal
+
+Hoy la primera pantalla (1366×768) muestra saludo, selector de ancho completo, dos enlaces externos, un
+aviso de vencidos sin decir cuáles y la bienvenida; los indicadores quedan fuera de la vista. Los enlaces
+SIGO y SIPA ya están en el menú («Enlaces oficiales»).
+
+### Informes y reportes
+
+Impresos con datos ficticios: mensual (caso de 12 faenas, 8 hojas), Dato Ejecutivo, estado documental y
+catastro, en PDF, impresión del navegador, Excel, Word y CSV. No se revisaron la bitácora de vuelo, la
+ficha de mantención ni las hojas del Manual.
+
+| ID | Defecto comprobado | Causa |
+|---|---|---|
+| R1 | **PDF de estado documental: la tabla por faena se corta a ambos lados** y pierde el código de faena y la última columna | `Table(data)` sin `colWidths` en `apps/compliance/report_views.py` |
+| R2 | «Por vencer en 30 días» vale 5 en el resumen y 0 en la comparación de la misma hoja | la comparación usa `due_30`, que cuenta sólo los días 16 a 30 |
+| R3 | Columnas «Vence <=7d / <=15d / <=30d» son tramos excluyentes con nombre acumulado | rótulos |
+| R4 | La variación se imprime `'+0`, con apóstrofo | `neutralize`, que protege Excel, aplicado al PDF |
+| R5 | Imprimir desde el navegador en modo oscuro: marcos negros, texto casi invisible, filas en formato móvil y texto cortado; el catastro sale en 10 hojas | el papel hereda tema oscuro y diseño angosto |
+| R6 | En Excel los números y las fechas van como texto: no se pueden sumar ni ordenar | `neutralize` convierte todo a texto |
+| R7 | El catastro en PDF gasta la primera hoja en dos líneas | salto antes de la tabla |
+| R8 | El Word sale sin membrete, corte ni número de página | `to_docx` |
+| R9 | Mensual: «por vencer» y «renovar ya» tocan la columna de drones; «Pendiente» se sale de la tabla; etiquetas de la línea de tiempo encimadas | `report-a4-v3.css` y su plantilla |
+| R10 | Mensual: se imprime el código interno «(LV-227)» | etiqueta `pending` |
+
+Problemas de presentación: fechas AAAA-MM-DD en los PDF y DD-MM-AAAA en pantalla; «puede volar **hoy**» en
+un informe con corte pasado; un cero en verde cuando no hay permisos que medir; media hoja vacía en casi
+todo el mensual, mientras el resumen remite 5 de 10 acciones a otra hoja; Dato Ejecutivo sin logo, con
+letra mínima y sin conclusión.
+
 ## 2 · Referencias
 
 - **Carbon** (leído): filas de 24/32/40/48/64 px; encabezado y celda de 14 px; cada capa oscura es un
@@ -107,6 +137,36 @@ a medir sobre las capas nuevas.
 
 No cambian el orden de columnas (hay vistas guardadas), permisos, rutas ni reglas.
 
+### Panel principal
+
+Prototipo: `prototipos/panel.css` y `panel.js`. Orden: **estado → qué hacer → contexto → futuro**.
+
+1. Encabezado: título, fecha, operaciones y permisos; selector de centro y «Nuevo permiso» en la misma
+   línea. La cabecera topográfica se conserva como fondo, sin cruzar texto ni controles.
+2. Cuatro indicadores (flota, seguro, credenciales, permisos) con fracción, barra por estado y lo que falta.
+   Los tramos de la barra son excluyentes y suman el total.
+3. «Requiere atención»: una lista única con estado, qué, dónde, cuánto y acción. Reúne lo que hoy está en
+   avisos, vencimientos, espera de la DGAC y mantenciones por definir. Primero lo vencido.
+4. «Entorno hoy» compacto al costado, con su advertencia referencial.
+5. «Próximos 90 días»: línea por tipo (seguros, permisos, credenciales, mantenciones) con cantidad y
+   color; cada marca abre su lista. Tiene alternativa en tabla para lector de pantalla.
+6. Debajo: cumplimiento por faena y vuelos por mes. La bienvenida va al final y se puede ocultar.
+
+Mismos datos, permisos (`LV-191`) y filtro por faena; sin consultas por fila y dentro del presupuesto de
+`test_lv237`. En el prototipo, las cifras son de muestra.
+
+### Informes: una hoja para entregar
+
+Prototipo: `prototipos/hoja.html`. Orden: identidad y corte → **conclusión en una frase** → cifras → tabla
+por faena → qué hay que resolver → fuente y página.
+
+- Fechas DD-MM-AAAA, coma decimal, texto de 9,5 pt o más, números a la derecha, estado con texto y símbolo.
+- El papel es siempre claro y con diseño de papel, sin importar el tema ni el ancho de pantalla.
+- Excel con números y fechas de verdad; se siguen neutralizando los textos. Word con membrete y página.
+- Un cero sin nada que medir se escribe «sin datos», no en verde.
+- **Los informes ya emitidos no cambian.** Lo estructural del mensual va en un diseño nuevo (4); en el 3
+  sólo se corrigen choques de texto, y el HTML congelado sigue igual byte a byte.
+
 ### Ficha y formulario
 
 - **Ficha:** miga, título con estado y faena, acciones; a la izquierda los datos en dos columnas; a la
@@ -138,7 +198,12 @@ Límite de esa libertad: permisos, rutas, reglas operativas, informes emitidos y
 | 1 | LV-512 | Tabla de Permisos (D6, D9, P1) | 510, 511 | tabla en y ≤ 220 y ≥ 9 filas a 1366×768; sin pérdida de datos en 390 px |
 | 1 | LV-513 | Volver con filtro (D1) — *corrección funcional* | — | prueba que falla antes y pasa después |
 | 1 | LV-514 | Textos (D3, D4) — *corrección funcional* | — | prueba en español de ambos casos |
+| 1 | LV-522 | **Panel principal** | 510, 511 | a 1366×768 se ven los 4 indicadores y al menos 5 tareas; en 390 px sin desborde |
+| 1 | LV-523 | Informes: defectos R1 a R8 — *corrección funcional* | — | ninguna tabla fuera del margen con nombres largos; cifras iguales entre secciones; Excel suma |
 | | | **Alto: mostrar antes/después en local** | | |
+| 2 | LV-524 | Hoja nueva para estado documental, catastro y Dato Ejecutivo | 523 | conclusión, cifras y acciones en la primera hoja |
+| 2 | LV-525 | Informe mensual: R9 y R10 en el diseño 3; diseño 4 sin hojas medio vacías | 523 | congelados idénticos; sin choques con 12 y 20 faenas |
+| 2 | LV-526 | Revisar bitácora de vuelo, ficha de mantención y hojas del Manual | 524 | hallazgos con evidencia |
 | 2 | LV-515 | Extender la tabla a Flota, Operadores, Vuelos, Alertas, Mantenciones e Informes | 512 aprobado | mismas medidas por lista |
 | 2 | LV-516 | Encabezado, orientación, menú y barra superior (D8, P4, P7, P8) | 512 | título en la misma posición en las 17 pantallas |
 | 3 | LV-517 | Fichas (D5, P5) | 516 | primer dato en y ≤ 260 |
