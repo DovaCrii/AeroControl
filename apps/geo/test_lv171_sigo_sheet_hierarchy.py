@@ -46,7 +46,14 @@ def _rule(css, selector):
 
 
 def _size(css, selector):
-    match = re.search(r"font-size:\s*([\d.]+)rem", _rule(css, selector))
+    rule = _rule(css, selector)
+    # LV-500: el mínimo de pantalla vive en `--id-fs-xs` (identity.css).
+    if "font-size: var(--id-fs-xs)" in rule:
+        identity = CSS.with_name("identity.css").read_text(encoding="utf-8")
+        rule = re.search(r"--id-fs-xs:\s*([\d.]+rem)", identity).expand(
+            r"font-size: \1"
+        )
+    match = re.search(r"font-size:\s*([\d.]+)rem", rule)
     return float(match.group(1)) if match else None
 
 

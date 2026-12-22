@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from urllib.parse import quote
 
 from django.conf import settings
+from django.db.models import Subquery
 from django.utils import timezone
 
 from apps.geo.sections import format_dms
@@ -34,6 +35,7 @@ from .models import (
 HIDDEN_KINDS = (AirspaceFeature.KIND_AUX,)
 COORD_DECIMALS = 5  # ~1 m: more digits only weigh down the JSON.
 STALE_AFTER_DAYS = 30
+IMPORT_COMMAND = "import_airspace_zones"  # el nombre con que deja su `JobRun` (LV-494)
 # AIP-Chile, volume I, section ENR: the official reference for the zones (ENR 5.1).
 AIP_ENR_URL = "https://aipchile.dgac.gob.cl/aip/vol1/seccion/enr"
 
@@ -86,9 +88,39 @@ def near_km():
 
 def current_snapshot():
     """The published Google copy: until an AIP copy is approved (LV-361), the screen shows this one."""
+    return _current_snapshots().first()
+
+
+def _current_snapshots():
     return AirspaceSnapshot.objects.filter(
         is_current=True, source_kind=SOURCE_GOOGLE, status=STATUS_PUBLISHED
-    ).first()
+    )
+
+
+def current_snapshot_with_check():
+    """LV-494: la foto vigente con la última comprobación de la fuente, en UNA consulta.
+
+    `fetched_at` sólo avanza cuando la fuente CAMBIA; que nadie la haya tocado y que nadie la haya
+    consultado se veían igual. Cada corrida de `import_airspace_zones` deja un `JobRun` (`ok` si
+    comparó, `error` si la fuente no respondió o no servía). La foto sale anotada con `last_ok_at` y
+    `last_error_at`. Van como subconsultas para no subir el costo de la franja (`LV-358`).
+    """
+    from apps.core.models import JobRun
+
+    def latest(result):
+        runs = JobRun.objects.filter(
+            command=IMPORT_COMMAND, result=result, is_active=True
+        )
+        return Subquery(runs.order_by("-finished_at").values("finished_at")[:1])
+
+    return (
+        _current_snapshots()
+        .annotate(
+            last_ok_at=latest(JobRun.RESULT_OK),
+            last_error_at=latest(JobRun.RESULT_ERROR),
+        )
+        .first()
+    )
 
 
 def active_features():

@@ -22,7 +22,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from apps.airspace.models import AirspaceSnapshot
-from apps.core.models import OperationalTenant
+from apps.core.models import JobRun, OperationalTenant
 from apps.core.testing import login_as as _login_as
 from apps.environment import airspace_near, strip as strip_module
 from apps.environment.summary import airspace_text, build_summary
@@ -92,6 +92,9 @@ def login_as(*codenames, member_of=None):
 @pytest.fixture
 def snapshot(db):
     call_command("import_airspace_zones", "--file", str(KML), verbosity=0)
+    # LV-494: la vigencia se mide desde la última comprobación; aquí las pruebas envejecen sólo la
+    # foto, así que se parte sin comprobaciones registradas (nadie ha consultado desde entonces).
+    JobRun.objects.all().delete()
     return AirspaceSnapshot.objects.get(is_current=True)
 
 
