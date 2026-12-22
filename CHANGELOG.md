@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### Security
+
+- `pypdf` 6.21.4 → 7.4.2 (CVE-2026-150312) y `sqlparse` 0.6.0 → 0.6.1 (CVE-2026-112307). Requiere `uv sync` al desplegar.
+
 ### LV-505 (2026-12-22)
 - Las 16 ilustraciones de estilo caricatura se redibujan como dibujos técnicos de línea (mismos nombres y viewBox, sin animaciones); `maintenance` muestra mantenimiento de un dron y `team` siluetas sin rostro. Sin migración; lleva estáticos.
 
