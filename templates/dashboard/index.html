@@ -32,12 +32,65 @@ centros de costo.{% endcomment %}
   <a class="btn btn-primary" href="{% url 'permission-create' %}">+ {% translate "New permission" %}</a>
 </div>
 
+{% comment %}LV-503 (AC-02): filtro y enlaces oficiales comparten una fila compacta, y debajo va lo que
+pide atención; la ayuda y el entorno bajan. Estilo en `static/css/dashboard.css`.{% endcomment %}
+<div class="dash-toolbar">
+<form method="get" class="dash-filter">
+    <label class="visually-hidden" for="id-filter-cost_center">{% translate "Cost center" %}</label>
+    <select class="form-select" id="id-filter-cost_center" name="cost_center" data-autosubmit{% if selected_cost_center %} aria-describedby="dash-filter-full"{% endif %}>
+      <option value="">{% translate "All cost centers" %}</option>
+      {% for cc in cost_centers %}
+      <option value="{{ cc.pk }}" {% if selected_cost_center.pk == cc.pk %}selected{% endif %}>{{ cc }}</option>
+      {% endfor %}
+    </select>
+    {% comment %}LV-503 (AC-03): un `<select>` cerrado no parte líneas y recorta los nombres largos; el
+    centro elegido se repite debajo, entero.{% endcomment %}
+    {% if selected_cost_center %}<p class="dash-filter-full small mb-0 mt-1" id="dash-filter-full">{{ selected_cost_center }}</p>{% endif %}
+  {% comment %}LV-237: acá iba el `<input type="hidden" name="weather">` de LV-147,
+  que conservaba la ubicación del clima al cambiar de faena. `LV-216` retiró la
+  tarjeta y este input quedó atado a `weather_selection`, una variable que la vista
+  dejó de poner en el contexto — o sea que ya no se dibujaba nunca. Se va con el
+  resto del camino del clima.{% endcomment %}
+  <noscript><div class="mt-2"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div></noscript>
+</form>
+<div class="dash-links">{% include "dashboard/_official_links.html" %}</div>
+</div>
+
+{% if not show_onboarding %}
+{% comment %}LV-310: **«Requiere atención»**, antes de los indicadores. Es lo que alguien
+tiene que hacer hoy, y estaba repartido en una rejilla de seis tarjetas de igual peso
+debajo de la tira de "¿puedo operar?". Cada chip lleva la cifra, qué es y a dónde ir;
+sólo aparecen los que son mayores que cero, y **todo lo que se lee acá sale de lo que
+el panel ya calculó** (ver `attention` en `views.py`). Rojo sólo para lo vencido y la
+faena sin permiso (`LV-246`); el resto es ámbar. El estado se dice con texto además de
+color, y con todo en cero queda una sola línea neutra: «sin nada crítico» es justo lo
+que se viene a leer.{% endcomment %}
+<section id="panel-attention" class="attention mb-3" aria-labelledby="panel-attention-title">
+  <h2 id="panel-attention-title" class="h6 section-title mb-2">{% translate "Needs attention" %}</h2>
+  {% if attention %}
+  <div class="attention-chips">
+    {% for item in attention %}
+    <a class="attention-chip sev-{{ item.severity }}" data-attention="{{ item.key }}" href="{{ item.url }}">
+      <strong class="attention-count">{{ item.count }}</strong>
+      <span class="attention-body">
+        <span class="attention-text">{{ item.label }}{% if item.longest_wait is not None and item.key == "awaiting_sigo" %}<small class="d-block">{% blocktranslate count days=item.longest_wait %}longest wait: {{ days }} day{% plural %}longest wait: {{ days }} days{% endblocktranslate %}</small>{% endif %}</span>
+        <span class="attention-action">{% if item.key == "overdue" %}{% translate "Review expiries" %}{% elif item.key == "sites_without_permit" %}{% translate "Review permits" %}{% elif item.key == "maintenance_to_define" %}{% translate "Plan maintenance" %}{% elif item.key == "awaiting_sigo" %}{% translate "Follow up requests" %}{% else %}{% translate "Close the month" %}{% endif %} <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="attention-clear mb-0"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
 {% comment %}LV-398: la puerta a «Cómo funciona». Se puede cerrar y el cierre se recuerda en este navegador
 (`start-card.js`, con `localStorage` envuelto en try/catch). Sin JS la tarjeta se ve siempre y el botón de
 cerrar no aparece (nace con `hidden`): un botón que no hace nada es peor que ninguno. `d-none` y no sólo
 `hidden` para ocultarla, porque el atributo pierde contra `d-flex` (LV-209). La página sigue en el menú.{% endcomment %}
-<section class="card start-card d-flex flex-row flex-wrap align-items-center gap-3 p-3 mb-3" id="start-card" data-start-card aria-labelledby="start-card-title">
-  <div class="illus-tile start-card-art flex-shrink-0 p-1" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="56" height="56"></div>
+<section class="card start-card d-flex flex-row flex-wrap align-items-center gap-2 px-3 py-2 mb-3" id="start-card" data-start-card aria-labelledby="start-card-title">
+  <div class="illus-tile start-card-art flex-shrink-0 p-1" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="32" height="32"></div>
   <div class="flex-grow-1">
     <h2 id="start-card-title" class="h6 mb-1">{% translate "New to AeroControl?" %}</h2>
     <p class="text-muted small mb-0">{% translate "See what it is for, what each flight requires and the process step by step." %}</p>
@@ -46,26 +99,6 @@ cerrar no aparece (nace con `hidden`): un botón que no hace nada es peor que ni
   <button type="button" class="btn-close d-none" data-start-card-dismiss hidden aria-label="{% translate 'Hide this card' %}" title="{% translate 'Hide this card' %}"></button>
 </section>
 <script src="{% static 'js/start-card.js' %}"></script>
-<form method="get" class="row g-2 mb-4">
-  <div class="col-md-4 col-sm-6">
-    <label class="visually-hidden" for="id-filter-cost_center">{% translate "Cost center" %}</label>
-    <select class="form-select" id="id-filter-cost_center" name="cost_center" data-autosubmit>
-      <option value="">{% translate "All cost centers" %}</option>
-      {% for cc in cost_centers %}
-      <option value="{{ cc.pk }}" {% if selected_cost_center.pk == cc.pk %}selected{% endif %}>{{ cc }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  {% comment %}LV-237: acá iba el `<input type="hidden" name="weather">` de LV-147,
-  que conservaba la ubicación del clima al cambiar de faena. `LV-216` retiró la
-  tarjeta y este input quedó atado a `weather_selection`, una variable que la vista
-  dejó de poner en el contexto — o sea que ya no se dibujaba nunca. Se va con el
-  resto del camino del clima.{% endcomment %}
-  <noscript><div class="col-auto"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div></noscript>
-</form>
-
-{% include "dashboard/_official_links.html" %}
-
 {% comment %}LV-358 (E2): la franja «Entorno hoy» reemplaza a las dos tarjetas de la fila anterior (el tiempo, LV-347, y el centelleo GNSS, LV-352). Se carga por htmx desde `/environment/strip/`, así que armar el panel NO sale a la red (el pronóstico se pide en ese fragmento, no acá) ni suma consultas a `test_lv237`. Sólo se dibuja el hueco si hay al menos una celda: la persona tiene el permiso de su fuente y su interruptor (`WEATHER_ENABLED`, `GNSS_SCINTILLATION_ENABLED`) está encendido; sin ninguna no hay franja, ni petición, ni hueco. La tarjeta completa del tiempo, con su escena del cielo, vive ahora en la pestaña Tiempo de «Entorno».{% endcomment %}
 {% load environment_tags %}{% environment_strip_enabled as strip_on %}
 {% if strip_on %}
@@ -98,33 +131,6 @@ reales de esa faena. El porqué de cada término está en `views.py`.{% endcomme
   </ol>
 </section>
 {% else %}
-{% comment %}LV-310: **«Requiere atención»**, antes de los indicadores. Es lo que alguien
-tiene que hacer hoy, y estaba repartido en una rejilla de seis tarjetas de igual peso
-debajo de la tira de "¿puedo operar?". Cada chip lleva la cifra, qué es y a dónde ir;
-sólo aparecen los que son mayores que cero, y **todo lo que se lee acá sale de lo que
-el panel ya calculó** (ver `attention` en `views.py`). Rojo sólo para lo vencido y la
-faena sin permiso (`LV-246`); el resto es ámbar. El estado se dice con texto además de
-color, y con todo en cero queda una sola línea neutra: «sin nada crítico» es justo lo
-que se viene a leer.{% endcomment %}
-<section id="panel-attention" class="attention mb-3" aria-labelledby="panel-attention-title">
-  <h2 id="panel-attention-title" class="h6 section-title mb-2">{% translate "Needs attention" %}</h2>
-  {% if attention %}
-  <div class="attention-chips">
-    {% for item in attention %}
-    <a class="attention-chip sev-{{ item.severity }}" data-attention="{{ item.key }}" href="{{ item.url }}">
-      <strong class="attention-count">{{ item.count }}</strong>
-      <span class="attention-body">
-        <span class="attention-text">{{ item.label }}{% if item.longest_wait is not None and item.key == "awaiting_sigo" %}<small class="d-block">{% blocktranslate count days=item.longest_wait %}longest wait: {{ days }} day{% plural %}longest wait: {{ days }} days{% endblocktranslate %}</small>{% endif %}</span>
-        <span class="attention-action">{% if item.key == "overdue" %}{% translate "Review expiries" %}{% elif item.key == "sites_without_permit" %}{% translate "Review permits" %}{% elif item.key == "maintenance_to_define" %}{% translate "Plan maintenance" %}{% elif item.key == "awaiting_sigo" %}{% translate "Follow up requests" %}{% else %}{% translate "Close the month" %}{% endif %} <span aria-hidden="true">→</span></span>
-      </span>
-    </a>
-    {% endfor %}
-  </div>
-  {% else %}
-  <p class="attention-clear mb-0"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
-  {% endif %}
-</section>
-
 {% comment %}LV-89: "¿puedo operar hoy?", que es la pregunta con la que se abre
 esta pantalla. Cada indicador es una **fracción con su faltante nombrado**: un
 porcentaje solo te dice que algo anda mal sin decirte cuánto trabajo cuesta
@@ -382,6 +388,7 @@ solo el gráfico.{% endcomment %}
 {% endblock %}
 
 {% block extrahead %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% if show_compliance_slot %}<link rel="stylesheet" href="{% static 'css/compliance.css' %}">{% endif %}
 <script defer src="{% static 'vendor/chartjs/chart.umd.min.js' %}"
         integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"
