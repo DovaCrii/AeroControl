@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from urllib.parse import quote
 
 from django.conf import settings
+from django.db.models import Subquery
 from django.utils import timezone
 
 from apps.geo.sections import format_dms
@@ -87,31 +88,39 @@ def near_km():
 
 def current_snapshot():
     """The published Google copy: until an AIP copy is approved (LV-361), the screen shows this one."""
+    return _current_snapshots().first()
+
+
+def _current_snapshots():
     return AirspaceSnapshot.objects.filter(
         is_current=True, source_kind=SOURCE_GOOGLE, status=STATUS_PUBLISHED
-    ).first()
+    )
 
 
-def last_check():
-    """LV-494: cuándo se comprobó la fuente por última vez, aunque no haya cambiado.
+def current_snapshot_with_check():
+    """LV-494: la foto vigente con la última comprobación de la fuente, en UNA consulta.
 
-    `fetched_at` de la foto sólo avanza cuando la fuente CAMBIA; que nadie la haya tocado y que nadie
-    la haya consultado se veían igual. Cada corrida de `import_airspace_zones` deja un `JobRun`
-    (`ok` si comparó, `error` si la fuente no respondió o no servía). Devuelve
-    `{"ok_at": datetime|None, "failed": bool}`: `failed` es verdadero si la última corrida terminada
-    en error es posterior a la última buena (o no hay ninguna buena).
+    `fetched_at` sólo avanza cuando la fuente CAMBIA; que nadie la haya tocado y que nadie la haya
+    consultado se veían igual. Cada corrida de `import_airspace_zones` deja un `JobRun` (`ok` si
+    comparó, `error` si la fuente no respondió o no servía). La foto sale anotada con `last_ok_at` y
+    `last_error_at`. Van como subconsultas para no subir el costo de la franja (`LV-358`).
     """
     from apps.core.models import JobRun
 
-    runs = JobRun.objects.filter(command=IMPORT_COMMAND, is_active=True)
-    ok = runs.filter(result=JobRun.RESULT_OK).order_by("-finished_at").first()
-    bad = runs.filter(result=JobRun.RESULT_ERROR).order_by("-finished_at").first()
-    ok_at = (ok.finished_at or ok.started_at) if ok else None
-    bad_at = (bad.finished_at or bad.started_at) if bad else None
-    return {
-        "ok_at": ok_at,
-        "failed": bool(bad_at and (ok_at is None or bad_at > ok_at)),
-    }
+    def latest(result):
+        runs = JobRun.objects.filter(
+            command=IMPORT_COMMAND, result=result, is_active=True
+        )
+        return Subquery(runs.order_by("-finished_at").values("finished_at")[:1])
+
+    return (
+        _current_snapshots()
+        .annotate(
+            last_ok_at=latest(JobRun.RESULT_OK),
+            last_error_at=latest(JobRun.RESULT_ERROR),
+        )
+        .first()
+    )
 
 
 def active_features():

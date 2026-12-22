@@ -142,17 +142,19 @@ def airspace_near_fact(user, near_km=None, today=None, now=None):
     """
     if not can_see(user):
         return None
-    snapshot = payload.current_snapshot()
+    snapshot = payload.current_snapshot_with_check()
     if snapshot is None:
         return {"state": "nosnapshot"}
     near_km = payload.near_km() if near_km is None else near_km
     today = today or timezone.localdate()
     info = payload.snapshot_payload(snapshot, now)
     # LV-494: la vigencia se mide desde la última COMPROBACIÓN de la fuente, no desde que cambió.
-    check = payload.last_check()
     checked_at = snapshot.fetched_at
-    if check["ok_at"] and check["ok_at"] > checked_at:
-        checked_at = check["ok_at"]
+    if snapshot.last_ok_at and snapshot.last_ok_at > checked_at:
+        checked_at = snapshot.last_ok_at
+    failed = snapshot.last_error_at is not None and (
+        snapshot.last_ok_at is None or snapshot.last_error_at > snapshot.last_ok_at
+    )
     stale = info["stale"]
     if checked_at != snapshot.fetched_at:
         stale = ((now or timezone.now()) - checked_at).days > payload.STALE_AFTER_DAYS
@@ -206,5 +208,5 @@ def airspace_near_fact(user, near_km=None, today=None, now=None):
         "age_days": info["age_days"],
         "stale": stale,
         "checked_at": checked_at,
-        "check_failed": check["failed"],
+        "check_failed": failed,
     }
