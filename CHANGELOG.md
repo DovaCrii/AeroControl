@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-498 (2026-12-22)
+- Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
+
 ### Changed
 
 - **Configuración de IA: `AGENTS.md` y `CLAUDE.md` compactos (LV-491).** `AGENTS.md` pasa de 215 a 111 líneas (≈ 14 970 caracteres): el gate se corrige para coincidir con `scripts/verify.ps1` (privacy scan, shellcheck y *staging preflight*) y recoge la decisión de correr en local solo las pruebas del área más `ruff`, dejando el gate completo al CI; Git, privacidad, stack y comandos se fusionan sin repetirse; se corrige la cita rota a `test_lv200_step2_the_file_is_reused` y la nota del `deny` de `Read` (no impide leer `.env` desde la shell). `CLAUDE.md` queda en 23 líneas, con la política de modelos vigente (Opus planifica, Sonnet ejecuta y revisa, Haiku sin rol), comandos, arquitectura clave y la tabla de skills y agentes. Se conservan todas las reglas no negociables y el índice de las 39 lecciones. Sin cambios de código de aplicación.
