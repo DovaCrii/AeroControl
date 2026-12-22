@@ -142,6 +142,13 @@ def full_sidebar_html(url_name=""):
         )
 
 
+def _grid_value(value):
+    """Un valor de celda apto para JSON: las fechas como `{"date": "AAAA-MM-DD"}`."""
+    if hasattr(value, "isoformat"):
+        return {"date": value.isoformat()}
+    return value
+
+
 def workbook_grid(content):
     """Un XLSX como datos comparables: hojas, celdas, negritas, filtro y anchos.
 
@@ -159,8 +166,24 @@ def workbook_grid(content):
     sheets = {}
     for sheet in workbook.worksheets:
         sheets[sheet.title] = {
+            # LV-523: una fecha se guarda como `{"date": ...}` para que el golden distinga
+            # una fecha real de un texto ISO, y `formats`/`right` dicen qué celdas tienen
+            # formato numérico y cuáles van alineadas a la derecha.
             "rows": [
-                [cell.value for cell in row] for row in sheet.iter_rows(min_row=1)
+                [_grid_value(cell.value) for cell in row]
+                for row in sheet.iter_rows(min_row=1)
+            ],
+            "formats": {
+                cell.coordinate: cell.number_format
+                for row in sheet.iter_rows()
+                for cell in row
+                if cell.number_format != "General"
+            },
+            "right": [
+                cell.coordinate
+                for row in sheet.iter_rows()
+                for cell in row
+                if cell.alignment.horizontal == "right"
             ],
             "bold_rows": [
                 row[0].row for row in sheet.iter_rows() if row and row[0].font.bold
@@ -189,6 +212,24 @@ def docx_grid(content):
             for table in document.tables
         ],
         "left_margins": [section.left_margin.inches for section in document.sections],
+        # LV-523 (R8): el membrete y el pie, con el logo y los campos de página.
+        "header": [
+            [p.text for p in section.header.paragraphs] for section in document.sections
+        ],
+        "header_pictures": [
+            len(section.header._element.xpath(".//pic:pic"))
+            for section in document.sections
+        ],
+        "footer": [
+            [p.text for p in section.footer.paragraphs] for section in document.sections
+        ],
+        "footer_fields": [
+            [
+                field.text.strip()
+                for field in section.footer._element.xpath(".//w:instrText")
+            ]
+            for section in document.sections
+        ],
     }
 
 

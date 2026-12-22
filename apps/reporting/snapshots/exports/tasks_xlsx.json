@@ -8,7 +8,15 @@
     1
    ],
    "filter": "A1:H3",
+   "formats": {
+    "G2": "dd-mm-yyyy"
+   },
    "freeze": "A2",
+   "right": [
+    "G1",
+    "G2",
+    "G3"
+   ],
    "rows": [
     [
      "Task",
@@ -27,7 +35,9 @@
      "urgente",
      "Test Operator",
      "Alta",
-     "2026-11-03",
+     {
+      "date": "2026-11-03T00:00:00"
+     },
      "No steps"
     ],
     [

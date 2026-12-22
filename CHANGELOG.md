@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-523 (2026-12-22)
+- Informes (correcciones R1 a R8): tablas del PDF que no se salen de la hoja; «por vencer en 30 días» con una sola definición (suma de los tres tramos) y tramos rotulados 0–7, 8–15 y 16–30 d; el PDF sin apóstrofo de fórmula; impresión del navegador siempre clara y como tabla; Excel con números y fechas reales (textos siempre neutralizados); catastro en PDF sin hoja casi vacía; Word con membrete y número de página; fechas DD-MM-AAAA y coma decimal en PDF y Word. Cambia la frase de resumen («documentos están al día»). Sin migración ni estáticos nuevos (sí cambian `app.css` e `identity.css`: `collectstatic`).
 ### LV-498 (2026-12-22)
 - Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
 ### LV-505 (2026-12-22)

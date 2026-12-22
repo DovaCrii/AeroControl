@@ -159,7 +159,10 @@ def test_the_content_survived_the_restyling(response, capture):
     assert len(tables) == 2
     assert gettext("No open alerts.") in texts
     by_cost_center = tables[1]
-    assert by_cost_center._cellvalues[0] == [str(h) for h in COST_CENTER_HEADERS]
+    # LV-523: las celdas son `Paragraph` (envuelven el texto); se compara su texto.
+    assert [cell[0].getPlainText() for cell in by_cost_center._cellvalues[0]] == [
+        str(h) for h in COST_CENTER_HEADERS
+    ]
     assert len(by_cost_center._cellvalues) == 2  # header plus the one faena
 
 

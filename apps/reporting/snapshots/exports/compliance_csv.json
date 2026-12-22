@@ -4,7 +4,7 @@
   "Reporte de estado documental",
   "Generado,2026-10-26",
   "",
-  "Centro de costo,Nombre,Documentos,Vigentes,% vigentes,Vencidos,Vence <=7d,Vence <=15d,Vence <=30d",
+  "Centro de costo,Nombre,Documentos,Vigentes,% vigentes,Vencidos,Vence 0–7 d,Vence 8–15 d,Vence 16–30 d",
   "FAENA-01,'=SENTINEL(1+1),6,5,83.3,1,1,1,1",
   "FAENA-02,Faena Sur,0,0,0.0,0,0,0,0",
   "TOTAL,,6,5,83.3,1,1,1,1",

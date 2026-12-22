@@ -1414,6 +1414,18 @@ form.is-submitting-slow .btn-primary::after {
     line-height: 1.4;
   }
 
+  /* LV-523 (R5): papel claro. Los tokens `--ac-*`, `--sev-*` y `--bs-*` se reasignan en
+   * `app.css` (aquí sólo `--id-*`); va en `html body`, no en `html[data-theme="dark"]`. */
+  html body {
+    --id-ok-bg: #e4f6ea;
+    --id-ok-border: #a7d9b8;
+    --id-ok-text: #1f7a43;
+    --id-edge: #7d8aa0;
+    --id-tile: #f7f9fc;
+    --id-lift: none;
+    --id-lift-2: none;
+  }
+
   /* Sin sombras ni fondos de tarjeta en papel. */
   .card,
   .summary-card,

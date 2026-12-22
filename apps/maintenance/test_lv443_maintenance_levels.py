@@ -541,6 +541,48 @@ class TestServiceLifeSheet:
 
         assert response.status_code == 200 and response.content.startswith(b"%PDF")
 
+    def test_the_pdf_tables_fit_and_print_as_written(self, world, monkeypatch):  # noqa: F811
+        """LV-523 (R1, R4): una descripción de 120 caracteres hace la fila más alta y no
+        más ancha, y un certificado «-123» sale tal cual (sin el apóstrofo de `neutralize`)."""
+        from apps.core import pdf as corepdf
+
+        aircraft = world["a"]["aircraft"]
+        _program("basic", 200, 6)
+        _logbook(aircraft, "1000")
+        _done(
+            aircraft,
+            "basic",
+            D(2026, 1, 10),
+            Decimal("1000"),
+            certificate_number="-123",
+            performed_by="Taller " * 20,
+        )
+        recorded = {}
+        real = corepdf.pdf_response
+
+        def capture(elements, *args, **kwargs):
+            recorded["elements"] = list(elements)
+            return real(elements, *args, **kwargs)
+
+        monkeypatch.setattr(corepdf, "pdf_response", capture)
+
+        _sheet_client(world).get(
+            reverse("aircraft-service-life-pdf", args=[aircraft.pk])
+        )
+
+        tables = [e for e in recorded["elements"] if hasattr(e, "_cellvalues")]
+        assert tables
+        usable = corepdf.usable_width()
+        texts = []
+        for table in tables:
+            assert table.wrap(usable, 10**6)[0] <= usable + 0.01
+            for row in table._cellvalues:
+                for cell in row:
+                    while isinstance(cell, (list, tuple)):
+                        cell = cell[0]
+                    texts.append(cell.getPlainText())
+        assert "-123" in texts and "'-123" not in texts
+
     def test_the_documents_section_hides_without_view_document(self, world):  # noqa: F811
         url = reverse("aircraft-service-life", args=[world["a"]["aircraft"].pk])
         response = _sheet_client(world).get(url)

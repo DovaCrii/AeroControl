@@ -1,4 +1,23 @@
 {
+ "footer": [
+  [
+   "J.E.J. Ingeniería S.A.\tPágina 1 de 1"
+  ]
+ ],
+ "footer_fields": [
+  [
+   "PAGE",
+   "NUMPAGES"
+  ]
+ ],
+ "header": [
+  [
+   "\tGenerado: 26-10-2026"
+  ]
+ ],
+ "header_pictures": [
+  1
+ ],
  "left_margins": [
   0.6
  ],
@@ -6,10 +25,6 @@
   [
    "Title",
    "AeroControl — Reporte operativo de tareas"
-  ],
-  [
-   "Normal",
-   "Generado: 2026-10-26"
   ]
  ],
  "tables": [

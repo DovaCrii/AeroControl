@@ -3596,6 +3596,65 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   /* El contenedor que hace scroll en pantalla recorta la tabla en papel. */
   .table-responsive { overflow: visible !important; }
 
+  /* LV-523 (R5): **la hoja impresa no es una pantalla angosta.** El ancho útil de un A4 (unos
+   * 680 px) cae bajo los 768 px de `UX-10`, y esa regla apila cada fila como una tarjeta: en
+   * papel salían filas sueltas con marco y el catastro pasaba de 3 a 10 hojas. En papel la tabla
+   * es una tabla; esto deshace, una a una, las reglas de apilado de arriba (mismo selector, más
+   * tarde en la hoja). Los rótulos de celda (`data-label`) dejan de dibujarse: el encabezado
+   * vuelve a estar a la vista. */
+  .table-responsive .table-normalized { min-width: 0; table-layout: auto; }
+  .table-responsive table { display: table; }
+  .table-responsive colgroup { display: table-column-group; }
+  .table-responsive thead {
+    display: table-header-group;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .table-responsive tbody { display: table-row-group; }
+  .table-responsive tr { display: table-row; }
+  .table-responsive tbody tr,
+  .table-responsive tbody tr:has(td[colspan]),
+  .table-responsive tbody tr:has(th[colspan]) {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .table-responsive td,
+  .table-responsive th,
+  .table-responsive tbody td,
+  .table-responsive tbody th,
+  .table-responsive tbody td:not([data-label]) {
+    display: table-cell;
+    width: auto;
+    padding: 0.3rem 0.3rem;
+    border: 0;
+    border-bottom: 1px solid #c8ced8;
+    /* `anywhere` (apilado) parte una palabra donde sea para que no desborde la tarjeta;
+     * en una tabla de papel basta partir cuando no cabe. */
+    overflow-wrap: break-word;
+  }
+  .table-responsive tbody td[data-label]::before { content: none; }
+  /* El papel envuelve el texto de las celdas y de los encabezados: `.table th` y la primera
+   * columna fijan `nowrap` para la pantalla, y con nueve columnas eso suma más que la hoja
+   * (medido: 1 380 px de tabla en 639 de ancho útil, la última columna cortada). */
+  .table th:not(.text-nowrap),
+  .table td:not(.text-nowrap) { white-space: normal !important; }
+  /* Y letra de tabla de papel (8,5 pt): a los 11 pt del cuerpo, nueve columnas con un número de
+   * serie de catorce caracteres no caben en 182 mm. */
+  .table th,
+  .table td { font-size: 8.5pt; }
+  .table thead th { letter-spacing: 0; }
+  /* Una tarjeta que contiene una tabla se parte entre hojas: `break-inside: avoid` (arriba) la
+   * mandaba entera a la siguiente y dejaba la primera hoja casi vacía. Las filas siguen sin
+   * partirse (`tr`). */
+  .card:has(> .table-responsive) { break-inside: auto; }
+
   /* Ninguna fila partida entre dos páginas, y el encabezado repetido arriba de
    * cada una: una tabla larga sin esto deja la segunda página sin decir qué
    * columna es cuál. */
@@ -3618,6 +3677,68 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     border-top: 1px solid #999999;
     font-size: 9px;
     color: #555555;
+  }
+
+  /* LV-523 (R5): papel claro sea cual sea el tema: se reasignan los tokens a su valor del tema
+   * claro (lo que lee un token salía oscuro: marco negro, letra invisible). `html body`, no
+   * `html[data-theme="dark"]` (advertencia de `diseno-ui`). */
+  html body {
+    color-scheme: light;
+    --ac-bg: #ffffff;
+    --ac-surface: #ffffff;
+    --ac-surface-raised: #ffffff;
+    --ac-border: #c8ced8;
+    --ac-control-border: #7d8aa0;
+    --ac-text: #172238;
+    --ac-text-secondary: #44526a;
+    --ac-text-muted: #52606d;
+    --ac-primary: #087f78;
+    --ac-primary-hover: #06655f;
+    --ac-primary-soft: #d8f5f1;
+    --ac-danger: #c53b4d;
+    --ac-shadow: none;
+    --ac-navy: #1b2a4a;
+    --bs-body-color: #172238;
+    --bs-body-bg: #ffffff;
+    --bs-emphasis-color: #000000;
+    --bs-secondary-color: #44526a;
+    --bs-secondary-bg: #f4f7fb;
+    --bs-tertiary-color: #44526a;
+    --bs-tertiary-bg: #f8f9fa;
+    --bs-border-color: #c8ced8;
+    --bs-link-color-rgb: 6, 101, 95;
+    --bs-link-hover-color-rgb: 8, 127, 120;
+    --sev-critical-bg: #fce4e6;
+    --sev-critical-border: #f0b0b6;
+    --sev-critical-text: #a52834;
+    --sev-warning-bg: #fdf1dc;
+    --sev-warning-border: #ecc98a;
+    --sev-warning-text: #8a5a12;
+    --sev-caution-bg: #fdf1dc;
+    --sev-caution-border: #ecc98a;
+    --sev-caution-text: #8a5a12;
+    --sev-advisory-bg: #e0f4f8;
+    --sev-advisory-border: #9fd6e2;
+    --sev-advisory-text: #14707f;
+    --sev-nominal-bg: #eceff4;
+    --sev-nominal-border: #c4ccd8;
+    --sev-nominal-text: #384252;
+  }
+  html body .alert {
+    background: #ffffff !important;
+    color: #172238 !important;
+    border: 1px solid #c8ced8 !important;
+  }
+  html body .alert .text-muted { color: #52606d !important; }
+  /* Una tabla de papel: filas blancas y sin la franja ni el realce de pasar el ratón. */
+  html body .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #172238;
+    --bs-table-striped-bg: transparent;
+    --bs-table-hover-bg: transparent;
+    --bs-table-border-color: #c8ced8;
+    color: #172238;
+    background: transparent;
   }
 }
 
