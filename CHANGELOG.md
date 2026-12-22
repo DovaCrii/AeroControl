@@ -26,6 +26,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### Added
 
 - **Gobernanza de imágenes generadas con IA (LV-495).** `tools/imagery/derive_photos.py` y `recipes.json` derivan las fotos web desde originales guardados fuera del repo (verifica SHA-256, recorta, reduce sin ampliar, WebP sin metadatos, imprime peso y luminancia p99,5); `static/img/photos/LICENSES.md` suma la tabla «Imágenes generadas con IA» y sus reglas; `apps/core/test_ai_imagery.py` vigila fila completa, receta, atributos de `<img>` y que ninguna foto llegue a informes, correos, mapas ni evidencia. Aún no se agrega ninguna imagen. Sin migración; sin estáticos nuevos.
+### Added
+
+- **Gobernanza de imágenes generadas con IA (LV-495).** `tools/imagery/derive_photos.py` y `recipes.json` derivan las fotos web desde originales guardados fuera del repo (verifica SHA-256, recorta, reduce sin ampliar, WebP sin metadatos, imprime peso y luminancia p99,5); `static/img/photos/LICENSES.md` suma la tabla «Imágenes generadas con IA» y sus reglas; `apps/core/test_ai_imagery.py` vigila fila completa, receta, atributos de `<img>` y que ninguna foto llegue a informes, correos, mapas ni evidencia. Aún no se agrega ninguna imagen. Sin migración; sin estáticos nuevos.
+### LV-498 (2026-12-22)
+- Configuración de IA: `.claude/settings.json` fija los alias `opus` y `sonnet` a 5.6. Sin migración ni estáticos.
+### LV-501 (2026-12-22)
+- CI y gate local: `pip-audit` ignora temporalmente solo CVE-2026-137940 (`pillow` 13.0.0, sin corrección publicada). Autorizado por el usuario; se retira al haber versión nueva.
 
 ### Changed
 
