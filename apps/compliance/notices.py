@@ -14,7 +14,7 @@ from django.contrib.staticfiles import finders
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
-LOGO_STATIC_PATH = "img/brand-ld/LD_movil_claro.png"
+LOGO_STATIC_PATH = "img/notice/LD_movil_claro.png"
 
 # Tope de alertas por aviso: más que eso no es un correo que alguien lea.
 MAX_NOTICE_ALERTS = 50
