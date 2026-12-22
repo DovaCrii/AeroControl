@@ -153,12 +153,12 @@ def test_the_content_survived_the_restyling(response, capture):
         assert heading in texts
 
     tables = _tables(capture["elements"])
-    # Comparison and by-cost-center. The fixture has no open alerts, so that
-    # section is still a sentence and not an empty grid -- the behaviour the
-    # R6.4 report already had, and one this restyling had to preserve.
-    assert len(tables) == 2
+    # LV-524: figures, (to resolve, if anything), by-cost-center and comparison. The
+    # fixture has no open alerts, so that section is still a sentence and not an
+    # empty grid -- the behaviour the R6.4 report already had.
+    assert gettext("What to resolve") in texts
     assert gettext("No open alerts.") in texts
-    by_cost_center = tables[1]
+    by_cost_center = tables[-2]
     # LV-523: las celdas son `Paragraph` (envuelven el texto); se compara su texto.
     assert [cell[0].getPlainText() for cell in by_cost_center._cellvalues[0]] == [
         str(h) for h in COST_CENTER_HEADERS
@@ -201,7 +201,7 @@ def test_the_tint_reaches_the_style_the_table_was_given(response, capture):
     """
     from reportlab.lib.colors import HexColor
 
-    comparison, by_cost_center = capture["table_styles"]
+    by_cost_center, comparison = capture["table_styles"][-2:]
     first_column = len(COST_CENTER_HEADERS) - len(BUCKETS)
     overdue = ("TEXTCOLOR", (first_column, 1), (first_column, 1))
 

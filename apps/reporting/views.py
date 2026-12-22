@@ -23,7 +23,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, ngettext
 from django.views.generic import TemplateView, View
@@ -33,6 +33,7 @@ from apps.core.views import (
     ModelPermissionRequiredMixin,
     ModelViewPermissionRequiredMixin,
 )
+from apps.reporting.brief import brief_sheet
 from apps.reporting.builder import build, month_bounds
 from apps.reporting.checks import pre_issue_warnings
 from apps.reporting.forms import (
@@ -553,6 +554,13 @@ class ExecutiveBriefView(MonthlyReportView):
     """
 
     template_name = "reporting/executive_brief.html"
+    #: LV-524: la hoja nueva; la de siempre queda para lo congelado antes.
+    sheet_template_name = "reporting/executive_brief_sheet.html"
+
+    def get_template_names(self):
+        if self.payload.get("linked_drones") is None:
+            return [self.template_name]
+        return [self.sheet_template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -574,6 +582,11 @@ class ExecutiveBriefView(MonthlyReportView):
         # como los hallazgos. Sin informe congelado no hay dónde escribirlas, y
         # la hoja lo dice en vez de dibujar una tabla vacía.
         context["actions"] = context["run"].actions if context["run"] else []
+        self.payload = payload
+        if payload.get("linked_drones") is not None:
+            # El documento se entrega en español, como el informe mensual.
+            with translation.override("es"):
+                context["sheet"] = brief_sheet(payload)
         return context
 
 

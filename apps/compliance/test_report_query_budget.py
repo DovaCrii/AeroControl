@@ -37,7 +37,10 @@ SMALL, LARGE = 2, 6
 # con operación: M» bajo la tabla por faena-- y por eso eran 63 y 87 en F0: el
 # armado del reporte (BUILD_CEILING) no cambió.
 BUILD_CEILING = {SMALL: 26, LARGE: 38}
-PAGE_CEILING = {SMALL: 65, LARGE: 89}
+# LV-524 sumó 6 consultas **fijas** a la página (no por faena): lo que hay que resolver,
+# ítem por ítem (faenas, documentos, sus sujetos y faenas, y las dos vigencias DGAC).
+# La columna de drones es una anotación, sin consulta propia. Eran 65 y 89.
+PAGE_CEILING = {SMALL: 71, LARGE: 95}
 BUILD_PER_CENTRE = 3
 PAGE_PER_CENTRE = 6
 

@@ -46,9 +46,11 @@ SMALL, LARGE = 2, 6
 # aeronaves suma 3 consultas por aeronave (`level_statuses`, que ya era por aeronave
 # en el Manual) y un lote fijo (taller, documentos, tipo de inscripción): ver
 # `test_lv463_fleet_incidents_collect.py`. 36 build, 46 vista previa y Dato Ejecutivo.
-BUILD_CEILING = {SMALL: 36, LARGE: 36}
-PREVIEW_CEILING = {SMALL: 46, LARGE: 46}
-BRIEF_CEILING = {SMALL: 46, LARGE: 46}
+# LV-524: +1 en `build()`, el conteo de drones vinculados por faena
+# (`payload.linked_drones`): una sola consulta, no crece con las faenas. 37, 47 y 47.
+BUILD_CEILING = {SMALL: 37, LARGE: 37}
+PREVIEW_CEILING = {SMALL: 47, LARGE: 47}
+BRIEF_CEILING = {SMALL: 47, LARGE: 47}
 # LV-463: +1 en el congelado: el aviso de «incidente registrado después de congelar» es la
 # única pregunta a la base de `checks` (qué se cargó desde que se congeló); sólo se hace
 # con payloads que traen `incident_log`. 11.

@@ -10,7 +10,7 @@ import unicodedata
 from collections import defaultdict
 from datetime import timedelta
 
-from django.db.models import Q
+from django.db.models import Count, F, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
@@ -165,6 +165,31 @@ def closed_centre_permit_warning(cost_center, user, today=None):
         code=cost_center.code,
         permits=links,
     )
+
+
+def linked_drones_count(created_until=None):
+    """LV-524: los drones **vinculados al servicio** de un centro de costo, como anotación.
+
+    Es la definición de «flota de la faena» que ya usan la tarjeta «Drones × permisos»
+    (`site_drones`, LV-465) y el informe mensual: `Aircraft.cost_center` (que la señal
+    de `AircraftAssignment` mantiene), activas y sin las dadas de baja. No se cuentan
+    las filas de `AircraftAssignment`: una aeronave con la FK puesta a mano no tiene
+    fila, y una asignación planificada todavía no la mueve. Sólo cuentan las de la
+    misma empresa que la faena. Se usa sobre un queryset de `CostCenter` (una consulta,
+    sin importar cuántas faenas). `created_until` recorta a lo registrado al corte.
+    """
+    condition = Q(
+        aircraft__is_active=True,
+        aircraft__tenant_id=F("tenant_id"),
+        aircraft__status__in=[
+            code
+            for code, _label in Aircraft.STATUS_CHOICES
+            if code not in Aircraft.TERMINAL_STATUSES
+        ],
+    )
+    if created_until is not None:
+        condition &= Q(aircraft__created_at__date__lte=created_until)
+    return Count("aircraft", filter=condition, distinct=True)
 
 
 def operational_fleet():
