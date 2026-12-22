@@ -2131,6 +2131,14 @@ time,
   min-height: 34px;
 }
 
+/* LV-509: la bandeja de alertas desbordaba a 1366 px y recortaba «Acciones». Menos relleno
+   lateral, sólo en esta lista; bajo 768 px la fila es tarjeta y no se toca. */
+@media (min-width: 768px) {
+  .alert-table > :not(caption) > * > * {
+    padding-inline: var(--sp-2);
+  }
+}
+
 /* LV-110: the buttons in this column are all the same width, not the width of
    their own word. "Resolver", "Deshacer" and "Verificar" differ in length, so
    without this the column looks ragged row to row -- and they are actions of
@@ -3667,6 +3675,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   color: #0b3d6b;
 }
 
+.alert-notice [data-mail="th-date"],
 .alert-notice [data-mail="td-date"] {
   white-space: nowrap;
 }

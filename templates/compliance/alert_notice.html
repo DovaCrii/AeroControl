@@ -39,7 +39,7 @@ aparte y le pone allí los estilos en línea según `data-mail`.{% endcomment %}
       <tbody>
         <tr><th scope="row" data-mail="th">{% translate "Subject of the notice" %}</th><td data-mail="td">{{ item.what }}: {{ item.entity }}</td></tr>
         {% if item.cost_center %}<tr><th scope="row" data-mail="th">{% translate "Cost center" %}</th><td data-mail="td">{{ item.cost_center }}</td></tr>{% endif %}
-        {% if item.due_text %}<tr><th scope="row" data-mail="th">{% translate "Expiry" %}</th><td data-mail="td-date">{{ item.due_text }}</td></tr>{% endif %}
+        {% if item.due_text %}<tr><th scope="row" data-mail="th-date">{% translate "Expiry" %}</th><td data-mail="td-date">{{ item.due_text }}</td></tr>{% endif %}
         <tr><th scope="row" data-mail="th">{% translate "Situation" %}</th><td data-mail="{% if item.tone == 'overdue' %}td-overdue{% else %}td{% endif %}">{{ item.situation }}</td></tr>
         <tr><th scope="row" data-mail="th">{% translate "Rule" %}</th><td data-mail="td">{{ item.rule }}</td></tr>
         <tr><th scope="row" data-mail="th">{% translate "Required action" %}</th><td data-mail="td">{{ item.action }}</td></tr>
@@ -51,7 +51,7 @@ aparte y le pone allí los estilos en línea según `data-mail`.{% endcomment %}
       <thead><tr>
         <th scope="col" data-mail="th">{% translate "Subject of the notice" %}</th>
         <th scope="col" data-mail="th">{% translate "Cost center" %}</th>
-        <th scope="col" data-mail="th">{% translate "Expiry" %}</th>
+        <th scope="col" data-mail="th-date">{% translate "Expiry" %}</th>
         <th scope="col" data-mail="th">{% translate "Situation" %}</th>
         <th scope="col" data-mail="th">{% translate "Required action" %}</th>
       </tr></thead>

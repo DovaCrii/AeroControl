@@ -153,7 +153,7 @@ def test_owner_greeting_and_private_data_redacted(world):
         "view_alert",
         first_name="Luis",
         last_name="Paz",
-        username="ana@ejemplo.test",
+        username="ana@example.com",
     )
     owner = client.user
     Alert.objects.filter(pk=world["mine"].pk).update(assigned_to=owner)
@@ -163,7 +163,7 @@ def test_owner_greeting_and_private_data_redacted(world):
     notice = _get(client, world["mine"]).context["notice"]
     assert notice["greeting"] == "Estimado/a Luis Paz:"
     assert "11.111.111-1" not in notice["text"]
-    assert "ejemplo.test" not in notice["text"]
+    assert "example.com" not in notice["text"]
 
 
 def test_several_alerts_make_one_table_and_escape_user_data(world):

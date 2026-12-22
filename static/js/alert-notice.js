@@ -15,6 +15,7 @@
     logo: "display:block;border:0;",
     table: "border-collapse:collapse;margin:0 0 12px 0;" + FONT,
     th: CELL + "background-color:#eaf1f8;color:#0b3d6b;font-weight:bold;",
+    "th-date": CELL + "background-color:#eaf1f8;color:#0b3d6b;font-weight:bold;white-space:nowrap;",
     td: CELL,
     "td-date": CELL + "white-space:nowrap;",
     "td-overdue": CELL + "color:#a3150f;font-weight:bold;",
