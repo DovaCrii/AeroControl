@@ -46,7 +46,7 @@ LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde s
       {% elif perms.operations.change_flightpermission %}
       <li><form method="post" action="{% url 'permission-restore' permission.pk %}">{% csrf_token %}<button type="submit" class="dropdown-item">{% translate "Restore" %}</button></form></li>
       {% endif %}
-      <li><a class="dropdown-item" href="{% url 'permission-list' %}">← {% translate "Back" %}</a></li>
+      <li><a class="dropdown-item" href="{% url 'permission-list' %}" data-list-back>← {% translate "Back" %}</a></li>
     </ul>
   </div>
 </div></div>
