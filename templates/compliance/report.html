@@ -46,11 +46,16 @@
   </div>
 </form>
 
+{% include "reporting/_conclusion.html" with conclusion=sheet.conclusion %}
+
 <div class="row g-3 mb-4">
   <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Current documents" %}</small><strong>{{ report.totals.total }}</strong></div></div>
-  <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Valid" %}</small><strong>{{ report.totals.valid_pct }}%</strong></div></div>
+  <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Valid" %}</small><strong>{% if report.totals.total %}{{ report.totals.valid_pct }}%{% else %}<span class="text-muted">{% translate "No data" %}</span>{% endif %}</strong></div></div>
   <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Expired" %}</small><strong>{{ report.totals.expired }}</strong></div></div>
   <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Open alerts" %}</small><strong>{{ report.open_alerts|length }}</strong></div></div>
+  {% if report.totals.drones is not None %}
+  <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{% translate "Linked drones" %}</small><strong>{{ report.totals.drones }}</strong></div></div>
+  {% endif %}
   {% if report.incomplete_maintenance %}
   <div class="col-md-3 col-sm-6"><div class="summary-card summary-card-warning"><small>{% translate "Maintenance to define" %}</small><strong>{{ report.incomplete_maintenance }}</strong></div></div>
   {% endif %}
@@ -75,6 +80,55 @@
   {% if report.permits.lapsed %}
   <div class="col-md-3 col-sm-6"><div class="summary-card summary-card-warning"><small>{% translate "Permits past their validity" %}</small><strong>{{ report.permits.lapsed }}</strong><small class="text-muted d-block" data-as-of>{{ permits_as_of }}</small></div></div>
   {% endif %}
+</div>
+
+{% include "reporting/_to_resolve.html" with pending=sheet.pending %}
+
+<div class="card mb-4">
+  <div class="p-3 border-bottom">
+    <h2 class="h5 mb-0">{% translate "By cost center" %}</h2>
+    {% if not filter_params.doc_type %}
+    {% comment %}LV-49: vigencias have no doc_type, so they drop out of the
+    count the moment a document type filter is applied -- this note only
+    shows when nothing narrows the totals away from including them.{% endcomment %}
+    <p class="text-muted small mb-0 mt-1">{% translate "Includes DGAC vigencias (operator credentials, aircraft insurance) alongside uploaded documents." %}</p>
+    {% endif %}
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr>
+        <th scope="col">{% translate "Cost center" %}</th>
+        <th scope="col" class="text-end">{% translate "Linked drones" %}</th>
+        <th scope="col" class="text-end">{% translate "Documents" %}</th>
+        <th scope="col" class="text-end">{% translate "Valid" %}</th>
+        <th scope="col" class="text-end">{% translate "Expired" %}</th>
+        <th scope="col" class="text-end text-nowrap">0–7 d</th>
+        <th scope="col" class="text-end text-nowrap">8–15 d</th>
+        <th scope="col" class="text-end text-nowrap">16–30 d</th>
+      </tr></thead>
+      <tbody>
+        {% for row in report.by_cost_center %}
+        <tr>
+          <td><strong>{{ row.code }}</strong> <span class="text-muted">{{ row.name }}</span></td>
+          <td class="text-end">{% if row.drones is None %}—{% else %}{{ row.drones }}{% endif %}</td>
+          <td class="text-end">{{ row.total }}</td>
+          <td class="text-end">{% if row.total %}{{ row.valid_pct }}%{% else %}—{% endif %}</td>
+          <td class="text-end">{% if row.expired %}<span class="id-chip id-chip--critical">{{ row.expired }}</span>{% else %}0{% endif %}</td>
+          <td class="text-end">{% if row.due_7 %}<span class="id-chip id-chip--warning">{{ row.due_7 }}</span>{% else %}0{% endif %}</td>
+          <td class="text-end">{{ row.due_15 }}</td>
+          <td class="text-end">{{ row.due_30 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="99" class="text-center text-muted py-4">{% translate "No cost centers to report." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% comment %}LV-355 F2 (S10): el universo de esta tabla, nombrado. Lista **todas** las faenas
+  activas; el informe mensual a la DGAC sólo las que operan: sin esta frase las dos
+  tablas parecen contradecirse.{% endcomment %}
+  <p class="text-muted small mb-0 px-3 py-2 border-top" data-universe>{{ universe }}</p>
+  <p class="text-muted small mb-0 px-3 pb-2">{% translate "Linked drones: active aircraft, not retired, whose cost center is this contract today." %}</p>
 </div>
 
 {% comment %}R7.7 (ISO 9001 9.1.1): a KPI needs a target and an action when it
@@ -136,50 +190,6 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
       </tbody>
     </table>
   </div>
-</div>
-
-<div class="card mb-4">
-  <div class="p-3 border-bottom">
-    <h2 class="h5 mb-0">{% translate "By cost center" %}</h2>
-    {% if not filter_params.doc_type %}
-    {% comment %}LV-49: vigencias have no doc_type, so they drop out of the
-    count the moment a document type filter is applied -- this note only
-    shows when nothing narrows the totals away from including them.{% endcomment %}
-    <p class="text-muted small mb-0 mt-1">{% translate "Includes DGAC vigencias (operator credentials, aircraft insurance) alongside uploaded documents." %}</p>
-    {% endif %}
-  </div>
-  <div class="table-responsive">
-    <table class="table table-hover mb-0">
-      <thead><tr>
-        <th scope="col">{% translate "Cost center" %}</th>
-        <th scope="col" class="text-end">{% translate "Documents" %}</th>
-        <th scope="col" class="text-end">{% translate "Valid" %}</th>
-        <th scope="col" class="text-end">{% translate "Expired" %}</th>
-        <th scope="col" class="text-end text-nowrap">0–7 d</th>
-        <th scope="col" class="text-end text-nowrap">8–15 d</th>
-        <th scope="col" class="text-end text-nowrap">16–30 d</th>
-      </tr></thead>
-      <tbody>
-        {% for row in report.by_cost_center %}
-        <tr>
-          <td><strong>{{ row.code }}</strong> <span class="text-muted">{{ row.name }}</span></td>
-          <td class="text-end">{{ row.total }}</td>
-          <td class="text-end">{{ row.valid_pct }}%</td>
-          <td class="text-end">{% if row.expired %}<span class="id-chip id-chip--critical">{{ row.expired }}</span>{% else %}0{% endif %}</td>
-          <td class="text-end">{% if row.due_7 %}<span class="id-chip id-chip--warning">{{ row.due_7 }}</span>{% else %}0{% endif %}</td>
-          <td class="text-end">{{ row.due_15 }}</td>
-          <td class="text-end">{{ row.due_30 }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="99" class="text-center text-muted py-4">{% translate "No cost centers to report." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% comment %}LV-355 F2 (S10): el universo de esta tabla, nombrado. Lista **todas** las faenas
-  activas; el informe mensual a la DGAC sólo las que operan: sin esta frase las dos
-  tablas parecen contradecirse.{% endcomment %}
-  <p class="text-muted small mb-0 px-3 py-2 border-top" data-universe>{{ universe }}</p>
 </div>
 
 <div class="card mb-4 p-3">

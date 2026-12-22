@@ -104,9 +104,9 @@ class Command(BaseCommand):
         )
         self.stdout.write("")
         for row in cost_center_rows(report):
-            code, name, total, valid, pct, expired, due7, due15, due30 = row
+            code, name, drones, total, valid, pct, expired, due7, due15, due30 = row
             self.stdout.write(
-                f"  {code:<12} {name[:26]:<26} docs={total:<4} valid={pct}% "
+                f"  {code:<12} {name[:26]:<26} drones={drones:<3} docs={total:<4} valid={pct}% "
                 f"expired={expired} 7d={due7} 15d={due15} 30d={due30}"
             )
         resolution = report["resolution"]

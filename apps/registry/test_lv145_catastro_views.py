@@ -171,8 +171,9 @@ def test_the_personnel_table_starts_on_a_new_page(reader, capture):
     response = reader.get(reverse("registry-roster-pdf"))
 
     saltos = [e for e in capture["elements"] if isinstance(e, PageBreak)]
-    assert len(saltos) == 1
-    assert response.content.count(b"/Type /Page\n") == 2
+    # LV-524: antes de la flota va la primera hoja (conclusión, cifras y acciones).
+    assert len(saltos) == 2
+    assert response.content.count(b"/Type /Page\n") == 3
 
 
 def test_no_heading_can_be_orphaned_at_the_foot_of_a_page(reader, capture):
@@ -271,7 +272,7 @@ def test_the_xlsx_has_a_sheet_per_table_with_the_filter_on_the_header_row(reader
         BytesIO(reader.get(reverse("registry-roster-xlsx")).content)
     )
 
-    assert workbook.sheetnames == ["Flota", "Personal"]
+    assert workbook.sheetnames == ["Flota", "Personal", "Por faena"]
     for sheet in workbook.worksheets:
         header_row = int(sheet.auto_filter.ref.split(":")[0].lstrip("A") or 1)
         assert header_row > 1, "the filter is anchored on the preamble"

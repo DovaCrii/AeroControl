@@ -9,6 +9,7 @@ letterhead was built shared for.
 """
 
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 from django.views.generic import TemplateView, View
 
 from apps.compliance.digest import bucket_for
@@ -38,6 +39,13 @@ from .catastro import (
     aircraft_rows,
     build_catastro,
     closing_total,
+    conclusion,
+    contract_rows,
+    contract_table,
+    figures,
+    pending,
+    pending_table,
+    CONTRACT_HEADERS,
     operator_expiries,
     operator_rows,
     totals_sentence,
@@ -46,6 +54,13 @@ from .models import Aircraft, CostCenter
 from .selectors import cost_center_universe, universe_sentence
 
 FILENAME_STEM = "aerocontrol-catastro"
+PENDING_HEADERS = (
+    _lazy("Status"),
+    _lazy("Record"),
+    _lazy("What it is"),
+    _lazy("Cost center"),
+    _lazy("Expired / expires"),
+)
 
 # LV-167: **horizontal** (LV-355 F2: A4, el único papel de los informes). Con la columna de vigencia la flota pasa a nueve
 # columnas, y en vertical (525.6 pt útiles) la matrícula y el número de serie se
@@ -109,6 +124,17 @@ class CatastroMixin(ModelPermissionRequiredMixin):
     def catastro_for(self, request):
         return build_catastro(request.user, self.filters_for(request))
 
+    def sheet_for(self, request, catastro):
+        """LV-524: lo que abre la hoja (conclusión, cifras, acciones, por faena)."""
+        contracts = contract_rows(request.user, catastro)
+        todo = pending(catastro)
+        return {
+            "conclusion": conclusion(catastro, todo),
+            "figures": figures(catastro, contracts, todo),
+            "pending": todo,
+            "contracts": contracts,
+        }
+
 
 def display_rows(rows):
     return [[display_value(cell) for cell in row] for row in rows]
@@ -122,6 +148,7 @@ class CatastroReportView(CatastroMixin, TemplateView):
         catastro = self.catastro_for(self.request)
         context.update(
             catastro=catastro,
+            sheet=self.sheet_for(self.request, catastro),
             # Object and row side by side: the cells come from the same
             # `*_rows` the PDF prints, so the screen and the paper cannot drift
             # apart, while the object still supplies the link to the ficha.
@@ -156,6 +183,7 @@ class CatastroReportPdfView(CatastroMixin, View):
         from reportlab.platypus import CondPageBreak, PageBreak, Paragraph, Spacer
 
         catastro = self.catastro_for(request)
+        sheet = self.sheet_for(request, catastro)
         page = landscape(A4)
         styles = corepdf.executive_stylesheet()
         title = str(_("AeroControl — Fleet and personnel roster"))
@@ -223,7 +251,45 @@ class CatastroReportPdfView(CatastroMixin, View):
         elements = [Paragraph(escape(title), styles["Title"])]
         for sentence in totals_sentence(catastro):
             elements.append(Paragraph(escape(str(sentence)), styles["Normal"]))
-        elements.append(Spacer(1, 14))
+        elements.append(Spacer(1, 8))
+
+        # LV-524: la primera hoja lleva conclusión, cifras y acciones; las listas
+        # completas empiezan en la siguiente.
+        opening = sheet["conclusion"]
+        elements.append(Paragraph(escape(str(opening["headline"])), styles["Heading2"]))
+        if opening["detail"]:
+            elements.append(Paragraph(escape(str(opening["detail"])), styles["Normal"]))
+        elements.append(Spacer(1, 6))
+        elements.append(corepdf.figure_row(sheet["figures"], styles, page))
+        elements.extend(heading(_("What to resolve")))
+        todo = sheet["pending"]
+        elements.append(
+            table(
+                [str(h) for h in PENDING_HEADERS],
+                pending_table(todo),
+                [62, 170, 100, 70, 80],
+                _("Nothing expired or about to expire."),
+                right={4},
+            )
+        )
+        if todo["more"]:
+            elements.append(
+                Paragraph(
+                    escape(_("and %(more)s more.") % {"more": todo["more"]}),
+                    styles["Normal"],
+                )
+            )
+        elements.extend(heading(_("By cost center")))
+        elements.append(
+            table(
+                [str(h) for h in CONTRACT_HEADERS],
+                contract_table(sheet["contracts"]),
+                [60, 250, 80, 80],
+                _("No cost centers to report."),
+                right={2, 3},
+            )
+        )
+        elements.append(PageBreak())
 
         # Escaped like every other Paragraph, catalog string or not: an "&" in a
         # translation is the same crash as an "&" in a manufacturer name.
@@ -278,7 +344,7 @@ class CatastroReportPdfView(CatastroMixin, View):
         )
 
 
-def _tables(catastro):
+def _tables(catastro, contracts):
     return [
         Table(
             headers=tuple(AIRCRAFT_HEADERS),
@@ -292,6 +358,12 @@ def _tables(catastro):
             sheet="Personal",
             heading=_("Personnel"),
         ),
+        Table(
+            headers=tuple(CONTRACT_HEADERS),
+            rows=tuple(contract_table(contracts)),
+            sheet="Por faena",
+            heading=_("By cost center"),
+        ),
     ]
 
 
@@ -299,7 +371,8 @@ class CatastroReportXlsxView(CatastroMixin, View):
     def get(self, request):
         catastro = self.catastro_for(request)
         content = to_xlsx(
-            _tables(catastro), preamble=[str(s) for s in totals_sentence(catastro)]
+            _tables(catastro, contract_rows(request.user, catastro)),
+            preamble=[str(s) for s in totals_sentence(catastro)],
         )
         return download(
             content,
@@ -312,7 +385,7 @@ class CatastroReportCsvView(CatastroMixin, View):
     def get(self, request):
         catastro = self.catastro_for(request)
         content = to_csv(
-            _tables(catastro),
+            _tables(catastro, contract_rows(request.user, catastro)),
             preamble=[[_("Fleet and personnel roster")]]
             + [[sentence] for sentence in totals_sentence(catastro, iso=True)],
             trailing_blank=True,

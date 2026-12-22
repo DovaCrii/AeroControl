@@ -31,8 +31,20 @@
    "Período analizado: 26-09-2026 a 26-10-2026"
   ],
   [
+   "Heading 1",
+   "Requiere acción: 1 vencimiento ya cumplido."
+  ],
+  [
    "Normal",
    "5 de 6 documentos están al día (83,3%). 1 vencidos, 3 por vencer en 30 días."
+  ],
+  [
+   "Normal",
+   "5 de 6 al día (83,3 %) · 1 vencido · 3 vencen en 30 días · 1 dron vinculado"
+  ],
+  [
+   "Heading 1",
+   "Qué hay que resolver"
   ],
   [
    "Heading 1",
@@ -54,8 +66,46 @@
  "tables": [
   [
    [
+    "Estado",
+    "Registro",
+    "Qué es",
+    "Centro de costo",
+    "Venció / vence"
+   ],
+   [
+    "Vencido",
+    "RPA-901",
+    "Seguro",
+    "FAENA-01",
+    "21-10-2026"
+   ],
+   [
+    "Por vencer",
+    "RPA-901",
+    "Seguro",
+    "FAENA-01",
+    "29-10-2026"
+   ],
+   [
+    "Por vencer",
+    "RPA-901",
+    "Seguro",
+    "FAENA-01",
+    "05-11-2026"
+   ],
+   [
+    "Por vencer",
+    "RPA-901",
+    "Seguro",
+    "FAENA-01",
+    "20-11-2026"
+   ]
+  ],
+  [
+   [
     "Centro de costo",
     "Nombre",
+    "Drones vinculados",
     "Documentos",
     "Vigentes",
     "% vigentes",
@@ -67,6 +117,7 @@
    [
     "FAENA-01",
     "=SENTINEL(1+1)",
+    "1",
     "6",
     "5",
     "83,3",
@@ -78,6 +129,7 @@
    [
     "FAENA-02",
     "Faena Sur",
+    "0",
     "0",
     "0",
     "0,0",
