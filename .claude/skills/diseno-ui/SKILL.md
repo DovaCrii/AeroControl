@@ -106,4 +106,4 @@ fondos `--sev-*`, que llevan su propio `--sev-*-text`).
 2. `contrast.py` con los pares base en verde y los nuevos agregados.
 3. `web-design-guidelines` sin hallazgos nuevos en las plantillas tocadas.
 4. Revisado a 375 px, claro y oscuro, y con movimiento reducido.
-5. Gate completo: `pwsh scripts/verify.ps1`.
+5. Gate según `AGENTS.md` § Calidad y gate (`pwsh scripts/verify.ps1` completo solo si toca migraciones, código compartido o `ci.yml`).

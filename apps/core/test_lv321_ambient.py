@@ -45,8 +45,8 @@ class TestTheDrawings:
         assert len(_panel_svg().encode()) <= 12 * 1024
 
     def test_no_external_resources(self):
-        for svg in (_panel_svg(),):
-            assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
+        svg = _panel_svg()
+        assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
 
     def test_the_panel_drawing_has_no_blueprint_left(self):
         """LV-507: el panel lleva topografía y ruta; el detalle lo cuida test_lv312_hero."""
