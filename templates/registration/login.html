@@ -24,7 +24,7 @@
     ilustrativa) reemplaza el dibujo animado de la ruta y la ilustración suelta, que competían con ella.{% endcomment %}
     <aside class="login-showcase" aria-hidden="true">
       <div class="showcase-photo"></div>
-      <div class="showcase-brand"><img src="{% static 'img/aerocontrol-mark.svg' %}" alt="" width="60" height="60"><span>AeroControl</span></div>
+      <div class="showcase-brand"><img src="{% static 'img/aerocontrol-line-on-dark.svg' %}" alt="" width="60" height="60"><span>AeroControl</span></div>
       <div class="showcase-caption">
         <p class="showcase-caption-label">{% translate "Aerial survey" %}</p>
         <p class="showcase-caption-title">{% translate "Field operations" %}</p>
@@ -32,7 +32,10 @@
     </aside>
     <div class="login-main">
     <div class="login-card">
-      <div class="login-logo"><img src="{% static 'img/aerocontrol-mark.svg' %}" alt="AeroControl"></div>
+      <div class="login-logo">
+        <img class="brand-logo brand-logo--on-light" src="{% static 'img/aerocontrol-line-on-light.svg' %}" alt="AeroControl">
+        <img class="brand-logo brand-logo--on-dark" src="{% static 'img/aerocontrol-line-on-dark.svg' %}" alt="AeroControl">
+      </div>
       <h1 class="login-title">AeroControl</h1>
       <div class="login-subtitle">{% translate "Air Operations Control Center" %}</div>
 

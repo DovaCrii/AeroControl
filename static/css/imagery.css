@@ -70,6 +70,12 @@
   }
 }
 
+/* LV-506: una sola marca de producto a la vista. Desde 992 px va la del panel de la foto y la tarjeta
+   no la repite (su `<h1>` sigue para lectores de pantalla); bajo ese ancho no hay panel y la lleva la tarjeta. */
+@media (min-width: 992px) {
+  .login-showcase ~ .login-main .login-logo { display: none; }
+}
+
 /* Con «más contraste» pedido por el sistema, la foto se retira: el panel vuelve al liso. */
 @media (min-width: 992px) and (prefers-contrast: more) {
   .login-showcase > .showcase-photo { display: none; }

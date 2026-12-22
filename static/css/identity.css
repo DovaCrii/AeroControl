@@ -2317,3 +2317,13 @@ summary:focus-visible {
   .btn-primary:hover { transform: none; }
   .sidebar a { transition: none; }
 }
+
+/* LV-506: en pantalla la barra superior muestra la montaña sin recuadro. Se hace aquí y no en el `src` de
+   `base.html` porque los informes emitidos se congelan byte a byte con ese HTML: la imagen original se
+   saca de la caja y queda el trazo de fondo. Al imprimir no cambia nada. */
+@media screen {
+  .navbar-brand .brand-mark {
+    object-position: -999px 0;
+    background: url("../img/aerocontrol-line-on-dark.svg") center / contain no-repeat;
+  }
+}
