@@ -1,7 +1,7 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{{ object.pk }}/" class="table-primary-value">{{ object }}</a><span class="table-primary-sub cell-truncate">{% translate "DGAC" %}: {% if object.permission_number %}{{ object.permission_number }}{% else %}{% translate "In process" %}{% endif %}</span></td>
+  <td><a href="{{ object.pk }}/" class="table-primary-value"><span class="tk-code">{{ object }}</span></a><span class="table-primary-sub cell-truncate">{% translate "DGAC" %}: {% if object.permission_number %}{{ object.permission_number }}{% else %}{% translate "In process" %}{% endif %}</span></td>
   {% comment %}LV-192: el mismo `cc-chip` de la bandeja de alertas y del panel, y
   no texto suelto: un código de faena se reconoce por su forma, y si acá fuera
   texto plano sería el tercer dibujo del mismo dato en la app.
@@ -19,7 +19,7 @@
   (`LV-247`, cantidad + anexo). Sale de la precarga de la vista, sin consultas
   extra.{% endcomment %}
   <td>{% with ops=object.operators.all %}{% for operator in ops|slice:":3" %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ops|length > 3 %} <span class="text-body-secondary small text-nowrap" data-more-operators title="{% for operator in ops %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=ops|length|add:"-3" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</span>{% endif %}{% endwith %}</td>
-  <td>{% for aircraft in object.aircraft_fleet.all %}{{ aircraft }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  <td>{% for aircraft in object.aircraft_fleet.all %}<span class="tk-code">{{ aircraft }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
   {% comment %}LV-219: sin vigencia la celda mostraba un guion suelto entre dos
   huecos, que se lee como un dato que falta por descuido. Dice qué es: la DGAC
   todavía no ha respondido, y por eso no hay fechas que poner.{% endcomment %}
