@@ -481,9 +481,6 @@
   box-shadow: 1px 0 0 var(--ac-border), 14px 0 30px -26px rgb(0 0 0 / 60%);
 }
 
-/* LV-309: tres niveles. Título de grupo (pequeño, tenue, en mayúsculas) > enlace (legible, peso
- * medio) > zona de administración (más tenue aún). El color de cada sección sigue siendo el del
- * icono (`LV-207`); aquí sólo se ordena la jerarquía. */
 .sidebar a {
   border-radius: 12px;
   transition: background 150ms ease, color 150ms ease;
@@ -523,30 +520,15 @@
   outline-offset: 2px;
 }
 
-/* Título de grupo: sin fondo, sin el tramo de color que traía encima (`::before`), con la flecha. */
+/* LV-533: título del bloque, en mayúscula inicial y texto principal. */
 .sidebar .sidebar-label {
-  color: var(--ac-text-secondary);
-  font-size: var(--id-fs-xs);
+  color: var(--ac-text);
+  font-size: var(--id-fs-sm);
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  background: none;
+  padding: 0.4rem 0.45rem;
 }
 
-.sidebar .nav-group-toggle:hover { color: var(--ac-text); }
-
-/* Zona de administración: separada del resto y más tenue; es lo que se usa menos. */
-.nav-admin-zone {
-  margin-top: 0.25rem;
-  border-top: 1px solid var(--ac-border);
-}
-
-.sidebar .nav-admin-label {
-  display: block;
-  font-size: var(--id-fs-xs);
-  opacity: 0.8;
-}
-
+/* La administración es lo que se usa menos: filas más tenues. */
 .nav-admin-zone .nav-item { opacity: 0.82; }
 .nav-admin-zone .nav-item:hover,
 .nav-admin-zone .nav-item:focus-visible,
@@ -625,18 +607,39 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
 }
 
-/* Cabecera de grupo: el icono lo inserta `app.js` junto al botón y no recibe clics. */
-.sidebar .nav-group { position: relative; }
+/* LV-533: cada grupo es un bloque; el color de sección sólo va en el filo y en el icono del
+ * título (lo pone `app.js`, junto con la clase `nav-<clave>`). Sin sección, neutro. */
+.sidebar .nav-group {
+  position: relative;
+  margin-top: 6px;
+  padding: 4px;
+  border: 1px solid var(--ac-border);
+  border-left: 3px solid var(--nav-section, var(--ac-control-border));
+  border-radius: 0 10px 10px 0;
+  background: var(--ac-bg);
+}
+[data-theme="dark"] .sidebar .nav-group { background: var(--ac-surface-raised); }
+.nav-group.nav-flight { --nav-section: #4a78b5; }
+.nav-group.nav-compliance { --nav-section: #7a6bcf; }
+.nav-group.nav-fleet { --nav-section: #a45cbb; }
+.nav-group.nav-sites { --nav-section: #c0558c; }
+.nav-group.nav-reports { --nav-section: #44526a; }
+[data-theme="dark"] .nav-group.nav-flight { --nav-section: #9cc8ff; }
+[data-theme="dark"] .nav-group.nav-compliance { --nav-section: #c3b5ff; }
+[data-theme="dark"] .nav-group.nav-fleet { --nav-section: #e3a9f2; }
+[data-theme="dark"] .nav-group.nav-sites { --nav-section: #ffa6d2; }
+[data-theme="dark"] .nav-group.nav-reports { --nav-section: #b9c5d6; }
 .sidebar .nav-group > .nav-group-icon {
+  color: var(--nav-section);
   position: absolute;
-  top: 0.7rem;
-  left: 0.8rem;
+  top: 0.75rem;
+  left: 0.7rem;
   width: 16px;
   height: 16px;
   flex: none;
   pointer-events: none;
 }
-.sidebar.has-group-icons .nav-group-toggle { padding-left: calc(0.8rem + 16px + 0.4rem); }
+.sidebar .nav-group-icon + .nav-group-toggle { padding-left: calc(0.45rem + 16px + 0.4rem); }
 
 @media (min-width: 769px) {
   /* Con la barra estrecha el rótulo no se dibuja y el icono nombra el bloque. */
@@ -647,6 +650,9 @@
     height: 14px;
     margin: 0 auto var(--id-sp-1);
   }
+
+  /* En modo icono la flecha de enlace externo descentraba el icono dentro del bloque. */
+  .sidebar.is-collapsed .nav-go { display: none; }
 
   /* El relieve del activo es del menú abierto; en modo icono quedan la marca y el fondo. */
   .sidebar.is-collapsed a.active:not(:hover):not(:focus-visible) .nav-icon {

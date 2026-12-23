@@ -257,6 +257,7 @@ class TestPresentation:
                 "kind": "cc",
                 "value": "CC21",
                 "title": fleet["other"],
+                "tone": fleet["other"].color_tone,
                 "extra": "cc-chip",
             },
         )
@@ -270,8 +271,9 @@ class TestPresentation:
 
     def test_cost_center_chip_and_the_empty_one(self, fleet):
         client = login_as(VIEW)
-        assert '<span class="id-ref id-ref--cc cc-chip" title="' in _rows(
-            client.get(URL, {"q": "RPA-OK"})
+        assert re.search(
+            r'<span class="id-ref id-ref--cc cc-s\d+ cc-chip" title="',
+            _rows(client.get(URL, {"q": "RPA-OK"})),
         )
         empty = _rows(client.get(URL, {"q": "RPA-MNT"}))
         assert f'<span class="cc-chip is-empty">{gettext("Unassigned")}</span>' in empty

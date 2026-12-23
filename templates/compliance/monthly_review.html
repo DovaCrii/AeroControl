@@ -45,7 +45,7 @@ la no conformidad sola; la nota escrita pasa a ser su descripción.{% endcomment
         {% for row in rows %}
         <tr{% if row.review.status == "non_compliant" %} data-sev="critical"{% endif %}>
           <td>
-            <span class="fw-semibold">{{ row.cost_center.code }}</span>
+            {% include "generic/_id_ref.html" with kind="cc" value=row.cost_center.code tone=row.cost_center.color_tone title=row.cost_center extra="cc-chip" only %}
             <span class="d-block small text-body-secondary">{{ row.cost_center.name }}</span>
           </td>
           <td class="text-end">{% if row.flights %}{{ row.flights }}{% else %}<span class="text-body-secondary" title="{% translate 'No flights recorded in the app this month' %}">0</span>{% endif %}</td>

@@ -88,7 +88,12 @@ class TestTheRowSaysWhenItStarts:
         html = admin_client.get(reverse("dashboard-compliance")).content.decode()
         marker = render_to_string(
             "generic/_id_ref.html",
-            {"kind": "cc", "value": "CC684", "extra": "cc-chip me-2"},
+            {
+                "kind": "cc",
+                "value": "CC684",
+                "tone": centre.color_tone,
+                "extra": "cc-chip me-2",
+            },
         )
         row = html.split(marker)[1].split("</tr>")[0]
 
@@ -101,7 +106,12 @@ class TestTheRowSaysWhenItStarts:
         html = admin_client.get(reverse("dashboard-compliance")).content.decode()
         marker = render_to_string(
             "generic/_id_ref.html",
-            {"kind": "cc", "value": "CC684", "extra": "cc-chip me-2"},
+            {
+                "kind": "cc",
+                "value": "CC684",
+                "tone": centre.color_tone,
+                "extra": "cc-chip me-2",
+            },
         )
 
         tr_open = html[: html.index(marker)].rsplit("<tr", 1)[1].split(">")[0]

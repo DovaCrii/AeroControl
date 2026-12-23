@@ -54,7 +54,7 @@
         {% for document in documents %}
         <tr>
           <td>{{ document.issue_date|date:"d-m-Y"|default:"—" }}</td>
-          <td>{% if document.cost_center %}{{ document.cost_center.code }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td>{% if document.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=document.cost_center.code tone=document.cost_center.color_tone title=document.cost_center extra="cc-chip" only %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
           <td>{{ document.doc_type }}</td>
           <td><a href="{% url 'document-detail' document.pk %}" class="fw-semibold">{{ document.title }}</a></td>
           <td class="text-end">

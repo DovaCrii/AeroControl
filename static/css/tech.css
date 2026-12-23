@@ -66,8 +66,23 @@
 }
 
 /* LV-530: chips e identificadores. Sólo pantalla; lo impreso no cambia. Todo borde llega a 3:1 (`--ac-control-border`). */
-:root { --id-ref-permit: #2f3f99; --id-ref-cc: #07544f; --id-ref-cc-bg: #e0f3f1; --id-ref-aircraft: #24415e; --id-ref-document: #5c4424; }
-[data-theme="dark"] { --id-ref-permit: #bac4ff; --id-ref-cc: #7fe0d5; --id-ref-cc-bg: #0f302e; --id-ref-aircraft: #bcd4ec; --id-ref-document: #e3cda6; }
+:root {
+  --id-ref-permit: #2f3f99; --id-ref-aircraft: #24415e; --id-ref-document: #5c4424;
+  /* LV-534: tonos de Centro de Costo (i texto, b fondo, e borde). */
+  --id-cc1i: #07544f; --id-cc1b: #e0f3f1; --id-cc1e: #3a8f87;
+  --id-cc2i: #1d4f91; --id-cc2b: #e3eefc; --id-cc2e: #4a78b5;
+  --id-cc3i: #4b3aa8; --id-cc3b: #ece8fd; --id-cc3e: #7a6bcf;
+  --id-cc4i: #74318a; --id-cc4b: #f6e7fb; --id-cc4e: #a45cbb;
+  --id-cc5i: #8f2a5e; --id-cc5b: #fce6f1; --id-cc5e: #c0558c;
+}
+[data-theme="dark"] {
+  --id-ref-permit: #bac4ff; --id-ref-aircraft: #bcd4ec; --id-ref-document: #e3cda6;
+  --id-cc1i: #7fe0d5; --id-cc1b: #0f302e; --id-cc1e: #3f9f95;
+  --id-cc2i: #9cc8ff; --id-cc2b: #16304f; --id-cc2e: #4f86c6;
+  --id-cc3i: #c3b5ff; --id-cc3b: #2a2552; --id-cc3e: #7d6fd0;
+  --id-cc4i: #e3a9f2; --id-cc4b: #3a2146; --id-cc4e: #a663bd;
+  --id-cc5i: #ffa6d2; --id-cc5b: #47203a; --id-cc5e: #c25f95;
+}
 .id-ref__ico { display: none; }
 
 @media screen {
@@ -115,7 +130,18 @@
   :is(.id-ref--person, .id-ref--document) .id-ref__v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .id-ref__ico { display: block; flex: none; width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .id-ref.id-ref--permit { --id-ref-ink: var(--id-ref-permit); box-shadow: inset 3px 0 0 currentColor; padding-left: 0.6rem; font-weight: 700; }
-  .id-ref.id-ref--cc { --id-ref-ink: var(--id-ref-cc); background: var(--id-ref-cc-bg); border-radius: 999px; gap: 0.2em; padding-inline: 0.375rem; font-weight: 700; letter-spacing: 0.03em; }
+  .id-ref.id-ref--cc { border-radius: 999px; gap: 0.2em; padding-inline: 0.375rem; font-weight: 700; letter-spacing: 0.03em; }
+  /* LV-534: casilla n: tono (n-1)%5; forma (n-1)//5 (sólida, contorno, y ambas con cuadro). Sin casilla, neutra. */
+  .cc-s1, .cc-s6, .cc-s11, .cc-s16 { --id-cci: var(--id-cc1i); --id-ccb: var(--id-cc1b); --id-cce: var(--id-cc1e); }
+  .cc-s2, .cc-s7, .cc-s12, .cc-s17 { --id-cci: var(--id-cc2i); --id-ccb: var(--id-cc2b); --id-cce: var(--id-cc2e); }
+  .cc-s3, .cc-s8, .cc-s13, .cc-s18 { --id-cci: var(--id-cc3i); --id-ccb: var(--id-cc3b); --id-cce: var(--id-cc3e); }
+  .cc-s4, .cc-s9, .cc-s14, .cc-s19 { --id-cci: var(--id-cc4i); --id-ccb: var(--id-cc4b); --id-cce: var(--id-cc4e); }
+  .cc-s5, .cc-s10, .cc-s15, .cc-s20 { --id-cci: var(--id-cc5i); --id-ccb: var(--id-cc5b); --id-cce: var(--id-cc5e); }
+  .id-ref.id-ref--cc[class*="cc-s"] { --id-ref-ink: var(--id-cci); background: var(--id-ccb); border-color: var(--id-cce) !important; }
+  /* Sólidas reforzadas: el borde al 30 % sobre el fondo, para que no se confundan con las de contorno. */
+  .id-ref.id-ref--cc:is(.cc-s1, .cc-s2, .cc-s3, .cc-s4, .cc-s5, .cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15) { background: color-mix(in srgb, var(--id-cce) 30%, var(--id-ccb)); }
+  .id-ref.id-ref--cc:is(.cc-s6, .cc-s7, .cc-s8, .cc-s9, .cc-s10, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20) { background: transparent; }
+  .id-ref.id-ref--cc:is(.cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20)::before { content: ""; width: 0.5em; height: 0.5em; background: currentColor; }
   .id-ref.id-ref--aircraft { --id-ref-ink: var(--id-ref-aircraft); border-radius: 0; font-weight: 700; font-feature-settings: "zero"; }
   .id-ref.id-ref--document { --id-ref-ink: var(--id-ref-document); border-radius: 2px 10px 2px 2px; font-weight: 500; }
   .id-ref.id-ref--folio, .id-ref.id-ref--person { min-height: 0; padding: 0; border: 0; border-radius: 0; }

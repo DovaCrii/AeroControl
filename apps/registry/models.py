@@ -79,6 +79,8 @@ class CostCenter(BaseModel):
     # la ficha a **decidir quién entra en el indicador de cumplimiento**
     # (`permit_status_by_cost_center`, 2026-09-14), y un `"closed"` tecleado mal
     # en ese filtro no falla — deja de excluir y nadie se entera.
+    # LV-534: casillas de color. Con 20 activos, cada uno tiene la suya.
+    COLOR_SLOTS = 20
     CONTRACT_ACTIVE = "active"
     CONTRACT_CLOSED = "closed"
     CONTRACT_STATUS_CHOICES = [
@@ -92,6 +94,9 @@ class CostCenter(BaseModel):
     contract_status = models.CharField(
         max_length=20, choices=CONTRACT_STATUS_CHOICES, default="active", blank=True
     )
+    # LV-534: casilla de color (1..20). La asigna `save()`; nadie la edita. Nula = no quedaba
+    # ninguna libre, y la píldora sale neutra antes que repetir un color.
+    color_slot = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
     # LV-206: si en esta faena **se vuela**. Pedido del usuario mirando el estado
     # de los permisos por faena: *"el CC110 de casa matriz o 410, por ejemplo,
     # estamos a cargo más de los equipos que volar"*.
@@ -225,6 +230,45 @@ class CostCenter(BaseModel):
         verbose_name=_("Site longitude"),
     )
 
+    @property
+    def color_tone(self):
+        """Clase CSS de la casilla (`cc-s1`..`cc-s20`), o "" sin casilla."""
+        return f"cc-s{self.color_slot}" if self.color_slot else ""
+
+    def save(self, *args, **kwargs):
+        """LV-534: asigna casilla al crear y al reactivar. Archivar no la toca."""
+        update_fields = kwargs.get("update_fields")
+        may_activate = self._state.adding or (
+            update_fields is None or "is_active" in update_fields
+        )
+        if not (may_activate and self.is_active):
+            return super().save(*args, **kwargs)
+        with transaction.atomic():
+            if self._becomes_active():
+                self._claim_color_slot()
+                if update_fields is not None:
+                    kwargs["update_fields"] = {*update_fields, "color_slot"}
+            return super().save(*args, **kwargs)
+
+    def _becomes_active(self):
+        if self._state.adding:
+            return True
+        stored = CostCenter.objects.filter(pk=self.pk).values_list(
+            "is_active", flat=True
+        )
+        return list(stored) == [False]
+
+    def _claim_color_slot(self):
+        """Conserva la casilla si sigue libre; si no, toma la libre más baja."""
+        taken = set(
+            CostCenter.objects.filter(is_active=True, color_slot__isnull=False)
+            .exclude(pk=self.pk)
+            .values_list("color_slot", flat=True)
+        )
+        if self.color_slot is None or self.color_slot in taken:
+            free = (n for n in range(1, self.COLOR_SLOTS + 1) if n not in taken)
+            self.color_slot = next(free, None)
+
     def clean(self):
         """A lone coordinate cannot locate anything (same rule as
         FlightPermission.clean): require the pair together so a half-entered
@@ -272,7 +316,17 @@ class CostCenter(BaseModel):
         constraints = [
             models.UniqueConstraint(
                 fields=["tenant", "code"], name="registry_costcenter_tenant_code_uniq"
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(color_slot__isnull=True)
+                | Q(color_slot__gte=1, color_slot__lte=20),
+                name="registry_costcenter_color_slot_range",
+            ),
+            models.UniqueConstraint(
+                fields=["color_slot"],
+                condition=Q(is_active=True, color_slot__isnull=False),
+                name="registry_costcenter_active_color_slot_uniq",
+            ),
         ]
 
     @property

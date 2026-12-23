@@ -411,6 +411,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 # LV-146 y LV-217: la faena va como chip y antes del tipo.
                 "show_cc": True,
                 "cost_center": item.get("cost_center_code", ""),
+                "cost_center_tone": item.get("cost_center_tone", ""),
                 "kind": item["kind"],
                 "kind_css": item.get("kind_css", ""),
                 "title": item["label"],
@@ -445,6 +446,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 "status": _bucket_status(bucket, (date - today).days),
                 "show_cc": True,
                 "cost_center": center.code if center else "",
+                "cost_center_tone": center.color_tone if center else "",
                 "title": f"{_('Maintenance')} · {record.aircraft.registration}",
                 "where": record.get_maintenance_type_display(),
                 "date": date,
@@ -484,6 +486,17 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 )
                 if chip["key"] == "awaiting_sigo"
                 else ", ".join(chip.get("sites", ())),
+                # LV-534: lo mismo que `where`, con cada faena en su píldora.
+                "where_cc": [
+                    (
+                        request.cost_center.code,
+                        request.cost_center.color_tone,
+                        request.title,
+                    )
+                    for request in requests
+                ]
+                if chip["key"] == "awaiting_sigo"
+                else [(code, tone, "") for code, tone in chip.get("site_tones", ())],
                 "date": None,
                 "days": None,
                 "wait": chip.get("longest_wait"),
@@ -950,6 +963,11 @@ def dashboard(request):
                 "key": "sites_without_permit",
                 "count": cost_centres_without_permit,
                 "sites": sites_without_permit,
+                "site_tones": [
+                    (row["cost_center"].code, row["cost_center"].color_tone)
+                    for row in permit_status_rows
+                    if not row["in_force"]
+                ],
                 "label": ngettext(
                     "site without a permit",
                     "sites without a permit",
