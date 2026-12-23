@@ -107,8 +107,8 @@ def _build():
 
 
 class TestThePayloadSaysWhoNamesWhom:
-    def test_a_new_payload_is_layout_three(self, world):
-        assert _build()["meta"]["layout"] == 3
+    def test_a_new_payload_carries_the_layout_three_keys(self, world):
+        assert _build()["meta"]["layout"] >= 3  # LV-525: hoy 4, con las mismas llaves
 
     def test_each_drone_carries_the_permits_that_name_it(self, world):
         rows = {r["registration"]: r for r in _build()["fleet_status"]["rows"]}

@@ -27,7 +27,11 @@ FIRST_DAY = 1
 #: (`named_in`/`named_until`/`named_elsewhere` por dron, `enabled_until` y `permit_matrix`
 #: por faena) y las invariantes I14/I15 sólo miran payloads de este diseño; los de diseño
 #: 2 se siguen dibujando y verificando como se emitieron.
-LAYOUT = 3
+#:
+#: LV-525: `4` son las mismas cifras y secciones del 3 (mismas llaves) repartidas sin hojas
+#: medio vacías (`flow.py`) y con más acciones en el resumen. Los de diseño 3 ya congelados
+#: se siguen dibujando como se emitieron.
+LAYOUT = 4
 
 
 def month_bounds(period):

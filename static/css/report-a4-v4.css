@@ -1,0 +1,13 @@
+/* LV-525 · Informe mensual v4: varias secciones en una misma hoja (`flow.py`).
+ *
+ * Se carga solo con `payload.meta.layout >= 4`, además de las hojas v1, v2 y v3, que no
+ * cambian por esto. Los congelados de diseños anteriores no la cargan. */
+
+/* Dentro de una sección, la misma separación que da `.rpt2-body` a sus hijos. */
+.rpt4-seg > * { margin-bottom: 11px; }
+.rpt4-seg > :last-child { margin-bottom: 0; }
+.rpt2-body > .rpt4-seg { margin-bottom: 22px; }
+.rpt2-body > .rpt4-seg:last-child { margin-bottom: 0; }
+
+/* La fuente de cada sección va al pie de la sección y no de la hoja, que puede traer dos. */
+.rpt4-note { color: var(--rpt2-muted); font-size: 11.3px; line-height: 1.35; }

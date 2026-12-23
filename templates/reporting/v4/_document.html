@@ -1,0 +1,18 @@
+{% load report_flow %}{% include "reporting/v3/_page2_summary.html" with page=2 pages=total_pages %}
+{% for leaf in flow_pages %}
+{% if leaf.kind == "plan" %}
+{% include "reporting/_page5_plan.html" with page=leaf.page pages=total_pages %}
+{% elif leaf.kind == "plan_annex" %}
+{% include "reporting/v3/_page_plan_annex.html" with page=leaf.page pages=total_pages %}
+{% elif leaf.kind == "manual" %}
+{% if annex_structure %}{% include "reporting/v3/_page5_manual.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}{% else %}{% include "reporting/v2/_page7_manual.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}{% endif %}
+{% else %}
+<div class="rpt-page rpt2-page">
+  {% include "reporting/_head.html" %}
+  <div class="rpt-body rpt2-body">
+    {% for segment in leaf.segments %}{% flow_segment segment %}{% endfor %}
+  </div>
+  {% include "reporting/v3/_foot.html" with section="" page=leaf.page pages=total_pages %}
+</div>
+{% endif %}
+{% endfor %}

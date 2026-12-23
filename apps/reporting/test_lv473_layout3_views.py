@@ -823,9 +823,12 @@ class TestAccessibility:
     def test_every_class_has_the_rpt3_prefix(self):
         # LV-475: la única excepción es el bloque «letra mínima», que sube a 11,3 px las clases del
         # encabezado, el pie, el plan y la portada (de `report-a4.css`, que no se toca).
+        # LV-525: la otra es el bloque de R9 y R10 (al final del archivo), que corrige choques en
+        # piezas heredadas y sólo puede vivir aquí sin cambiar el HTML de lo emitido.
         start = V3_CSS.index("/* -- LV-475: letra mínima")
         end = V3_CSS.index("/* Una fecha no se parte")
-        rules = re.sub(r"/\*.*?\*/", "", V3_CSS[:start] + V3_CSS[end:], flags=re.S)
+        fixes = V3_CSS.index("/* -- LV-525")
+        rules = re.sub(r"/\*.*?\*/", "", V3_CSS[:start] + V3_CSS[end:fixes], flags=re.S)
         classes = set(re.findall(r"\.([a-zA-Z][\w-]*)", rules))
 
         assert classes and all(c.startswith("rpt3-") for c in classes), sorted(
