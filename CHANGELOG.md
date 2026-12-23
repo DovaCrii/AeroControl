@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-541 (2026-12-23)
+- Documentación: `docs/imagenes-oficiales.md` indica cómo cargar las imágenes de SIGO y SIPA en la VM; corregido un comentario de la navegación.
+
 ### LV-540 (2026-12-23)
 - Pruebas: la impresión a PDF con Edge espera a que el archivo esté completo y falla de forma explícita si no llega. Sin cambios en la aplicación.
 
