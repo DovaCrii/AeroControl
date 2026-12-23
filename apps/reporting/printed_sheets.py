@@ -5,7 +5,8 @@ y los botones, que no van al papel y cambian sin que el informe emitido cambie (
 huellas de los informes congelados miran sólo lo impreso:
 
 - las hojas de estilo que carga el documento y sus `<style>`, estén donde estén (deciden cómo
-  sale en papel);
+  sale en papel). Un `<link media="screen">` queda fuera: el navegador no lo aplica al imprimir
+  (LV-528, la hoja del panel «Estado del informe»);
 - los atributos de `<html>`, `<body>`, `<main>` y lo que envuelva a `<main>` (un `style` o una
   clase ahí cambia todo lo que se imprime);
 - del `<main>`, todo salvo sus hijos directos que no se imprimen. Lo que queda tiene que ser el
@@ -84,7 +85,8 @@ class _Reader(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         classes = set((attrs.get("class") or "").split())
-        if tag == "link" and attrs.get("rel") == "stylesheet":
+        screen_only = attrs.get("media") == "screen"
+        if tag == "link" and attrs.get("rel") == "stylesheet" and not screen_only:
             self.stylesheets.append(self.get_starttag_text())
         if tag == "style":
             self.in_style = True

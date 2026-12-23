@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-528 (2026-12-23)
+- Informe mensual, borradores: un solo panel «Estado del informe» con etapas, acciones, lista de verificación compacta y qué rol sigue, en lugar de las cajas de aviso apiladas; mensajes de vista previa, congelar, aprobar y corregir reescritos; con el mes abierto «Congelar» aparece deshabilitado con la fecha; la pantalla de redacción dice dónde se imprime cada bloque. El documento impreso no cambia. Sin migración; **lleva estáticos** (`report-stages.css`, nueva) y `.mo`.
+
 ### LV-527 (2026-12-23)
 - Panel: «Requiere atención» en columnas alineadas (la acción ya no se sale de la tarjeta); «Vence hoy»; las faenas sin permiso tienen pestaña propia y se nombran; la tarjeta de permisos dice cuántos vencieron este mes fuera del total. Vuelven los accesos SIGO y SIPA, sobre «Entorno hoy» (una consulta más). Sin migración; **lleva estáticos** (`dashboard.css`) y `.mo`.
 

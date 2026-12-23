@@ -67,6 +67,10 @@ class FindingForm(forms.Form):
 
     truncated = False
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _bootstrap(self)
+
     def clean_text(self):
         """El texto, de a lo más `FINDING_TEXT_MAX` caracteres.
 
@@ -186,6 +190,15 @@ class PeriodNoteForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # LV-528: sin sección del Manual en el informe no hay dónde imprimirla. Se
+        # saca del formulario (no se oculta): así guardar no toca su valor.
+        # Sin informe (formulario suelto) no hay de qué decidirlo: queda completo.
+        if self.instance.payload and not self.instance.payload.get("manual"):
+            del self.fields["manual_note"]
+        _bootstrap(self)
+
     def clean_manual_note(self):
         """El mismo tope que el modelo: más largo no cabe en la hoja."""
         note = self.cleaned_data.get("manual_note", "")
@@ -229,6 +242,10 @@ class ActionForm(forms.Form):
     action = forms.CharField(label=_("Action"), max_length=200)
     owner = forms.CharField(label=_("Owner"), max_length=100)
     due = forms.CharField(label=_("Due"), max_length=40, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _bootstrap(self)
 
 
 class BaseActionFormSet(forms.BaseFormSet):

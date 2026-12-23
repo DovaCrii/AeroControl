@@ -179,6 +179,19 @@ class TestFrozenReportsAreByteIdentical:
         assert fingerprint(altered) == FROZEN_PRINTED["monthly_2026_08"]
 
     @pytest.mark.parametrize(
+        ("media", "counts"),
+        [(' media="screen"', False), ("", True), (' media="all"', True)],
+    )
+    def test_only_a_screen_only_stylesheet_stays_out(self, media, counts):
+        """LV-528: lo que el navegador no aplica al imprimir no es parte de lo impreso."""
+        html = snapshot("monthly_2026_08")
+        link = f'<link rel="stylesheet" href="/static/css/otra.css"{media}>'
+        altered = html.replace("</head>", f"{link}</head>")
+
+        assert altered != html
+        assert (fingerprint(altered) != fingerprint(html)) is counts
+
+    @pytest.mark.parametrize(
         ("old", "new"),
         [
             ('class="rpt-doc"', 'class="rpt-doc d-print-none"'),  # nada que imprimir

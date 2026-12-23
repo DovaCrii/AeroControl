@@ -128,34 +128,91 @@
 <div class="page-header d-print-none">
   <div>
     <h1 class="h3 mb-0">JEJ-GTE-CT-INF-RPA-2026-10</h1>
-    <p class="page-description mb-0">Informe mensual de reportabilidad RPA ante la DGAC.</p>
+    <p class="page-description mb-0">Informe mensual de reportabilidad RPA.</p>
   </div>
-  <div class="d-flex gap-2 flex-wrap align-items-end">
-    <button type="button" class="btn btn-primary" data-print data-print-title="JEJ-GTE-CT-INF-RPA-2026-10 (corte 26-10)"
-            title="Abre el diálogo de impresión: elija «Guardar como PDF» como destino.">Descargar PDF</button>
-    <form method="get" class="d-flex gap-2 align-items-end">
-      <div>
-        <label class="form-label" for="period">Período</label>
-        <input class="form-control" type="month" id="period" name="period" value="2026-10">
-      </div>
-      <button class="btn btn-primary">Aplicar</button>
-    </form>
-    <a class="btn btn-outline-secondary" href="/reporting/monthly/brief/?period=2026-10">Dato Ejecutivo</a>
+  <form method="get" class="d-flex gap-2 align-items-end">
+    <div>
+      <label class="form-label" for="period">Período</label>
+      <input class="form-control" type="month" id="period" name="period" value="2026-10">
+    </div>
+    <button class="btn btn-outline-primary">Aplicar</button>
+  </form>
+</div>
+<section class="rpt-state card d-print-none" aria-labelledby="rpt-state-title">
+  <link rel="stylesheet" href="/static/css/report-stages.css" media="screen">
+  <div class="card-body">
+    <h2 id="rpt-state-title" class="h6 mb-1">Estado del informe</h2>
+    <p class="rpt-state-line is-frozen" role="status">
+      Informe congelado, revisión 0 — Borrador.
+    </p>
+    <div class="rpt-state-line is-preview d-print-none" role="status"><span aria-hidden="true">✂</span> Informe con corte anticipado al 26-10 · motivo: Motivo ficticio de la prueba del informe v2.</div>
+    <ol class="rpt-stage-bar">
+      <li class="rpt-stage-step is-done" data-stage="preview">
+        <span class="rpt-stage-mark" aria-hidden="true">✓</span>
+        <span class="rpt-stage-name">Vista previa</span>
+        <span class="visually-hidden">Hecha</span>
+      </li>
+      <li class="rpt-stage-step is-done" data-stage="frozen">
+        <span class="rpt-stage-mark" aria-hidden="true">✓</span>
+        <span class="rpt-stage-name">Borrador congelado</span>
+        <span class="visually-hidden">Hecha</span>
+        <span class="rpt-stage-detail">Revisión 0</span><span class="rpt-stage-detail">27-10-2026</span><span class="rpt-stage-detail">t</span>
+      </li>
+      <li class="rpt-stage-step is-done" data-stage="writing">
+        <span class="rpt-stage-mark" aria-hidden="true">✓</span>
+        <span class="rpt-stage-name">Redacción</span>
+        <span class="visually-hidden">Hecha</span>
+        <span class="rpt-stage-detail">Hallazgos 1/5</span><span class="rpt-stage-detail">Observación escrita</span><span class="rpt-stage-detail">0 acciones</span>
+      </li>
+      <li class="rpt-stage-step is-current" data-stage="review" aria-current="step">
+        <span class="rpt-stage-mark" aria-hidden="true">●</span>
+        <span class="rpt-stage-name">Revisión previa</span>
+        <span class="visually-hidden">Etapa actual</span>
+        <span class="rpt-stage-detail">3 avisos</span>
+      </li>
+      <li class="rpt-stage-step is-todo" data-stage="approved">
+        <span class="rpt-stage-mark" aria-hidden="true">○</span>
+        <span class="rpt-stage-name">Aprobado</span>
+        <span class="visually-hidden">No alcanzada</span>
+      </li>
+    </ol>
+    <div class="rpt-actions">
+      <button type="button" class="btn btn-outline-secondary" data-print data-print-title="JEJ-GTE-CT-INF-RPA-2026-10 (corte 26-10)"
+              title="Abre el diálogo de impresión: elija «Guardar como PDF» como destino.">Descargar PDF</button>
+      <a class="btn btn-outline-secondary" href="/reporting/monthly/brief/?period=2026-10">Dato Ejecutivo</a>
       <a class="btn btn-outline-secondary" href="/reporting/monthly/<uuid>/compare/">Ver los cambios</a>
+    </div>
+    <p class="rpt-stage-next"><strong>Quién sigue:</strong> Rol Compliance: redactar, revisar los avisos y aprobar.</p>
+    <h3 class="rpt-checks-title">Qué falta para aprobar</h3>
+    <ul class="rpt-counters">
+      <li class="rpt-counter is-figures"><span aria-hidden="true">✕</span> Cifras que no cuadran: <strong>2</strong></li>
+      <li class="rpt-counter is-writing is-zero"><span aria-hidden="true">✎</span> Redacción pendiente: <strong>0</strong></li>
+      <li class="rpt-counter is-other"><span aria-hidden="true">ℹ</span> Recordatorios: <strong>1</strong></li>
+    </ul>
+      <div class="rpt-checks is-figures">
+<ul class="rpt-check-list">
+  <li class="rpt-check">
+    <span class="rpt-check-sev"><span aria-hidden="true">✕</span> No cuadra</span>
+    <span class="rpt-check-text">CC904 tiene un permiso vigente (JEJ-2026-011) pero no está en la tabla de cobertura: está cerrada, inactiva o marcada como que no vuela. La cifra «X de N Centros de Costo» no la cuenta.</span>
+  </li>
+  <li class="rpt-check">
+    <span class="rpt-check-sev"><span aria-hidden="true">✕</span> No cuadra</span>
+    <span class="rpt-check-text">CC905 tiene un permiso vigente (JEJ-2026-012) pero no está en la tabla de cobertura: está cerrada, inactiva o marcada como que no vuela. La cifra «X de N Centros de Costo» no la cuenta.</span>
+  </li>
+</ul>
+</div>
+      <details class="rpt-checks is-other">
+        <summary>Recordatorios (1)</summary>
+<ul class="rpt-check-list">
+  <li class="rpt-check">
+    <span class="rpt-check-sev"><span aria-hidden="true">ℹ</span> Recordatorio</span>
+    <span class="rpt-check-text">Corte anticipado al 26-10: 5 días del mes no están incluidos; la revisión de cierre se emitirá el 1 de noviembre de 2026.</span>
+  </li>
+</ul>
+      </details>
+    <p class="form-text mb-0">Estos avisos no bloquean la aprobación.</p>
   </div>
-</div>
-<div class="alert alert-info d-print-none" role="status">
-  Informe congelado, revisión 0 — Borrador.
-</div>
-<div class="alert alert-warning d-print-none" role="status">
-  Informe con corte anticipado al 26-10 · motivo: Motivo ficticio de la prueba del informe v2.
-</div>
-<div class="alert alert-warning d-print-none" role="alert">
-  <strong>Revisar antes de emitir</strong>
-  <ul class="mb-0 mt-1">
-    <li>Corte anticipado al 26-10: 5 días del mes no están incluidos; la revisión de cierre se emitirá el 1 de noviembre de 2026.</li><li>CC904 tiene un permiso vigente (JEJ-2026-011) pero no está en la tabla de cobertura: está cerrada, inactiva o marcada como que no vuela. La cifra «X de N Centros de Costo» no la cuenta.</li><li>CC905 tiene un permiso vigente (JEJ-2026-012) pero no está en la tabla de cobertura: está cerrada, inactiva o marcada como que no vuela. La cifra «X de N Centros de Costo» no la cuenta.</li>
-  </ul>
-</div>
+</section>
 <div class="rpt-doc">
 <div class="rpt-page">
   <div style="position: absolute; left: 0; top: 0; width: 10px; height: 1123px; background: #124384;"></div>
