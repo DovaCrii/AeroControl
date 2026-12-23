@@ -196,17 +196,17 @@ class TestGenericScreensCarryTheHeader:
             ("battery-list", "inventory"),
         ],
     )
-    def test_the_list_header_has_its_module_and_tag(
+    def test_the_list_header_has_its_module_without_a_tag(
         self, admin_client, url_name, module
     ):
         html = admin_client.get(reverse(url_name)).content.decode()
         assert f'class="page-header page-header--module" data-module="{module}"' in html
-        assert 'class="module-tag mb-1"' in html
+        assert "module-tag" not in html  # LV-516: lo dice la orientación
 
-    def test_a_form_header_has_its_module_and_tag(self, admin_client):
+    def test_a_form_header_has_its_module_without_a_tag(self, admin_client):
         html = admin_client.get(reverse("aircraft-create")).content.decode()
         assert 'class="page-header page-header--module" data-module="registry"' in html
-        assert 'class="module-tag mb-1"' in html
+        assert "module-tag" not in html  # LV-516: lo dice la orientación
 
     def test_the_dashboard_has_no_module_header(self, admin_client):
         html = admin_client.get(reverse("dashboard")).content.decode()

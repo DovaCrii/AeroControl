@@ -12,7 +12,7 @@ Misma forma que `LV-36` le dio al centro de costo: `fieldset` con `legend`, los
 campos ordinarios por `as_crispy_field` y los dos rosters por su propio partial.
 No se toca `Meta.fields` ni el orden de guardado; lo que cambia es dónde se lee
 cada cosa.{% endcomment %}
-<div class="form-shell card p-4">
+<div class="form-shell card p-4 head-box">
   <div class="page-header">
     <h1 class="h3">{% if title %}{{ title }}{% elif view.object %}{{ view.object }}{% else %}{% translate "New record" %}{% endif %}</h1>
   </div>

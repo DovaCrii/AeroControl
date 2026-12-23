@@ -2,7 +2,7 @@
 {% load i18n static %}
 {% block title %}{{ title|default:'Form' }} - AeroControl{% endblock %}
 {% block content %}
-<div class="form-shell card p-4">
+<div class="form-shell card p-4 head-box">
   <div class="page-header">
     <h1 class="h3">{% if title %}{{ title }}{% elif view.object %}{{ view.object }}{% else %}{% translate "New record" %}{% endif %}</h1>
   </div>

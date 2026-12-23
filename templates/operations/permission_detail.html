@@ -8,9 +8,9 @@
 si htmx reemplaza el bloque: por eso la ficha no se reemplaza por htmx. Lo plegado sigue en el HTML,
 así que las pruebas que buscan texto lo siguen encontrando.
 
-LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde se mira primero.{% endcomment %}
-<div class="card permit-journey" aria-label="{% translate 'Permit progress' %}">{% include "generic/_status_steps.html" with steps=permission.status_steps %}</div>
-<div class="card p-4 permit-head"><div class="entity-bar"><div class="entity-title"><h1 class="h3 mb-0">{{ permission }}</h1><div class="entity-chips">
+LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde se mira primero; desde
+`LV-516` va justo debajo de la cabecera, para que el título no cambie de lugar.{% endcomment %}
+<div class="card p-4 permit-head head-box"><div class="entity-bar"><div class="entity-title"><h1 class="h3 mb-0">{{ permission }}</h1><div class="entity-chips">
   {% comment %}LV-246: `has_lapsed`, no el estado a secas, para que la ficha no diga «Aprobado» de un
   permiso que la lista ya marcó vencido. **Un solo chip de estado**: la fila «Estado» que lo repetía
   (con `bg-danger` para «denegado») se eliminó.{% endcomment %}
@@ -76,6 +76,7 @@ por la elegida justo antes de enviar.{% endcomment %}
 <details class="permit-section" id="permit-operation"{% if open_sections.operation %} open{% endif %}>
 <summary><span class="permit-section-title">{% translate "Operation" %}</span></summary>
 <div class="permit-section-body">
+<div class="card permit-journey" aria-label="{% translate 'Permit progress' %}">{% include "generic/_status_steps.html" with steps=permission.status_steps %}</div>
 <div class="card p-4"><table class="table table-bordered mb-0"><tbody>
   <tr><th scope="row" class="w-25">{% translate "Internal folio" %}</th><td>{{ permission.internal_folio }}</td></tr>
   {% comment %}LV-231: el número que la autorización DGAC trae escrito, ofrecido para confirmar.

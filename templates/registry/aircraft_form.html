@@ -4,14 +4,13 @@
 {% block content %}
 {% comment %}LV-423: el formulario de la aeronave en secciones; ver `_aircraft_form_fields.html`.
 Tiene más de ocho campos, así que lleva el borrador (UX-23) como el formulario genérico.{% endcomment %}
-<div class="form-shell card p-4">
+<div class="form-shell card p-4 head-box">
   {% comment %}UX-04/LV-324: la cabecera estándar con su módulo, no un título escrito a mano.{% endcomment %}
   {% firstof module nav_module as hero_module %}
   {% translate "New record" as new_record %}
   {% firstof title view.object new_record as page_title %}
   <div class="page-header{% if hero_module %} page-header--module{% endif %}"{% if hero_module %} data-module="{{ hero_module }}"{% endif %}>
     <div>
-    {% include "generic/_module_hero.html" with module=hero_module %}
     {% include "generic/_page_header.html" with page_title=page_title %}
     </div>
   </div>

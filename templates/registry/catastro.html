@@ -8,7 +8,7 @@ sólo visibles al imprimir: qué es, a qué corte, y el contacto de `REPORT_CONT
 {% include "reporting/_print_head.html" with title=print_title subtitle=catastro.as_of|date:"d-m-Y" %}
 {% include "reporting/_print_foot.html" %}
 <div class="page-header d-print-none">
-  {% translate "Registry" as page_eyebrow %}{% translate "Fleet and personnel roster" as page_title %}{% translate "Everything on the books at a cut-off date, ready to hand over when someone asks for it." as page_description %}
+  {% translate "Fleet and personnel roster" as page_title %}{% translate "Everything on the books at a cut-off date, ready to hand over when someone asks for it." as page_description %}
   {% include "generic/_page_header.html" %}
   <div class="d-flex gap-2 flex-wrap">
     <a class="btn btn-outline-primary" href="{% url 'registry-roster-pdf' %}{% if export_query %}?{{ export_query }}{% endif %}">{% translate "PDF" %}</a>

@@ -1052,7 +1052,7 @@ class TestChapter1DocxImport:
         ("url_name", "expected"),
         [
             ("alert-list", "Alertas"),
-            ("maintenance-list", "Mantenimiento"),
+            ("maintenance-list", "Mantenciones"),
             ("calendar", "Calendario"),
             ("kanban", "Seguimiento de alertas"),
         ],

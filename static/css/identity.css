@@ -152,7 +152,7 @@
 /* ── Ficha de una entidad: su ilustración junto al título ───────────────── */
 .entity-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   min-width: 0;
 }
@@ -501,6 +501,7 @@
 }
 
 .sidebar a.nav-item {
+  padding-block: 0.3rem; /* `LV-516`: el menú entra entero a 768 px de alto */
   font-size: 0.92rem;
   font-weight: 500;
 }
@@ -547,8 +548,7 @@
 
 /* Zona de administración: separada del resto y más tenue; es lo que se usa menos. */
 .nav-admin-zone {
-  margin-top: 0.75rem;
-  padding-top: 0.25rem;
+  margin-top: 0.25rem;
   border-top: 1px solid var(--ac-border);
 }
 
@@ -642,7 +642,7 @@
 .sidebar .nav-group { position: relative; }
 .sidebar .nav-group > .nav-group-icon {
   position: absolute;
-  top: 0.6rem;
+  top: 0.7rem;
   left: 0.8rem;
   width: 16px;
   height: 16px;
@@ -1040,7 +1040,7 @@ tr.row-critical > td {
 .entity-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--id-sp-2);
   margin-bottom: var(--id-sp-3);
@@ -1050,12 +1050,10 @@ tr.row-critical > td {
 
 .entity-title { min-width: 0; }
 
-main .entity-title h1[class] {
-  font-size: var(--id-fs-2xl);
-  font-weight: 700;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
+main .entity-title h1[class] { overflow-wrap: anywhere; }
+
+/* `LV-516`: la lámina de la ficha va después del nombre, que queda en el lugar de todo título. */
+.entity-head > .illus-tile { order: 1; }
 
 .entity-subtitle {
   margin-top: 0.15rem;
@@ -1511,7 +1509,7 @@ summary:focus-visible {
 @media (max-width: 575.98px) {
   .badge:not(.id-chip) { white-space: normal; max-width: 100%; text-align: left; }
   .entity-head { flex-wrap: wrap; }
-  .entity-title h1 { overflow-wrap: anywhere; font-size: 1.5rem; }
+  .entity-title h1 { overflow-wrap: anywhere; }
   .page-header { flex-wrap: wrap; }
   .page-header h1 { overflow-wrap: anywhere; }
   .page-header--module::before { display: none; }
@@ -1826,23 +1824,9 @@ summary:focus-visible {
   }
 }
 
-/* F2: cabecera por módulo y fondos. El rótulo (icono + nombre del módulo de la barra) va sobre el
-   título y el fondo es una máscara de trazo propia (`static/img/modules/*-bg.svg`) pintada con
+/* F2: cabecera por módulo y fondos. El fondo es una máscara de trazo propia (`static/img/modules/*-bg.svg`) pintada con
    `--ac-text-secondary` a 0,16 (claro) / 0,24 (oscuro) de opacidad, anclado al título: sigue el tema claro y oscuro sin redefinir ningún
    token del tema y el título (`--ac-text`) conserva >= 4,5:1 (calculado en test_lv324_module_header). */
-.module-tag {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: 0;
-  color: var(--ac-text-secondary);
-  font-size: var(--id-fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.module-tag .nav-icon { width: 16px; height: 16px; flex: none; color: inherit; }
 
 /* Opacidad de reposo del dibujo por tema (la calcula test_lv324 contra el contraste del texto). */
 :root { --id-module-bg-opacity: 0.16; }
@@ -1852,7 +1836,6 @@ summary:focus-visible {
   position: relative;
   isolation: isolate;
   min-height: 92px;
-  padding-block: 0.75rem;
 }
 
 .page-header--module::before {

@@ -166,53 +166,9 @@ body.is-resizing-sidebar {
   stroke-width: 1.8;
 }
 
-/* LV-207: **un color por sección del menú**, no por app de destino.
-
-   Pedido del usuario con captura: *"panel lateral, los colores por región
-   mantenerlos separados, con cada uno para ser diferentes, no mezclar"*. La
-   clase se asignaba por la app a la que apunta cada fila, así que el color no
-   agrupaba ni distinguía: **Informes** mezclaba azul y ámbar adentro,
-   **Inventario** mezclaba azul y gris, y tres secciones compartían el azul.
-   Ahora la clase la da la sección, y las ocho son distintas.
-
-   Dos de los ocho nombres son nuevos y dos colores se reciclaron: `nav-reports`
-   hereda el magenta que `nav-workboard` dejó libre cuando `LV-78` retiró el
-   tablero, y `nav-inventory` el teal que usaba `nav-operations`. El único color
-   nuevo es el verde de `nav-flight`.
-
-   ⚠️ **Los siete colores anteriores cumplían 3:1 y no se tocaron.** El
-   diagnóstico registrado en la fila decía que cinco no llegaban —con cifras como
-   `registry 2.41`— y **eso era falso**: calculado sobre los hex del CSS contra
-   `--ac-surface`, los ratios reales son 5.59 / 5.91 / 4.73 / 3.74 / 5.70 / 6.04 /
-   5.90 en claro y 7.6 a 10.7 en oscuro. Los números del diagnóstico se habían
-   medido contra el fondo equivocado. El umbral es 3:1 porque un icono es un
-   elemento gráfico (WCAG 1.4.11), el mismo criterio de `LV-185`.
-
-   El verde nuevo se eligió calculando, no a ojo: `#15803d` da **5.02** sobre
-   blanco y `#86efac` **11.79** sobre el navy del tema oscuro. El candidato que
-   proponía el diagnóstico anterior (`#65a30d`) daba 3.09 en claro — pasaba por
-   nueve centésimas, y con cualquier ajuste de fondo dejaba de pasar.
-
-   ⚠️ **Lo que queda sin resolver, y conviene saberlo**: `nav-overview` (teal
-   oscuro) y `nav-inventory` (teal) están a distancia RGB 34, así que son los dos
-   más parecidos entre sí. Se dejan porque ocupan los **extremos** del menú —Panel
-   arriba, Inventario abajo— y nunca se ven contiguos; si algún día molesta, el
-   que hay que mover es `overview`, no `inventory`. */
-/* LV-381 F2: los grupos pasan de seis a cinco (Vuelo, Cumplimiento, Informes,
-   Flota y personal, Faenas y movimientos), asi que las secciones de color son
-   siete: `overview` (el bloque sin titulo de arriba), `flight`, `compliance`,
-   `reports`, `fleet`, `sites` y `admin`. **Ningun hex es nuevo**: `fleet` es el azul
-   de `registry`, y `sites` toma el violeta que dejo libre `maintenance` (5.70:1 en
-   claro y 8.02:1 en oscuro, calculado con `contrast.py`). Cambiar el teal de
-   `inventory` por el violeta resuelve ademas el aviso de arriba: ya no hay dos
-   teales (`overview` e `inventory`) a distancia RGB 34. */
-.nav-overview .nav-icon { color: #0b7285; }
-.nav-flight .nav-icon { color: #15803d; }
-.nav-compliance .nav-icon { color: #b15d00; }
-.nav-reports .nav-icon { color: #be185d; }
-.nav-fleet .nav-icon { color: #2463b8; }
-.nav-sites .nav-icon { color: #7c3aed; }
-.nav-admin .nav-icon { color: #596579; }
+/* `LV-516`: un solo color de acento en el menú (antes uno por sección, `LV-207`). */
+.sidebar .nav-icon,
+.sidebar .nav-group-icon { color: var(--ac-primary); }
 
 .sidebar a.active {
   box-shadow: inset 3px 0 0 var(--ac-turquoise);
@@ -223,9 +179,8 @@ body.is-resizing-sidebar {
 }
 
 /* LV-381 F0 (V1/V3): la barra fija no se desplaza entera. Solo la zona de grupos
-   lo hace (`.sidebar-scroll`); la cabecera con el boton de colapsar y el pie de
-   administracion quedan siempre a la vista, asi que Administracion no cae bajo el
-   borde en 1366x768 aunque haya grupos abiertos. El tirador del ancho queda fuera
+   lo hace (`.sidebar-scroll`); la cabecera con el boton de colapsar queda siempre a
+   la vista y ayuda y administracion van al final de la zona (`LV-516`, D8). El tirador del ancho queda fuera
    del contenedor con scroll: dentro se iria con el contenido. */
 .nav-top {
   display: flex;
@@ -247,8 +202,7 @@ body.is-resizing-sidebar {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.sidebar-toolbar,
-.nav-admin-zone { flex: 0 0 auto; }
+.sidebar-toolbar { flex: 0 0 auto; }
 
 .sidebar-label {
   color: #8892a4;
@@ -456,32 +410,10 @@ body.palette-open { overflow: hidden; }
   }
 }
 
-/* Scoped to .navbar so it outranks the generic `.form-select` control height
-   further down the file. With a single class it lost on source order: the
-   31px asked for here silently became the 42px of --ac-control-height, which
-   is why the language box stood 8px taller than the buttons beside it. */
-.navbar .language-switch {
-  width: 3.7rem;
-  height: 34px;
-  min-height: 34px;
-  padding-block: 0;
-  background-color: transparent;
-  border-color: rgba(255,255,255,0.65);
-  color: #fff;
-  font-weight: 600;
-  /* Bootstrap reserves 36px of right padding for the caret against 8px on the
-     left, so `text-align: center` centred the text inside a 13px content box
-     shoved 14px off-centre. For a two-letter switch the caret costs more than
-     it explains, so this one control drops it and pads evenly instead. Every
-     other <select> keeps its caret. */
-  background-image: none;
-  padding-inline: 0.4rem;
-  text-align: center;
-  text-align-last: center;
-}
-
-.language-switch option {
-  color: #243247;
+.account-name { display: inline-block; max-width: 12rem; overflow: hidden; vertical-align: bottom; text-overflow: ellipsis; white-space: nowrap; }
+.account-toggle svg { margin-right: 0.25rem; }
+@media (max-width: 575.98px) {
+  .account-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 }
 
 /* ── Cards / Summary ──────────────────────────────── */
@@ -777,8 +709,7 @@ body.palette-open { overflow: hidden; }
   body.drawer-open { overflow: hidden; }
   .sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; }
   .brand-subtitle { display: none; }
-  .navbar > .d-flex { margin-left: auto; }
-  .navbar > .d-flex > .opacity-75 { display: none; }
+  .navbar-account { margin-left: auto; }
   main { min-width: 0; }
   .table-responsive { border-radius: 0.5rem; }
   .modal-dialog { margin: 0.5rem; }
@@ -823,13 +754,6 @@ body.palette-open { overflow: hidden; }
    contra `--ac-surface` del tema oscuro (`#161f2d`): entre 7.6 y 11.8, todos
    holgados. El orden repite el de arriba a propósito, para que se lea de un
    golpe que las dos listas cubren las mismas ocho secciones. */
-[data-theme="dark"] .nav-overview .nav-icon { color: #6ed4e3; }
-[data-theme="dark"] .nav-flight .nav-icon { color: #86efac; }
-[data-theme="dark"] .nav-compliance .nav-icon { color: #ffc66d; }
-[data-theme="dark"] .nav-reports .nav-icon { color: #f2a1c2; }
-[data-theme="dark"] .nav-fleet .nav-icon { color: #82b1ff; }
-[data-theme="dark"] .nav-sites .nav-icon { color: #c4a5ff; }
-[data-theme="dark"] .nav-admin .nav-icon { color: #b9c4d2; }
 
 [data-theme="dark"] .card {
   --bs-card-bg: var(--ac-surface);
@@ -1057,6 +981,7 @@ body, .card, .form-control, .form-select, .page-link, .table,
   --fs-base: 1rem;    /* el cuerpo */
   --fs-lg: 1.25rem;
   --fs-xl: 1.5rem;
+  --fs-title: 1.375rem; /* `LV-516`: 22/28, el título de página */
 
   --sp-1: 0.15rem;
   --sp-2: 0.35rem;    /* 19 usos hoy */
@@ -1175,8 +1100,8 @@ main {
    group makes the sections readable and visually separated. */
 .sidebar-label {
   color: var(--ac-text);
-  margin-top: 1.1rem;
-  padding-block: 0.55rem 0.35rem;
+  margin-top: 0.2rem;
+  padding-block: 0.4rem;
   padding-inline: 0.45rem;
   border-top: 1px solid var(--ac-border);
   font-size: 0.78rem;
@@ -1264,7 +1189,6 @@ main {
 }
 
 .page-header { margin-bottom: 1.25rem; }
-.page-header h1 { margin: 0; font-size: clamp(1.65rem, 2vw, 2.2rem); font-weight: 700; letter-spacing: -0.035em; }
 /* The darker step of the same teal: --ac-primary sits at 4.53:1 on white, which
    clears AA by 0.03 and leaves nothing for a slightly different monitor. */
 .eyebrow { color: var(--ac-primary-hover); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -3282,6 +3206,21 @@ main h1[class],
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.2;
+}
+
+/* `LV-516` (P4): el título cae en el mismo lugar en todas las pantallas. Encima sólo va la línea de
+ * orientación, de alto fijo; la cabecera (`.head-box`) va sin marco, así el título no se corre y nada
+ * sobresale de las tarjetas. La portada conserva su foto. Sólo en pantalla: el papel no cambia. */
+@media screen {
+  main h1, main h1[class], .page-title { margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.75rem; }
+  #main-content { padding-top: 0.75rem !important; }
+  .ac-orientation { height: 1rem; margin-bottom: 0.5rem; overflow: hidden; white-space: nowrap; font-size: var(--fs-xs); line-height: 1rem; }
+  .ac-orientation :is(p, ol) { flex-wrap: nowrap; margin: 0; }
+  .ac-section { color: var(--ac-text-secondary); font-weight: 600; }
+  #main-content .page-header { align-items: flex-start; }
+  #main-content .head-box { margin: 0 0 1rem; padding: 0.375rem 1rem 1rem !important; }
+  #main-content .st-hero.head-box { margin-top: calc(-0.375rem - 1px); }
+  #main-content .head-box:not(.st-hero) { padding: 0 !important; border: 0; background: none; box-shadow: none; }
 }
 
 /* == UX-11 · La barra de la selección ======================================

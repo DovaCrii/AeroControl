@@ -41,7 +41,6 @@ from dataclasses import dataclass, field
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 
 @dataclass(frozen=True)
@@ -110,7 +109,7 @@ ALERTS = NavItem(
 # abre todos los días, sino adonde se vuelve a mirar el proceso.
 START = NavItem("start", _("How it works"), "start", "overview")
 
-NAV_TOP: tuple[NavItem, ...] = (DASHBOARD, WORK_TRAY, ALERTS, START)
+NAV_TOP: tuple[NavItem, ...] = (DASHBOARD, WORK_TRAY, ALERTS)
 
 # LV-358: un solo ítem «Entorno» (tiempo, centelleo GNSS, espacio aéreo). Aparece
 # sólo si la persona puede abrir alguna pestaña; quien tiene una sola entra directo.
@@ -344,11 +343,11 @@ SITES = NavGroup(
     ),
 )
 
-NAV_GROUPS: tuple[NavGroup, ...] = (FLIGHT, COMPLIANCE, REPORTS, FLEET, SITES)
+NAV_GROUPS: tuple[NavGroup, ...] = (FLIGHT, COMPLIANCE, FLEET, SITES, REPORTS)
 
-# --- Pie fijo: Administración ------------------------------------------------
+# --- Al final: ayuda y administración ----------------------------------------
 
-ADMIN_LABEL = pgettext_lazy("sidebar zone", "Administration")
+FOOTER_LABEL = _("Help and administration")
 
 # Los mismos permisos de lectura que la página del centro revisa fila por fila
 # (no `is_staff`): quien gestiona cumplimiento con `view_documenttype` no tenía
@@ -366,6 +365,7 @@ ADMIN_CENTER_PERMISSIONS = (
 )
 
 NAV_FOOTER: tuple[NavItem, ...] = (
+    START,
     NavItem(
         "administration",
         _("Administration center"),
@@ -543,6 +543,20 @@ class SidebarMenu:
                 *self.footer,
             )
         )
+
+    @property
+    def section_label(self):
+        """`LV-516`: el rótulo de la línea de orientación, el mismo del menú.
+
+        Vacío arriba (panel, bandeja, alertas, sin grupo) y en las pantallas
+        que no son de ningún destino.
+        """
+        for group in self.groups:
+            if any(item.active for item in group.items):
+                return group.label
+        if any(item.active for item in self.footer):
+            return FOOTER_LABEL
+        return ""
 
     @property
     def breadcrumbs(self) -> tuple[Crumb, ...]:

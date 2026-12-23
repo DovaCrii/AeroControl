@@ -38,7 +38,7 @@ class TestTheOperatorFichaMarksTheCredential:
         content = client.get(
             reverse("operator-detail", args=[operator.pk])
         ).content.decode()
-        return content.split('<div class="card p-4">', 1)[-1]
+        return content.split('<div class="card p-4 head-box">', 1)[1]
 
     def test_a_lapsed_credential_is_marked_in_red(self, admin_client):
         operator = _operator(credential_expiry=timezone.localdate() - timedelta(days=3))

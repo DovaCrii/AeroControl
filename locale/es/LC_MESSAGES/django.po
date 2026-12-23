@@ -17043,6 +17043,18 @@ msgstr[1] "operadores listados"
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
+#: .\apps\core\navigation.py .\templates\core\_sidebar.html
+msgid "Help and administration"
+msgstr "Ayuda y administración"
+
+#: .\templates\base.html
+msgid "Account and preferences"
+msgstr "Cuenta y preferencias"
+
+#: .\templates\base.html
+msgid "Compact rows"
+msgstr "Filas compactas"
+
 msgctxt "one aircraft"
 msgid "Aircraft"
 msgstr "Aeronave"

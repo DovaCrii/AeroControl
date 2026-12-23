@@ -5,7 +5,7 @@ El menú ya no se escribe acá: viene de `apps/core/navigation.py` (el registro)
 el context processor `sidebar_menu`, con el permiso de cada entrada ya aplicado y
 la actual marcada. Esta plantilla sólo recorre el resultado. El hito `<nav>` va
 **dentro** del `<aside>` (que conserva su `aria-label`), y agrupa lo que es
-navegación: la zona con desplazamiento y el pie de Administración. El botón de
+navegación, incluida la zona final de ayuda y administración. El botón de
 colapsar y el tirador del ancho son controles de la barra, no enlaces del menú.{% endcomment %}
 <div class="sidebar-toolbar">
   <span class="sidebar-toolbar-title">{% translate "Navigation" %}</span>
@@ -63,15 +63,18 @@ colapsar y el tirador del ancho son controles de la barra, no enlaces del menú.
       </div>
     </div>
     {% endif %}
+    {% comment %}`LV-516` (D8): ayuda y administración van al final de la zona con desplazamiento; un pie
+    fijo cortaba la última entrada en pantallas bajas.{% endcomment %}
+    {% if sidebar_menu.footer %}
+    <div class="nav-group nav-admin-zone">
+      <button class="sidebar-label nav-group-toggle nav-admin-label" type="button" data-nav-group="help" aria-expanded="true" aria-controls="nav-group-help">{% translate "Help and administration" %}<svg class="nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+      <div class="nav-group-items" id="nav-group-help">
+        {% for item in sidebar_menu.footer %}{% include "core/_nav_item.html" %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
   </div>
-
-  {% if sidebar_menu.footer %}
-  <div class="nav-admin-zone">
-    <span class="sidebar-label nav-admin-label">{% translate "Administration" context "sidebar zone" %}</span>
-    {% for item in sidebar_menu.footer %}{% include "core/_nav_item.html" %}
-    {% endfor %}
-  </div>
-  {% endif %}
 </nav>
 {% comment %}LV-208: el tirador del ancho. Va **dentro** del `<aside>` y al final: se
 posiciona sobre el borde derecho con `position:absolute` (el contexto lo da el

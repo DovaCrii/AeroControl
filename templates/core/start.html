@@ -16,18 +16,17 @@ Las cadenas fuente van en inglés y sin `%(x)s` (`{% translate %}` no las traduc
 
 {% block content %}
 <article class="st">
-  <header class="st-hero">
+  <header class="st-hero head-box">
     <div class="st-hero-text">
+      {% comment %}El rótulo, el título y la entrada salen del parcial de encabezado (UX-04), como en el resto
+      de la aplicación; `start.css` sólo los agranda dentro de la cabecera.{% endcomment %}
+      {% translate "No site flies without a permit in force" as page_title %}
+      {% translate "AeroControl keeps the RPA operation of J.E.J. in compliance with the DGAC: every permit, credential, insurance policy and maintenance job with its dates, and a warning before anything expires." as page_description %}
+      {% include "generic/_page_header.html" %}
       <div class="st-brand">
         <img class="brand-logo brand-logo--on-light" src="{% static 'img/jej-logo-blue.webp' %}" alt="J.E.J. Ingeniería" width="150" height="65">
         <img class="brand-logo brand-logo--on-dark" src="{% static 'img/jej-logo-white.webp' %}" alt="J.E.J. Ingeniería" width="150" height="65">
       </div>
-      {% comment %}El rótulo, el título y la entrada salen del parcial de encabezado (UX-04), como en el resto
-      de la aplicación; `start.css` sólo los agranda dentro de la cabecera.{% endcomment %}
-      {% translate "How AeroControl works" as page_eyebrow %}
-      {% translate "No site flies without a permit in force" as page_title %}
-      {% translate "AeroControl keeps the RPA operation of J.E.J. in compliance with the DGAC: every permit, credential, insurance policy and maintenance job with its dates, and a warning before anything expires." as page_description %}
-      {% include "generic/_page_header.html" %}
       <nav class="st-jump" aria-label="{% translate 'On this page' %}">
         <a href="#st-purpose">{% translate "What it is for" %}</a>
         <a href="#st-requirements">{% translate "What a flight requires" %}</a>
