@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-539 (2026-12-23)
+- Despliegue: los `manage.py` de `deploy.sh` corren con `uv run --no-dev`; el paso final compara con el hash planificado, muestra el commit y el resumen trae el hash completo. Sin migración ni estáticos.
+
 ### LV-538 (2026-12-23)
 - Dato Ejecutivo congelado: el aviso de pantalla sale en español («Informe congelado · Revisión N»). Sin migración ni estáticos; lleva `.mo`. No cambia lo impreso.
 

@@ -79,6 +79,8 @@ exit 0
 """,
     "curl": r"""#!/usr/bin/env bash
 echo "curl $*" >> "$STUB_LOG"
+# Algo que ocurre ya hecho el pull y antes del paso 13.
+[ -e "$STUB_DIR/at_health" ] && . "$STUB_DIR/at_health"
 # Como produccion: HTTP plano recibe el 301 de SECURE_SSL_REDIRECT; con la cabecera del proxy, 200.
 if [ -e "$STUB_DIR/https_only" ] && [[ "$*" != *"X-Forwarded-Proto: https"* ]]; then
   printf '301'
@@ -96,10 +98,13 @@ exit 0
 envfile=""
 for a in "$@"; do case "$a" in EnvironmentFile=*) envfile="${a#EnvironmentFile=}";; esac; done
 [ -n "$envfile" ] && set -a && . "$envfile" && set +a
-args=("$@"); sub=""
+args=("$@"); sub=""; uvargs=""; seen=0
 for i in "${!args[@]}"; do
-  if [ "${args[$i]}" = "manage.py" ]; then sub="${args[$((i+1))]}"; fi
+  if [ "${args[$i]}" = "manage.py" ]; then sub="${args[$((i+1))]}"; seen=0; fi
+  [ "$seen" = 1 ] && uvargs="$uvargs ${args[$i]}"
+  case "${args[$i]}" in */uv) seen=1 ;; esac
 done
+echo "uvargs$uvargs" >> "$STUB_LOG"
 echo "manage $sub ${args[*]: -1}" >> "$STUB_LOG"
 case "$sub" in
   deploy_status)
@@ -434,3 +439,32 @@ def test_manage_flag_runs_only_that_command(world):
 def test_manage_flag_without_a_command_is_an_error(world):
     rc, out = world.run("--manage")
     assert rc == 2 and "necesita un comando" in out
+
+
+def test_every_manage_call_runs_uv_without_dev_dependencies(world):
+    """LV-539: `uv run` a secas reinstala las dependencias de desarrollo en la VM."""
+    world.push({"apps/registry/migrations/0099_x.py": "m", "static/a.css": "x"})
+    rc, out = world.run()
+    assert rc == 0, out
+    uvargs = [c for c in world.calls().splitlines() if c.startswith("uvargs")]
+    assert uvargs
+    assert set(uvargs) == {"uvargs run --no-dev python"}
+
+
+def test_origin_moving_after_the_pull_does_not_fail_the_deploy(world):
+    """LV-539: lo desplegado se compara con lo planificado, no con un origin/main que ya avanzó."""
+    world.push({"b.txt": "b"})
+    (world.stub / "at_health").write_text(
+        'git -C "$DEPLOY_ROOT" update-ref refs/remotes/origin/main '
+        '"$(git -C "$DEPLOY_ROOT" -c user.name=t -c user.email=t@t '
+        'commit-tree "HEAD^{tree}" -p HEAD -m later)"\n',
+        newline="\n",
+    )
+    rc, out = world.run()
+    assert rc == 0, out
+    head = world.vm_git("rev-parse HEAD")
+    assert head != world.vm_git("rev-parse origin/main")  # el escenario sí ocurrió
+    lines = summary(world.stdout)
+    assert lines[0].startswith("DEPLOY OK") and head in lines[0]
+    assert "HEAD == origin/main: sí" not in lines
+    assert f"{head[:7]} change" in world.stdout.split("=== RESUMEN")[0]
