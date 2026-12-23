@@ -485,3 +485,16 @@ Snapshot nuevo: `snapshots/payload_2026_11_layout3.json` + `monthly_2026_11_layo
 ## Diseño 4 (`meta.layout == 4`, LV-525)
 
 Mismas llaves y plantillas de sección que el 3. `flow.compose` reparte las secciones una a continuación de otra, y sólo pega una a la hoja anterior si así **ahorra una hoja**; portada, resumen, Manual y plan conservan hoja propia. `report_flow.flow_segment` toma cuerpo y nota de fuente de cada plantilla del 3. El resumen lista hasta 10 acciones (`summary_action_limit`). Los diseños 1 a 3 congelados se dibujan como se emitieron; las correcciones de R9 y R10 son sólo CSS del 3.
+
+## Diseño 5 (`meta.layout >= 5`, LV-529)
+
+Plantillas en `templates/reporting/v5/`, CSS `static/css/report-a4-v5.css` (se carga además de v1 a v4), reparto en `v5.compose`, dibujos en `templatetags/report_v5.py` (SVG de servidor, con la cifra escrita). Los diseños 1 a 4 no cambian (huellas en `test_lv529_layout5.py`). Las llaves nuevas se escriben al construir y quedan congeladas.
+
+| Campo | Fuente | Regla |
+| --- | --- | --- |
+| `recommendations` | El propio payload y el del informe anterior (`recommendations.py`) | Reglas fijas R1 a R8 (texto en `recommendations.RULES`, impreso en el Anexo C). R1: `permits` vigentes a ≤ 30 días sin permiso `requested` ni por iniciar con `renews` hacia él (una solicitud SIGO de la faena no declara qué renueva y no cuenta). R2: CC sin permiso, trámite ni permiso por iniciar en este informe y en el anterior. R3: `concentration.cost_centres_on_one_person_operating`. R4: dron operativo sin permiso ni trámite que lo nombre. R5: razones `insurance_expired`/`insurance_missing`. R6: `incident_log`. R7: cantidad de `missing_fields`. R8: `linked_drones` de CC sin operación |
+| `site_drones` | `Aircraft` vinculados al corte (`brief.collect_linked_registrations`, la definición de `linked_drones`, la misma consulta) y las matrículas de `permits`, `upcoming_permits` y `filed_requests` | `{CC: {drones, permits: [{folio, state, until, aircraft}]}}` (`named_drones.py`). Las matrículas salen de `FlightPermission.aircraft_fleet`, nunca se infieren; una solicitud SIGO sin permiso no registra matrículas. Sección 2: «Drones vinculados: N», una línea por permiso o solicitud, «Sin permiso solicitado» y «En otro CC». Invariantes I18 (suman los vinculados) e I19 (son las del permiso) |
+| `commitments` | `fleet_sheet.action_rows` de ambos informes | «persiste» si la misma acción (tipo y matrícula o CC) sigue; «ya no figura» si no. `None` sin informe anterior del diseño 3 o posterior |
+| `year_close` (sólo diciembre de 2026) | `year_close.collect_year` | `months`: cifras `kpis` de la revisión **aprobada** de agosto a noviembre (`source: missing` si no hay) y de este informe en diciembre. `permit_days`: unión de las vigencias de permisos aprobados, completados o vencidos desde el 01-08, por CC con operación. `permits_started`, `renewals_started` (con `renews`), `incidents` (`NonConformity` de origen incidente). Agrega 3 consultas a `build()` |
+
+No calculable con los registros: vuelos y horas, sección del Manual, enero a julio y costos (la sección lo dice). Invariantes: I16 (vinculados ≥ flota por CC) e I17 (la columna de diciembre repite las cifras del payload). La hoja 2 muestra los hallazgos que caben (`v5.FINDINGS_BUDGET_PX`); el resto se imprime en el Anexo C.

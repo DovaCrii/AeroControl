@@ -870,26 +870,26 @@ def _hab_text_px(text):
     return total
 
 
-def hab_pills_px(drones, enabled_until=None):
+def hab_pills_px(drones, enabled_until=None, area=V3_HAB_PILL_AREA_PX):
     """El alto estimado de las pastillas de una faena: empaque voraz por ancho (22 px por
     renglón) y, para una pastilla que no cabe en un renglón, 15 px por renglón de texto de más."""
     total, used = 0, 0.0
     for drone in drones:
         width = _hab_pill_text_px(drone, enabled_until)
-        lines = -(-int(width) // V3_HAB_PILL_AREA_PX)
+        lines = -(-int(width) // area)
         if lines > 1:
             total += V3_HAB_PILL_LINE_PX if used else 0
             total += V3_HAB_PILL_LINE_PX + V3_HAB_PILL_WRAP_PX * (lines - 1)
             used = 0.0
             continue
-        if used and used + V3_HAB_PILL_GAP_PX + width > V3_HAB_PILL_AREA_PX:
+        if used and used + V3_HAB_PILL_GAP_PX + width > area:
             total += V3_HAB_PILL_LINE_PX
             used = 0.0
         used += width + (V3_HAB_PILL_GAP_PX if used else 0)
     return total + (V3_HAB_PILL_LINE_PX if used else 0)
 
 
-def hab_site_px(row):
+def hab_site_px(row, area=V3_HAB_PILL_AREA_PX):
     """El alto estimado de la fila de una faena: la mayor de su celda de fechas (dos o tres
     renglones) y de sus pastillas."""
     base = V3_HAB_ROW_FIRST_LINE_PX if row.get("multiple_permits") else V3_HAB_ROW_PX
@@ -898,7 +898,7 @@ def hab_site_px(row):
         base = max(base, V3_HAB_ROW_WRAPPED_PX)
     drones = row.get("drones") or []
     if drones:
-        pills = hab_pills_px(drones, row.get("enabled_until"))
+        pills = hab_pills_px(drones, row.get("enabled_until"), area)
         base = max(base, V3_HAB_PILL_PAD_ROW_PX + pills)
     if row.get("note_line"):
         base += V3_HAB_SITE_NOTE_PX
@@ -945,14 +945,14 @@ def hab_unit_px(block):
     return V3_HAB_ACT_ROW_PX + (V3_HAB_ACT_TITLE_PX if kind == "none_action" else 0)
 
 
-def hab_sheets(blocks, *, first_page=0, first_top=None):
+def hab_sheets(blocks, *, first_page=0, first_top=None, estimate=hab_unit_px):
     """Las hojas de la sección 2 del diseño 3: `[{rows, runs, first, last, page, index, of}]`."""
     if not blocks:
         return []
     return _sheets_with_runs(
         blocks,
         first_page=first_page,
-        estimate=hab_unit_px,
+        estimate=estimate,
         first_top=first_top or V3_HAB_FIRST_TOP_PX,
         continuation_top=V3_HAB_CONTINUATION_TOP_PX,
     )

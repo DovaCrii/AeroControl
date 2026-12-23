@@ -1,0 +1,104 @@
+{% load i18n static report_leaf %}
+{% comment %}Diseño 5 · Portada: copia de la del 3 (que no se toca) sin la foto con personas (dibujo
+propio de curvas de nivel y un dron) y con el sello de Levantamiento Digital al pie. Texto en español
+y sin `{% translate %}`: es el documento.{% endcomment %}
+<div class="rpt-page">
+
+  <div style="position: absolute; left: 0; top: 0; width: 10px; height: 1123px; background: #124384;"></div>
+  <svg class="rpt5-art" width="330" height="270" viewBox="0 0 330 270" aria-hidden="true" focusable="false">
+    <g class="rpt5-art-line">
+      <path d="M0 270 C60 196 118 236 172 184 C226 132 268 158 330 92"/>
+      <path d="M30 270 C86 214 140 252 196 206 C248 164 288 184 330 132"/>
+      <path d="M78 270 C120 234 166 266 222 230 C268 200 300 214 330 176"/>
+      <path d="M140 270 C172 254 204 276 250 254 C286 236 308 244 330 220"/>
+      <path d="M0 232 C50 160 108 196 156 146 C206 92 262 112 330 48"/>
+    </g>
+    <path class="rpt5-art-route" d="M40 214 L112 160 L178 118 L236 76"/>
+    <g class="rpt5-art-drone" transform="translate(236 62)">
+      <path d="M-30 -14 L30 14 M30 -14 L-30 14"/>
+      <ellipse cx="-30" cy="-14" rx="17" ry="4"/><ellipse cx="30" cy="-14" rx="17" ry="4"/>
+      <ellipse cx="-30" cy="14" rx="17" ry="4"/><ellipse cx="30" cy="14" rx="17" ry="4"/>
+      <rect x="-10" y="-7" width="20" height="14" rx="4"/>
+    </g>
+  </svg>
+
+  <div style="padding: 52px 48px 0 56px;">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
+      <img src="{% static 'reporting/jej-logo.png' %}" alt="J.E.J. Ingeniería" style="width: 168px; height: auto;">
+      <div class="rpt-head-code">
+        {{ payload.meta.code }}<br>
+        INFORME MENSUAL DE REPORTABILIDAD<br>
+        OPERACIONES RPA / DRONES
+      </div>
+    </div>
+
+    <div style="margin-top: 78px; border-left: 5px solid #00A7BC; padding-left: 19px;">
+      <div style="color: #007585; font-size: 12px; font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase;">Gerencia de Ingeniería · Levantamientos Digitales</div>
+      <div style="color: #124384; font-size: 38px; font-weight: bold; line-height: 1.12; margin-top: 10px;">Informe Mensual de<br>Reportabilidad RPA</div>
+    </div>
+
+    <div style="margin-top: 30px; padding-left: 24px; width: 560px; color: #0F1B2D; font-size: 19px; line-height: 1.35;">Normalización de las operaciones aéreas con aeronaves pilotadas a distancia en Centros de Costo</div>
+
+    <div style="margin-top: 24px; padding-left: 24px;">
+      <span style="display: inline-block; background: #124384; color: #FFFFFF; font-size: 20px; font-weight: bold; padding: 7px 18px; letter-spacing: 0.04em;">{{ period_date|date:"F Y"|upper }}</span>
+      <span style="color: #52606D; font-size: 12.5px; padding-left: 12px;">Período {{ covers_from|date:"d" }}–{{ covers_to|date:"d" }} de {{ covers_to|date:"F" }} de {{ covers_to|date:"Y" }}</span>
+    </div>
+
+    <div style="margin-top: 34px; padding-left: 24px;">
+      <table class="rpt-meta">
+        <tr><th scope="row">Elaborado por</th><td>{{ payload.meta.issued_by }}</td></tr>
+        <tr><th scope="row">En conjunto con</th><td>{{ payload.meta.jointly_with }}</td></tr>
+        <tr><th scope="row">Dirigido a</th><td>{{ payload.meta.addressed_to }}</td></tr>
+        <tr><th scope="row">Alcance del ciclo</th><td>{{ payload.meta.scope }}</td></tr>
+        <tr><th scope="row">Fuente de datos</th><td>{{ payload.meta.sources }}</td></tr>
+        {% comment %}LV-233: la fecha de corte es la real, y cuando el período
+        sigue abierto **lo dice en el mismo renglón**.
+
+        Antes se rotulaba siempre el último día del mes, así que la portada de
+        septiembre abierta el día 3 declaraba "30-09-2026": una fecha que no había
+        ocurrido, sobre datos que eran los de ese día. Y no era cosmético — el
+        mismo defecto explica el 41 contra 42 del padrón de agosto (`LV-234`): el
+        informe emitido se hizo antes del 26 y decía "corte al 31-08", afirmando
+        cinco días que no había mirado.
+
+        El aviso va **acá y no en un banner de pantalla**, porque esta hoja se
+        imprime y se firma: en el papel es donde tiene que constar que el período
+        estaba abierto.{% endcomment %}
+        <tr><th scope="row">Fecha de corte</th><td>{{ cutoff_date|date:"d-m-Y" }}{% if payload.meta.in_progress %} <span style="color: #8A5A12;">· período en curso, {{ payload.meta.days_remaining }} día{{ payload.meta.days_remaining|pluralize:"s" }} por transcurrir</span>{% endif %}</td></tr>
+      </table>
+    </div>
+
+    {% comment %}LV-445: bajo la tabla de metadatos, la nota de control interno de la
+    Act. 19 y, en el recuadro del estándar, el marco regulatorio. **Sólo si el payload
+    las trae**: un informe congelado antes no tiene las llaves y la portada sale
+    idéntica a como se emitió.{% endcomment %}
+    {% if payload.meta.internal_control_note %}
+    <div style="margin-top: 14px; padding-left: 24px; width: 560px; color: #52606D; font-size: 11.5px; line-height: 1.5;">{{ payload.meta.internal_control_note }}</div>
+    {% endif %}
+    {% comment %}LV-467: con la sección 5 apagada el informe no queda como «completo» a
+    secas: declara que ese frente no se midió. `meta.manual_section_pending` sólo lo
+    escribe `collect_meta` con el interruptor apagado; los congelados no lo traen.{% endcomment %}
+    {% if payload.meta.manual_section_pending %}
+    <div style="margin-top: 14px; padding-left: 24px; width: 560px; color: #52606D; font-size: 11.5px; line-height: 1.5;">{{ payload.meta.manual_section_pending }}</div>
+    {% endif %}
+
+    <div style="margin-top: 46px; padding-left: 24px;">
+      <div style="width: 340px; border-left: 3px solid #00A7BC; padding: 4px 0 4px 14px;">
+        <div style="color: #124384; font-size: 11.3px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em;">Estándar de referencia</div>
+        <div style="color: #52606D; font-size: 11.5px; line-height: 1.5; margin-top: 5px;">{{ payload.meta.standard }} — Instructivo Gestión Centralizada de Drones o RPA en Centros de Costo</div>
+        {% if payload.meta.manual_reference %}<div style="color: #52606D; font-size: 11.5px; line-height: 1.5; margin-top: 5px;">Marco regulatorio: {{ payload.meta.manual_reference }}</div>{% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="rpt5-seal">
+    <img src="{% static 'img/brand/LD_sello_claro.svg' %}" alt="Levantamiento Digital" width="128" height="128">
+    <div>Elaborado por Levantamiento Digital ·<br>Gerencia de Ingeniería</div>
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="cover" cover=True %}
+
+
+</div>

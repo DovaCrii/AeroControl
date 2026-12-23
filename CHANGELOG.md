@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-529 (2026-12-23)
+- Informe mensual, diseño 5 (el de los informes nuevos): la hoja 2 es «Estado al cierre del mes» (veredicto, cifras, barra de centros de costo por estado, qué resolver, recomendaciones de reglas fijas y hallazgos); la sección 2 suma los drones vinculados, a qué matrícula se le pidió cada permiso (y cuáles quedan sin permiso solicitado) y los compromisos del informe anterior; la sección 3 trae una carta Gantt de vigencias; diciembre agrega «Cierre del año 2026»; portada sin fotografía de personas y con el sello de Levantamiento Digital. Los informes ya emitidos no cambian.
+
 ### LV-526 (2026-12-23)
 - Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
 

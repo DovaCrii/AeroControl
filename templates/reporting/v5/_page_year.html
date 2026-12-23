@@ -1,0 +1,47 @@
+{% load report_leaf report_svg report_v5 %}
+{% comment %}Diseño 5 · «Cierre del año 2026», sólo en el informe de diciembre. Sale de `payload.year_close`,
+congelado al construir. Texto en español y sin `{% translate %}`: es el documento.{% endcomment %}
+<div class="rpt-page rpt2-page">
+
+  {% include "reporting/_head.html" %}
+
+  <div class="rpt-body rpt2-body">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">{{ year_number }}</span><span class="rpt-h2-text">Cierre del año {{ year.year }}{% if not sheet.first %} · continuación{% endif %}</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+
+    {% if sheet.first %}
+    <div class="rpt3-def">AeroControl emite este informe desde agosto de 2026. Las cifras anuales cubren de agosto a diciembre; lo anterior no está registrado en la aplicación.</div>
+
+    <div>
+      <div class="rpt3-lab">Las cifras mes a mes, de la revisión aprobada de cada informe</div>
+      <div class="rpt5-year">
+        <div class="rpt5-year-row rpt5-year-head"><div>Indicador</div>{% for column in year.columns %}<div>{{ column.name }}{% if column.source == "this_report" %}<br>(este informe){% elif column.source == "missing" %}<br>(sin informe aprobado){% endif %}</div>{% endfor %}</div>
+        {% for series in year.series %}
+        <div class="rpt5-year-row"><div>{{ series.label }}</div>{% for cell in series.cells %}<div>{% if cell.value is None %}<span class="rpt3-dash">—</span>{% else %}<strong>{{ cell.value }}</strong> {% year_bar cell.width %}{% endif %}</div>{% endfor %}</div>
+        {% endfor %}
+      </div>
+      <div class="rpt5-note">{% if year.missing %}Sin informe aprobado: {{ year.missing|join:", " }}. Esos meses no se rellenan. {% endif %}El total de Centros de Costo con operación de agosto no es comparable con los meses siguientes (desde el 14-09-2026 los cerrados dejaron de contarse), por lo que «CC sin permiso vigente» de agosto tampoco lo es. «—»: el informe de ese mes no trae la cifra.</div>
+    </div>
+
+    <div class="rpt5-facts">
+      <div><strong>{{ year.permits_started }}</strong> permisos aprobados con vigencia iniciada entre el {{ year.from|dmy }} y el {{ year.to|dmy }}; de ellos, <strong>{{ year.renewals_started }}</strong> renovaciones.</div>
+      <div><strong>{{ year.incidents }}</strong> incidente{{ year.incidents|pluralize:"s" }} registrado{{ year.incidents|pluralize:"s" }} en AeroControl en el mismo período.</div>
+    </div>
+    <div class="rpt3-def"><b>No calculable con los registros de la aplicación:</b> vuelos y horas de vuelo, la sección de cumplimiento del Manual de Operaciones, el período de enero a julio y los costos.</div>
+    {% endif %}
+
+    <div>
+      <div class="rpt3-lab">Días con permiso vigente por CC desde el {{ year.from|dmy }}, de {{ year.days_total }} días{% if not sheet.first %} · continuación{% endif %}</div>
+      {% for site in sheet.sites %}
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">{{ site.code }}</span><span class="rpt3-ell">{{ site.name }}</span><span>{% year_bar site.width "rpt5-year-fill" 300 10 %}</span><span><strong>{{ site.days }}</strong> de {{ year.days_total }}</span></div>
+      {% empty %}
+      <div class="rpt3-none">Ningún Centro de Costo con operación RPA registrada al corte.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="summary_v3" %}
+
+</div>

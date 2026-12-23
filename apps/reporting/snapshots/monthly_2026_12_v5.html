@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JEJ-GTE-CT-INF-RPA-2026-12 - AeroControl</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/identity.css">
+  <link rel="stylesheet" href="/static/css/tech.css">
+  <link rel="stylesheet" href="/static/css/sheet.css">
+  <link rel="stylesheet" href="/static/css/official-links.css">
+  <link rel="stylesheet" href="/static/css/htmx-state.css">
+  <script src="/static/vendor/htmx/htmx.min.js"
+          integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V"
+          crossorigin="anonymous"></script>
+  <link rel="icon" type="image/svg+xml" href="/static/img/aerocontrol-mark.svg">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="theme-color" content="#1B2A4A">
+  <script src="/static/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/static/css/report-a4.css"><link rel="stylesheet" href="/static/css/report-a4-v2.css"><link rel="stylesheet" href="/static/css/report-a4-v3.css"><link rel="stylesheet" href="/static/css/report-a4-v4.css"><link rel="stylesheet" href="/static/css/report-a4-v5.css">
+</head>
+<body hx-headers='{"X-CSRFToken": "<csrf>"}'>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <div class="offline-banner d-none" id="offline-banner" role="status" hidden
+       data-stale-label="No connection. You are looking at data saved on %(when)s; nothing can be saved until it comes back."></div>
+  <nav class="navbar navbar-dark navy px-3">
+    <button class="btn btn-sm btn-outline-light sidebar-toggle" type="button" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Contraer o expandir panel lateral" title="Contraer o expandir panel lateral">
+      <span class="visually-hidden">Activar navegación</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+    </button>
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/">
+      <img class="brand-mark" src="/static/img/aerocontrol-mark.svg" alt="" aria-hidden="true">
+      <span class="brand-lockup">AeroControl<span class="brand-subtitle">Control de operaciones aéreas</span></span>
+    </a>
+    <form method="get" action="/search/" role="search" class="global-search d-none d-md-flex mx-auto" hx-boost="false">
+      <div class="input-group input-group-sm">
+        <input class="form-control global-search-input" type="search" name="q" value="" placeholder="Buscar en AeroControl" aria-label="Búsqueda global" aria-keyshortcuts="Control+K Meta+K">
+        <kbd class="global-search-hint" aria-hidden="true">Ctrl&nbsp;K</kbd>
+        <button class="btn btn-outline-light" type="submit" aria-label="Buscar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+      </div>
+    </form>
+    <button class="btn btn-sm btn-outline-light d-md-none ms-auto me-2" type="button" id="palette-open"
+            aria-label="Buscar en AeroControl" title="Buscar en AeroControl">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+    </button>
+    <span class="text-white d-flex align-items-center gap-2 small">
+      <span class="opacity-75">reader</span>
+      <a class="btn btn-sm btn-outline-light" href="/accounts/password_change/">Cambiar contraseña</a>
+      <form method="post" action="/i18n/setlang/" class="d-inline" hx-boost="false">
+        <input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><input type="hidden" name="next" value="/reporting/monthly/?period=2026-12">
+        <select class="form-select form-select-sm language-switch" name="language" data-autosubmit aria-label="Idioma">
+          <option value="en" >EN</option>
+          <option value="es" selected>ES</option>
+        </select>
+      </form>
+      <form method="post" action="/accounts/logout/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><button class="btn btn-sm btn-outline-light" type="submit">Cerrar sesión</button></form>
+      <button class="btn btn-sm btn-outline-light" id="density-toggle" type="button" aria-pressed="false" aria-label="Cambiar la densidad de las filas" data-label-compact="Usar filas compactas" data-label-comfortable="Usar filas cómodas">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button class="btn btn-sm btn-outline-light theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar tema" title="Cambiar tema" data-label-light="Usar tema claro" data-label-dark="Usar tema oscuro">
+        <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 10.4A6.1 6.1 0 0 1 5.6 2.4a6.5 6.5 0 1 0 8 8z"/></svg>
+        <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.5M8 13.3v1.5M1.2 8h1.5M13.3 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
+      </button>
+    </span>
+  </nav>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+  <div class="d-flex">
+    <aside class="sidebar p-3 d-flex flex-column" id="sidebar" aria-label="Navegación principal">
+<div class="sidebar-toolbar">
+  <span class="sidebar-toolbar-title">Navegación</span>
+  <button class="sidebar-collapse" type="button" id="sidebar-collapse" aria-controls="sidebar" aria-label="Contraer panel lateral" title="Contraer panel lateral" data-label-expand="Expandir panel lateral" data-label-collapse="Contraer panel lateral" data-label-close="Cerrar navegación">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+  </button>
+</div>
+<nav class="sidebar-nav" aria-label="Menú principal">
+  <div class="sidebar-scroll">
+    <div class="nav-top">
+      <a href="/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-dashboard"/></svg><span class="nav-label">Panel</span></a>
+      <a href="/bandeja/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-work-tray"/></svg><span class="nav-label">Bandeja de trabajo</span></a>
+      <a href="/inicio/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-start"/></svg><span class="nav-label">Cómo funciona</span></a>
+    </div>
+    <div class="nav-group">
+      <button class="sidebar-label nav-group-toggle" type="button" data-nav-group="reports" aria-expanded="true" aria-controls="nav-group-reports">Informes<svg class="nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+      <div class="nav-group-items" id="nav-group-reports">
+        <a href="/reporting/monthly/" class="nav-item nav-reports active" aria-current="page"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-monthly-report"/></svg><span class="nav-label">Informe mensual RPA</span></a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="sidebar-label nav-group-toggle" type="button" data-nav-group="official-links" aria-expanded="true" aria-controls="nav-group-official-links">Enlaces oficiales<svg class="nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+      <div class="nav-group-items" id="nav-group-official-links">
+        <a href="https://servicios.dgac.gob.cl/sigo-web/#/" class="nav-item nav-overview nav-external" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-permission-list"/></svg><span class="nav-label">SIGO</span><span class="nav-go" aria-hidden="true">&#8599;</span><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
+        <a href="https://sipa.dgac.gob.cl/" class="nav-item nav-overview nav-external" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-operator-list"/></svg><span class="nav-label">SIPA</span><span class="nav-go" aria-hidden="true">&#8599;</span><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
+      </div>
+    </div>
+  </div>
+</nav>
+<button class="sidebar-resizer" type="button" role="separator"
+        aria-orientation="vertical" tabindex="0"
+        aria-label="Arrastre, o use las flechas del teclado, para ajustar el ancho de la navegación. Doble clic para volver al valor original."
+        title="Arrastre para ajustar el ancho · doble clic para restablecer"></button>
+    </aside>
+    <div class="htmx-status d-print-none" id="htmx-status" role="alert"
+         data-error-label="No se pudo actualizar la lista. Vuelva a intentarlo."></div>
+    <main class="container-fluid p-4" id="main-content" tabindex="-1">
+      <div id="page-messages" class="d-print-none" aria-live="polite" hx-swap-oob="true">
+      </div>
+<div class="page-header d-print-none">
+  <div>
+    <p class="page-eyebrow mb-1">Informes</p>
+    <h1 class="h3 mb-0">JEJ-GTE-CT-INF-RPA-2026-12</h1>
+    <p class="page-description mb-0">Informe mensual de reportabilidad RPA ante la DGAC.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap align-items-end">
+    <button type="button" class="btn btn-primary" data-print data-print-title="JEJ-GTE-CT-INF-RPA-2026-12"
+            title="Abre el diálogo de impresión: elija «Guardar como PDF» como destino.">Descargar PDF</button>
+    <form method="get" class="d-flex gap-2 align-items-end">
+      <div>
+        <label class="form-label" for="period">Período</label>
+        <input class="form-control" type="month" id="period" name="period" value="2026-12">
+      </div>
+      <button class="btn btn-primary">Aplicar</button>
+    </form>
+    <a class="btn btn-outline-secondary" href="/reporting/monthly/brief/?period=2026-12">Dato Ejecutivo</a>
+      <a class="btn btn-outline-secondary" href="/reporting/monthly/<uuid>/compare/">Ver los cambios</a>
+  </div>
+</div>
+<div class="alert alert-info d-print-none" role="status">
+  Informe congelado, revisión 0 — Borrador.
+</div>
+<div class="alert alert-warning d-print-none" role="alert">
+  <strong>Revisar antes de emitir</strong>
+  <ul class="mb-0 mt-1">
+    <li>El informe imprime el título y el lugar de los incidentes del 12-12: revise que no nombren personas.</li><li>CC-T90 tiene un permiso vigente (JEJ-T-030) pero no está en la tabla de cobertura: está cerrada, inactiva o marcada como que no vuela. La cifra «X de N Centros de Costo» no la cuenta.</li><li>Los hallazgos del período aún no están redactados.</li>
+  </ul>
+</div>
+<div class="rpt-doc">
+<div class="rpt-page">
+  <div style="position: absolute; left: 0; top: 0; width: 10px; height: 1123px; background: #124384;"></div>
+  <svg class="rpt5-art" width="330" height="270" viewBox="0 0 330 270" aria-hidden="true" focusable="false">
+    <g class="rpt5-art-line">
+      <path d="M0 270 C60 196 118 236 172 184 C226 132 268 158 330 92"/>
+      <path d="M30 270 C86 214 140 252 196 206 C248 164 288 184 330 132"/>
+      <path d="M78 270 C120 234 166 266 222 230 C268 200 300 214 330 176"/>
+      <path d="M140 270 C172 254 204 276 250 254 C286 236 308 244 330 220"/>
+      <path d="M0 232 C50 160 108 196 156 146 C206 92 262 112 330 48"/>
+    </g>
+    <path class="rpt5-art-route" d="M40 214 L112 160 L178 118 L236 76"/>
+    <g class="rpt5-art-drone" transform="translate(236 62)">
+      <path d="M-30 -14 L30 14 M30 -14 L-30 14"/>
+      <ellipse cx="-30" cy="-14" rx="17" ry="4"/><ellipse cx="30" cy="-14" rx="17" ry="4"/>
+      <ellipse cx="-30" cy="14" rx="17" ry="4"/><ellipse cx="30" cy="14" rx="17" ry="4"/>
+      <rect x="-10" y="-7" width="20" height="14" rx="4"/>
+    </g>
+  </svg>
+  <div style="padding: 52px 48px 0 56px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
+      <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 168px; height: auto;">
+      <div class="rpt-head-code">
+        JEJ-GTE-CT-INF-RPA-2026-12<br>
+        INFORME MENSUAL DE REPORTABILIDAD<br>
+        OPERACIONES RPA / DRONES
+      </div>
+    </div>
+    <div style="margin-top: 78px; border-left: 5px solid #00A7BC; padding-left: 19px;">
+      <div style="color: #007585; font-size: 12px; font-weight: bold; letter-spacing: 0.16em; text-transform: uppercase;">Gerencia de Ingeniería · Levantamientos Digitales</div>
+      <div style="color: #124384; font-size: 38px; font-weight: bold; line-height: 1.12; margin-top: 10px;">Informe Mensual de<br>Reportabilidad RPA</div>
+    </div>
+    <div style="margin-top: 30px; padding-left: 24px; width: 560px; color: #0F1B2D; font-size: 19px; line-height: 1.35;">Normalización de las operaciones aéreas con aeronaves pilotadas a distancia en Centros de Costo</div>
+    <div style="margin-top: 24px; padding-left: 24px;">
+      <span style="display: inline-block; background: #124384; color: #FFFFFF; font-size: 20px; font-weight: bold; padding: 7px 18px; letter-spacing: 0.04em;">DICIEMBRE 2026</span>
+      <span style="color: #52606D; font-size: 12.5px; padding-left: 12px;">Período 01–31 de diciembre de 2026</span>
+    </div>
+    <div style="margin-top: 34px; padding-left: 24px;">
+      <table class="rpt-meta">
+        <tr><th scope="row">Elaborado por</th><td>Gerente de Operaciones Aéreas ante la DGAC</td></tr>
+        <tr><th scope="row">En conjunto con</th><td>Jefe Seguridad Aérea ante la DGAC</td></tr>
+        <tr><th scope="row">Dirigido a</th><td>Gerencia General · Gerencia de Riesgo · Gerencia de Ingeniería · Administradores de Contrato</td></tr>
+        <tr><th scope="row">Alcance del ciclo</th><td>Vigencia de permisos de vuelo ante la DGAC</td></tr>
+        <tr><th scope="row">Fuente de datos</th><td>AeroControl · SIGO — DGAC</td></tr>
+        <tr><th scope="row">Fecha de corte</th><td>31-12-2026</td></tr>
+      </table>
+    </div>
+    <div style="margin-top: 46px; padding-left: 24px;">
+      <div style="width: 340px; border-left: 3px solid #00A7BC; padding: 4px 0 4px 14px;">
+        <div style="color: #124384; font-size: 11.3px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em;">Estándar de referencia</div>
+        <div style="color: #52606D; font-size: 11.5px; line-height: 1.5; margin-top: 5px;">JEJ-GRI-SS-INS-096 Rev. 0 — Instructivo Gestión Centralizada de Drones o RPA en Centros de Costo</div>
+      </div>
+    </div>
+  </div>
+  <div class="rpt5-seal">
+    <img src="/static/img/brand/LD_sello_claro.svg" alt="Levantamiento Digital" width="128" height="128">
+    <div>Elaborado por Levantamiento Digital ·<br>Gerencia de Ingeniería</div>
+  </div>
+<div class="rpt-foot rpt-foot-cover">
+  <div class="rpt-foot-note">
+    <span class="rpt-foot-firm">J.E.J. INGENIERÍA S.A.</span>
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 1 de 12
+    <br>Documento de gestión interna
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body rpt3-s2">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">1</span><span class="rpt-h2-text">Estado al cierre de diciembre</span><span class="rpt3-h2-meta">Corte 31-12-2026</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div class="rpt3-sv rpt3-sv-warning">
+      <div class="rpt3-sv-line"><b class="rpt3-sv-sym">▲</b> <strong>Operación parcial: 6 de 12 Centros de Costo pueden volar al 31-12-2026.</strong></div>
+      <div class="rpt3-sv-cause">2 con permiso pero sin dron disponible · 2 esperan permiso · 2 sin permiso</div>
+    </div>
+    <div class="rpt3-sks">
+      <div class="rpt3-sk rpt3-sk-warning">
+        <div class="rpt3-sk-value">▲ 6<span class="rpt3-sk-of"> / 12</span></div>
+        <div class="rpt3-sk-name">Centros de Costo que pueden volar</div>
+        <div class="rpt3-sk-note">Con operación RPA al corte</div>
+      </div>
+      <div class="rpt3-sk rpt3-sk-warning">
+        <div class="rpt3-sk-value">▲ 7<span class="rpt3-sk-of"> / 13</span></div>
+        <div class="rpt3-sk-name">Drones que pueden operar</div>
+        <div class="rpt3-sk-note">3 no operativos · 3 operativos sin permiso que los nombre</div>
+      </div>
+      <div class="rpt3-sk rpt3-sk-critical">
+        <div class="rpt3-sk-value">✕ 3</div>
+        <div class="rpt3-sk-name">Permisos que vencen en 30 días o menos</div>
+        <div class="rpt3-sk-note">el primero: JEJ-T-012 · CC-T5 · 05-01-2027</div>
+      </div>
+      <div class="rpt3-sk rpt3-sk-critical">
+        <div class="rpt3-sk-value">✕ 1</div>
+        <div class="rpt3-sk-name">Incidente del período</div>
+        <div class="rpt3-sk-note">1 con daño · 0 con lesiones · 1 abierto</div>
+      </div>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Centros de Costo por estado</div>
+      <svg class="rpt5-state" width="690" height="22" viewBox="0 0 690 22" role="img" aria-label="Centros de Costo por estado: 5 pueden volar; 1 vuela en parte; 2 sin dron disponible; 2 esperan permiso; 2 sin permiso" focusable="false"><rect class="rpt5-seg-flies" x="0" y="0" width="285.5" height="22"/><text class="rpt5-segt" x="142.75" y="15.5" text-anchor="middle">● 5</text><rect class="rpt5-seg-partial" x="287.5" y="0" width="55.5" height="22"/><text class="rpt5-segt" x="315.25" y="15.5" text-anchor="middle">▲ 1</text><rect class="rpt5-seg-no_drone" x="345" y="0" width="113" height="22"/><text class="rpt5-segt" x="401.5" y="15.5" text-anchor="middle">◆ 2</text><rect class="rpt5-seg-waiting" x="460" y="0" width="113" height="22"/><text class="rpt5-segt" x="516.5" y="15.5" text-anchor="middle">○ 2</text><rect class="rpt5-seg-no_permit" x="575" y="0" width="113" height="22"/><text class="rpt5-segt" x="631.5" y="15.5" text-anchor="middle">✕ 2</text></svg>
+      <div class="rpt5-legend"><span><i class="rpt5-key rpt5-key-flies">●</i> <strong>5</strong> pueden volar</span><span><i class="rpt5-key rpt5-key-partial">▲</i> <strong>1</strong> vuela en parte</span><span><i class="rpt5-key rpt5-key-no_drone">◆</i> <strong>2</strong> sin dron disponible</span><span><i class="rpt5-key rpt5-key-waiting">○</i> <strong>2</strong> esperan permiso</span><span><i class="rpt5-key rpt5-key-no_permit">✕</i> <strong>2</strong> sin permiso</span></div>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Qué hay que resolver</div>
+      <div class="rpt3-sa">
+        <div class="rpt3-sa-row rpt3-sa-h"><div></div><div>CC o equipo</div><div>Situación</div><div>Acción</div><div>Responsable</div></div>
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T10</span></div>
+          <div>Sin permiso de vuelo vigente</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Adm. de contrato</div>
+        </div>
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T11</span></div>
+          <div>Sin permiso de vuelo vigente</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Adm. de contrato</div>
+        </div>
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-wait"><b>○</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T1</span></div>
+          <div>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</div>
+          <div>Seguimiento de la solicitud en SIGO</div>
+          <div class="rpt3-who">Adm. de contrato</div>
+        </div>
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-wait"><b>○</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T8</span></div>
+          <div>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</div>
+          <div>Seguimiento de la solicitud en SIGO</div>
+          <div class="rpt3-who">Adm. de contrato</div>
+        </div>
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T2</span> · <span class="rpt2-mono">CC-T3</span></div>
+          <div>En servicio técnico</div>
+          <div>Terminar el servicio técnico</div>
+          <div class="rpt3-who">Mantenimiento RPA</div>
+        </div>
+      </div>
+      <div class="rpt3-sa-more">y 5 más en la sección 2.</div>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Recomendaciones</div>
+      <ol class="rpt5-recs"><li>Iniciar la renovación de JEJ-T-012 (CC-T5), que vence el 05-01-2027: no hay solicitud que lo renueve.</li><li>Iniciar la renovación de JEJ-T-021 (CC-T12), que vence el 20-01-2027: no hay solicitud que lo renueve.</li><li>Iniciar la renovación de JEJ-T-003 (CC-T3), que vence el 23-01-2027: no hay solicitud que lo renueve.</li><li>CC-T10 sigue sin permiso ni solicitud por segundo informe consecutivo.</li><li>CC-T11 sigue sin permiso ni solicitud por segundo informe consecutivo.</li></ol>
+      <div class="rpt3-sa-more">y 8 más en el Anexo C.</div>
+      <div class="rpt5-note">Se generan de las cifras de este informe según reglas fijas (Anexo C); no evalúan causas.</div>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Hallazgos del período</div>
+      <div class="rpt-pending-block">Pendiente — los hallazgos se redactan y se aprueban antes de emitir <span class="rpt-pending-row">(LV-227)</span></div>
+    </div>
+    <div class="rpt5-onelegend">● al día · ▲ atención · ✕ actuar ya · ○ espera a un tercero · † estado a la fecha de emisión. Definiciones en el Anexo C.</div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+    Fuente: AeroControl, corte al <span class="rpt3-date">31-12-2026</span>. Un campo en ámbar punteado no tenía dato al corte.
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 2 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">2</span><span class="rpt-h2-text">Habilitación por Centro de Costo</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div class="rpt3-uni">Una fila por Centro de Costo con operación RPA al corte, primero los que no pueden volar. Las definiciones y los símbolos están en «Cómo leer este informe» (Anexo C); el detalle permiso a permiso, en el Anexo A.</div>
+    <div class="rpt3-def">● opera / puede operar · ▲ opera en parte / operativo sin permiso que lo nombre · ✕ no opera / no operativo · <span class="rpt3-circle">○</span> permiso en trámite / equipo externo prestado, no inscrito. † estado a la fecha de emisión (04-01-2027): la aplicación no guarda historial de este dato.</div>
+    <div class="rpt3-table rpt5-table">
+      <div class="rpt3-grp"><div></div><div>Hoy</div><div class="rpt3-span2">Permiso de vuelo DGAC</div><div class="rpt5-span2">Equipos del CC</div></div>
+      <div class="rpt3-hdr"><div>CC</div><div>¿Puede volar?</div><div class="rpt3-c">Permisos vigentes</div><div>Habilitado hasta</div><div class="rpt3-c">Drones vinculados</div><div>Drones · estado al corte</div></div>
+      <div class="rpt3-row rpt3-row-no">
+        <div class="rpt3-cc"><strong>CC-T3</strong><div class="rpt3-sub rpt3-ell">Faena Sur</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-no">✕</b> <strong>No opera</strong><div>0 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>23-01-2027</strong> · <span class="rpt3-critical">23 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-critical" x="0" y="1" width="19.93" height="6" rx="3"/></svg><span class="rpt3-critical">renovar ya</span></div>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-no"><b>✕</b> <span class="rpt2-mono">RPA-T2</span> <span class="rpt3-tw">en servicio técnico</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-no">
+        <div class="rpt3-cc"><strong>CC-T9</strong><div class="rpt3-sub rpt3-ell">Faena Este</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-no">✕</b> <strong>No opera</strong><div>0 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>28-02-2027</strong> · <span class="rpt3-warning">59 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-warning" x="0" y="1" width="51.13" height="6" rx="3"/></svg><span class="rpt3-warning">por vencer</span></div>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-no"><b>✕</b> <span class="rpt2-mono">RPA-T11</span> <span class="rpt3-tw">dañado †</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-no">
+        <div class="rpt3-cc"><strong>CC-T10</strong><div class="rpt3-sub rpt3-ell">Faena Oeste</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-no">✕</b> <strong>No opera</strong><div>sin permiso</div></div>
+        <div class="rpt3-c"><span class="rpt3-dash">0</span></div>
+        <div>
+          <span class="rpt3-dash">—</span>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-partial"><b>▲</b> <span class="rpt2-mono">RPA-T12</span> <span class="rpt3-tw">sin permiso vigente que lo nombre</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-no">
+        <div class="rpt3-cc"><strong>CC-T11</strong><div class="rpt3-sub rpt3-ell">Faena Centro</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-no">✕</b> <strong>No opera</strong><div>sin permiso</div></div>
+        <div class="rpt3-c"><span class="rpt3-dash">0</span></div>
+        <div>
+          <span class="rpt3-dash">—</span>
+        </div>
+        <div class="rpt3-c"><strong>0</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-dash">Sin drones asignados</span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-wait">
+        <div class="rpt3-cc"><strong>CC-T1</strong><div class="rpt3-sub rpt3-ell">Faena Ficticia Uno</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-wait">○</b> <strong>No opera</strong><div>permiso en trámite</div></div>
+        <div class="rpt3-c"><span class="rpt3-dash">0</span></div>
+        <div>
+          <span class="rpt3-dash">—</span>
+        </div>
+        <div class="rpt3-c"><strong>0</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-dash">Sin drones asignados</span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-wait">
+        <div class="rpt3-cc"><strong>CC-T8</strong><div class="rpt3-sub rpt3-ell">Faena Altiplano</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-wait">○</b> <strong>No opera</strong><div>permiso en trámite</div></div>
+        <div class="rpt3-c"><span class="rpt3-dash">0</span></div>
+        <div>
+          <span class="rpt3-dash">—</span>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-partial"><b>▲</b> <span class="rpt2-mono">RPA-T10</span> <span class="rpt3-tw">sin permiso vigente que lo nombre (en trámite)</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-partial">
+        <div class="rpt3-cc"><strong>CC-T4</strong><div class="rpt3-sub rpt3-ell">Faena Pique</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-partial">▲</b> <strong>Opera</strong><div>1 de 3 drones</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>10-02-2027</strong> · <span class="rpt3-warning">41 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-warning" x="0" y="1" width="35.53" height="6" rx="3"/></svg><span class="rpt3-warning">por vencer</span></div>
+        </div>
+        <div class="rpt3-c"><strong>3</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-no"><b>✕</b> <span class="rpt2-mono">RPA-T3</span> <span class="rpt3-tw">seguro vencido †</span></span><span class="rpt3-tok rpt3-tok-partial"><b>▲</b> <span class="rpt2-mono">RPA-T4</span> <span class="rpt3-tw">sin permiso vigente que lo nombre</span></span><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T5</span></span><span class="rpt3-tok rpt3-tok-ext"><b>○</b> <span class="rpt3-tw">equipo externo prestado · no inscrito</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-ok">
+        <div class="rpt3-cc"><strong>CC-T2</strong><div class="rpt3-sub rpt3-ell">Faena Norte</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-ok">●</b> <strong>Opera</strong><div>1 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>28-03-2027</strong> · <span class="rpt3-nominal">87 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-nominal" x="0" y="1" width="75.4" height="6" rx="3"/></svg><span class="rpt3-nominal">vigente</span></div>
+        </div>
+        <div class="rpt3-c"><strong>2</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T1</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-ok">
+        <div class="rpt3-cc"><strong>CC-T5</strong><div class="rpt3-sub rpt3-ell">Faena Puerto</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-ok">●</b> <strong>Opera</strong><div>2 de 2 drones</div></div>
+        <div class="rpt3-c"><strong>5</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>23-03-2027</strong> · <span class="rpt3-nominal">82 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-nominal" x="0" y="1" width="71.07" height="6" rx="3"/><rect class="rpt3-tick" x="3.33" y="0" width="2" height="8"/></svg><span class="rpt3-nominal">vigente</span></div>
+          <div class="rpt3-first">1.º vence 05-01 <span class="rpt3-critical">(5 d)</span></div>
+        </div>
+        <div class="rpt3-c"><strong>2</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T6</span></span><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T7</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-ok">
+        <div class="rpt3-cc"><strong>CC-T6</strong><div class="rpt3-sub rpt3-ell">Faena Valle</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-ok">●</b> <strong>Opera</strong><div>1 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>15-02-2027</strong> · <span class="rpt3-warning">46 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-warning" x="0" y="1" width="39.87" height="6" rx="3"/></svg><span class="rpt3-warning">por vencer</span></div>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T8</span></span></div>
+      </div>
+      <div class="rpt3-row rpt3-row-ok">
+        <div class="rpt3-cc"><strong>CC-T7</strong><div class="rpt3-sub rpt3-ell">Faena Costa</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-ok">●</b> <strong>Opera</strong><div>1 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>22-02-2027</strong> · <span class="rpt3-warning">53 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-warning" x="0" y="1" width="45.93" height="6" rx="3"/></svg><span class="rpt3-warning">por vencer</span></div>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T9</span></span></div>
+      </div>
+    </div>
+    <div class="rpt3-more">Continúa en la página siguiente</div>
+  <div class="rpt4-note">Fuente: AeroControl — Permisos y Flota, corte al <span class="rpt3-date">31-12-2026</span>; estado al cierre del período.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 3 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">2</span><span class="rpt-h2-text">Habilitación por Centro de Costo <span class="rpt3-cont">(continuación)</span></span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div class="rpt3-table rpt5-table">
+      <div class="rpt3-grp"><div></div><div>Hoy</div><div class="rpt3-span2">Permiso de vuelo DGAC</div><div class="rpt5-span2">Equipos del CC</div></div>
+      <div class="rpt3-hdr"><div>CC</div><div>¿Puede volar?</div><div class="rpt3-c">Permisos vigentes</div><div>Habilitado hasta</div><div class="rpt3-c">Drones vinculados</div><div>Drones · estado al corte</div></div>
+      <div class="rpt3-row rpt3-row-ok">
+        <div class="rpt3-cc"><strong>CC-T12</strong><div class="rpt3-sub rpt3-ell">Faena Cumbre</div></div>
+        <div class="rpt3-verdict"><b class="rpt3-v-ok">●</b> <strong>Opera</strong><div>1 de 1 dron</div></div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div>
+          <div class="rpt3-date"><strong>20-01-2027</strong> · <span class="rpt3-critical">20 d</span></div>
+          <div class="rpt3-barline"><svg class="rpt3-bar" width="78" height="8" viewBox="0 0 78 8" aria-hidden="true" focusable="false"><rect class="rpt3-rail" x="0" y="1" width="78" height="6" rx="3"/><rect class="rpt3-fill rpt3-fill-critical" x="0" y="1" width="17.33" height="6" rx="3"/></svg><span class="rpt3-critical">renovar ya</span></div>
+        </div>
+        <div class="rpt3-c"><strong>1</strong></div>
+        <div class="rpt3-toks"><span class="rpt3-tok rpt3-tok-ok"><b>●</b> <span class="rpt2-mono">RPA-T13</span></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Qué hay que resolver · responsable</div>
+      <div class="rpt3-acts">
+        <div class="rpt3-act-h"><div></div><div>CC / equipo</div><div>Situación</div><div>Acción</div><div>Responsable</div><div>Desde</div></div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T10</span></div>
+          <div>Sin permiso de vuelo vigente</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T11</span></div>
+          <div>Sin permiso de vuelo vigente</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-wait"><b>○</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T1</span></div>
+          <div>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</div>
+          <div>Seguimiento de la solicitud en SIGO</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-wait"><b>○</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">CC-T8</span></div>
+          <div>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</div>
+          <div>Seguimiento de la solicitud en SIGO</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T2</span> · <span class="rpt2-mono">CC-T3</span></div>
+          <div>En servicio técnico</div>
+          <div>Terminar el servicio técnico</div>
+          <div class="rpt3-who">Mantenimiento RPA</div>
+          <div><span class="rpt3-date">02-11-2026</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T11</span> · <span class="rpt2-mono">CC-T9</span></div>
+          <div>Dañado †</div>
+          <div>Reparar o dar de baja</div>
+          <div class="rpt3-who">Mantenimiento RPA</div>
+          <div><span class="rpt-pending">Pendiente</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-no"><b>✕</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T3</span> · <span class="rpt2-mono">CC-T4</span></div>
+          <div>Seguro JAC vencido †</div>
+          <div>Renovar póliza JAC</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-date">20-11-2026</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-partial"><b>▲</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T12</span> · <span class="rpt2-mono">CC-T10</span></div>
+          <div>Operativo, sin permiso vigente que lo nombre</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-partial"><b>▲</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T10</span> · <span class="rpt2-mono">CC-T8</span></div>
+          <div>Operativo, sin permiso vigente que lo nombre (en trámite)</div>
+          <div>Tramitar permiso</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+        <div class="rpt3-act">
+          <div class="rpt3-v-partial"><b>▲</b></div>
+          <div class="rpt3-strong"><span class="rpt2-mono">RPA-T4</span> · <span class="rpt2-mono">CC-T4</span></div>
+          <div>Operativo, sin permiso vigente que lo nombre</div>
+          <div>Nombrarlo en la renovación</div>
+          <div class="rpt3-who">Administrador de contrato</div>
+          <div><span class="rpt3-dash">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Centros de Costo con más de un permiso · qué permiso nombra a qué dron</div>
+      <div class="rpt3-note">● nombrado en el permiso · «·» no nombrado. Un dron puede operar mientras algún permiso vigente de su CC lo nombre: el vencimiento del primer permiso no detiene el CC si sus drones siguen nombrados en otro.</div>
+    </div>
+    <div class="rpt3-mx" style="grid-template-columns: 136px repeat(5, minmax(0, 1fr)) 96px;">
+      <div class="rpt3-mx-corner"><strong>CC-T5</strong> · 5 permisos<br><span class="rpt3-sub">Folio (JEJ-T-…) · vence · días</span></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">012</span><div class="rpt3-date">05-01-2027</div><div class="rpt3-critical">5 d</div></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">016</span><div class="rpt3-date">14-02-2027</div><div class="rpt3-warning">45 d</div></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">015</span><div class="rpt3-date">20-02-2027</div><div class="rpt3-warning">51 d</div></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">013</span><div class="rpt3-date">23-03-2027</div><div class="rpt3-nominal">82 d</div></div>
+      <div class="rpt3-mx-h"><span class="rpt2-mono">014</span><div class="rpt3-date">23-03-2027</div><div class="rpt3-nominal">82 d</div></div>
+      <div class="rpt3-mx-corner">Nombrado hasta</div>
+      <div><span class="rpt2-mono rpt3-strong">RPA-T6</span> <span class="rpt3-v-ok">●</span></div>
+      <div class="rpt3-mx-c">●</div><div class="rpt3-mx-c">●</div><div class="rpt3-mx-c">·</div><div class="rpt3-mx-c">●</div><div class="rpt3-mx-c">·</div>
+      <div class="rpt3-mx-end rpt3-date">23-03-2027</div>
+      <div><span class="rpt2-mono rpt3-strong">RPA-T7</span> <span class="rpt3-v-ok">●</span></div>
+      <div class="rpt3-mx-c">●</div><div class="rpt3-mx-c">·</div><div class="rpt3-mx-c">●</div><div class="rpt3-mx-c">·</div><div class="rpt3-mx-c">●</div>
+      <div class="rpt3-mx-end rpt3-date">23-03-2027</div>
+      <div class="rpt3-sub">Operadores nombrados</div>
+      <div class="rpt3-mx-c rpt3-sub">2</div><div class="rpt3-mx-c rpt3-sub">2</div><div class="rpt3-mx-c rpt3-sub">2</div><div class="rpt3-mx-c rpt3-sub">3</div><div class="rpt3-mx-c rpt3-sub">1</div>
+      <div></div>
+    </div>
+  <div class="rpt4-note">Fuente: AeroControl — Permisos y Flota, corte al <span class="rpt3-date">31-12-2026</span>; estado al cierre del período.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 4 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">2</span><span class="rpt-h2-text">Habilitación por Centro de Costo <span class="rpt3-cont">(continuación)</span></span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Drones por CC y permiso pedido</div>
+      <div class="rpt5-note">Matrículas que nombra cada permiso, según el permiso registrado. «Sin permiso solicitado»: dron vinculado al CC que ningún permiso vigente, por iniciar ni en trámite nombra.</div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T1</span> · Drones vinculados: 0</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-wait">○ En trámite</span><span><strong>JEJ-T-914</strong>: no nombra drones</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T10</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-no">✕ Sin permiso solicitado</span><span>RPA-T12</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T11</span> · Drones vinculados: 0</div>
+      <div class="rpt5-named"><span></span><span>Sin permisos ni drones registrados.</span></div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T12</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-021</strong> · vence 20-01-2027: RPA-T13</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T2</span> · Drones vinculados: 2</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-002</strong> · vence 28-03-2027: RPA-T1</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-no">✕ Sin permiso solicitado</span><span>RPA-T91</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T3</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-003</strong> · vence 23-01-2027: RPA-T2</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T4</span> · Drones vinculados: 3</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-004</strong> · vence 10-02-2027: RPA-T3, RPA-T5</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-no">✕ Sin permiso solicitado</span><span>RPA-T4</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T5</span> · Drones vinculados: 2</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-012</strong> · vence 05-01-2027: RPA-T6, RPA-T7</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-016</strong> · vence 14-02-2027: RPA-T6</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-015</strong> · vence 20-02-2027: RPA-T7</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-013</strong> · vence 23-03-2027: RPA-T6</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-014</strong> · vence 23-03-2027: RPA-T7</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T6</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-006</strong> · vence 15-02-2027: RPA-T8</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T7</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-007</strong> · vence 22-02-2027: RPA-T9</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T8</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-wait">○ En trámite</span><span><strong>JEJ-T-915</strong>: no nombra drones</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-no">✕ Sin permiso solicitado</span><span>RPA-T10</span>
+      </div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T9</span> · Drones vinculados: 1</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-009</strong> · vence 28-02-2027: RPA-T11</span>
+      </div>
+      <div class="rpt3-more">Continúa en la página siguiente</div>
+    </div>
+  <div class="rpt4-note">Fuente: AeroControl — Permisos y Flota, corte al <span class="rpt3-date">31-12-2026</span>; estado al cierre del período.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 5 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">2</span><span class="rpt-h2-text">Habilitación por Centro de Costo <span class="rpt3-cont">(continuación)</span></span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Drones por CC y permiso pedido · continuación</div>
+      <div class="rpt5-site"><span class="rpt2-mono">CC-T90</span> · Drones vinculados: 2 · CC sin operación</div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-ok">● Vigente</span><span><strong>JEJ-T-030</strong> · vence 28-01-2027: no nombra drones</span>
+      </div>
+      <div class="rpt5-named">
+        <span class="rpt5-tag rpt5-tag-no">✕ Sin permiso solicitado</span><span>RPA-T92, RPA-T93</span>
+      </div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Drones vinculados por CC · cómo se reparten</div>
+      <div class="rpt5-note">● puede operar · ▲ operativo sin permiso que lo nombre · ✕ no operativo · ○ resto: vinculado al CC y fuera de la flota que evalúa este informe.</div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T2</span><span><strong>2</strong> vinculados</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 1 puede operar · ○ 1 resto" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="88.5" height="10"/><rect class="rpt5-seg-no_permit" x="90" y="1" width="88.5" height="10"/></svg></span><span>● 1 puede operar · ○ 1 resto</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T3</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="✕ 1 no operativo" focusable="false"><rect class="rpt5-seg-no_drone" x="0" y="1" width="178.5" height="10"/></svg></span><span>✕ 1 no operativo</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T4</span><span><strong>3</strong> vinculados</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 1 puede operar · ▲ 1 sin permiso · ✕ 1 no operativo" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="58.5" height="10"/><rect class="rpt5-seg-partial" x="60" y="1" width="58.5" height="10"/><rect class="rpt5-seg-no_drone" x="120" y="1" width="58.5" height="10"/></svg></span><span>● 1 puede operar · ▲ 1 sin permiso · ✕ 1 no operativo</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T5</span><span><strong>2</strong> vinculados</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 2 pueden operar" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="178.5" height="10"/></svg></span><span>● 2 pueden operar</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T6</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 1 puede operar" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="178.5" height="10"/></svg></span><span>● 1 puede operar</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T7</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 1 puede operar" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="178.5" height="10"/></svg></span><span>● 1 puede operar</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T8</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="▲ 1 sin permiso" focusable="false"><rect class="rpt5-seg-partial" x="0" y="1" width="178.5" height="10"/></svg></span><span>▲ 1 sin permiso</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T9</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="✕ 1 no operativo" focusable="false"><rect class="rpt5-seg-no_drone" x="0" y="1" width="178.5" height="10"/></svg></span><span>✕ 1 no operativo</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T10</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="▲ 1 sin permiso" focusable="false"><rect class="rpt5-seg-partial" x="0" y="1" width="178.5" height="10"/></svg></span><span>▲ 1 sin permiso</span></div>
+      <div class="rpt5-linkrow"><span class="rpt2-mono rpt3-strong">CC-T12</span><span><strong>1</strong> vinculado</span><span><svg class="rpt5-link" width="180" height="12" viewBox="0 0 180 12" role="img" aria-label="● 1 puede operar" focusable="false"><rect class="rpt5-seg-flies" x="0" y="1" width="178.5" height="10"/></svg></span><span>● 1 puede operar</span></div>
+      <div class="rpt5-outside"><strong>CC sin operación con drones vinculados:</strong> CC-T90 (2).</div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Compromisos del informe de noviembre</div>
+      <div class="rpt5-note">«persiste»: la misma acción sigue pendiente al corte. «ya no figura»: ya no está en la lista; no indica cómo se resolvió.</div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">CC-T10</span><span>Sin permiso de vuelo vigente</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">CC-T11</span><span>Sin permiso de vuelo vigente</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">CC-T1</span><span>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">CC-T8</span><span>Sin permiso de vuelo vigente; solicitud en trámite ante la DGAC</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T2 · CC-T3</span><span>En servicio técnico</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T11 · CC-T9</span><span>Dañado</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T3 · CC-T4</span><span>Seguro JAC vencido</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T12 · CC-T10</span><span>Operativo, sin permiso vigente que lo nombre</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T10 · CC-T8</span><span>Operativo, sin permiso vigente que lo nombre (en trámite)</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+      <div class="rpt5-commit"><span class="rpt2-mono rpt3-strong">RPA-T4 · CC-T4</span><span>Operativo, sin permiso vigente que lo nombre</span><span class="rpt5-tag rpt5-tag-warn">▲ persiste</span></div>
+    </div>
+  <div class="rpt4-note">Fuente: AeroControl — Permisos y Flota, corte al <span class="rpt3-date">31-12-2026</span>; estado al cierre del período.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 6 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">3</span><span class="rpt-h2-text">Vencimientos y trámites de permisos</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div>
+      <div class="rpt2-label">Permisos de vuelo · 12 vigentes en 8 CC · 1 más sin operación · 2 en trámite</div>
+      <div class="rpt2-legend">
+        <span><b class="rpt2-sym-critical">✕ Crítico</b> ≤30 días</span>
+        <span><b class="rpt2-sym-warning">▲ Por vencer</b> 31–60 días</span>
+        <span><b class="rpt2-sym-nominal">● Vigente</b> &gt;60 días</span>
+      </div>
+    </div>
+    <div><svg class="rpt5-gantt" width="690" height="242" viewBox="0 0 690 242" role="img" aria-label="Vigencia de los permisos por Centro de Costo, de 0 a 90 días desde el corte del 31-12-2026" focusable="false"><text class="rpt5-axis" x="72" y="12" text-anchor="start">Corte 31-12</text><text class="rpt5-axis" x="178.67" y="26" text-anchor="middle">30 d</text><text class="rpt5-axis" x="285.33" y="26" text-anchor="middle">60 d</text><text class="rpt5-axis" x="392" y="26" text-anchor="end">90 d o más</text><text class="rpt5-axis" x="404" y="12" text-anchor="start">Folio y vencimiento (✕ ≤30 d · ▲ 31–60 d · ● &gt;60 d)</text><rect class="rpt5-rule" x="0" y="32" width="690" height="1"/><text class="rpt5-code" x="0" y="47" text-anchor="start">CC-T5</text><rect class="rpt5-gbar-critical" x="72" y="38" width="16.28" height="9"/><rect class="rpt5-gbar-warning" x="89.78" y="38" width="140.72" height="9"/><rect class="rpt5-gbar-warning" x="232" y="38" width="19.83" height="9"/><rect class="rpt5-gbar-nominal" x="253.33" y="38" width="108.72" height="9"/><text class="rpt5-folio" x="404" y="47" text-anchor="start">✕ JEJ-T-012 05-01</text><text class="rpt5-folio" x="547" y="47" text-anchor="start">▲ JEJ-T-016 14-02</text><text class="rpt5-folio" x="404" y="62" text-anchor="start">▲ JEJ-T-015 20-02</text><text class="rpt5-folio" x="547" y="62" text-anchor="start">● JEJ-T-013 23-03</text><text class="rpt5-folio" x="404" y="77" text-anchor="start">● JEJ-T-014 23-03</text><rect class="rpt5-rule" x="0" y="83" width="690" height="1"/><text class="rpt5-code" x="0" y="98" text-anchor="start">CC-T12</text><rect class="rpt5-gbar-critical" x="72" y="89" width="69.61" height="9"/><text class="rpt5-folio" x="404" y="98" text-anchor="start">✕ JEJ-T-021 20-01</text><rect class="rpt5-rule" x="0" y="104" width="690" height="1"/><text class="rpt5-code" x="0" y="119" text-anchor="start">CC-T3</text><rect class="rpt5-gbar-critical" x="72" y="110" width="80.28" height="9"/><text class="rpt5-folio" x="404" y="119" text-anchor="start">✕ JEJ-T-003 23-01</text><rect class="rpt5-rule" x="0" y="125" width="690" height="1"/><text class="rpt5-code" x="0" y="140" text-anchor="start">CC-T4</text><rect class="rpt5-gbar-warning" x="72" y="131" width="144.28" height="9"/><text class="rpt5-folio" x="404" y="140" text-anchor="start">▲ JEJ-T-004 10-02</text><rect class="rpt5-rule" x="0" y="146" width="690" height="1"/><text class="rpt5-code" x="0" y="161" text-anchor="start">CC-T6</text><rect class="rpt5-gbar-warning" x="72" y="152" width="162.06" height="9"/><text class="rpt5-folio" x="404" y="161" text-anchor="start">▲ JEJ-T-006 15-02</text><rect class="rpt5-rule" x="0" y="167" width="690" height="1"/><text class="rpt5-code" x="0" y="182" text-anchor="start">CC-T7</text><rect class="rpt5-gbar-warning" x="72" y="173" width="186.94" height="9"/><text class="rpt5-folio" x="404" y="182" text-anchor="start">▲ JEJ-T-007 22-02</text><rect class="rpt5-rule" x="0" y="188" width="690" height="1"/><text class="rpt5-code" x="0" y="203" text-anchor="start">CC-T9</text><rect class="rpt5-gbar-warning" x="72" y="194" width="208.28" height="9"/><text class="rpt5-folio" x="404" y="203" text-anchor="start">▲ JEJ-T-009 28-02</text><rect class="rpt5-rule" x="0" y="209" width="690" height="1"/><text class="rpt5-code" x="0" y="224" text-anchor="start">CC-T2</text><rect class="rpt5-gbar-nominal" x="72" y="215" width="307.83" height="9"/><text class="rpt5-folio" x="404" y="224" text-anchor="start">● JEJ-T-002 28-03</text><line class="rpt5-cut" x1="72" y1="30" x2="72" y2="230"/><line class="rpt5-mark" x1="178.67" y1="30" x2="178.67" y2="230"/><line class="rpt5-mark" x1="285.33" y1="30" x2="285.33" y2="230"/></svg></div>
+    <div class="rpt2-block">
+      <div class="rpt2-block-title">Sin operación — no cuentan en la habilitación ni en las renovaciones</div>
+      <div class="rpt2-row">
+        <span class="rpt2-row-cc"><strong>CC-T90</strong> Faena Cerrada<br><span class="rpt2-row-note">Contrato terminado</span></span>
+        <span class="rpt2-row-main">JEJ-T-030 · <span class="rpt3-date">01-11 → 28-01-2027</span><br><span class="rpt2-row-note">No se renueva: cerrar el permiso o dejarlo vencer.</span></span>
+        <span class="rpt2-chip rpt2-chip-critical">✕ 28 d</span>
+      </div>
+    </div>
+    <div class="rpt2-block">
+      <div class="rpt2-block-title">Solicitudes en trámite — sin habilitación hasta su aprobación</div>
+      <div class="rpt2-row">
+        <span class="rpt2-row-cc"><strong>CC-T1</strong> JEJ-T-914</span>
+        <span class="rpt2-row-main"><span class="rpt2-dash">sin aeronaves</span> · <span class="rpt2-dash">sin operadores</span></span>
+        <span class="rpt2-state-wait">En proceso</span>
+      </div>
+      <div class="rpt2-row">
+        <span class="rpt2-row-cc"><strong>CC-T8</strong> JEJ-T-915</span>
+        <span class="rpt2-row-main"><span class="rpt2-dash">sin aeronaves</span> · <span class="rpt2-dash">sin operadores</span></span>
+        <span class="rpt2-state-wait">En proceso</span>
+      </div>
+    </div>
+    <div class="rpt2-block">
+      <div class="rpt2-block-title rpt2-block-title-bad">Vencidos sin cerrar — la vigencia terminó y el permiso sigue abierto</div>
+      <div class="rpt2-row">
+        <span class="rpt2-row-cc"><strong>CC-T6</strong> JEJ-T-031</span>
+        <span class="rpt2-row-main"><span class="rpt3-date">01-11 → 28-12-2026</span></span>
+        <span class="rpt2-chip rpt2-chip-critical">✕ -3 d</span>
+      </div>
+    </div>
+    <div class="rpt2-conc">
+      <span>Permisos con un único operador designado <strong class="rpt2-conc-n">3 de 12</strong></span>
+      <span>Dependen de una sola persona: <strong class="rpt2-conc-n">CC-T3, CC-T12</strong> — su ausencia detiene el CC hasta modificar el permiso ante la DGAC.</span>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">Observación del período</div>
+      <div class="rpt2-note">Nota ficticia del periodo para la prueba.</div>
+    </div>
+  <div class="rpt4-note">Días al <span class="rpt3-date">31-12-2026</span>. Estado y población reconstruidos al corte. DAN 91, 137, 151 · INS-096 6.4.1.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 7 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">4</span><span class="rpt-h2-text">Incidentes</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div class="rpt2-fleet-run">
+      <div class="rpt2-label" style="margin-bottom: 8px;">4.1 Incidentes del período</div>
+      <div class="rpt2-inc">
+        <div class="rpt2-inc-head">
+          <span><b class="rpt2-sym-warning">▲</b> INCIDENTE <span class="rpt3-date">12-12-2026</span> · 14:30 · <span class="rpt2-mono">CC-T4</span> (responsable)</span>
+          <span>Estado: <strong>Abierto</strong></span>
+        </div>
+        <div class="rpt2-inc-body">
+          <div class="rpt2-inc-label">Tipo</div>
+          <div>Daño a la propiedad, sin lesiones
+</div>
+          <div class="rpt2-inc-label">Lugar</div>
+          <div>Sector de pruebas A
+</div>
+          <div class="rpt2-inc-label">Daños</div>
+          <div><b class="rpt2-sym-warning">▲</b> Sí, daño a la propiedad
+</div>
+          <div class="rpt2-inc-label">Lesiones</div>
+          <div>Sin lesiones
+</div>
+          <div class="rpt2-inc-label">Equipo</div>
+          <div><b class="rpt2-sym-critical">✕</b> Equipo externo — NO INSCRITO en la flota
+</div>
+          <div class="rpt2-inc-label">Piloto</div>
+          <div><b class="rpt2-sym-critical">✕</b> NO INSCRITO en el padrón
+</div>
+          <div class="rpt2-inc-label">Descripción</div>
+          <div>Incidente ficticio de prueba
+</div>
+          <div class="rpt2-inc-label">Plazos</div>
+          <div class="rpt2-inc-deadlines"><span><b>Aviso inmediato:</b> <span class="rpt-pending">sin registro en la aplicación</span>
+</span><span><b>Informe escrito (plazo interno 24 h):</b> <b class="rpt2-sym-warning">✕</b> 15-12-2026 fuera del plazo interno
+</span><span><b>Análisis (plazo interno 5 días):</b> vence 17-12-2026
+</span><span><b>DGAC:</b> <span class="rpt-pending">Pendiente</span>
+</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rpt2-fleet-run">
+      <div class="rpt2-label" style="margin-bottom: 8px;">4.2 Incidentes de meses anteriores registrados tarde</div>
+      <ul class="rpt2-late">
+        <li><b class="rpt2-sym-warning">▲</b> Hecho del <span class="rpt3-date">20-10-2026</span>, cargado el <span class="rpt3-date">05-11-2026</span> · <span class="rpt2-mono">CC-T4</span> · Abierto · Incidente ficticio de octubre</li>
+      </ul>
+    </div>
+  <div class="rpt4-note">Fuente: AeroControl — Flota y Cumplimiento, corte al <span class="rpt3-date">31-12-2026</span>.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 8 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">5</span><span class="rpt-h2-text">Cierre del año 2026</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div class="rpt3-def">AeroControl emite este informe desde agosto de 2026. Las cifras anuales cubren de agosto a diciembre; lo anterior no está registrado en la aplicación.</div>
+    <div>
+      <div class="rpt3-lab">Las cifras mes a mes, de la revisión aprobada de cada informe</div>
+      <div class="rpt5-year">
+        <div class="rpt5-year-row rpt5-year-head"><div>Indicador</div><div>Agosto</div><div>Septiembre<br>(sin informe aprobado)</div><div>Octubre</div><div>Noviembre</div><div>Diciembre<br>(este informe)</div></div>
+        <div class="rpt5-year-row"><div>Permisos vigentes</div><div><strong>16</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>14</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="38.5" height="8"/></svg></div><div><strong>15</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="41.2" height="8"/></svg></div><div><strong>13</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="35.8" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>CC sin permiso vigente</div><div><strong>7</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>5</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="31.4" height="8"/></svg></div><div><strong>6</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="37.7" height="8"/></svg></div><div><strong>4</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="25.1" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>Trámites en curso</div><div><strong>5</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>3</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="26.4" height="8"/></svg></div><div><strong>4</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="35.2" height="8"/></svg></div><div><strong>2</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="17.6" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>Permisos por vencer (30 días)</div><div><strong>7</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>5</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="31.4" height="8"/></svg></div><div><strong>6</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="37.7" height="8"/></svg></div><div><strong>4</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="25.1" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>Incidentes del mes</div><div><strong>4</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>2</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="22" height="8"/></svg></div><div><strong>3</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="33" height="8"/></svg></div><div><strong>1</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="11" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>Seguros JAC vencidos</div><div><strong>3</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>1</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="14.7" height="8"/></svg></div><div><strong>2</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="29.3" height="8"/></svg></div><div><strong>0</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="0" height="8"/></svg></div></div>
+        <div class="rpt5-year-row"><div>Credenciales vencidas</div><div><strong>3</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="44" height="8"/></svg></div><div><span class="rpt3-dash">—</span></div><div><strong>1</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="14.7" height="8"/></svg></div><div><strong>2</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="29.3" height="8"/></svg></div><div><strong>0</strong> <svg class="rpt5-mini" width="44" height="8" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="44" height="8"/><rect class="rpt5-year-fill" x="0" y="0" width="0" height="8"/></svg></div></div>
+      </div>
+      <div class="rpt5-note">Sin informe aprobado: septiembre. Esos meses no se rellenan. El total de Centros de Costo con operación de agosto no es comparable con los meses siguientes (desde el 14-09-2026 los cerrados dejaron de contarse), por lo que «CC sin permiso vigente» de agosto tampoco lo es. «—»: el informe de ese mes no trae la cifra.</div>
+    </div>
+    <div class="rpt5-facts">
+      <div><strong>11</strong> permisos aprobados con vigencia iniciada entre el 01-08-2026 y el 31-12-2026; de ellos, <strong>4</strong> renovaciones.</div>
+      <div><strong>2</strong> incidentes registrados en AeroControl en el mismo período.</div>
+    </div>
+    <div class="rpt3-def"><b>No calculable con los registros de la aplicación:</b> vuelos y horas de vuelo, la sección de cumplimiento del Manual de Operaciones, el período de enero a julio y los costos.</div>
+    <div>
+      <div class="rpt3-lab">Días con permiso vigente por CC desde el 01-08-2026, de 153 días</div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T1</span><span class="rpt3-ell">Faena Ficticia Uno</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="0" height="10"/></svg></span><span><strong>0</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T2</span><span class="rpt3-ell">Faena Norte</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="72.5" height="10"/></svg></span><span><strong>37</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T3</span><span class="rpt3-ell">Faena Sur</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="145.1" height="10"/></svg></span><span><strong>74</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T4</span><span class="rpt3-ell">Faena Pique</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="217.6" height="10"/></svg></span><span><strong>111</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T5</span><span class="rpt3-ell">Faena Puerto</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="290.2" height="10"/></svg></span><span><strong>148</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T6</span><span class="rpt3-ell">Faena Valle</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="60.8" height="10"/></svg></span><span><strong>31</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T7</span><span class="rpt3-ell">Faena Costa</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="133.3" height="10"/></svg></span><span><strong>68</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T8</span><span class="rpt3-ell">Faena Altiplano</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="205.9" height="10"/></svg></span><span><strong>105</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T9</span><span class="rpt3-ell">Faena Este</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="278.4" height="10"/></svg></span><span><strong>142</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T10</span><span class="rpt3-ell">Faena Oeste</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="49" height="10"/></svg></span><span><strong>25</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T11</span><span class="rpt3-ell">Faena Centro</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="121.6" height="10"/></svg></span><span><strong>62</strong> de 153</span></div>
+      <div class="rpt5-days"><span class="rpt2-mono rpt3-strong">CC-T12</span><span class="rpt3-ell">Faena Cumbre</span><span><svg class="rpt5-mini" width="300" height="10" aria-hidden="true" focusable="false"><rect class="rpt5-rail" x="0" y="0" width="300" height="10"/><rect class="rpt5-year-fill" x="0" y="0" width="194.1" height="10"/></svg></span><span><strong>99</strong> de 153</span></div>
+    </div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+    Fuente: AeroControl, corte al <span class="rpt3-date">31-12-2026</span>. Un campo en ámbar punteado no tenía dato al corte.
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 9 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div class="rpt4-seg">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">A</span><span class="rpt-h2-text">Anexo A · Registro permiso a permiso</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 8px;">16 permisos: vigentes, en trámite y vencidos sin cerrar</div>
+      <div class="rpt2-table rpt3-roster">
+        <div class="rpt2-reg rpt3-reg rpt2-reg-head">
+          <div>N° JEJ</div>
+          <div>N° DGAC</div>
+          <div>CC</div>
+          <div>Vigencia</div>
+          <div>Estado</div>
+          <div>Operadores designados</div>
+        </div>
+        <div class="rpt2-reg rpt3-reg rpt2-reg-body">
+          <div class="rpt2-reg-folio">JEJ-T-021</div>
+          <div>7011</div>
+          <div>CC-T12</div>
+          <div><span class="rpt3-date">01-11 → 20-01-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-critical">✕</b> Crítico</div>
+          <div class="rpt2-reg-people">Operador 1</div>
+          <div class="rpt2-reg-folio">JEJ-T-002</div>
+          <div>7000</div>
+          <div>CC-T2</div>
+          <div><span class="rpt3-date">01-11 → 28-03-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-nominal">●</b> Vigente</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-003</div>
+          <div>7001</div>
+          <div>CC-T3</div>
+          <div><span class="rpt3-date">01-11 → 23-01-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-critical">✕</b> Crítico</div>
+          <div class="rpt2-reg-people">Operador 1</div>
+          <div class="rpt2-reg-folio">JEJ-T-004</div>
+          <div>7002</div>
+          <div>CC-T4</div>
+          <div><span class="rpt3-date">01-11 → 10-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2 · Operador 3</div>
+          <div class="rpt2-reg-folio">JEJ-T-012</div>
+          <div>7003</div>
+          <div>CC-T5</div>
+          <div><span class="rpt3-date">01-11 → 05-01-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-critical">✕</b> Crítico</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-013</div>
+          <div>7004</div>
+          <div>CC-T5</div>
+          <div><span class="rpt3-date">01-11 → 23-03-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-nominal">●</b> Vigente</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2 · Operador 3</div>
+          <div class="rpt2-reg-folio">JEJ-T-014</div>
+          <div>7005</div>
+          <div>CC-T5</div>
+          <div><span class="rpt3-date">01-11 → 23-03-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-nominal">●</b> Vigente</div>
+          <div class="rpt2-reg-people">Operador 1</div>
+          <div class="rpt2-reg-folio">JEJ-T-015</div>
+          <div>7006</div>
+          <div>CC-T5</div>
+          <div><span class="rpt3-date">01-11 → 20-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-016</div>
+          <div>7007</div>
+          <div>CC-T5</div>
+          <div><span class="rpt3-date">01-11 → 14-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-006</div>
+          <div>7008</div>
+          <div>CC-T6</div>
+          <div><span class="rpt3-date">01-11 → 15-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-007</div>
+          <div>7009</div>
+          <div>CC-T7</div>
+          <div><span class="rpt3-date">01-11 → 22-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2 · Operador 3</div>
+          <div class="rpt2-reg-folio">JEJ-T-009</div>
+          <div>7010</div>
+          <div>CC-T9</div>
+          <div><span class="rpt3-date">01-11 → 28-02-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-warning">▲</b> Por vencer</div>
+          <div class="rpt2-reg-people">Operador 1 · Operador 2</div>
+          <div class="rpt2-reg-folio">JEJ-T-030</div>
+          <div>7500</div>
+          <div>CC-T90<span class="rpt2-reg-flag" title="Sin operación">○</span></div>
+          <div><span class="rpt3-date">01-11 → 28-01-2027</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-critical">✕</b> Crítico</div>
+          <div class="rpt2-reg-people">Operador 1</div>
+          <div class="rpt2-reg-folio">JEJ-T-914</div>
+          <div><span class="rpt2-state-wait">En proceso</span></div>
+          <div>CC-T1</div>
+          <div><span class="rpt2-dash">Sin vigencia resuelta</span></div>
+          <div class="rpt3-nw"><b class="rpt3-circle rpt2-sym-info">○</b> En trámite</div>
+          <div class="rpt2-reg-people"><span class="rpt2-dash">—</span></div>
+          <div class="rpt2-reg-folio">JEJ-T-915</div>
+          <div><span class="rpt2-state-wait">En proceso</span></div>
+          <div>CC-T8</div>
+          <div><span class="rpt2-dash">Sin vigencia resuelta</span></div>
+          <div class="rpt3-nw"><b class="rpt3-circle rpt2-sym-info">○</b> En trámite</div>
+          <div class="rpt2-reg-people"><span class="rpt2-dash">—</span></div>
+          <div class="rpt2-reg-folio">JEJ-T-031</div>
+          <div>7600</div>
+          <div>CC-T6</div>
+          <div><span class="rpt3-date">01-11 → 28-12-2026</span></div>
+          <div class="rpt3-nw"><b class="rpt2-sym-critical">✕</b> Vencido</div>
+          <div class="rpt2-reg-people">Operador 1</div>
+        </div>
+      </div>
+      <div class="rpt2-note-line">○ junto al CC: faena sin operación (no cuenta en la habilitación ni en las renovaciones).</div>
+    </div>
+  <div class="rpt4-note">Registro de cada permiso al <span class="rpt3-date">31-12-2026</span>, como figura en el permiso. Detalle por faena en las secciones 2 y 3.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 10 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body" style="padding-top: 20px;">
+<div class="rpt-stack-12">
+  <div>
+    <div class="rpt-h2"><span class="rpt-h2-num">B</span><span class="rpt-h2-text">Anexo B · Plan de normalización de operaciones aéreas</span></div>
+    <div class="rpt-h2-rule"></div>
+  </div>
+  <div class="rpt-lede">Cuatro fases de un mes. Ninguna exige lo que la anterior no dejó instalado: primero se cierra la habilitación vigente, luego se automatiza su renovación, después se instala el registro de vuelo y solo al final se exige completitud.</div>
+  <div class="rpt-phases" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <div class="rpt-phase rpt-phase-done">
+      <div class="rpt-phase-head">
+        <span class="rpt-phase-n">Fase 0 · <span class="rpt-phase-state">Cumplida</span></span>
+        <span class="rpt-phase-month">Sep 2026</span>
+      </div>
+      <div class="rpt-phase-title">Cierre de brechas de habilitación</div>
+      <div class="rpt-phase-text">Renovar los permisos que vencen dentro del período. Definir cuáles de los Centros de Costo sin permiso tendrán operación aérea y tramitar su carta del mandante y su solicitud en SIGO.</div>
+      <div class="rpt-phase-close"><strong>Cierre:</strong> ningún CC con operación prevista opera sin permiso vigente.</div>
+    </div>
+    <div class="rpt-phase rpt-phase-done">
+      <div class="rpt-phase-head">
+        <span class="rpt-phase-n">Fase 1 · <span class="rpt-phase-state">Cumplida</span></span>
+        <span class="rpt-phase-month">Oct 2026</span>
+      </div>
+      <div class="rpt-phase-title">Calendario de renovación automático</div>
+      <div class="rpt-phase-text">AeroControl calcula el vencimiento sobre la fecha real de cada resolución —no sobre un plazo supuesto— y dispara alertas a 45 y 30 días: a los 45 el ADC solicita la carta del mandante; a los 30 el Jefe Seguridad Aérea presenta en SIGO y, sin carta, escala al Gerente Operaciones Aéreas.</div>
+      <div class="rpt-phase-close"><strong>Cierre:</strong> ninguna renovación depende de que alguien la recuerde.</div>
+    </div>
+    <div class="rpt-phase rpt-phase-done">
+      <div class="rpt-phase-head">
+        <span class="rpt-phase-n">Fase 2 · <span class="rpt-phase-state">Cumplida</span></span>
+        <span class="rpt-phase-month">Nov 2026</span>
+      </div>
+      <div class="rpt-phase-title">Bitácora digital de vuelo</div>
+      <div class="rpt-phase-text">Se habilita el registro por vuelo: bitácora (JEJ-GTE-CT-REG-015), check list pre-vuelo (LVE-003) e inspección (LVE-002). Cada vuelo se asocia al permiso que lo autoriza, de modo que el sistema no admita registrar un vuelo sin permiso vigente en esa fecha.</div>
+      <div class="rpt-phase-close"><strong>Cierre:</strong> completitud reportada como línea base, sin sanción interna.</div>
+    </div>
+    <div class="rpt-phase rpt-phase-now">
+      <div class="rpt-phase-head">
+        <span class="rpt-phase-n">Fase 3 · <span class="rpt-phase-state">Cumplida: ver sección 5</span></span>
+        <span class="rpt-phase-month">Dic 2026</span>
+      </div>
+      <div class="rpt-phase-title">Exigibilidad plena y auditoría</div>
+      <div class="rpt-phase-text">La completitud de bitácoras pasa a indicador exigible por Centro de Costo y se contrasta la coherencia entre vuelos ejecutados y vuelos autorizados. Auditoría interna regulatoria conforme al numeral 5.4.2 del INS-096.</div>
+      <div class="rpt-phase-close"><strong>Cierre:</strong> informe anual consolidado y plan de acción 2027.</div>
+    </div>
+  </div>
+  <div>
+    <div class="rpt-label" style="margin-bottom: 7px;">Exigibilidad progresiva de la reportabilidad</div>
+    <div style="border: 1px solid #D7DEE6; border-bottom: none;">
+      <div class="rpt-matrix rpt-matrix-head" style="grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));">
+        <div>Qué se reporta</div><div>SEP</div><div>OCT</div><div>NOV</div><div>DIC</div>
+      </div>
+      <div class="rpt-matrix" style="grid-template-columns: 1.9fr repeat(4, minmax(0, 1fr));">
+        <div class="rpt-matrix-row">Permisos de vuelo vigentes por CC</div>
+        <div class="rpt-cell rpt-cell-due">Exigible</div><div class="rpt-cell rpt-cell-due">Exigible</div><div class="rpt-cell rpt-cell-due">Exigible</div><div class="rpt-cell rpt-cell-due rpt-cell-end">Exigible</div>
+        <div class="rpt-matrix-row">Renovación anticipada (carta + solicitud)</div>
+        <div class="rpt-cell rpt-cell-info">Informativo</div><div class="rpt-cell rpt-cell-due">Exigible</div><div class="rpt-cell rpt-cell-due">Exigible</div><div class="rpt-cell rpt-cell-due rpt-cell-end">Exigible</div>
+        <div class="rpt-matrix-row"><strong>Bitácora, check list e inspección por vuelo</strong></div>
+        <div class="rpt-cell rpt-cell-na">No aplica</div><div class="rpt-cell rpt-cell-na">No aplica</div><div class="rpt-cell rpt-cell-info">Informativo</div><div class="rpt-cell rpt-cell-due rpt-cell-end">Exigible</div>
+        <div class="rpt-matrix-row">Coherencia vuelos ejecutados vs. autorizados</div>
+        <div class="rpt-cell rpt-cell-na">No aplica</div><div class="rpt-cell rpt-cell-na">No aplica</div><div class="rpt-cell rpt-cell-info">Informativo</div><div class="rpt-cell rpt-cell-due rpt-cell-end">Exigible</div>
+      </div>
+    </div>
+    <div class="rpt-matrix-legend"><strong>Informativo</strong> = se reporta el dato y se identifican brechas, sin consecuencia para el CC. <strong>Exigible</strong> = la brecha se escala a la Gerencia de Ingeniería y a la Gerencia de Riesgo con plazo de cierre comprometido.</div>
+  </div>
+  <div class="rpt-note"><strong>Ciclo del permiso:</strong> carta del mandante → solicitud en SIGO (KMZ, serie, operadores) → autorización DGAC con <strong>tope de 3 meses</strong> → renovación con <strong>carta nueva</strong>, iniciada 30 días antes. La vigencia otorgada no es uniforme: AeroControl valida el tope, no calcula el vencimiento.</div>
+</div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+    El informe mensual es obligación del Gerente de Operaciones Aéreas ante la DGAC en conjunto con el Jefe Seguridad Aérea ante la DGAC (INS-096, 5.4.2 y 6.5).
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 11 de 12
+  </div>
+</div>
+</div>
+<div class="rpt-page rpt2-page">
+<div class="rpt-head">
+  <img src="/static/reporting/jej-logo.png" alt="J.E.J. Ingeniería" style="width: 108px; height: auto;">
+  <div class="rpt-head-code">
+    JEJ-GTE-CT-INF-RPA-2026-12 · DICIEMBRE 2026<br>
+    REPORTABILIDAD OPERACIONES RPA / DRONES
+  </div>
+</div>
+  <div class="rpt-body rpt2-body">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">C</span><span class="rpt-h2-text">Anexo C · Cómo leer este informe</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+    <div>
+      <div class="rpt3-def">
+        <b>CC habilitado</b>: con al menos un permiso de vuelo DGAC vigente al corte.
+        <b>Dron operativo</b>: seguro JAC vigente, fuera de servicio técnico y sin daño.
+        <b>Puede operar</b>: dron operativo y nombrado en un permiso vigente de su CC.
+        <b>Puede volar</b>: CC habilitado con al menos un dron que puede operar.
+        <b>Habilitado hasta</b>: el vencimiento más tardío de sus permisos vigentes; <b>1.º vence</b>: el más temprano (cuándo renovar).
+        <b>Drones vinculados</b>: aeronaves activas asignadas al CC y registradas al corte.
+      </div>
+      <div class="rpt3-how-legend">
+        <span><b class="rpt2-sym-nominal">●</b> al día</span>
+        <span><b class="rpt2-sym-warning">▲</b> atención</span>
+        <span><b class="rpt2-sym-critical">✕</b> actuar ya</span>
+        <span><b class="rpt2-sym-info rpt3-circle">○</b> espera a un tercero</span>
+        <span><b>†</b> estado a la fecha de emisión, sin historial</span>
+      </div>
+    </div>
+    <div>
+      <div class="rpt3-lab">Reglas de las recomendaciones</div>
+      <div class="rpt5-note">Se generan de las cifras de este informe; no evalúan causas.</div>
+      <div class="rpt5-rule-line"><b>R1</b> Permiso vigente que vence en 30 días o menos sin solicitud que lo renueve.</div><div class="rpt5-rule-line"><b>R2</b> CC sin permiso ni solicitud en este informe y en el anterior.</div><div class="rpt5-rule-line"><b>R3</b> CC cuyos permisos vigentes designan a un único operador.</div><div class="rpt5-rule-line"><b>R4</b> Dron operativo que ningún permiso vigente ni en trámite de su CC nombra.</div><div class="rpt5-rule-line"><b>R5</b> Seguro JAC vencido o sin fecha.</div><div class="rpt5-rule-line"><b>R6</b> Incidente con informe escrito fuera del plazo interno o con datos o registro DGAC pendientes.</div><div class="rpt5-rule-line"><b>R7</b> Indicadores sin dato al corte.</div><div class="rpt5-rule-line"><b>R8</b> CC con drones vinculados y sin operación.</div>
+    </div>
+    <div><div class="rpt3-lab">Recomendaciones que no caben en la hoja 2</div><div class="rpt5-rule-line"><b>6.</b> CC-T3 depende de un único operador designado en JEJ-T-003.</div></div>
+    <div><div class="rpt5-rule-line"><b>7.</b> CC-T12 depende de un único operador designado en JEJ-T-021.</div></div>
+    <div><div class="rpt5-rule-line"><b>8.</b> Incluir RPA-T12 en el próximo permiso de CC-T10.</div></div>
+    <div><div class="rpt5-rule-line"><b>9.</b> Incluir RPA-T4 en el próximo permiso de CC-T4.</div></div>
+    <div><div class="rpt5-rule-line"><b>10.</b> Regularizar el seguro JAC de RPA-T3 (CC-T4): vencido desde el 20-11-2026.</div></div>
+    <div><div class="rpt5-rule-line"><b>11.</b> Revisar el incidente del 12-12-2026 (CC-T4): informe escrito fuera del plazo interno y sin registro de reporte a la DGAC.</div></div>
+    <div><div class="rpt5-rule-line"><b>12.</b> Cargar en AeroControl: 1 indicador sin dato al corte.</div></div>
+    <div><div class="rpt5-rule-line"><b>13.</b> CC-T90 tiene 2 drones vinculados y no registra operación RPA.</div></div>
+  </div>
+<div class="rpt-foot">
+  <div class="rpt-foot-note">
+  </div>
+  <div class="rpt-foot-id">
+    Corte 31-12-2026 · emitido 04-01-2027 · Revisión 0 · Página 12 de 12
+  </div>
+</div>
+</div>
+</div>
+      <div class="print-stamp">Impreso desde AeroControl · testserver/reporting/monthly/?period=2026-12 · <now> · reader</div>
+    </main>
+  </div>
+  <div class="command-palette" id="command-palette" hidden
+       data-search-url="/search/"
+       data-search-label="Buscar en todo"
+       data-empty-label="No hay nada que coincida."
+       data-recent-label="Recientes"
+       data-goto-label="Ir a"
+       data-user="1">
+    <div class="command-palette-backdrop" data-palette-close></div>
+    <div class="command-palette-panel" role="dialog" aria-modal="true" aria-label="Buscar en AeroControl">
+      <input class="command-palette-input" type="search" id="command-palette-input" autocomplete="off"
+             placeholder="Buscar o ir a una pantalla" aria-label="Buscar en AeroControl"
+             aria-controls="command-palette-results" role="combobox" aria-expanded="true">
+      <ul class="command-palette-results list-unstyled" id="command-palette-results" role="listbox"></ul>
+      <div class="command-palette-foot small">
+        Enter para abrir · Esc para cerrar
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="generic-modal" tabindex="-1" aria-labelledby="generic-modal-title" aria-hidden="true"
+       data-unsaved-message="Este formulario tiene cambios sin guardar. ¿Cerrarlo y perderlos?"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="generic-modal-title">Formulario</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body" id="modal-content"><div class="text-center text-muted py-4" role="status">Cargando…</div></div></div></div></div>
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/htmx-state.js"></script>
+  <script src="/static/js/command-palette.js"></script>
+  <script src="/static/js/pwa.js"></script>
+  <script src="/static/js/ambient-motion.js" defer></script>
+  <script src="/static/js/sidebar-resize.js"></script>
+  <script src="/static/js/worktable.js"></script>
+</body>
+</html>

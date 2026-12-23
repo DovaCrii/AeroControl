@@ -316,7 +316,9 @@ class TestInvariantI15:
 # LV-473: el snapshot del diseño 3 (`payload_2026_11_layout3.json`) es nuevo y trae
 # justamente las llaves nuevas; los congelados son todos los demás.
 FROZEN = sorted(
-    path for path in SNAPSHOTS.glob("payload_*.json") if "layout3" not in path.name
+    path
+    for path in SNAPSHOTS.glob("payload_*.json")
+    if "layout3" not in path.name and "_v5" not in path.name
 )
 
 

@@ -25,11 +25,14 @@ from django.utils.translation import gettext as _
 
 from apps.reporting import fleet_sheet
 from apps.reporting.groups import permit_groups
+from apps.reporting.year_close import series_values
 
 #: Número del diseño que declara las llaves que estas invariantes leen.
 LAYOUT = 2
 #: LV-472: el diseño que trae `named_*`, `enabled_until` y la lista de acciones.
 LAYOUT_HABILITATION = 3
+#: Diseño 5: drones vinculados y cierre del año.
+LAYOUT_YEAR = 5
 
 
 def _value(payload, key):
@@ -192,6 +195,7 @@ def violations(payload):
     found.extend(_fleet_violations(payload))
     found.extend(_incident_violations(payload))
     found.extend(_habilitation_violations(payload))
+    found.extend(_layout5_violations(payload))
     return found
 
 
@@ -486,6 +490,65 @@ def _manual_violations(payload):
     return found
 
 
+def _layout5_violations(payload):
+    """I16 a I19, sólo con `meta.layout >= 5`.
+
+    **I16** — en cada CC, los drones vinculados son al menos los que evalúa la flota.
+    **I18** — los drones listados por CC suman los vinculados.
+    **I19** — las matrículas listadas en un permiso son las que el permiso nombra.
+    **I17** — la columna de este informe en «Cierre del año» repite las cifras del payload.
+    """
+    if ((payload.get("meta") or {}).get("layout") or 1) < LAYOUT_YEAR:
+        return []
+    found = []
+    linked = payload.get("linked_drones")
+    if linked is not None:
+        fleet = {}
+        for row in (payload.get("fleet_status") or {}).get("rows") or []:
+            code = row.get("cost_centre")
+            if code:
+                fleet[code] = fleet.get(code, 0) + 1
+        short = sorted(code for code, n in fleet.items() if linked.get(code, 0) < n)
+        if short:
+            found.append(("I16", {"sites": ", ".join(short)}))
+    sites = payload.get("site_drones")
+    if sites is not None:
+        counts = {code: len(site["drones"]) for code, site in sites.items()}
+        differing = sorted(
+            code
+            for code in set(counts) | set(linked or {})
+            if counts.get(code, 0) != (linked or {}).get(code, 0)
+        )
+        if differing:
+            found.append(("I18", {"sites": ", ".join(differing)}))
+        named = {
+            row.get("folio"): sorted(row.get("aircraft") or [])
+            for key in ("permits", "upcoming_permits")
+            for row in payload.get(key) or []
+        }
+        wrong = sorted(
+            entry["folio"]
+            for site in sites.values()
+            for entry in site["permits"]
+            if entry["folio"] and entry["aircraft"] != named.get(entry["folio"])
+        )
+        if wrong:
+            found.append(("I19", {"permits": ", ".join(wrong)}))
+    year = payload.get("year_close")
+    if year:
+        current = series_values(payload)
+        differing = sum(
+            1
+            for month in year.get("months") or []
+            if month.get("source") == "this_report"
+            for key, value in current.items()
+            if month["values"].get(key) != value
+        )
+        if differing:
+            found.append(("I17", {"count": differing}))
+    return found
+
+
 def check(payload):
     """Las invariantes rotas, ya redactadas (para el aviso de pantalla)."""
     return [_message(code, data) for code, data in violations(payload)]
@@ -584,6 +647,38 @@ def _message(code, data):
                 "%(sites)s drones that can operate and the fleet list has "
                 "%(can_operate)s, and %(dates)s dates do not match the permits in "
                 "force."
+            )
+            % data
+        )
+    if code == "I16":
+        return (
+            _(
+                "Fewer linked drones than drones in the fleet in these cost "
+                "centres: %(sites)s."
+            )
+            % data
+        )
+    if code == "I18":
+        return (
+            _(
+                "The drones listed by cost centre do not add up to the linked "
+                "drones in: %(sites)s."
+            )
+            % data
+        )
+    if code == "I19":
+        return (
+            _(
+                "The drones listed for these permits are not the ones the permit "
+                "names: %(permits)s."
+            )
+            % data
+        )
+    if code == "I17":
+        return (
+            _(
+                "%(count)s figures of the year-end section do not match the figures "
+                "of this report."
             )
             % data
         )

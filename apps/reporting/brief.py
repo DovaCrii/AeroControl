@@ -10,26 +10,41 @@ plantilla de siempre: los informes ya emitidos no cambian.
 
 from django.utils.translation import gettext as _, ngettext
 
-from apps.registry.models import CostCenter
-from apps.registry.selectors import linked_drones_count
+from django.db.models import F
+
+from apps.registry.models import Aircraft
+
+
+def collect_linked_registrations(cutoff):
+    """`{código de faena: [matrículas vinculadas al servicio]}`, registrados al corte.
+
+    La misma definición que `selectors.linked_drones_count` (activas, no dadas de baja, de la
+    empresa de la faena), en una consulta. Es de toda la organización (`view_reportrun` es el
+    permiso que la gobierna).
+    """
+    rows = (
+        Aircraft.objects.filter(
+            is_active=True,
+            cost_center__is_active=True,
+            cost_center__tenant_id=F("tenant_id"),
+            created_at__date__lte=cutoff,
+        )
+        .exclude(status__in=Aircraft.TERMINAL_STATUSES)
+        .order_by("registration")
+        .values_list("cost_center__code", "registration")
+    )
+    found = {}
+    for code, registration in rows:
+        found.setdefault(code, []).append(registration)
+    return found
 
 
 def collect_linked_drones(cutoff):
-    """`{código de faena: drones vinculados al servicio}`, registrados al corte.
-
-    La definición es la de `selectors.linked_drones_count`. Como el informe mensual,
-    es de toda la organización (`view_reportrun` es el permiso que la gobierna).
-    """
-    counts = {}
-    rows = (
-        CostCenter.objects.filter(is_active=True)
-        .annotate(linked=linked_drones_count(created_until=cutoff))
-        .filter(linked__gt=0)
-        .values_list("code", "linked")
-    )
-    for code, linked in rows:
-        counts[code] = counts.get(code, 0) + linked
-    return counts
+    """`{código de faena: drones vinculados al servicio}`, registrados al corte."""
+    return {
+        code: len(registrations)
+        for code, registrations in collect_linked_registrations(cutoff).items()
+    }
 
 
 def _value(payload, key):

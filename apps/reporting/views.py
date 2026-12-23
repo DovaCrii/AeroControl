@@ -134,6 +134,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 payload,
                 run.period_note if run else "",
                 run.manual_note if run else "",
+                run.findings if run else [],
             )
         )
         # LV-260: la hoja ejecutiva, calculada del payload y no de la base.
@@ -170,7 +171,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         return self.request.user.has_perm("reporting.issue_early_reportrun")
 
     @staticmethod
-    def _sheets(payload, period_note="", manual_note=""):
+    def _sheets(payload, period_note="", manual_note="", findings=()):
         """El reparto de las tablas en hojas, y la numeración del documento.
 
         ⚠️ **La numeración se asigna acá, en un solo lugar.** Antes cada plantilla
@@ -215,7 +216,9 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         if layout >= 3:
             # LV-473: el diseño 3 reemplaza permisos por faena, cobertura y flota por la
             # sección «Habilitación por Centro de Costo» (hoja 3 en adelante).
-            return MonthlyReportView._sheets_v3(payload, period_note, manual_note)
+            return MonthlyReportView._sheets_v3(
+                payload, period_note, manual_note, findings
+            )
         if layout >= 2:
             permit_sheets = MonthlyReportView._permit_sheets_v2(
                 payload, first_permit_page, period_note
@@ -288,7 +291,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         }
 
     @staticmethod
-    def _sheets_v3(payload, period_note="", manual_note=""):
+    def _sheets_v3(payload, period_note="", manual_note="", findings=()):
         """LV-473: el reparto y la numeración del diseño 3.
 
         Portada, resumen (hoja 2), **sección 2 «Habilitación por Centro de Costo»**
@@ -331,6 +334,10 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             layout3=True,
         )
         context["hab_sheets"] = hab
+        if ((payload.get("meta") or {}).get("layout") or 1) >= 5:
+            from .v5 import compose as compose_v5
+
+            return compose_v5(payload, context, groups, period_note, findings)
         if ((payload.get("meta") or {}).get("layout") or 1) >= 4:
             # LV-525: el diseño 4 reparte las mismas secciones sin abrir una hoja por cada una.
             from .flow import compose

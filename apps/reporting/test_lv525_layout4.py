@@ -135,7 +135,7 @@ def test_layout_four_clips_nothing_and_keeps_the_minimum_size(
 
 
 def test_new_reports_are_emitted_with_layout_four():
-    assert LAYOUT == 4
+    assert LAYOUT >= 4
 
 
 @pytest.mark.parametrize("period", [None, ANNEX_PERIOD])

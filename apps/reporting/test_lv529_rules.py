@@ -1,4 +1,4 @@
-"""LV-527: las reglas del diseño 5 (recomendaciones, compromisos y cierre del año), con datos
+"""LV-529: las reglas del diseño 5 (recomendaciones, compromisos y cierre del año), con datos
 ficticios."""
 
 from datetime import date
@@ -8,7 +8,7 @@ import pytest
 from apps.compliance.models import NonConformity
 from apps.operations.models import FlightPermission
 from apps.registry.models import CostCenter
-from apps.reporting import recommendations, v5_case, year_close
+from apps.reporting import named_drones, recommendations, v5_case, year_close
 from apps.reporting.models import ReportRun
 
 DECEMBER = date(2026, 12, 1)
@@ -249,3 +249,63 @@ def test_the_series_come_from_the_approved_revisions_and_gaps_are_declared():
     assert year["permit_days"] == [{"code": "F1", "name": "Uno", "days": 30}]
     assert (year["permits_started"], year["renewals_started"]) == (1, 0)
     assert year["incidents"] == 1
+
+
+# -- Drones por CC y permiso pedido -----------------------------------------------------
+
+
+def _permit_row(folio, cc, aircraft, **extra):
+    return {
+        "folio": folio,
+        "cost_centre": cc,
+        "aircraft": aircraft,
+        "in_force": True,
+        "status": "approved",
+        "valid_until": "2027-01-30",
+        **extra,
+    }
+
+
+def test_each_cost_centre_lists_the_drones_each_permit_names():
+    payload = {
+        "cost_centres": [{"code": "CC-1"}, {"code": "CC-2"}],
+        "permits": [
+            _permit_row("JEJ-T-1", "CC-1", ["RPA-1"]),
+            _permit_row(
+                "JEJ-T-2", "CC-1", ["RPA-2"], in_force=False, status="requested"
+            ),
+            _permit_row("JEJ-T-3", "CC-2", ["RPA-4"]),
+        ],
+    }
+    linked = {"CC-1": ["RPA-1", "RPA-2", "RPA-3", "RPA-4"]}
+
+    sites = named_drones.collect(payload, linked)
+
+    assert sites["CC-1"]["drones"] == ["RPA-1", "RPA-2", "RPA-3", "RPA-4"]
+    assert named_drones.lines(sites, "CC-1") == [
+        {
+            "folio": "JEJ-T-1",
+            "state": "in_force",
+            "until": "2027-01-30",
+            "aircraft": ["RPA-1"],
+        },
+        {
+            "folio": "JEJ-T-2",
+            "state": "requested",
+            "until": "2027-01-30",
+            "aircraft": ["RPA-2"],
+        },
+        {"state": "elsewhere", "drones": [("RPA-4", ["JEJ-T-3 (CC-2)"])]},
+        {"state": "without", "aircraft": ["RPA-3"]},
+    ]
+
+
+def test_a_sigo_request_names_no_drone():
+    payload = {"filed_requests": [{"cost_centre": "CC-1", "title": "x"}]}
+
+    sites = named_drones.collect(payload, {"CC-1": ["RPA-1"]})
+
+    assert [line["state"] for line in named_drones.lines(sites, "CC-1")] == [
+        "filed",
+        "without",
+    ]

@@ -1,0 +1,49 @@
+{% comment %}Diseño 5 · Anexo «Cómo leer este informe»: definiciones, leyenda, las reglas fijas de las
+recomendaciones y las que no cupieron en la hoja 2. Texto en español: es el documento.{% endcomment %}
+<div class="rpt-page rpt2-page">
+
+  {% include "reporting/_head.html" %}
+
+  <div class="rpt-body rpt2-body">
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">{{ how_letter }}</span><span class="rpt-h2-text">Anexo {{ how_letter }} · Cómo leer este informe{% if not sheet.first %} · continuación{% endif %}</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+
+    {% for block in sheet.rows %}
+    {% if block.kind == "how" %}
+    <div>
+      <div class="rpt3-def">
+        <b>CC habilitado</b>: con al menos un permiso de vuelo DGAC vigente al corte.
+        <b>Dron operativo</b>: seguro JAC vigente, fuera de servicio técnico y sin daño.
+        <b>Puede operar</b>: dron operativo y nombrado en un permiso vigente de su CC.
+        <b>Puede volar</b>: CC habilitado con al menos un dron que puede operar.
+        <b>Habilitado hasta</b>: el vencimiento más tardío de sus permisos vigentes; <b>1.º vence</b>: el más temprano (cuándo renovar).
+        <b>Drones vinculados</b>: aeronaves activas asignadas al CC y registradas al corte.
+      </div>
+      <div class="rpt3-how-legend">
+        <span><b class="rpt2-sym-nominal">●</b> al día</span>
+        <span><b class="rpt2-sym-warning">▲</b> atención</span>
+        <span><b class="rpt2-sym-critical">✕</b> actuar ya</span>
+        <span><b class="rpt2-sym-info rpt3-circle">○</b> espera a un tercero</span>
+        <span><b>†</b> estado a la fecha de emisión, sin historial</span>
+      </div>
+      {% if payload.meta.manual_section_pending %}<div class="rpt5-note"><strong>Lo que este informe no incluye:</strong> la sección «Cumplimiento del Manual (Act. 19)», en preparación.</div>{% endif %}
+    </div>
+    {% elif block.kind == "rules" %}
+    <div>
+      <div class="rpt3-lab">Reglas de las recomendaciones</div>
+      <div class="rpt5-note">Se generan de las cifras de este informe; no evalúan causas.</div>
+      {% for code, rule in rules %}<div class="rpt5-rule-line"><b>{{ code }}</b> {{ rule }}</div>{% endfor %}
+    </div>
+    {% elif block.kind == "finding" %}
+    <div>{% if block.head or forloop.first %}<div class="rpt3-lab">Hallazgos del período que no caben en la hoja 2</div>{% endif %}<div class="rpt3-sf"><div class="rpt3-sf-item rpt3-sf-{{ block.severity }}"><strong>{{ block.title }}{{ block.sep }}</strong> {{ block.text }}</div></div></div>
+    {% else %}
+    <div>{% if block.head or forloop.first %}<div class="rpt3-lab">Recomendaciones que no caben en la hoja 2</div>{% endif %}<div class="rpt5-rule-line"><b>{{ block.number }}.</b> {{ block.text }}</div></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="" %}
+
+</div>

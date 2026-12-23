@@ -8,7 +8,7 @@ No es un test: pytest no lo recolecta.
 import copy
 from datetime import date
 
-from apps.reporting import layout3_case, recommendations
+from apps.reporting import layout3_case, named_drones, recommendations
 from apps.reporting.year_close import series_values
 
 CUTOFF = date(2026, 12, 31)
@@ -63,6 +63,13 @@ def payload(*, heavy=False):
     linked["CC-T2"] = linked.get("CC-T2", 0) + 1
     linked["CC-T90"] = 2
     data["linked_drones"] = linked
+    registrations = {}
+    for row in data["fleet_status"]["rows"]:
+        registrations.setdefault(row["cost_centre"], []).append(row["registration"])
+    # Dos vinculados que la flota de este informe no evalúa.
+    registrations.setdefault("CC-T2", []).append("RPA-T91")
+    registrations["CC-T90"] = ["RPA-T92", "RPA-T93"]
+    data["site_drones"] = named_drones.collect(data, registrations)
 
     previous = copy.deepcopy(data)
     previous["meta"].update(layout=3, period="2026-11", cutoff="2026-11-30")
