@@ -20,7 +20,6 @@ from apps.core import weather as weather_client
 from apps.core.test_lv367_visual_base import _contrast, _resolve, _theme_tokens
 from apps.core.testing import login_as
 from apps.environment import gnss_day
-from apps.environment.templatetags import gnss_charts
 from apps.environment.test_lv358_strip import (  # noqa: F401  (fixtures compartidos)
     EVENTS,
     IDENTITY,
@@ -314,59 +313,17 @@ class TestTheDayGeometry:
         assert 0 <= day["now"] <= 1
 
 
-class TestTheBandSvg:
-    DAY = gnss_day.day_geometry(
-        datetime(2026, 10, 19, 21, 30, tzinfo=SANTIAGO),
-        None,
-        None,
-        gnss.params_from_settings(),
-    )
-
-    def _svg(self, day=None):
-        return gnss_charts.render_day_band(day or self.DAY, "gx")
-
-    def test_it_is_an_image_with_title_description_and_no_inline_style(self):
-        svg = self._svg()
-        assert 'role="img"' in svg and 'aria-labelledby="gx-t gx-d"' in svg
-        assert re.search(r'<title id="gx-t">[^<]+</title>', svg)
-        assert re.search(r'<desc id="gx-d">[^<]+</desc>', svg)
-        assert "style=" not in svg and "<script" not in svg
-
-    def test_the_description_says_the_window_and_the_time_and_that_it_is_not_a_measurement(
-        self,
-    ):
-        desc = re.search(r'<desc id="gx-d">([^<]+)</desc>', self._svg()).group(1)
-        assert "21:00 - 03:00" in desc and "21:30" in desc
-        assert "not a measurement" in desc
-
-    def test_the_window_is_hatched_so_it_is_not_only_colour(self):
-        svg = self._svg()
-        assert 'fill="url(#gx-h)"' in svg and '<pattern id="gx-h"' in svg
-
-    def test_a_missing_window_says_so_and_draws_no_window(self):
-        svg = self._svg({**self.DAY, "window": [], "peak": [], "window_label": ""})
-        assert "id-gx-win" not in svg
-        assert "No typical window in these 24 hours" in svg
-
-    def test_the_geometry_is_attributes_and_the_axis_has_five_labels(self):
-        svg = self._svg()
-        assert svg.count('class="id-gx-tick"') == 5
-        assert 'class="id-gx-now"' in svg and 'class="id-gx-now-dot"' in svg
-
-    def test_it_never_prints_an_intensity(self):
-        svg = self._svg().lower()
-        for word in ("s4", "roti", "tec", "kp ", "intensity", "índice"):
-            assert word not in svg, word
-
-
 @pytest.mark.django_db
-class TestTheStripBand:
-    def test_the_gnss_tile_draws_the_band_and_prints_the_window_beside_it(self, on):
+class TestTheStripClock:
+    def test_the_gnss_tile_draws_the_clock_without_a_band_and_prints_the_window(
+        self, on
+    ):
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
         cell = html.split("env-cell--gnss")[1]
-        assert 'role="img"' in cell and 'id="env-gx-strip-t"' in cell
+        assert 'role="img"' in cell and 'id="env-gx-clock-t"' in cell
+        assert "env-gx-strip" not in cell
         assert re.search(r"Typical window: \d\d:\d\d - \d\d:\d\d", cell)
 
     def test_the_tile_reads_the_same_window_as_the_header_text(self, on):

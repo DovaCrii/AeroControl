@@ -42,7 +42,6 @@
       <header class="env-cell-head">{% include "environment/_badge.html" with key="gnss" %}<h3 class="env-cell-title">{% translate "GNSS scintillation" %}</h3></header>
       <div class="env-inst env-inst--clock">{% if gnss_day %}{% env_clock gnss_day "env-gx-clock" %}{% endif %}<p class="env-cell-line">{% if gnss.level != "info" %}<span class="env-lvl env-lvl--{{ gnss.level }}"><span aria-hidden="true">{{ gnss.symbol }}</span> {{ gnss.level_label }}</span> {% endif %}<span>{{ gnss.text }}</span></p></div>
       {% if gnss_day %}
-      {% gnss_day_band gnss_day "env-gx-strip" %}
       <p class="env-cell-more">{% if gnss_day.window_label %}{% blocktranslate with window=gnss_day.window_label %}Typical window: {{ window }}{% endblocktranslate %}{% else %}{% translate "No typical window in the next 24 hours" %}{% endif %}</p>
       {% endif %}
     </div>

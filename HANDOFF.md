@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ✅ 2026-12-23 — producción en `0ef9b2e`
+
+**Producción (`p340`) corre `0ef9b2e`** (RESUMEN pegado: `DEPLOY OK 62506d8 -> 0ef9b2e`, 33 commits, 2 migraciones `registry 0047` y `0048` con respaldo restorable, 8 estáticos, `active`, health 200, 17 timers, HEAD == origin/main). Lleva `LV-531` a `LV-537`. **Pendiente de desplegar:** quitar la franja de centelleo del panel (sin migración ni estáticos: `deploy.sh`). Las entradas de abajo quedan como historial.
+
 ## ⏳ 2026-12-23 — producción en `62506d8`
 
 **Producción (`p340`) corre `62506d8`** (desplegado 2026-12-23, verificado; `UV_NO_DEV=1` en el entorno). **Pendiente de desplegar:** `LV-532`, `LV-533` y `LV-535` (ya en `main`; confirmar qué más entró después) y `LV-531` (`codex/informe-revision`, revisión de un informe aprobado). De `LV-531`: **sin migraciones ni dependencias; con estáticos (`report-draft.css`), plantillas y `.mo`** (`collectstatic` y reinicio). `load_official_link_images --force` ya se ejecutó en `p340` (sigo: ok, sipa: ok). Las entradas de abajo que hablan de pendientes anteriores a `62506d8` quedan como historial.
