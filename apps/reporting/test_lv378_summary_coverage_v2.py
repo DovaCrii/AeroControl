@@ -619,15 +619,36 @@ def _kill_tree(process):
     process.wait(timeout=30)
 
 
-def _launch_edge(command, *, timeout):
-    process = subprocess.Popen(command, start_new_session=os.name != "nt")
+def _launch_edge(command, *, timeout, capture=False):
+    """Lanza `command` y devuelve su salida estándar (`None` sin `capture`)."""
+    process = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.DEVNULL if capture else None,
+        start_new_session=os.name != "nt",
+    )
     try:
-        code = process.wait(timeout=timeout)
+        output, _ = process.communicate(timeout=timeout)
     except BaseException:  # también Ctrl+C: no dejar el navegador colgado
         _kill_tree(process)
         raise
-    if code:
-        raise subprocess.CalledProcessError(code, command)
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command)
+    return output
+
+
+def _run_edge(command_for, *, timeout, source, capture=False):
+    """`_launch_edge` con un reintento. `command_for(intento)` arma cada vez la orden,
+    con un perfil propio: el del proceso colgado puede seguir bloqueado."""
+    for attempt in range(1, PDF_LAUNCH_ATTEMPTS + 1):
+        try:
+            return _launch_edge(command_for(attempt), timeout=timeout, capture=capture)
+        except subprocess.TimeoutExpired:
+            if attempt == PDF_LAUNCH_ATTEMPTS:
+                pytest.fail(
+                    f"Edge no terminó en {timeout} s, "
+                    f"{PDF_LAUNCH_ATTEMPTS} veces seguidas: {source}"
+                )
 
 
 def _pdf_of(html, directory):
@@ -646,27 +667,20 @@ def _pdf_of(html, directory):
     source = Path(directory) / "report.html"
     source.write_text(page, encoding="utf-8")
     pdf = Path(directory) / "report.pdf"
-    for attempt in range(1, PDF_LAUNCH_ATTEMPTS + 1):
+
+    def command(attempt):
         pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
-        command = [
+        return [
             _edge(),
             "--headless=new",
             "--disable-gpu",
-            # Perfil nuevo en cada intento: el del colgado puede seguir bloqueado.
             f"--user-data-dir={Path(directory) / f'profile-{attempt}'}",
             "--no-pdf-header-footer",
             f"--print-to-pdf={pdf}",
             source.as_uri(),
         ]
-        try:
-            _launch_edge(command, timeout=PDF_LAUNCH_SECONDS)
-            break
-        except subprocess.TimeoutExpired:
-            if attempt == PDF_LAUNCH_ATTEMPTS:
-                pytest.fail(
-                    f"Edge no terminó de imprimir en {PDF_LAUNCH_SECONDS} s, "
-                    f"{PDF_LAUNCH_ATTEMPTS} veces seguidas: {source}"
-                )
+
+    _run_edge(command, timeout=PDF_LAUNCH_SECONDS, source=source)
     # Edge devuelve antes de terminar de escribir: se espera al archivo.
     _wait_for_pdf(pdf)
     return pdf

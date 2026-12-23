@@ -11,8 +11,11 @@ import time
 import pytest
 
 from apps.reporting import test_lv378_summary_coverage_v2 as helper
+from apps.reporting import test_lv475_legibility as legibility
+from apps.reporting import test_lv525_layout4 as layout4
 
 PDF = b"%PDF-1.4\n1 0 obj <<>> endobj\n%%EOF\n"
+DOM = b'<pre id="probe-out">{"small": [], "pages": [], "broken": [], "x": 1}</pre>'
 
 
 def _fake_edge(monkeypatch, *, hangs):
@@ -26,7 +29,7 @@ def _fake_edge(monkeypatch, *, hangs):
             self.hung = len(launched) < hangs
             self.returncode = None
             launched.append(self)
-            if not self.hung:
+            if not self.hung and "--dump-dom" not in command:
                 target = next(
                     a.split("=", 1)[1]
                     for a in command
@@ -50,7 +53,7 @@ def _fake_edge(monkeypatch, *, hangs):
 
         def communicate(self, input=None, timeout=None):
             self.wait(timeout)
-            return None, None
+            return (DOM if "--dump-dom" in self.args else None), None
 
         def poll(self):
             return self.returncode
@@ -58,7 +61,8 @@ def _fake_edge(monkeypatch, *, hangs):
         def kill(self):
             killed.append(self)
 
-    monkeypatch.setattr(helper, "_edge", lambda: "edge-simulado")
+    for module in (helper, legibility, layout4):
+        monkeypatch.setattr(module, "_edge", lambda: "edge-simulado")
     monkeypatch.setattr(helper.subprocess, "Popen", FakeEdge)
     monkeypatch.setattr(helper, "_kill_tree", lambda p: p.kill(), raising=False)
     return launched, killed
@@ -89,6 +93,40 @@ def test_two_hangs_fail_out_loud_without_a_third_try(tmp_path, monkeypatch):
 
     assert len(launched) == 2
     assert killed == launched
+
+
+PROBES = [legibility.small_text, layout4.collisions]
+
+
+@pytest.mark.parametrize("probe", PROBES)
+def test_a_hung_dom_probe_is_launched_again_with_a_new_profile(
+    probe, tmp_path, monkeypatch
+):
+    launched, killed = _fake_edge(monkeypatch, hangs=1)
+
+    probe("<body><p>ficticio</p></body>", tmp_path)
+
+    assert len(launched) == 2
+    assert killed == [launched[0]]
+    assert _profile(launched[0]) != _profile(launched[1])
+
+
+@pytest.mark.parametrize("probe", PROBES)
+def test_a_dom_probe_that_hangs_twice_fails_out_loud(probe, tmp_path, monkeypatch):
+    launched, _killed = _fake_edge(monkeypatch, hangs=5)
+
+    with pytest.raises(pytest.fail.Exception, match="2 veces"):
+        probe("<body></body>", tmp_path)
+
+    assert len(launched) == 2
+
+
+def test_the_captured_output_of_the_launched_process_comes_back():
+    out = helper._launch_edge(
+        [sys.executable, "-c", "print('dom')"], timeout=60, capture=True
+    )
+
+    assert out.strip() == b"dom"
 
 
 CHILD = (
