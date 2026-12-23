@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-23 — producción en `3971deb`, pendiente de desplegar
+
+**Producción (`p340`) corre `3971deb`** (desplegado 2026-12-23). Pendiente de desplegar: **`LV-516` a `LV-521` y `LV-527` a `LV-530`** (`LV-527` a `LV-530` en la cadena `codex/panel-atencion` → `codex/informe-borradores` → `codex/identificadores` → `codex/informe-v5`; confirmar que ya están en `main`). **Sin migraciones ni cambios de dependencias; con estáticos y traducciones** (`collectstatic` y reinicio). **Tras desplegar:** `load_official_link_images --force`.
+
 ## ⏳ 2026-12-23 — fusionado sin desplegar
 
 El último despliegue **registrado aquí** es `ecebde0` (entrada de abajo); confirmar el hash real en la VM antes de desplegar. Desde ese hash hasta `main` hay:

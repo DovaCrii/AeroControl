@@ -1,0 +1,96 @@
+{% load report_leaf report_svg report_v5 %}
+{% comment %}Diseño 5 · Hoja 2 «Estado al cierre de {mes}», para las Gerencias: veredicto y causa, cuatro cifras,
+los CC por estado (G1), qué hay que resolver, recomendaciones, hallazgos y una leyenda de una línea.
+Todo sale de `v5.summary` (puro sobre el payload y los hallazgos escritos). Texto en español y sin
+`{% translate %}`: es el documento. Las personas no se nombran: el responsable es un ROL.{% endcomment %}
+<div class="rpt-page rpt2-page">
+
+  {% include "reporting/_head.html" %}
+
+  <div class="rpt-body rpt2-body rpt3-s2">
+    {% v5_summary payload run.findings as s %}
+
+    <div>
+      <div class="rpt-h2"><span class="rpt-h2-num">1</span><span class="rpt-h2-text">{% if s %}{{ s.title }}{% else %}Estado al cierre{% endif %}</span><span class="rpt3-h2-meta">Corte {{ cutoff_date|date:"d-m-Y" }}</span></div>
+      <div class="rpt-h2-rule"></div>
+    </div>
+
+    {% if s %}
+    <div class="rpt3-sv rpt3-sv-{{ s.tone }}">
+      <div class="rpt3-sv-line"><b class="rpt3-sv-sym">{{ s.symbol }}</b> <strong>{{ s.verdict }}</strong></div>
+      {% if s.cause_line %}<div class="rpt3-sv-cause">{{ s.cause_line }}</div>{% endif %}
+    </div>
+
+    <div class="rpt3-sks">
+      {% for card in s.cards %}
+      <div class="rpt3-sk rpt3-sk-{{ card.tone }}">
+        <div class="rpt3-sk-value">{% if card.symbol %}{{ card.symbol }} {% endif %}{{ card.value }}{% if card.of is not None %}<span class="rpt3-sk-of"> / {{ card.of }}</span>{% endif %}</div>
+        <div class="rpt3-sk-name">{{ card.name }}</div>
+        {% if card.delta %}<div class="rpt3-sk-delta">{{ card.delta }}</div>{% endif %}
+        <div class="rpt3-sk-note">{{ card.note }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Centros de Costo por estado</div>
+      {% state_bar s.states %}
+      <div class="rpt5-legend">{% for state in s.states %}<span><i class="rpt5-key rpt5-key-{{ state.key }}">{{ state.symbol }}</i> <strong>{{ state.count }}</strong> {{ state.word }}</span>{% endfor %}</div>
+    </div>
+
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Qué hay que resolver</div>
+      {% if s.actions %}
+      <div class="rpt3-sa">
+        <div class="rpt3-sa-row rpt3-sa-h"><div></div><div>CC o equipo</div><div>Situación</div><div>Acción</div><div>Responsable</div></div>
+        {% for action in s.actions %}
+        <div class="rpt3-sa-row">
+          <div class="rpt3-v-{{ action.symbol|action_tone }}"><b>{{ action.symbol }}</b></div>
+          <div class="rpt3-strong">{% if action.registration %}<span class="rpt2-mono">{{ action.registration }}</span> · {% endif %}<span class="rpt2-mono">{{ action.cost_centre|default:"sin CC" }}</span></div>
+          <div>{{ action.issue }}{% if action.dagger %} †{% endif %}</div>
+          <div>{{ action.action }}</div>
+          <div class="rpt3-who">{{ action.owner_role }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if s.actions_more %}<div class="rpt3-sa-more">y {{ s.actions_more }} más en la sección 2.</div>{% endif %}
+      {% else %}
+      <div class="rpt3-none"><b class="rpt3-v-ok">●</b> Ningún dron ni CC necesita una acción al corte.</div>
+      {% endif %}
+    </div>
+
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Recomendaciones</div>
+      {% if s.recommendations %}
+      <ol class="rpt5-recs">{% for item in s.recommendations %}<li>{{ item.text }}</li>{% endfor %}</ol>
+      {% if s.recommendations_more %}<div class="rpt3-sa-more">y {{ s.recommendations_more }} más en el Anexo {{ how_letter }}.</div>{% endif %}
+      {% else %}
+      <div class="rpt3-none">Ninguna regla genera una recomendación al corte.</div>
+      {% endif %}
+      <div class="rpt5-note">Se generan de las cifras de este informe según reglas fijas (Anexo {{ how_letter }}); no evalúan causas.</div>
+    </div>
+
+    <div>
+      <div class="rpt2-label" style="margin-bottom: 4px;">Hallazgos del período</div>
+      {% if s.findings.items or s.findings.more %}
+      {% include "reporting/_written.html" with anchor="findings" %}
+      <div class="rpt3-sf">
+        {% for finding in s.findings.items %}
+        <div class="rpt3-sf-item rpt3-sf-{{ finding.severity }}"><strong>{{ finding.title }}{{ finding.sep }}</strong> {{ finding.text }}</div>
+        {% endfor %}
+        {% if s.findings.more %}<div class="rpt3-sa-more">y {{ s.findings.more }} hallazgo{{ s.findings.more|pluralize:"s" }} más en el Anexo {{ how_letter }}.</div>{% endif %}
+      </div>
+      {% else %}
+      {% pending "los hallazgos se redactan y se aprueban antes de emitir" "LV-227" %}
+      {% endif %}
+    </div>
+
+    <div class="rpt5-onelegend">● al día · ▲ atención · ✕ actuar ya · ○ espera a un tercero · † estado a la fecha de emisión. Definiciones en el Anexo {{ how_letter }}.</div>
+    {% else %}
+    <div class="rpt3-none">Este informe no trae el estado de la flota al corte.</div>
+    {% endif %}
+  </div>
+
+  {% include "reporting/v3/_foot.html" with section="summary_v3" %}
+
+</div>

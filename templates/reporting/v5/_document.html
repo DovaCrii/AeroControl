@@ -1,0 +1,23 @@
+{% load report_flow %}{% comment %}Diseño 5 · El documento después de la portada: la hoja de estado y las hojas que arma `v5.compose`.{% endcomment %}
+{% include "reporting/v5/_page2_status.html" with page=2 pages=total_pages %}
+{% for leaf in flow_pages %}
+{% if leaf.kind == "plan" %}
+{% include "reporting/_page5_plan.html" with page=leaf.page pages=total_pages %}
+{% elif leaf.kind == "plan_annex" %}
+{% include "reporting/v5/_page_plan_annex.html" with page=leaf.page pages=total_pages %}
+{% elif leaf.kind == "manual" %}
+{% if annex_structure %}{% include "reporting/v3/_page5_manual.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}{% else %}{% include "reporting/v2/_page7_manual.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}{% endif %}
+{% elif leaf.kind == "year" %}
+{% include "reporting/v5/_page_year.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}
+{% elif leaf.kind == "how" %}
+{% include "reporting/v5/_page_how.html" with sheet=leaf.sheet page=leaf.page pages=total_pages %}
+{% else %}
+<div class="rpt-page rpt2-page">
+  {% include "reporting/_head.html" %}
+  <div class="rpt-body rpt2-body">
+    {% for segment in leaf.segments %}{% flow_segment segment %}{% endfor %}
+  </div>
+  {% include "reporting/v3/_foot.html" with section="" page=leaf.page pages=total_pages %}
+</div>
+{% endif %}
+{% endfor %}

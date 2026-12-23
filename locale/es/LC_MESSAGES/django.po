@@ -17148,6 +17148,26 @@ msgid_plural "reviewed (many)"
 msgstr[0] "revisado"
 msgstr[1] "revisados"
 
+#: apps/reporting/invariants.py
+#, python-format
+msgid "The linked drones and the drones in the fleet differ in these cost centres: %(sites)s."
+msgstr "Los drones vinculados y los drones de la flota no coinciden en estos centros de costo: %(sites)s."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid "%(count)s figures of the year-end section do not match the figures of this report."
+msgstr "%(count)s cifras de la sección de cierre del año no coinciden con las de este informe."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid "The drones listed by cost centre do not add up to the linked drones in: %(sites)s."
+msgstr "Los drones listados por centro de costo no suman los drones vinculados en: %(sites)s."
+
+#: apps/reporting/invariants.py
+#, python-format
+msgid "The drones listed for these permits are not the ones the permit names: %(permits)s."
+msgstr "Los drones listados en estos permisos no son los que el permiso nombra: %(permits)s."
+
 # LV-530
 msgid "Person"
 msgstr "Persona"

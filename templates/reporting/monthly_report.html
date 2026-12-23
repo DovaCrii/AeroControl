@@ -11,7 +11,7 @@ la barra y los botones, y quedan las cinco hojas A4 solas.{% endcomment %}
 
 {% comment %}LV-378: `report-a4-v2.css` se carga SOLO con diseño 2. `report-a4.css` no se toca:
 los informes ya emitidos se vuelven a dibujar desde su payload con estos estilos.{% endcomment %}
-{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% if payload.meta.layout >= 4 %}<link rel="stylesheet" href="{% static 'css/report-a4-v4.css' %}">{% endif %}{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% if payload.meta.layout >= 4 %}<link rel="stylesheet" href="{% static 'css/report-a4-v4.css' %}">{% endif %}{% if payload.meta.layout >= 5 %}<link rel="stylesheet" href="{% static 'css/report-a4-v5.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
 {% comment %}LV-263: `d-print-none` porque el encabezado de la pantalla, impreso,
@@ -33,7 +33,7 @@ con siete páginas para un informe de cinco.{% endcomment %}
 
 {% comment %}LV-528: un solo panel de pantalla (estado, etapas, acciones y lista de verificación) en
 lugar de la pila de cajas de aviso. Todo lo que va entre el encabezado y `.rpt-doc` es
-`d-print-none`, y por eso las huellas no lo comparan (`test_snapshot_monthly`).{% endcomment %}
+`d-print-none` (lo vigila `test_lv528`).{% endcomment %}
 {% include "reporting/_report_state.html" %}
 
 {% comment %}⚠️ **Las hojas de permisos son tantas como hagan falta, y por eso el
@@ -46,8 +46,9 @@ la DGAC diciendo «detalle permiso a permiso». La numeración la asigna
 `MonthlyReportView._sheets`, en un solo lugar: dos sitios decidiéndola es cómo un
 documento termina con dos hojas numeradas igual.{% endcomment %}
 <div class="rpt-doc">
-  {% if payload.meta.layout >= 3 %}{% include "reporting/v3/_page1_cover.html" with page=1 pages=total_pages %}{% else %}{% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}{% endif %}
-  {% if payload.meta.layout >= 4 %}
+  {% if payload.meta.layout >= 5 %}{% include "reporting/v5/_page1_cover.html" with page=1 pages=total_pages %}{% elif payload.meta.layout >= 3 %}{% include "reporting/v3/_page1_cover.html" with page=1 pages=total_pages %}{% else %}{% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}{% endif %}
+  {% if payload.meta.layout >= 5 %}{% include "reporting/v5/_document.html" %}
+  {% elif payload.meta.layout >= 4 %}
   {% comment %}LV-525: el diseño 4. Las mismas secciones del 3, repartidas por `flow.py`.{% endcomment %}
   {% include "reporting/v4/_document.html" %}
   {% elif payload.meta.layout >= 3 %}

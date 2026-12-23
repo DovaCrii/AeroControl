@@ -31,7 +31,11 @@ FIRST_DAY = 1
 #: LV-525: `4` son las mismas cifras y secciones del 3 (mismas llaves) repartidas sin hojas
 #: medio vacías (`flow.py`) y con más acciones en el resumen. Los de diseño 3 ya congelados
 #: se siguen dibujando como se emitieron.
-LAYOUT = 4
+#:
+#: `5` es el informe de control interno para las Gerencias: hoja «Estado al cierre», drones
+#: vinculados, carta Gantt, recomendaciones y compromisos (`recommendations.py`), cierre del año
+#: en diciembre (`year_close.py`) y marcas nuevas. Los datos nuevos quedan en el payload.
+LAYOUT = 5
 
 
 def month_bounds(period):
@@ -1142,7 +1146,7 @@ def collect_concentration(permits):
     }
 
 
-def collect_changes(period, cutoff, cost_centres, permits, filed=()):
+def collect_changes(period, cutoff, cost_centres, permits, filed=(), previous=None):
     """LV-378: qué cambió desde el último informe del mes anterior, **congelado**.
 
     Lo comparable ya existe y está probado (`compare_permits`): se reutiliza **acá,
@@ -1160,7 +1164,7 @@ def collect_changes(period, cutoff, cost_centres, permits, filed=()):
     from apps.reporting.models import ReportRun
     from apps.reporting.summary import summary_figures
 
-    previous = ReportRun.previous_month_run(period)
+    previous = previous or ReportRun.previous_month_run(period)
     if previous is None:
         return None
 
@@ -1265,7 +1269,7 @@ def build(period, cutoff=None, early=False, early_reason=""):
     filed = collect_filed_requests(cutoff, operating_codes, alive_pks)
     cost_centres = collect_cost_centres(cutoff, permits, centres, upcoming, filed)
     from apps.reporting import fleet as fleet_module
-    from apps.reporting.brief import collect_linked_drones
+    from apps.reporting.brief import collect_linked_registrations
     from apps.reporting.manual import collect_manual
 
     # LV-463: la flota y los incidentes **al corte**. Las llaves nuevas (`fleet_status`,
@@ -1279,6 +1283,11 @@ def build(period, cutoff=None, early=False, early_reason=""):
     kpis = collect_kpis(cutoff, cost_centres, permits, upcoming, filed)
     kpis.update(fleet_module.fleet_kpis(fleet, cutoff))
     kpis.update(fleet_module.incident_kpis(incident_log, cutoff))
+    from apps.reporting.models import ReportRun
+
+    # Una sola lectura del informe anterior: la usan la comparación y los compromisos.
+    previous = ReportRun.previous_month_run(period)
+    linked = collect_linked_registrations(cutoff)
 
     payload = {
         "meta": collect_meta(period, cutoff, early, early_reason),
@@ -1294,7 +1303,11 @@ def build(period, cutoff=None, early=False, early_reason=""):
         "filed_requests": filed,
         "concentration": collect_concentration(permits),
         # LV-378: lo que cambió desde el informe anterior, congelado con el resto.
-        "changes": collect_changes(period, cutoff, cost_centres, permits, filed),
+        "changes": collect_changes(
+            period, cutoff, cost_centres, permits, filed, previous
+        )
+        if previous
+        else None,
         # LV-235: el detalle de los eventos del período, para la sección que la
         # plantilla del Dato Ejecutivo pedía escribir a mano.
         "incidents": collect_incidents(cutoff),
@@ -1303,7 +1316,7 @@ def build(period, cutoff=None, early=False, early_reason=""):
         "fleet_status": fleet.status,
         # LV-524: drones vinculados al servicio por faena (hoja del Dato Ejecutivo). Los
         # payloads anteriores no la traen y su hoja se dibuja como se emitió.
-        "linked_drones": collect_linked_drones(cutoff),
+        "linked_drones": {code: len(found) for code, found in linked.items()},
         "incident_log": incident_log,
         # LV-235: el plan de la página 5, con la fase que corresponde al período.
         # Contra el **período** y no contra hoy: reimprimir agosto en diciembre
@@ -1315,4 +1328,25 @@ def build(period, cutoff=None, early=False, early_reason=""):
     manual = collect_manual(period, cutoff, centres, early)
     if manual is not None:
         payload["manual"] = manual
-    return payload, find_missing(payload)
+    missing = find_missing(payload)
+    if LAYOUT >= 5:
+        _add_layout5(payload, period, cutoff, centres, previous, missing, linked)
+    return payload, missing
+
+
+def _add_layout5(payload, period, cutoff, centres, previous, missing, linked):
+    """Lo del diseño 5, calculado sobre el payload ya armado y congelado con él."""
+    from apps.reporting import named_drones, recommendations, year_close
+
+    payload["site_drones"] = named_drones.collect(payload, linked)
+
+    before = previous.payload if previous else None
+    payload["recommendations"] = recommendations.recommendations(
+        payload, before, missing
+    )
+    payload["commitments"] = recommendations.commitments(
+        payload, before, f"{previous.period:%Y-%m}" if previous else None
+    )
+    year = year_close.collect_year(period, cutoff, payload, centres)
+    if year is not None:
+        payload["year_close"] = year
