@@ -140,9 +140,11 @@ class TestHeroAndTable:
         hero = _between(
             _detail(aircraft).content.decode(), 'class="fleet-hero-facts"', "</dl>"
         )
-        assert 'class="id-ref id-ref--cc cc-chip" title="CC738' in hero
+        assert f'class="id-ref id-ref--cc {cc.color_tone} cc-chip" title="CC738' in hero
         assert aircraft.get_current_location_display() in hero
-        assert 'class="id-ref id-ref--cc cc-chip" title="CC21' in hero
+        assert (
+            f'class="id-ref id-ref--cc {site.color_tone} cc-chip" title="CC21' in hero
+        )
 
     def test_hero_without_cost_center_shows_the_empty_chip(self, today):
         aircraft = _aircraft(today)

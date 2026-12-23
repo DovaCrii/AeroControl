@@ -2,7 +2,7 @@
 {% comment %}`LV-447`: las filas salen a su propio parcial (el HTMX las reemplaza). Siete columnas,
 y la fila vacía lleva ese `colspan` exacto.{% endcomment %}
 {% for object in objects %}<tr data-pk="{{ object.pk }}"{% if object.is_overdue %} data-sev="critical"{% endif %}>
-  <td><span class="fw-semibold">{{ object.cost_center.code }}</span><span class="d-block small text-body-secondary">{{ object.cost_center.name }}</span></td>
+  <td>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}<span class="d-block small text-body-secondary">{{ object.cost_center.name }}</span></td>
   <td><span class="text-nowrap">{{ object.mission_date|date:"d-m-Y" }}</span></td>
   <td><span class="text-nowrap">{{ object.due_on|date:"d-m-Y" }}</span></td>
   <td>

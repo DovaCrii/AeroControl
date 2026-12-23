@@ -50,7 +50,8 @@ def test_the_spoken_name_can_be_left_out_when_the_text_already_says_it():
 INKS = {
     "permit": ("id-ref-permit", "ac-surface"),
     "folio": ("ac-text-secondary", "ac-surface"),
-    "cc": ("id-ref-cc", "id-ref-cc-bg"),
+    # LV-534: sin casilla la píldora es neutra; los cinco tonos se miden en `test_lv534`.
+    "cc": ("ac-text", "ac-surface"),
     "aircraft": ("id-ref-aircraft", "ac-surface"),
     "person": ("ac-text", "ac-surface"),
     "document": ("id-ref-document", "ac-surface"),
@@ -75,7 +76,7 @@ def test_only_the_cost_centre_identifier_is_filled():
         for line in screen.splitlines()
         if ".id-ref" in line and "background:" in line
     ]
-    assert filled == [".id-ref.id-ref--cc"]
+    assert filled and all(line.startswith(".id-ref.id-ref--cc") for line in filled)
     assert "background: transparent;" in screen
 
 

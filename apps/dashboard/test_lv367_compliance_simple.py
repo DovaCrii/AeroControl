@@ -383,10 +383,16 @@ class TestTheSimplePermitTable:
         assert codes == [f"CC{n:02d}" for n in (1, 2, 3, 4, 5, *range(6, 13))]
         html = response.content.decode()
         block = _permits_block(html)
-        for code in codes:
+        for row in context["rows"]:
+            center = row["cost_center"]
             chip = render_to_string(
                 "generic/_id_ref.html",
-                {"kind": "cc", "value": code, "extra": "cc-chip me-2"},
+                {
+                    "kind": "cc",
+                    "value": center.code,
+                    "tone": center.color_tone,
+                    "extra": "cc-chip me-2",
+                },
             )
             assert chip in block
         assert re.search(r'<b class="id-cx-count">12</b>', html)

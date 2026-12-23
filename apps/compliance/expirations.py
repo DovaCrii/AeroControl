@@ -215,6 +215,10 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
         """
         return cost_center_of_the_row.code if cost_center_of_the_row else ""
 
+    def tone(cost_center_of_the_row):
+        """LV-534: la clase de color de la faena, o "" sin faena."""
+        return cost_center_of_the_row.color_tone if cost_center_of_the_row else ""
+
     def add(model, record_pk, item):
         """Agrega el ítem salvo que su alerta ya esté resuelta o el usuario no
         pueda ver esa fuente.
@@ -288,6 +292,7 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "date": qual.expiry_date,
                 "bucket": bucket_for(qual.expiry_date, today),
                 "cost_center_code": code(qual.operator.cost_center),
+                "cost_center_tone": tone(qual.operator.cost_center),
                 "url": reverse("operator-detail", args=[qual.operator_id]),
             },
         )
@@ -312,6 +317,7 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "date": operator.credential_expiry,
                 "bucket": bucket_for(operator.credential_expiry, today),
                 "cost_center_code": code(operator.cost_center),
+                "cost_center_tone": tone(operator.cost_center),
                 "url": reverse("operator-detail", args=[operator.pk]),
             },
         )
@@ -336,6 +342,7 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "date": aircraft.insurance_expiry,
                 "bucket": bucket_for(aircraft.insurance_expiry, today),
                 "cost_center_code": code(aircraft.cost_center),
+                "cost_center_tone": tone(aircraft.cost_center),
                 "url": reverse("aircraft-detail", args=[aircraft.pk]),
             },
         )
@@ -384,6 +391,7 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "date": assessment.expires_on,
                 "bucket": bucket_for(assessment.expires_on, today),
                 "cost_center_code": code(assessment.operator.cost_center),
+                "cost_center_tone": tone(assessment.operator.cost_center),
                 "url": reverse("operator-detail", args=[assessment.operator_id]),
             },
         )
@@ -436,6 +444,9 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "cost_center_code": code(
                     document_centers.get((document.content_type_id, document.object_id))
                 ),
+                "cost_center_tone": tone(
+                    document_centers.get((document.content_type_id, document.object_id))
+                ),
                 "url": reverse("document-detail", args=[document.pk]),
             },
         )
@@ -467,6 +478,7 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
                 "date": permission.valid_until,
                 "bucket": bucket_for(permission.valid_until, today),
                 "cost_center_code": code(permission.cost_center),
+                "cost_center_tone": tone(permission.cost_center),
                 "url": reverse("permission-detail", args=[permission.pk]),
             },
         )
