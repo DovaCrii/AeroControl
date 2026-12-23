@@ -47,14 +47,49 @@ def test_the_spoken_name_can_be_left_out_when_the_text_already_says_it():
     assert "visually-hidden" not in _render(kind="folio", value="DGAC: 1", nolabel=1)
 
 
+INKS = {
+    "permit": ("id-ref-permit", "ac-surface"),
+    "folio": ("ac-text-secondary", "ac-surface"),
+    "cc": ("id-ref-cc", "id-ref-cc-bg"),
+    "aircraft": ("id-ref-aircraft", "ac-surface"),
+    "person": ("ac-text", "ac-surface"),
+    "document": ("id-ref-document", "ac-surface"),
+}
+
+
 @pytest.mark.parametrize("kind", KINDS)
 def test_each_kind_reads_at_aa_in_both_themes(kind):
     contrast = _contrast()
-    themes = contrast.load(CSS_FILES)
+    ink, surface = INKS[kind]
 
-    for theme, tokens in themes.items():
-        ratio, why = contrast.measure(tokens, f"id-ref-{kind}", f"id-ref-{kind}-bg")
+    for theme, tokens in contrast.load(CSS_FILES).items():
+        ratio, why = contrast.measure(tokens, ink, surface)
         assert ratio is not None and ratio >= 4.5, (theme, kind, ratio, why)
+
+
+def test_only_the_cost_centre_identifier_is_filled():
+    _, screen = _screen_block()
+
+    filled = [
+        line.split("{")[0].strip()
+        for line in screen.splitlines()
+        if ".id-ref" in line and "background:" in line
+    ]
+    assert filled == [".id-ref.id-ref--cc"]
+    assert "background: transparent;" in screen
+
+
+def test_the_dgac_folio_and_a_person_are_plain_icon_and_text():
+    _, screen = _screen_block()
+
+    assert re.search(
+        r"\.id-ref\.id-ref--folio, \.id-ref\.id-ref--person \{[^}]*padding: 0; border: 0;",
+        screen,
+    )
+    assert (
+        "white-space: normal"
+        not in screen[screen.index(".id-ref__v") :].split("@media")[0]
+    )
 
 
 def test_the_chip_border_reaches_three_to_one_in_both_themes():

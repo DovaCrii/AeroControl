@@ -87,12 +87,12 @@ python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/cs
   --pair ac-primary:ac-surface --pair ac-primary:id-tile --pair id-edge:ac-surface
 ```
 
-Pares de identificadores (`LV-530`, tokens `--id-ref-*` de `tech.css`; cada tipo texto ≥ 4.5 y el borde de chips ≥ 3):
+Pares de identificadores (`LV-530`, tokens `--id-ref-*` de `tech.css`; texto de cada tipo ≥ 4.5; sólo el centro de costo lleva relleno y el borde de chips ≥ 3):
 
 ```bash
 python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css \
-  --pair id-ref-permit:id-ref-permit-bg --pair id-ref-folio:id-ref-folio-bg --pair id-ref-cc:id-ref-cc-bg \
-  --pair id-ref-aircraft:id-ref-aircraft-bg --pair id-ref-person:id-ref-person-bg --pair id-ref-document:id-ref-document-bg
+  --pair id-ref-permit:ac-surface --pair id-ref-aircraft:ac-surface --pair id-ref-document:ac-surface \
+  --pair id-ref-cc:id-ref-cc-bg --pair ac-text-secondary:ac-surface --pair ac-text:ac-surface
 python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css --min 3 \
   --pair ac-control-border:ac-surface --pair ac-control-border:ac-bg
 ```
