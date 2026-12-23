@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-532 (2026-12-23)
+- Panel: «Próximos 90 días» queda justo debajo de «Requiere atención», sin el hueco que abría el alto de «Entorno hoy». «Entorno hoy» usa una sola escala de texto, enlaces sin subrayado fijo, la unidad junto al número de zonas de espacio aéreo y cada zona con su permiso en bloque propio. Sin migración; lleva estáticos y `.mo`.
+
 ### LV-531 (2026-12-23)
 - Informe mensual aprobado: botón «Emitir revisión N+1» para corregirlo. Pide el motivo (visible en pantalla y en la auditoría, no se imprime), recalcula las cifras hoy con corte al cierre del período y deja un borrador que sigue el flujo normal; la revisión aprobada no cambia hasta que se aprueba la nueva. Las revisiones anteriores siguen visibles e imprimibles (lista de revisiones en el informe, sólo lectura, sin recalcular) y el borrador de una corrección imprime «BORRADOR · NO EMITIDO». Sin migración; **lleva estáticos** (`report-draft.css`, nueva) y `.mo`.
 

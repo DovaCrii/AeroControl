@@ -14627,6 +14627,12 @@ msgid "Permit %(number)s"
 msgstr "Permiso %(number)s"
 
 #: templates/environment/_strip.html
+msgid "zone nearby"
+msgid_plural "zones nearby"
+msgstr[0] "zona cercana"
+msgstr[1] "zonas cercanas"
+
+#: templates/environment/_strip.html
 #, python-format
 msgid "and %(counter)s more zone"
 msgid_plural "and %(counter)s more zones"
