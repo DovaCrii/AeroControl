@@ -172,3 +172,16 @@ def test_the_record_count_sits_on_the_title_baseline():
     )[0]
 
     assert "align-items: baseline" in rule
+
+
+def test_the_menu_header_is_not_styled_as_a_group_label():
+    """Un selector colgando (`.sidebar-toolbar,`) lo unía a `.sidebar-label`."""
+    css = re.sub(r"/\*.*?\*/", "", _css("app.css"), flags=re.S)
+    rules = [
+        ([part.strip() for part in selectors.split(",")], body)
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)
+    ]
+    toolbar = [rule for rule in rules if ".sidebar-toolbar" in rule[0]]
+
+    assert any("flex: 0 0 auto" in body for _, body in toolbar)
+    assert not [sel for sel, _ in toolbar if ".sidebar-label" in sel]

@@ -202,7 +202,7 @@ body.is-resizing-sidebar {
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.sidebar-toolbar,
+.sidebar-toolbar { flex: 0 0 auto; }
 
 .sidebar-label {
   color: #8892a4;
