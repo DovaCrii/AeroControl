@@ -49,6 +49,8 @@ con el total escrito, quien revisa cuenta y nota que falta algo. Un recorte
 silencioso pasa inadvertido; uno contra un total declarado, no.
 """
 
+import textwrap
+
 #: Todo en píxeles de la hoja de 1123, tal como se midió. Se dejan como números
 #: y no como fracciones porque son medidas de un diseño concreto: expresarlas en
 #: porcentajes sugeriría que el diseño escala, y no lo hace.
@@ -552,6 +554,20 @@ V2_MANUAL_GAP_LINE_PX = 16
 V2_MANUAL_GAPS_PER_LINE = 9
 
 
+#: LV-526: el nombre de la faena envuelve en su columna y cada renglón de más suma a la
+#: fila. Los caracteres por renglón van por debajo de lo que cabe (equivocarse por exceso
+#: deja un hueco; por defecto, `overflow: hidden` recorta filas sin avisar).
+V2_MANUAL_LINE_PX = 15
+V2_MANUAL_NAME_CHARS_PER_LINE = 36
+
+
+def manual_row_px(row):
+    """El alto estimado de una fila del REG-016 por faena, según el largo del nombre."""
+    name = str(row.get("name") or "")
+    lines = len(textwrap.wrap(name, width=V2_MANUAL_NAME_CHARS_PER_LINE))
+    return V2_MANUAL_ROW_PX + V2_MANUAL_LINE_PX * (max(lines, 1) - 1)
+
+
 def manual_closing_px(note="", gaps=0):
     """Lo que cierra la sección 5: la nota de la tabla, 5.2 y 5.3 y, si hay, la
     observación escrita (que crece con el texto). `gaps` son las matrículas sin
@@ -733,7 +749,7 @@ def _sheets_with_runs(blocks, *, first_page, estimate, first_top, continuation_t
     return sheets
 
 
-def fleet_sheets(blocks, *, first_page=0):
+def fleet_sheets(blocks, *, first_page=0, first_top=None):
     """Las hojas de la sección 6: `[{rows, runs, first, last, page, index, of}]`.
 
     Reparte con `sheets_for` (`closing_px=0`: lo que cierra la sección ya está dentro del
@@ -746,7 +762,7 @@ def fleet_sheets(blocks, *, first_page=0):
         blocks,
         first_page=first_page,
         estimate=fleet_unit_px,
-        first_top=V2_FLEET_FIRST_TOP_PX,
+        first_top=first_top or V2_FLEET_FIRST_TOP_PX,
         continuation_top=V2_CONTINUATION_TOP_PX,
     )
 
@@ -929,7 +945,7 @@ def hab_unit_px(block):
     return V3_HAB_ACT_ROW_PX + (V3_HAB_ACT_TITLE_PX if kind == "none_action" else 0)
 
 
-def hab_sheets(blocks, *, first_page=0):
+def hab_sheets(blocks, *, first_page=0, first_top=None):
     """Las hojas de la sección 2 del diseño 3: `[{rows, runs, first, last, page, index, of}]`."""
     if not blocks:
         return []
@@ -937,7 +953,7 @@ def hab_sheets(blocks, *, first_page=0):
         blocks,
         first_page=first_page,
         estimate=hab_unit_px,
-        first_top=V3_HAB_FIRST_TOP_PX,
+        first_top=first_top or V3_HAB_FIRST_TOP_PX,
         continuation_top=V3_HAB_CONTINUATION_TOP_PX,
     )
 
@@ -971,25 +987,27 @@ def permit_units_v3(groups):
     return units
 
 
-def permit_sheets_v3(groups, note="", strip_height=0):
+def permit_unit_px_v3(unit, strip_height, note_px):
+    """El alto estimado de una unidad de la sección 3 (`permit_units_v3`)."""
+    kind = unit["kind"]
+    if kind == "strip":
+        return strip_height + V2_SECTION_GAP_PX
+    if kind == "concentration":
+        return V3_CONCENTRATION_PX
+    if kind == "observation":
+        return note_px
+    per_row = dict(_V3_PERMIT_BLOCKS)[kind]
+    return V2_BLOCK_TITLE_PX + per_row * len(unit["rows"]) + V2_SECTION_GAP_PX
+
+
+def permit_sheets_v3(groups, note="", strip_height=0, first_top=None):
     """Las hojas de la sección 3, con `rows` = unidades. La tira va siempre en la primera."""
-    per_row = dict(_V3_PERMIT_BLOCKS)
-
-    def estimate(unit):
-        kind = unit["kind"]
-        if kind == "strip":
-            return strip_height + V2_SECTION_GAP_PX
-        if kind == "concentration":
-            return V3_CONCENTRATION_PX
-        if kind == "observation":
-            return observation_px(note)
-        return V2_BLOCK_TITLE_PX + per_row[kind] * len(unit["rows"]) + V2_SECTION_GAP_PX
-
+    note_px = observation_px(note)
     return sheets_for(
         permit_units_v3(groups),
         closing_px=0,
-        estimate=estimate,
-        first_top=V3_PERMITS_TOP_PX,
+        estimate=lambda unit: permit_unit_px_v3(unit, strip_height, note_px),
+        first_top=first_top or V3_PERMITS_TOP_PX,
         continuation_top=V3_PERMITS_TOP_PX,
         safety=V2_SAFETY_PX,
     )

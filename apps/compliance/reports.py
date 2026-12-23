@@ -11,6 +11,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models import Count, Exists, Q, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext, pgettext
 
 from apps.compliance.digest import HORIZON_DAYS
 from apps.compliance.urgency import URGENCY_BUCKETS
@@ -19,6 +20,7 @@ from apps.compliance.models import Alert, Document
 from apps.core.exports import display_value
 from apps.core.tenancy import DEFAULT_TENANT_SLUG, scope_queryset_to_visible_tenants
 from apps.registry.models import Aircraft, CostCenter, Operator
+from apps.registry.selectors import linked_drones_count
 
 
 # LV-129: cómo se llega al centro de costo desde cada modelo que una alerta
@@ -123,6 +125,8 @@ def _subject_scope(cost_center, *, only_active):
 
     from apps.compliance.watchables import terminal_statuses
 
+    # LV-524: también una lista de ids de faena (una sola consulta para varias).
+    pks = cost_center if isinstance(cost_center, list) else [cost_center.pk]
     scope = Q(pk__in=[])
     for label, path in ALERT_COST_CENTER_PATHS.items():
         app_label, model_name = label.split(".", 1)
@@ -136,7 +140,7 @@ def _subject_scope(cost_center, *, only_active):
         # mismo— y ahí el campo es un `UUIDField`, no una relación: pasarle la
         # instancia hace que intente leer su `__str__` como UUID y levanta
         # `"CC738 - MLP" no es un UUID válido`. El pk sirve para las tres formas.
-        subjects = model.objects.filter(**{path: cost_center.pk})
+        subjects = model.objects.filter(**{f"{path}__in": pks})
         if only_active:
             subjects = subjects.filter(is_active=True)
             # Dentro de la subconsulta y no en un bucle de Python: el informe
@@ -401,6 +405,8 @@ def _cost_center_row(cost_center, doc_type, today):
     return {
         "code": cost_center.code,
         "name": cost_center.name,
+        # LV-524: la anota `build_compliance_report`; `None` = no se pidió o sin permiso.
+        "drones": getattr(cost_center, "linked_drones", None),
         "total": total,
         "valid": valid,
         "valid_pct": round(valid * 100 / total, 1) if total else 0.0,
@@ -593,6 +599,10 @@ def build_compliance_report(
         centers = scope_queryset_to_visible_tenants(centers, user)
     if cost_center:
         centers = centers.filter(pk=cost_center.pk)
+    # LV-524: cifra de flota, así que exige el permiso de ver aeronaves.
+    shows_drones = user is None or user.has_perm("registry.view_aircraft")
+    if shows_drones:
+        centers = centers.annotate(linked_drones=linked_drones_count())
 
     pairs, totals = documentary_rows(centers, doc_type, today)
     rows = [row for _center, row in pairs]
@@ -600,6 +610,7 @@ def build_compliance_report(
         round(totals["valid"] * 100 / totals["total"], 1) if totals["total"] else 0.0
     )
     totals["due_horizon"] = due_within_horizon(totals)
+    totals["drones"] = sum(row["drones"] for row in rows) if shows_drones else None
 
     return {
         "generated_on": today,
@@ -762,6 +773,7 @@ def compare_periods(current, previous):
             direction = "worse"
         comparison.append(
             {
+                "key": key,
                 "label": label,
                 "current": now,
                 "previous": before,
@@ -810,6 +822,7 @@ def _incomplete_maintenance_count(cost_center, user=None):
 COST_CENTER_HEADERS = [
     "Centro de costo",
     "Nombre",
+    _("Linked drones"),
     "Documentos",
     "Vigentes",
     "% vigentes",
@@ -829,6 +842,7 @@ def cost_center_rows(report):
         [
             row["code"],
             row["name"],
+            "—" if row["drones"] is None else row["drones"],
             row["total"],
             row["valid"],
             row["valid_pct"],
@@ -852,3 +866,164 @@ def alert_rows(report):
         ]
         for alert in report["open_alerts"]
     ]
+
+
+# LV-524: cuántas líneas de «qué hay que resolver» entran en la primera hoja.
+PENDING_LIMIT = 6
+
+
+def pending_items(user=None, cost_center=None, doc_type=None, today=None):
+    """Lo vencido y lo que vence en el horizonte, ítem por ítem, del más urgente al menos.
+
+    Las **mismas fuentes** que cuentan los tramos de `_cost_center_row` (documentos
+    vigentes de la faena más, sin filtro de tipo, las credenciales DGAC y los seguros
+    JAC), así que su largo es «vencidos + por vencer» del informe. Consultas fijas,
+    no por faena. Las vigencias sólo se listan a quien puede ver esos registros.
+    """
+    today = today or timezone.localdate()
+    limit_date = today + timedelta(days=max(cutoff for _key, cutoff in URGENCY_BUCKETS))
+    centers = CostCenter.objects.filter(is_active=True)
+    if user is not None:
+        centers = scope_queryset_to_visible_tenants(centers, user)
+    if cost_center:
+        centers = centers.filter(pk=cost_center.pk)
+    codes = dict(centers.values_list("pk", "code"))
+    if not codes:
+        return []
+
+    documents = Document.objects.filter(
+        is_active=True, is_current_version=True, expiry_date__lte=limit_date
+    ).filter(_subject_scope(list(codes), only_active=True))
+    if doc_type:
+        documents = documents.filter(doc_type=doc_type)
+    documents = list(documents.select_related("doc_type"))
+    items = []
+    if documents:
+        content_type_id = ContentType.objects.get_for_model(Document).id
+        centre_of = cost_centers_for_refs(
+            [(content_type_id, document.pk) for document in documents]
+        )
+        subjects = document_subjects(documents)
+        for document in documents:
+            centre = centre_of.get((content_type_id, document.pk))
+            items.append(
+                (
+                    subjects.get(document.pk) or document.title,
+                    document.doc_type.name,
+                    centre.code if centre else "—",
+                    document.expiry_date,
+                )
+            )
+
+    if doc_type is None:
+        for model, field, permission, what in (
+            (Operator, "credential_expiry", "view_operator", _("DGAC credential")),
+            (Aircraft, "insurance_expiry", "view_aircraft", _("JAC insurance")),
+        ):
+            if user is not None and not user.has_perm(f"registry.{permission}"):
+                continue
+            label = "full_name" if model is Operator else "registration"
+            items.extend(
+                (record, str(what), codes[centre_id], expiry)
+                for record, centre_id, expiry in model.objects.filter(
+                    is_active=True,
+                    cost_center_id__in=list(codes),
+                    **{f"{field}__lte": limit_date},
+                ).values_list(label, "cost_center_id", field)
+            )
+
+    return [
+        {
+            "expired": expiry < today,
+            "status": str(
+                pgettext("item status", "Expired") if expiry < today else _("Expiring")
+            ),
+            "record": record,
+            "what": what,
+            "code": code,
+            "date": expiry,
+        }
+        for record, what, code, expiry in sorted(
+            items, key=lambda item: (item[3], item[2], item[0])
+        )
+    ]
+
+
+def pending_summary(report, items):
+    """Las primeras `PENDING_LIMIT` filas y cuántas quedan sin listar (nunca negativo).
+
+    El total sale de los contadores del informe, no de la lista: así «y N más» cuadra
+    con las cifras aunque a esta persona no se le listen las vigencias.
+    """
+    shown = items[:PENDING_LIMIT]
+    total = report["totals"]["expired"] + report["totals"]["due_horizon"]
+    return {"rows": shown, "more": max(total - len(shown), 0)}
+
+
+def compliance_conclusion(report, previous_expired=None):
+    """La frase con que abre la hoja: `{level, headline, detail}`.
+
+    `level`: `nodata` (nada que medir: nunca en verde), `critical`, `warning` u `ok`.
+    `previous_expired` sólo se pasa cuando hay un historial contra el que comparar.
+    """
+    totals = report["totals"]
+    due = totals["due_horizon"]
+    expired = totals["expired"]
+    if not totals["total"]:
+        return {
+            "level": "nodata",
+            "headline": _("No data: there is nothing with an expiry date to measure."),
+            "detail": "",
+        }
+    detail = []
+    if expired:
+        level = "critical"
+        centres = sum(1 for row in report["by_cost_center"] if row["expired"])
+        headline = ngettext(
+            "Action required: %(count)s item expired.",
+            "Action required: %(count)s items expired.",
+            expired,
+        ) % {"count": expired}
+        detail.append(
+            ngettext(
+                "Cost centers affected: %(count)s.",
+                "Cost centers affected: %(count)s.",
+                centres,
+            )
+            % {"count": centres}
+        )
+        if due:
+            detail.append(
+                ngettext(
+                    "%(count)s more expires within %(days)s days.",
+                    "%(count)s more expire within %(days)s days.",
+                    due,
+                )
+                % {"count": due, "days": report["horizon_days"]}
+            )
+    elif due:
+        level = "warning"
+        headline = ngettext(
+            "Attention: %(count)s item expires within %(days)s days.",
+            "Attention: %(count)s items expire within %(days)s days.",
+            due,
+        ) % {"count": due, "days": report["horizon_days"]}
+    else:
+        level = "ok"
+        headline = _("Everything is up to date: %(total)s with no expiry pending.") % {
+            "total": totals["total"]
+        }
+    if previous_expired is not None:
+        delta = expired - previous_expired
+        if delta:
+            detail.append(
+                _("Expired against the previous period: %(delta)s.")
+                % {"delta": format_delta(delta)}
+            )
+        else:
+            detail.append(_("Expired: no change against the previous period."))
+    return {
+        "level": level,
+        "headline": str(headline),
+        "detail": " ".join(str(part) for part in detail),
+    }

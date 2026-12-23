@@ -118,3 +118,40 @@ def test_the_manual_sheets_print_where_the_reparto_says(
             px(_lowest(reader, last, manual[-1]["rows"][0]["code"], True)),
         )
     assert re.search(r"5\.1 REG-016", reader.pages[first - 1].extract_text())
+
+
+LONG_NAME = (
+    "Ampliación y mejoramiento del sistema de transmisión y obras anexas sector "
+    "cordillerano norte etapa II, tramo de interconexión regional ficticio"
+)
+
+
+@pytest.mark.parametrize("annex_from", ["9999-12", "2026-11"])
+@pytest.mark.parametrize("length", [45, 100, 150])
+def test_long_cost_centre_names_lose_no_row(
+    db, client, tmp_path, settings, annex_from, length
+):
+    """LV-526: con nombres que envuelven, cada faena sale impresa y sobre el pie."""
+    pytest.importorskip("pypdf")
+    from pypdf import PdfReader
+
+    settings.REPORT_PLAN_ANNEX_FROM = annex_from
+    sites = make_manual_case(centres=17, aircraft_count=17)
+    for site in sites:
+        site.name = LONG_NAME[:length]
+        site.save()
+    payload = build(PERIOD, cutoff=CUTOFF)[0]
+    html = _html(client, payload)
+    sheets = MonthlyReportView._sheets(payload, "", "")
+    reader = PdfReader(str(_pdf_of(html, tmp_path)))
+
+    assert len(reader.pages) == sheets["total_pages"]
+    manual = sheets["manual_sheets"]
+    rows = [row for sheet in manual for row in sheet["rows"]]
+    assert {site.code for site in sites} <= {row["code"] for row in rows}
+    for sheet in manual:
+        for row in sheet["rows"]:
+            y = _lowest(reader, sheet["page"], row["code"], True)
+            assert y is not None and y > FOOT_LIMIT_PT, (row["code"], y)
+    last = manual[-1]["page"]
+    assert _lowest(reader, last, "sólo área no poblada") > FOOT_LIMIT_PT

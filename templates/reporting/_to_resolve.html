@@ -1,0 +1,29 @@
+{% load i18n %}{% comment %}LV-524: «qué hay que resolver». Recibe `pending` (`rows`, `more`).{% endcomment %}
+<div class="card mb-4" data-pending>
+  <div class="p-3 border-bottom"><h2 class="h5 mb-0">{% translate "What to resolve" %}</h2></div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr>
+        <th scope="col">{% translate "Status" %}</th>
+        <th scope="col">{% translate "Record" %}</th>
+        <th scope="col">{% translate "What it is" %}</th>
+        <th scope="col">{% translate "Cost center" %}</th>
+        <th scope="col" class="text-end">{% translate "Expired / expires" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in pending.rows %}
+        <tr>
+          <td><span class="id-chip {% if row.expired %}id-chip--critical{% else %}id-chip--warning{% endif %}">{% if row.expired %}✕{% else %}▲{% endif %} {{ row.status }}</span></td>
+          <td><strong>{{ row.record }}</strong></td>
+          <td>{{ row.what }}</td>
+          <td>{{ row.code }}</td>
+          <td class="text-end text-nowrap">{{ row.date|date:"d-m-Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted">{% translate "Nothing expired or about to expire." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pending.more %}<p class="text-muted small mb-0 px-3 py-2 border-top">{% blocktranslate with more=pending.more %}and {{ more }} more.{% endblocktranslate %}</p>{% endif %}
+</div>

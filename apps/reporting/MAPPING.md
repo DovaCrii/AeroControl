@@ -475,3 +475,13 @@ Snapshot nuevo: `snapshots/payload_2026_11_layout3.json` + `monthly_2026_11_layo
 **Nota de la faena** (`cost_centres[].note`, sólo diseño 3; la llave no existe sin nota ni en los congelados): `CostCenter.notes` a una línea, sin el prefijo «Registro del dd-mm-aaaa:» y recortada a 140 sin cortar palabras (`fleet_sheet.site_note`); sale del mismo objeto de `operating_centres()`, sin consultas nuevas. `habilitation_rows` expone `note` y `note_line` (≤ 110); la sección 2 la dibuja en cursiva, una línea bajo la fila (`V3_HAB_SITE_NOTE_PX` = 19). `action_rows`: para `site_no_permit` sin solicitud en trámite, «En curso: <nota ≤ 100>» reemplaza a «Tramitar permiso» (con solicitud SIGO o sin nota no cambia). ⚠️ **Privacidad**: el informe no imprime nombres de personas; `checks.pre_issue_warnings` avisa qué faenas imprimen nota y el formulario de Centro de Costo lo dice en el `help_text` del campo `notes`.
 
 **Orden de las faenas (LV-474, aprobado):** ✕ → ○ → ▲ → ●, y dentro de cada grupo por código en orden natural (CC-T2 antes de CC-T10), en habilitation_rows y por lo tanto en la sección 2 y en «Qué hay que resolver». Antes se ordenaba por «habilitada hasta». La tarjeta de vencimientos de la hoja 2 lleva ✕ sólo con permisos que vencen en ≤ 30 días (si no, ●).
+
+## Drones vinculados (`linked_drones`, LV-524)
+
+| Campo | Fuente | Regla |
+| --- | --- | --- |
+| `linked_drones` | `registry.Aircraft` por `CostCenter` | `{código de faena: n}`: aeronaves activas, no dadas de baja, con `cost_center` en esa faena y de su empresa, registradas hasta el corte (`selectors.linked_drones_count`). Incluye faenas que no vuelan (a diferencia de `fleet_total`). Sólo lo usa la hoja del Dato Ejecutivo; un payload sin la llave se dibuja con la hoja anterior |
+
+## Diseño 4 (`meta.layout == 4`, LV-525)
+
+Mismas llaves y plantillas de sección que el 3. `flow.compose` reparte las secciones una a continuación de otra, y sólo pega una a la hoja anterior si así **ahorra una hoja**; portada, resumen, Manual y plan conservan hoja propia. `report_flow.flow_segment` toma cuerpo y nota de fuente de cada plantilla del 3. El resumen lista hasta 10 acciones (`summary_action_limit`). Los diseños 1 a 3 congelados se dibujan como se emitieron; las correcciones de R9 y R10 son sólo CSS del 3.

@@ -109,6 +109,21 @@ def _pdf_text(content):
     return "\n".join(page.extract_text() for page in PdfReader(BytesIO(content)).pages)
 
 
+def _table_headed(elements, *first_cells):
+    """LV-524: la hoja abre con cifras y «qué hay que resolver»; cada tabla se busca
+    por su encabezado y no por su posición."""
+    return next(
+        table
+        for table in _tables(elements)
+        if tuple(_cell_text(c) for c in table._cellvalues[0])[: len(first_cells)]
+        == first_cells
+    )
+
+
+def _by_centre(elements):
+    return _table_headed(elements, "Centro de costo", "Nombre")
+
+
 # -- R1 ---------------------------------------------------------------------
 
 
@@ -131,7 +146,7 @@ def test_no_table_of_the_pdf_leaves_the_page(admin, pdf_elements):
 def test_the_long_names_wrap_instead_of_widening_the_table(admin, pdf_elements):
     admin.get(reverse("compliance-report-pdf"))
 
-    by_cost_center = _tables(pdf_elements["elements"])[1]
+    by_cost_center = _by_centre(pdf_elements["elements"])
     names = [_cell_text(row[1]) for row in by_cost_center._cellvalues[1:]]
     assert LONG_NAME in names and UNBROKEN in names
     heights = [by_cost_center._rowHeights[i] for i in (1, 2)]
@@ -208,7 +223,7 @@ def test_the_screen_and_the_pdf_show_the_accumulated_figure(admin, pdf_elements,
     assert expiring["current"] == 3
 
     admin.get(reverse("compliance-report-pdf"))
-    comparison = _tables(pdf_elements["elements"])[0]
+    comparison = _table_headed(pdf_elements["elements"], "KPI")
     rows = {_cell_text(r[0]): _cell_text(r[1]) for r in comparison._cellvalues[1:]}
     assert rows["Por vencer en 30 días"] == "3"
 
@@ -250,12 +265,13 @@ def test_the_pdf_and_the_word_carry_the_bucket_labels(admin, pdf_elements):
 
     admin.get(reverse("compliance-report-pdf"))
     header = [
-        _cell_text(c) for c in _tables(pdf_elements["elements"])[1]._cellvalues[0]
+        _cell_text(c) for c in _by_centre(pdf_elements["elements"])._cellvalues[0]
     ]
     assert header[-3:] == BUCKET_LABELS
 
     word = WordDocument(BytesIO(admin.get(reverse("compliance-report-docx")).content))
-    assert [c.text for c in word.tables[0].rows[0].cells][-3:] == BUCKET_LABELS
+    by_centre = next(t for t in word.tables if t.rows[0].cells[1].text == "Nombre")
+    assert [c.text for c in by_centre.rows[0].cells][-3:] == BUCKET_LABELS
 
 
 # -- R4 ---------------------------------------------------------------------
@@ -274,7 +290,7 @@ def test_the_pdf_prints_no_apostrophe_on_the_variation(admin, pdf_elements):
     salía impreso (`'+0`)."""
     admin.get(reverse("compliance-report-pdf"))
 
-    comparison = _tables(pdf_elements["elements"])[0]
+    comparison = _table_headed(pdf_elements["elements"], "KPI")
     variations = [_cell_text(row[2]) for row in comparison._cellvalues[1:]]
     assert variations == ["0"] * len(variations)
     every_cell = [
@@ -294,7 +310,7 @@ def test_a_text_that_looks_like_a_formula_is_plain_in_the_pdf_and_inert_in_the_x
 
     admin.get(reverse("compliance-report-pdf"))
     names = [
-        _cell_text(r[1]) for r in _tables(pdf_elements["elements"])[1]._cellvalues[1:]
+        _cell_text(r[1]) for r in _by_centre(pdf_elements["elements"])._cellvalues[1:]
     ]
     assert "-menos" in names  # tal cual: un PDF no ejecuta nada
 

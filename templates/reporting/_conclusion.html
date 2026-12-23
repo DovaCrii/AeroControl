@@ -1,0 +1,6 @@
+{% comment %}LV-524: la conclusión con que abre la hoja. Recibe `conclusion` (`level`, `headline`,
+`detail`), armada en Python. «Sin datos» nunca va en verde.{% endcomment %}
+<div class="alert {% if conclusion.level == 'critical' %}alert-danger{% elif conclusion.level == 'warning' %}alert-warning{% elif conclusion.level == 'ok' %}alert-success{% else %}alert-secondary{% endif %} mb-4" data-conclusion="{{ conclusion.level }}">
+  <p class="h5 mb-1">{{ conclusion.headline }}</p>
+  {% if conclusion.detail %}<p class="mb-0">{{ conclusion.detail }}</p>{% endif %}
+</div>

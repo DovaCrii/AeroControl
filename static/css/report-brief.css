@@ -1,0 +1,22 @@
+/* LV-524: la hoja nueva del Dato Ejecutivo. Se carga sólo en esa pantalla, después de
+   report-a4.css, y sólo toca `.rpt-brief-sheet`: la hoja de los informes ya emitidos
+   conserva sus reglas. Texto de 9,5 pt (12,7 px) o más. */
+.rpt-brief-sheet .rpt-brief-logo { float: right; height: 46px; width: auto; }
+.rpt-brief-sheet .rpt-brief-eyebrow,
+.rpt-brief-sheet .rpt-brief-sub,
+.rpt-brief-sheet .rpt-brief-meta,
+.rpt-brief-sheet .rpt-brief-kpi-n,
+.rpt-brief-sheet .rpt-brief-table,
+.rpt-brief-sheet .rpt-brief-list,
+.rpt-brief-sheet .rpt-brief-empty,
+.rpt-brief-sheet .rpt-label,
+.rpt-brief-sheet .rpt-brief-foot { font-size: 12.7px; line-height: 1.35; }
+.rpt-brief-sheet .rpt-brief-verdict { border-left: 5px solid #52606D; background: #F4F7FA; padding: 8px 12px; margin-bottom: 12px; }
+.rpt-brief-sheet .rpt-brief-verdict strong { display: block; font-size: 17px; line-height: 1.3; }
+.rpt-brief-sheet .rpt-brief-verdict.is-critical { border-left-color: #A52834; background: #FDF0F1; }
+.rpt-brief-sheet .rpt-brief-verdict.is-warning { border-left-color: #8A5A12; background: #FFF7E6; }
+.rpt-brief-sheet .rpt-brief-verdict.is-ok { border-left-color: #1F7A43; background: #EEF8F1; }
+.rpt-brief-sheet .rpt-brief-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rpt-brief-sheet .rpt-brief-num { text-align: right; white-space: nowrap; }
+.rpt-brief-sheet thead { display: table-header-group; }
+.rpt-brief-sheet tr { break-inside: avoid; }
