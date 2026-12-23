@@ -9,8 +9,10 @@
 2. Cuatro indicadores con barra de tramos excluyentes (`add_bars` en `views.py`).
 3. «Requiere atención»: una lista única (`build_attention_rows`), con filtro por estado (`dashboard.js`;
    sin JS las pestañas no se dibujan y se ven todas las filas). «Entorno hoy» al costado, por htmx.
+   LV-532: desde 1101px, «Requiere atención», el aviso de cumplimiento y «Próximos 90 días» van juntos en `.pn-main` (la columna
+   izquierda), así el alto de «Entorno hoy» no abre un hueco entre ellos. En una columna manda el orden del HTML.
 4. «Próximos 90 días»: tabla tipo x franja; es a la vez la línea y su alternativa para lector de pantalla.
-5. Debajo: Cumplimiento por faena (htmx), vuelos por mes y la bienvenida, que se puede ocultar.
+5. Debajo, a todo el ancho: Cumplimiento por faena (htmx), vuelos por mes y la bienvenida, que se puede ocultar.
 SIGO y SIPA están arriba de «Entorno hoy» (`LV-527`), además del menú lateral y de «Cómo funciona».
 Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; ninguna regla de negocio acá.{% endcomment %}
 <div class="pn">
@@ -78,6 +80,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
 {% endif %}
 
 {% if not show_onboarding %}
+<div class="pn-main">
 {% comment %}LV-310/LV-522: «Requiere atención». Una lista única con estado (texto y símbolo, no sólo color), qué, dónde, cuánto y acción; primero lo vencido. Cada fila es un enlace. LV-191: las filas de vencimientos ya vienen filtradas por los permisos de lectura de cada fuente. Las pestañas nacen `hidden`: sin JS se ven todas las filas.{% endcomment %}
 <section id="panel-attention" class="pn-card" aria-labelledby="panel-attention-title">
   <div class="pn-ch">
@@ -104,39 +107,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   <p class="attention-clear pn-clear" id="upcoming-expirations"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
   {% endif %}
 </section>
-{% else %}
-<section class="card onboarding-card p-3 mb-3" aria-labelledby="onboarding-title">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
-    <div>
-      <h2 id="onboarding-title" class="h4">{% translate "Start your operation" %}</h2>
-      <p class="text-muted mb-0">{% translate "Load the operational records below to activate indicators, alerts and planning." %}</p>
-    </div>
-    <a class="btn btn-primary" href="{% url 'costcenter-list' %}">1. {% translate "Create a cost center" %}</a>
-  </div>
-  <ol class="onboarding-steps mt-4 mb-0">
-    <li>{% translate "Create a cost center" %}</li>
-    <li>{% translate "Register an aircraft and an operator" %}</li>
-    <li>{% translate "Create a flight permission to begin tracking operations" %}</li>
-  </ol>
-</section>
-{% endif %}
 
-{% comment %}LV-358 (E2): «Entorno hoy» se carga por htmx desde `/environment/strip/`: armar el panel NO sale a la red ni suma consultas a `test_lv237`. Sólo se dibuja el hueco si hay al menos una celda (permiso de su fuente y su interruptor encendido). LV-522: al costado y compacto (una columna); el parcial conserva su error con reintento, su carga y la advertencia referencial.{% endcomment %}
-{% load environment_tags %}{% environment_strip_enabled as strip_on %}
-{% if strip_on %}
-<aside class="pn-env" aria-label="{% translate 'Environment today' %}">
-<div id="env-strip" class="env-strip env-strip--loading" hx-get="{% url 'environment-strip' %}" hx-trigger="load" hx-swap="outerHTML" hx-request='{"timeout": 10000}' aria-busy="true">
-  {% comment %}LV-353: si la petición falla, `weather-card.js` cambia el esqueleto por este estado de error (htmx no reemplaza respuestas 4xx/5xx ni errores de red).{% endcomment %}
-  <template data-wx-error>{% include "environment/_strip.html" with state="error" %}</template>
-  <div class="wx-skel wx-skel--line"></div>
-  <div class="wx-skel wx-skel--line wx-skel--short"></div>
-  <span class="visually-hidden" role="status">{% translate "Loading environment" %}</span>
-</div>
-</aside>
-{% endif %}
-</div>
-
-{% if not show_onboarding %}
 {% if compliance_incomplete and perms.compliance.add_documenttype %}
 {% comment %}LV-D4: el padrón está cargado pero el cumplimiento no se vigila; tres pasos en orden. Desaparece cuando están hechos.{% endcomment %}
 <section class="card compliance-strip p-3 mb-3" aria-labelledby="compliance-setup-title">
@@ -178,7 +149,40 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   <p class="pn-clear">{% translate "Nothing expired or expiring." %}</p>
   {% endif %}
 </section>
+</div>
+{% else %}
+<section class="card onboarding-card p-3 mb-3" aria-labelledby="onboarding-title">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h2 id="onboarding-title" class="h4">{% translate "Start your operation" %}</h2>
+      <p class="text-muted mb-0">{% translate "Load the operational records below to activate indicators, alerts and planning." %}</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'costcenter-list' %}">1. {% translate "Create a cost center" %}</a>
+  </div>
+  <ol class="onboarding-steps mt-4 mb-0">
+    <li>{% translate "Create a cost center" %}</li>
+    <li>{% translate "Register an aircraft and an operator" %}</li>
+    <li>{% translate "Create a flight permission to begin tracking operations" %}</li>
+  </ol>
+</section>
+{% endif %}
 
+{% comment %}LV-358 (E2): «Entorno hoy» se carga por htmx desde `/environment/strip/`: armar el panel NO sale a la red ni suma consultas a `test_lv237`. Sólo se dibuja el hueco si hay al menos una celda (permiso de su fuente y su interruptor encendido). LV-522: al costado y compacto (una columna); el parcial conserva su error con reintento, su carga y la advertencia referencial.{% endcomment %}
+{% load environment_tags %}{% environment_strip_enabled as strip_on %}
+{% if strip_on %}
+<aside class="pn-env" aria-label="{% translate 'Environment today' %}">
+<div id="env-strip" class="env-strip env-strip--loading" hx-get="{% url 'environment-strip' %}" hx-trigger="load" hx-swap="outerHTML" hx-request='{"timeout": 10000}' aria-busy="true">
+  {% comment %}LV-353: si la petición falla, `weather-card.js` cambia el esqueleto por este estado de error (htmx no reemplaza respuestas 4xx/5xx ni errores de red).{% endcomment %}
+  <template data-wx-error>{% include "environment/_strip.html" with state="error" %}</template>
+  <div class="wx-skel wx-skel--line"></div>
+  <div class="wx-skel wx-skel--line wx-skel--short"></div>
+  <span class="visually-hidden" role="status">{% translate "Loading environment" %}</span>
+</div>
+</aside>
+{% endif %}
+</div>
+
+{% if not show_onboarding %}
 {% comment %}LV-359: la sección «Cumplimiento» por faena, y por htmx (cuesta 0 consultas).{% endcomment %}
 {% include "dashboard/_compliance_slot.html" %}
 
