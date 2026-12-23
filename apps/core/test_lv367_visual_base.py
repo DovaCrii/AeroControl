@@ -149,6 +149,7 @@ class TestLayerRulesOfTheWholeBatch:
 class TestContentIconSprite:
     def test_the_sprite_has_the_symbols_the_batch_needs(self):
         assert set(_symbols()) == {
+            "icon-weather",
             "icon-satellite",
             "icon-moon",
             "icon-sunset",

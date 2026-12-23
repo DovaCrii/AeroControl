@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-537 (2026-12-23)
+- «Entorno hoy»: Clima, Centelleo GNSS y Espacio aéreo llevan su símbolo en una chapa (también las pestañas de Entorno) y un instrumento: anemómetro con viento y ráfagas, reloj de 24 horas con la noche y la ventana típica, y regla de distancia a las zonas cercanas. Son hechos, sin veredicto de vuelo. Sin migraciones; con estáticos y traducciones.
 ### LV-536 (2026-12-23)
 - La línea sobre el título muestra el icono y el color de la sección, con una marca fina hasta el borde; los subtítulos de tarjetas llevan un cuadrado y una línea. Requiere JavaScript para la marca de sección y no cambia lo impreso.
 

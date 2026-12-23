@@ -12,7 +12,7 @@ La advertencia «Referencial» es la ÚNICA de la sección (`_referential.html`,
 {% block env_tab %}
 {% if not snapshot %}
 <section class="env-panel air-empty" aria-labelledby="air-empty-title">
-  <h2 id="air-empty-title" class="env-title">{% translate "Airspace and aerodromes" %}</h2>
+  <h2 id="air-empty-title" class="env-title env-title--badged">{% include "environment/_badge.html" with key="airspace" %}{% translate "Airspace and aerodromes" %}</h2>
   <p><strong>{% translate "There is no airspace map loaded yet." %}</strong> {% translate "The data lives in the database, not in the repository: a person with server access imports it with a management command." %}</p>
   <ol class="air-steps">
     <li>{% translate "Download the KML of the map from its source (Google My Maps, ZONAS SENSIBLES) or use a copy you already have." %}</li>
@@ -24,7 +24,7 @@ La advertencia «Referencial» es la ÚNICA de la sección (`_referential.html`,
 {% else %}
 {% include "environment/_airspace_icons.html" %}
 <section class="air-strip" aria-labelledby="air-strip-title">
-  <h2 id="air-strip-title" class="env-title">{% translate "Airspace and aerodromes" %}</h2>
+  <h2 id="air-strip-title" class="env-title env-title--badged">{% include "environment/_badge.html" with key="airspace" %}{% translate "Airspace and aerodromes" %}</h2>
   <dl class="air-counts">
     {% for item in air_counts %}<div class="air-count air-count--{{ item.kind }}"><dt><svg class="air-ic" aria-hidden="true" focusable="false"><use href="#air-i-{{ item.kind }}"/></svg>{{ item.label }}</dt><dd>{{ item.count }}</dd></div>{% endfor %}
   </dl>
