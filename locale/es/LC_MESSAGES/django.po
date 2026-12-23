@@ -8372,14 +8372,14 @@ msgid "Attach a document already on file"
 msgstr "Adjuntar un documento ya cargado"
 
 #: templates/compliance/document_attach_form.html
-#, python-brace-format
-msgid "It will be attached to {record}, sharing the same file."
-msgstr "Se adjuntará a {record}, compartiendo el mismo archivo."
+#, python-format
+msgid "It will be attached to %(record)s, sharing the same file."
+msgstr "Se adjuntará a %(record)s, compartiendo el mismo archivo."
 
 #: templates/compliance/document_attach_form.html
-#, python-brace-format
-msgid "On file at {origin}"
-msgstr "Cargado en {origin}"
+#, python-format
+msgid "On file at %(origin)s"
+msgstr "Cargado en %(origin)s"
 
 #: templates/compliance/document_attach_form.html
 msgid "No expiry"
@@ -8453,9 +8453,9 @@ msgid "%(flights)s operations today · %(permits)s permits in force"
 msgstr "%(flights)s operaciones hoy · %(permits)s permisos vigentes"
 
 #: templates/core/_weather_metrics.html
-#, python-brace-format
-msgid "Queried from the provider at {when}."
-msgstr "Consultado al proveedor a las {when}."
+#, python-format
+msgid "Queried from the provider at %(when)s."
+msgstr "Consultado al proveedor el %(when)s."
 
 #: apps/core/tray.py
 msgid "permit awaiting the DGAC"
@@ -8658,9 +8658,9 @@ msgid "Delete this view"
 msgstr "Borrar esta vista"
 
 #: templates/generic/_worktable_toolbar.html
-#, python-brace-format
-msgid "Delete the saved view “{name}”?"
-msgstr "¿Borrar la vista guardada «{name}»?"
+#, python-format
+msgid "Delete the saved view “%(name)s”?"
+msgstr "¿Borrar la vista guardada «%(name)s»?"
 
 #: templates/generic/_worktable_toolbar.html
 msgid "Columns"
