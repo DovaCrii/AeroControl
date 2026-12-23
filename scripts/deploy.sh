@@ -115,7 +115,7 @@ manage() {
     --uid="${SVC_USER}" \
     -p WorkingDirectory="${ROOT}" \
     -p EnvironmentFile="${ENV_FILE}" \
-    "${UV}" run python manage.py "$@"
+    "${UV}" run --no-dev python manage.py "$@"
 }
 
 jget() { # jget <json> <python-expr sobre d>
@@ -352,7 +352,11 @@ echo "    200"
 # ---------------------------------------------------------------- 13
 paso 13 "Hash final"
 FINAL="$(git rev-parse HEAD)"
-[[ "${FINAL}" == "$(git rev-parse origin/main)" ]] || fail "HEAD ${FINAL:0:7} no coincide con origin/main"
+# Contra lo planificado (NEW), no contra un origin/main que pudo avanzar durante el despliegue.
+[[ "${FINAL}" == "${NEW}" ]] || fail "HEAD ${FINAL:0:7} no es el planificado ${NEW:0:7}"
+git log --oneline -1
+ORIGIN_NOTE="HEAD == origin/main: sí"
+[[ "${FINAL}" == "$(git rev-parse origin/main)" ]] || ORIGIN_NOTE="HEAD == origin/main: no (avanzo durante el despliegue; queda para el proximo)"
 
 # ---------------------------------------------------------------- 14
 paso 14 "Timers (aviso, no aborta)"
@@ -362,7 +366,7 @@ echo "    ${TIMER_NOTE}"
 
 echo
 echo "=== RESUMEN"
-echo "DEPLOY OK  ${OLD:0:7} -> ${FINAL:0:7} (${NCOMMITS} commits)"
+echo "DEPLOY OK  ${OLD:0:7} -> ${FINAL} (${NCOMMITS} commits)"
 echo "${MIG_NOTE}"
 echo "${ROLES_NOTE}"
 echo "${BACKUP_NOTE}"
@@ -370,7 +374,7 @@ echo "${SYNC_NOTE}"
 echo "${STATIC_NOTE}"
 echo "servicio: active  health: 200"
 echo "${TIMER_NOTE}"
-echo "HEAD == origin/main: sí"
+echo "${ORIGIN_NOTE}"
 if [[ "${N_TIMERS}" -gt 0 ]]; then
   echo "AVISO: cambio docs/scheduled-operations.md; los timers nuevos son del usuario (bloque mkjob)."
 fi
