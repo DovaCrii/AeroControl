@@ -698,7 +698,9 @@ body.palette-open { overflow: hidden; }
        includes transform, and duplicating it here is exactly the trap this
        fix removes elsewhere. */
   }
-  .sidebar.is-open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+  /* LV-520: al abrir, `visibility` no transiciona; si no, el foco no entra al cajón. */
+  .sidebar.is-open { transform: translateX(0); visibility: visible; transition-property: transform; }
+  .sidebar.is-open * { transition-property: background-color, color; }
   .sidebar-backdrop:not([hidden]) {
     position: fixed;
     inset: 0;
@@ -2306,6 +2308,11 @@ time,
 
 .status-step.is-current .status-step-label { font-weight: 700; }
 
+/* LV-520: en oscuro el blanco sobre turquesa o rojo claro no se lee (1,8:1). */
+@media screen {
+  [data-theme="dark"] .status-step:is(.is-done, .is-blocked) .status-step-badge { color: var(--ac-bg); }
+}
+
 /* A denied permit is not "pending the rest": the flow stopped here. */
 .status-step.is-blocked .status-step-badge {
   background: var(--ac-danger);
@@ -3460,6 +3467,11 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* LV-520: con teclado el encabezado se muestra; oculto, el foco no se ve. */
+  .table-responsive thead:focus-within {
+    position: static; display: block; width: auto; height: auto; clip-path: none; white-space: normal;
+  }
+  .table-responsive thead:focus-within th { display: inline-block; }
 
   /* Cada fila es una tarjeta con su propio borde: sin él, veinte filas
    * apiladas se leen como un solo bloque de texto. */

@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-520 (2026-12-23)
+- Accesibilidad: en el teléfono, el menú abierto recibe el foco (también con movimiento reducido) y el encabezado de las listas aparece al recorrerlas con teclado; las casillas de selección dicen qué fila marcan y están en español; en tema oscuro se leen los pasos cumplidos y rechazados del trámite. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
 ### LV-519 (2026-12-23)
 - Páginas propias para «sin acceso» (403), «no encontrada» (404) y error del servidor (500), cada una con una salida. Si una lista o un cuadro emergente no carga, el aviso ofrece «Reintentar»; sin permiso se dice tal cual. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
 ### LV-518 (2026-12-23)

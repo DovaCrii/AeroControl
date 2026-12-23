@@ -16892,3 +16892,11 @@ msgstr "No tiene permiso para hacer esto."
 #: .\templates\base.html
 msgid "This could not be loaded. Please try again."
 msgstr "No se pudo cargar. Vuelva a intentarlo."
+
+#: templates/generic/worktable.html
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: templates/generic/worktable.html
+msgid "Select row"
+msgstr "Seleccionar fila"
