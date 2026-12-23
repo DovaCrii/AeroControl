@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-535 (2026-12-23)
+- Menú lateral en modo icono: el rótulo que aparece al apuntar o enfocar ya no queda tapado por el contenido de la página. Sin migración; lleva estáticos.
+
 ### LV-533 (2026-12-23)
 - Menú lateral: cada grupo es un bloque con fondo y línea propios; el color de su sección aparece en el borde izquierdo y en el icono del título (las filas siguen con un solo color), y el título va en mayúscula inicial.
 - Los rótulos largos («Evaluación de conocimientos») pasan a dos líneas en vez de cortarse.
