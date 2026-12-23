@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-534 (2026-12-23)
+- Cada Centro de Costo tiene un color propio y guardado (hasta 20 activos, sin repetir): su píldora se reconoce en listas, fichas, panel y bandeja. Archivar no lo cambia; al reactivar se conserva si sigue libre. Sin casilla libre la píldora es neutra. Sólo pantalla. **Lleva migración** (`registry.0047` y `0048`) y **estáticos** (`tech.css`).
 ### LV-535 (2026-12-23)
 - Menú lateral en modo icono: el rótulo que aparece al apuntar o enfocar ya no queda tapado por el contenido de la página. Sin migración; lleva estáticos.
 

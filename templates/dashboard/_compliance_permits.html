@@ -38,7 +38,7 @@
         {% for row in cx_permits.rows %}
         <tr{% if row.row_class %} class="{{ row.row_class }}"{% endif %} data-kind="{{ row.kind }}">
           <td class="id-cx-site" data-cx-label="{% translate 'Cost center' %}">
-            {% include "generic/_id_ref.html" with kind="cc" value=row.cost_center.code extra="cc-chip me-2" only %}{% if row.site_url %}<a class="id-cx-site-name" href="{{ row.site_url }}">{{ row.cost_center.name }}</a>{% else %}<span class="id-cx-site-name">{{ row.cost_center.name }}</span>{% endif %}
+            {% include "generic/_id_ref.html" with kind="cc" value=row.cost_center.code tone=row.cost_center.color_tone extra="cc-chip me-2" only %}{% if row.site_url %}<a class="id-cx-site-name" href="{{ row.site_url }}">{{ row.cost_center.name }}</a>{% else %}<span class="id-cx-site-name">{{ row.cost_center.name }}</span>{% endif %}
             <p class="id-cx-note id-cx-site-counts">{{ row.counts_text }}</p>
           </td>
           <td class="id-cx-statecell" data-cx-label="{% translate 'Status' %}"><span class="{{ row.chip.css }}"><span aria-hidden="true">{{ row.chip.symbol }}</span> {{ row.chip.label }}</span></td>

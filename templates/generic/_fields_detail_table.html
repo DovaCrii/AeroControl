@@ -7,7 +7,8 @@
       <th role="rowheader" scope="row">{{ field.label }}</th>
       <td role="cell">
         {% if field.value %}
-          {% if field.is_boolean %}{% if field.value %}✅ {% translate "Yes" %}{% else %}❌ {% translate "No" %}{% endif %}
+          {% if field.value.color_tone is not None %}{% include "generic/_id_ref.html" with kind="cc" value=field.value.code tone=field.value.color_tone extra="cc-chip" only %} {{ field.value.name }}
+          {% elif field.is_boolean %}{% if field.value %}✅ {% translate "Yes" %}{% else %}❌ {% translate "No" %}{% endif %}
           {% elif field.is_choice %}{{ field.choice_value }}
           {% elif field.is_date %}{{ field.value|date:"d-m-Y" }}
           {% elif field.is_url %}<a href="{{ field.value }}" target="_blank">{{ field.value }}</a>

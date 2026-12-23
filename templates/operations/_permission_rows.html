@@ -10,7 +10,7 @@
   .cost_center` es una FK **obligatoria**, así que un permiso sin faena no
   existe. En `Aircraft` y `Operator` sí es nula, y de ahí viene el guion de esas
   otras vistas.{% endcomment %}
-  <td class="wt-c-centre">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code title=object.cost_center extra="cc-chip" only %}</td>
+  <td class="wt-c-centre">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
   {% comment %}LV-254 y LV-512: el primero y «+N más», para que la fila quede en 48 px. El
   resto se despliega con teclado (`<details>`) y la nómina entera sigue en el `title` y en la
   ficha. Sale de la precarga de la vista, sin consultas extra.{% endcomment %}
