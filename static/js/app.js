@@ -224,7 +224,6 @@
       // `nav-<clave>` en el contenedor: toma el color de seccion (`LV-207`).
       toggle.parentNode.classList.add('nav-' + key);
       toggle.parentNode.insertBefore(icon, toggle);
-      toggle.closest('.sidebar').classList.add('has-group-icons');
     });
   }
   if (navToggles.length) {

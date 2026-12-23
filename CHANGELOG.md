@@ -10,6 +10,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-534 (2026-12-23)
 - Cada Centro de Costo tiene un color propio y guardado (hasta 20 activos, sin repetir): su píldora se reconoce en listas, fichas, panel y bandeja. Archivar no lo cambia; al reactivar se conserva si sigue libre. Sin casilla libre la píldora es neutra. Sólo pantalla. **Lleva migración** (`registry.0047` y `0048`) y **estáticos** (`tech.css`).
+### LV-535 (2026-12-23)
+- Menú lateral en modo icono: el rótulo que aparece al apuntar o enfocar ya no queda tapado por el contenido de la página. Sin migración; lleva estáticos.
+
+### LV-533 (2026-12-23)
+- Menú lateral: cada grupo es un bloque con fondo y línea propios; el color de su sección aparece en el borde izquierdo y en el icono del título (las filas siguen con un solo color), y el título va en mayúscula inicial.
+- Los rótulos largos («Evaluación de conocimientos») pasan a dos líneas en vez de cortarse.
+### LV-532 (2026-12-23)
+- Panel: «Próximos 90 días» queda justo debajo de «Requiere atención», sin el hueco que abría el alto de «Entorno hoy». «Entorno hoy» usa una sola escala de texto, enlaces sin subrayado fijo, la unidad junto al número de zonas de espacio aéreo y cada zona con su permiso en bloque propio. Sin migración; lleva estáticos y `.mo`.
 
 ### LV-530 (2026-12-23)
 - Etiquetas e identificadores: el número de permiso, el folio DGAC, el centro de costo, la aeronave, la persona y el documento se distinguen por icono y forma (hay nombre para lector de pantalla). Sólo el centro de costo y los estados llevan relleno; permiso, matrícula y documento van con borde e icono; folio DGAC y persona, con icono y texto. Todos los chips y los botones secundarios centran su texto y su borde llega a 3:1 en claro y oscuro. Los códigos no se cortan (se ensancharon columnas). Los estados de las listas llevan icono además de la palabra. Sólo pantalla.
