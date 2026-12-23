@@ -451,7 +451,14 @@ class CsvExportMixin:
             field
             for field in self.model._meta.fields
             if field.name
-            not in {"id", "notes", "is_active", "created_at", "updated_at"}
+            not in {
+                "id",
+                "notes",
+                "is_active",
+                "created_at",
+                "updated_at",
+                "color_slot",
+            }
         ]
         # str(value) on an FK column used to fire one query per relation per
         # row, and the whole table was materialised in memory: a full flight

@@ -7,6 +7,7 @@ Espera: `object`, y opcionalmente
   - `chip_label`   : texto del chip; por omisión «Activo» según `is_active`
   - `chip_tone`    : ok | warning | critical | info | neutral (ver el filtro `status_tone`)
   - `subtitle`     : línea breve bajo el título
+  - `head_cc`      : el centro de costo de la ficha, para su píldora de color (LV-534)
 Las acciones (volver, editar, archivar, restaurar) son las de siempre, con los permisos que la
 vista ya calcula (`can_change`, `can_archive`).{% endcomment %}
 <header class="entity-bar">
@@ -16,6 +17,7 @@ vista ya calcula (`can_change`, `can_archive`).{% endcomment %}
       <h1 class="h3 mb-0">{{ title|default:object }}</h1>
       {% if subtitle %}<p class="entity-subtitle mb-0">{{ subtitle }}</p>{% endif %}
       <div class="entity-chips">
+        {% if head_cc %}{% include "generic/_id_ref.html" with kind="cc" value=head_cc.code tone=head_cc.color_tone extra="cc-chip" only %}{% endif %}
         {% if object.left_company_on %}<span class="id-chip id-chip--info"><span aria-hidden="true">→</span> {% blocktranslate with date=object.left_company_on|date:"d-m-Y" %}Former employee · left on {{ date }}{% endblocktranslate %}</span>
         {% elif not object.is_active %}<span class="id-chip id-chip--neutral">{% translate "Archived" %}</span>
         {% elif chip_label %}<span class="id-chip id-chip--{{ chip_tone|default:'neutral' }}">{{ chip_label }}</span>
