@@ -331,6 +331,11 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             layout3=True,
         )
         context["hab_sheets"] = hab
+        if ((payload.get("meta") or {}).get("layout") or 1) >= 4:
+            # LV-525: el diseño 4 reparte las mismas secciones sin abrir una hoja por cada una.
+            from .flow import compose
+
+            return compose(payload, context, groups, period_note)
         return context
 
     @staticmethod

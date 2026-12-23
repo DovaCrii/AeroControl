@@ -11,7 +11,7 @@ la barra y los botones, y quedan las cinco hojas A4 solas.{% endcomment %}
 
 {% comment %}LV-378: `report-a4-v2.css` se carga SOLO con diseño 2. `report-a4.css` no se toca:
 los informes ya emitidos se vuelven a dibujar desde su payload con estos estilos.{% endcomment %}
-{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% if payload.meta.layout >= 4 %}<link rel="stylesheet" href="{% static 'css/report-a4-v4.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
 {% comment %}LV-263: `d-print-none` porque el encabezado de la pantalla, impreso,
@@ -129,7 +129,10 @@ la DGAC diciendo «detalle permiso a permiso». La numeración la asigna
 documento termina con dos hojas numeradas igual.{% endcomment %}
 <div class="rpt-doc">
   {% if payload.meta.layout >= 3 %}{% include "reporting/v3/_page1_cover.html" with page=1 pages=total_pages %}{% else %}{% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}{% endif %}
-  {% if payload.meta.layout >= 3 %}
+  {% if payload.meta.layout >= 4 %}
+  {% comment %}LV-525: el diseño 4. Las mismas secciones del 3, repartidas por `flow.py`.{% endcomment %}
+  {% include "reporting/v4/_document.html" %}
+  {% elif payload.meta.layout >= 3 %}
   {% comment %}LV-473: el diseño 3. El resumen suma «Faenas que pueden volar hoy»; la sección 2
   es «Habilitación por Centro de Costo» y reemplaza los permisos por faena, la cobertura y la
   flota del diseño 2; la 3 trae la tira de vencimientos y los trámites; los incidentes quedan

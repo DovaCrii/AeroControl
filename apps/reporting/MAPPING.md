@@ -481,3 +481,7 @@ Snapshot nuevo: `snapshots/payload_2026_11_layout3.json` + `monthly_2026_11_layo
 | Campo | Fuente | Regla |
 | --- | --- | --- |
 | `linked_drones` | `registry.Aircraft` por `CostCenter` | `{código de faena: n}`: aeronaves activas, no dadas de baja, con `cost_center` en esa faena y de su empresa, registradas hasta el corte (`selectors.linked_drones_count`). Incluye faenas que no vuelan (a diferencia de `fleet_total`). Sólo lo usa la hoja del Dato Ejecutivo; un payload sin la llave se dibuja con la hoja anterior |
+
+## Diseño 4 (`meta.layout == 4`, LV-525)
+
+Mismas llaves y plantillas de sección que el 3. `flow.compose` reparte las secciones una a continuación de otra, y sólo pega una a la hoja anterior si así **ahorra una hoja**; portada, resumen, Manual y plan conservan hoja propia. `report_flow.flow_segment` toma cuerpo y nota de fuente de cada plantilla del 3. El resumen lista hasta 10 acciones (`summary_action_limit`). Los diseños 1 a 3 congelados se dibujan como se emitieron; las correcciones de R9 y R10 son sólo CSS del 3.

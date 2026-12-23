@@ -242,6 +242,8 @@ MAX_SUMMARY_ACTIONS = 5
 #: comparación con el mes anterior): termina a 1012 px (proto) y 1027 px (pesado) de un pie que
 #: empieza en 1055,5, o sea 28 px libres con 20 exigidos.
 SUMMARY_ACTION_MAX = 68
+#: LV-525 (diseño 4): la hoja 2 lista las acciones que quepan, hasta este tope.
+MAX_SUMMARY_ACTIONS_V4 = 10
 #: En la hoja 2 el rol va abreviado (la columna es angosta); la sección 2 lo dice entero.
 SUMMARY_ROLE_SHORT = {"Administrador de contrato": "Adm. de contrato"}
 #: Cuántos nombres lista una línea de «Qué cambió» antes de decir «y N más».
@@ -303,6 +305,25 @@ def summary_findings(findings):
             }
         )
     return {"items": items, "more": max(len(ordered) - MAX_SUMMARY_FINDINGS, 0)}
+
+
+def summary_action_limit(changes, findings):
+    """LV-525: cuántas acciones caben en la hoja 2 del diseño 4 (nunca menos de las de siempre).
+
+    Medido en Edge: sin hallazgos ni comparación quedan unos 300 px sobre el pie; la más alta
+    de las columnas «Qué cambió» / «Hallazgos» se los come. Cada acción extra ocupa hasta
+    40 px. La cuenta es por exceso: si sobra, queda aire; si faltara, la hoja se recortaría.
+    """
+    changed = sum(
+        18 * -(-len(line["text"]) // 34) + 8
+        for line in (changes or {}).get("lines", [])
+    )
+    found = sum(
+        16 * -(-(len(item["title"]) + len(item["text"]) + 2) // 75) + 8
+        for item in findings["items"]
+    )
+    extra = max(0, 280 - max(changed, found)) // 40
+    return min(MAX_SUMMARY_ACTIONS + extra, MAX_SUMMARY_ACTIONS_V4)
 
 
 def _plural(count, one, many):
@@ -711,6 +732,10 @@ def executive_summary_v3(payload, findings=None):
     )
 
     actions = action_rows(payload)
+    written = summary_findings(findings)
+    limit = MAX_SUMMARY_ACTIONS
+    if ((payload.get("meta") or {}).get("layout") or 1) >= 4:
+        limit = summary_action_limit(changes, written)
     return {
         "verdict": _verdict(flight),
         "cause_line": _cause_line(sites),
@@ -726,12 +751,12 @@ def executive_summary_v3(payload, findings=None):
                 else a["action"],
                 "owner_role": SUMMARY_ROLE_SHORT.get(a["owner_role"], a["owner_role"]),
             }
-            for a in actions[:MAX_SUMMARY_ACTIONS]
+            for a in actions[:limit]
         ],
-        "actions_more": max(len(actions) - MAX_SUMMARY_ACTIONS, 0),
-        "dagger": any(a["dagger"] for a in actions[:MAX_SUMMARY_ACTIONS]),
+        "actions_more": max(len(actions) - limit, 0),
+        "dagger": any(a["dagger"] for a in actions[:limit]),
         "changes": changes,
-        "findings": summary_findings(findings),
+        "findings": written,
         "staff_line": _staff_line(payload),
     }
 
