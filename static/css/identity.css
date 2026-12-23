@@ -433,17 +433,6 @@
   }}
 
 /* El dron y la ruta (SVG de fondo del panel de marca). */
-.route-line {
-  fill: none;
-  stroke: rgb(34 211 197 / 55%);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-dasharray: 7 9;
-}
-
-.route-dot { fill: #22d3c5; }
-.route-dot-end { fill: #38bdf8; }
-
 .drone-fly { transform: translate(420px, 300px); }
 
 /* LV-321: el dron de la portada es el plano técnico (`.bp-*`, ver sección F). */
@@ -569,9 +558,7 @@
   .sidebar.is-collapsed a:hover { transform: none; }
 
   .sidebar.is-collapsed .nav-label {
-    position: absolute;
     left: calc(100% + 10px);
-    top: 50%;
     z-index: 1100;
     padding: 0.35rem 0.65rem;
     border: 1px solid var(--ac-border);
@@ -835,7 +822,6 @@ tr.row-critical > td {
 }
 
 /* «Vuelos mensuales», más bajo que los gráficos de antes: ahora es el único. */
-.chart-container--low canvas { max-height: 150px; }
 
 /* == A: listas, tablas y filtros == */
 /* Contiene: listados, tablas de trabajo, barras de filtros, paginación y filas vacías. */
@@ -1764,17 +1750,9 @@ summary:focus-visible {
 /* Contiene: F1 plano técnico (cabecera del panel y portada) y F2 entradas (reservada); las animaciones van en el bloque de movimiento de abajo. */
 
 /* F1: plano técnico. Trazos con currentColor: el color lo da el contenedor (`.showcase-route`). */
-.bp-line { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.4; }
-.bp-thin { fill: none; stroke: currentColor; stroke-width: 0.8; opacity: 0.3; }
-.bp-ring { stroke-dasharray: 2 3; }
-.bp-center { stroke-dasharray: 8 3 1 3; opacity: 0.22; }
-.bp-text { fill: currentColor; opacity: 0.4; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; }
 .bp-blades { transform-box: fill-box; transform-origin: center; }
 .hero-sky { -webkit-mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); }
 .showcase-route { color: #9fd8f5; }
-.showcase-route .bp-line { opacity: 0.85; stroke-width: 2; }
-.showcase-route .bp-thin { opacity: 0.55; stroke-width: 1.1; }
-.showcase-route .bp-text { opacity: 0.7; }
 
 /* Portada: topografía y telemetría. Capas estáticas bajo el texto en <= 0,2 de opacidad para que el
    titular y los tres puntos sigan en >= 4,5:1 (calculado en test_lv321_ambient); las lecturas de
@@ -1782,11 +1760,6 @@ summary:focus-visible {
 .topo { fill: none; stroke: currentColor; stroke-width: 0.8; opacity: 0.16; }
 .topo--index { stroke-width: 1.1; opacity: 0.2; }
 .topo-label { fill: currentColor; opacity: 0.2; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
-.hud-line { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.35; }
-.hud-dash { stroke-dasharray: 3 4; }
-.hud-fill { fill: currentColor; opacity: 0.35; }
-.hud-text { fill: currentColor; opacity: 0.4; font: var(--id-fs-xs) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.06em; }
-.radar-wedge { fill: currentColor; opacity: 0.1; }
 .radar-sweep { transform-origin: 0 0; }
 .route-trail { fill: none; stroke: #7dd3fc; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
 .wp-ring { fill: none; stroke: #22d3c5; stroke-width: 1.6; opacity: 0.25; transform-box: fill-box; transform-origin: center; }
@@ -2153,10 +2126,6 @@ summary:focus-visible {
 
 /* ── Movimiento: sólo si la persona no pidió reducirlo ──────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes ac-float {
-    from { transform: translateY(-3px); }
-    to { transform: translateY(4px); }
-  }
 
   @keyframes ac-rise {
     from { opacity: 0; transform: translateY(8px); }
@@ -2212,7 +2181,6 @@ summary:focus-visible {
   }
 
   [data-ambient] .drone-fly { animation: ac-fly 14s linear infinite; }
-  [data-ambient] .bp-float { animation: ac-float 6s ease-in-out infinite alternate; }
   [data-ambient] .bp-blades { animation: ac-spin 6s linear infinite; }
   [data-ambient] .radar-sweep { animation: ac-spin 14s linear infinite; }
   [data-ambient] .route-trail { animation: ac-trail 14s linear infinite; }

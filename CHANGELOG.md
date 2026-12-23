@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-521 (2026-12-23)
+- Hojas de estilo más livianas: se retiraron reglas que otra posterior ya reemplazaba y estilos de ilustraciones que ninguna pantalla usa. Sin cambios visuales. Sin migración; lleva estáticos.
 ### LV-520 (2026-12-23)
 - Accesibilidad: en el teléfono, el menú abierto recibe el foco (también con movimiento reducido) y el encabezado de las listas aparece al recorrerlas con teclado; las casillas de selección dicen qué fila marcan y están en español; en tema oscuro se leen los pasos cumplidos y rechazados del trámite. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
 ### LV-519 (2026-12-23)
