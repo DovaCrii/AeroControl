@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-518 (2026-12-23)
+- Formularios: al guardar con errores, el resumen de arriba recibe el foco y cada enlace lleva a su campo, también en las casillas de operadores y aeronaves; el cuadro emergente abre con el foco en el primer campo. Ancho de lectura limitado. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
 ### LV-517 (2026-12-23)
 - Fichas: los datos aparecen arriba; «Qué falta» y el trámite van a la derecha (en el teléfono, primero). Una sola forma de tabla de datos, sin filas con y sin marco. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
 ### LV-516 (2026-12-22)

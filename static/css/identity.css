@@ -1272,6 +1272,7 @@ input[type="date"]:focus::-webkit-datetime-edit { color: var(--ac-text); }
 
 /* Título de sección del formulario (no el `.section-title` global, que usa también el panel). */
 .form-shell { counter-reset: id-section; }
+main .form-shell { max-width: 60rem; }
 .cc-form-section > legend.section-title {
   counter-increment: id-section;
   float: none;

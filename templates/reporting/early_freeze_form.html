@@ -21,6 +21,7 @@ verdad vive en `ReportRun.freeze`.{% endcomment %}
 
 <form method="post" class="card p-3" data-confirm="{{ confirm_text }}">
   {% csrf_token %}
+  {% include "generic/_form_errors.html" %}
   <input type="hidden" name="period" value="{{ period_date|date:'Y-m' }}">
   <p class="mb-3">{% blocktranslate with cutoff=cutoff|date:"d-m-Y" %}Cutoff: {{ cutoff }} (today).{% endblocktranslate %}</p>
   <div class="mb-3">

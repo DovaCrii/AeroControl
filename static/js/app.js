@@ -7,6 +7,7 @@
 // attribute, so no token is needed here.
 (function () {
   var modalTrigger = null;
+  var MODAL_FIELDS = 'input:not([type="hidden"]), select, textarea';
 
   // LV-208: `localStorage` **lanza** —no devuelve null— en una ventana privada o
   // con el almacenamiento de sitio bloqueado. Encontrado escribiendo el tirador
@@ -390,13 +391,18 @@
     // no announcement. Focus the first invalid field when there is one.
     window.setTimeout(function () {
       var invalid = modal.querySelector('.is-invalid, [aria-invalid="true"]');
-      if (invalid) invalid.focus();
+      if (invalid) { invalid.focus(); return; }
+      // LV-518: el contenido puede llegar después de `shown.bs.modal`, con el foco en el cuadro.
+      var content = modal.querySelector('#modal-content');
+      var field = content.querySelector(MODAL_FIELDS);
+      if (field && !content.contains(document.activeElement)) field.focus();
     }, 50);
   });
   document.getElementById('generic-modal').addEventListener('shown.bs.modal', function () {
     var modal = this;
     window.setTimeout(function () {
-      var first = modal.querySelector('input, select, textarea, button:not(.btn-close)');
+      // LV-518: sin los ocultos; el primer `input` de un formulario es el token CSRF.
+      var first = modal.querySelector(MODAL_FIELDS + ', button:not(.btn-close)');
       if (first) first.focus();
     }, 50);
   });
@@ -650,5 +656,31 @@
       window.removeEventListener('afterprint', restore);
     });
     window.print();
+  });
+})();
+
+/* LV-318 y LV-518: errores de formulario con teclado. Al volver con errores el foco va al
+ * resumen (en el modal ya lo lleva al primer campo el `htmx:afterSwap` de arriba). Cada enlace
+ * del resumen enfoca su campo: un grupo de casillas no tiene `id` propio y un campo puede estar
+ * dentro de un `<details>` cerrado, y ahí el ancla del navegador no mueve el foco. */
+(function () {
+  'use strict';
+  var CONTROLS = 'input:not([type="hidden"]), select, textarea, button';
+  var summary = document.getElementById('form-error-summary');
+  if (summary && !summary.closest('.modal')) summary.focus();
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('#form-error-summary a');
+    if (!link) return;
+    var scope = link.closest('form') || document;
+    var target = document.getElementById(link.hash.slice(1)) ||
+      scope.querySelector('[name="' + link.hash.slice('#id_'.length) + '"]');
+    if (target && !target.matches(CONTROLS)) target = target.querySelector(CONTROLS);
+    if (!target) return;
+    event.preventDefault();
+    for (var box = target.closest('details'); box; box = box.parentElement.closest('details')) {
+      box.open = true;
+    }
+    target.focus();
   });
 })();
