@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-538 (2026-12-23)
+- Dato Ejecutivo congelado: el aviso de pantalla sale en español («Informe congelado · Revisión N»). Sin migración ni estáticos; lleva `.mo`. No cambia lo impreso.
+
 ### LV-537 ajuste (2026-12-23)
 - Panel: el recuadro de centelleo GNSS ya no repite la franja de 24 horas bajo el reloj; la ventana típica sigue escrita. Sin migración; solo plantillas y código.
 
