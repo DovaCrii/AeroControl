@@ -87,6 +87,16 @@ python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/cs
   --pair ac-primary:ac-surface --pair ac-primary:id-tile --pair id-edge:ac-surface
 ```
 
+Pares de identificadores (`LV-530`, tokens `--id-ref-*` de `tech.css`; cada tipo texto ≥ 4.5 y el borde de chips ≥ 3):
+
+```bash
+python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css \
+  --pair id-ref-permit:id-ref-permit-bg --pair id-ref-folio:id-ref-folio-bg --pair id-ref-cc:id-ref-cc-bg \
+  --pair id-ref-aircraft:id-ref-aircraft-bg --pair id-ref-person:id-ref-person-bg --pair id-ref-document:id-ref-document-bg
+python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css --min 3 \
+  --pair ac-control-border:ac-surface --pair ac-control-border:ac-bg
+```
+
 Los rellenos de gráficos usan `--sev-*-text`, nunca `--sev-*-border`. Cuidado: un bloque `@media print` que reasigne
 tokens en `html[data-theme="dark"]` hace que este script los lea como oscuros y mida mal; reasignarlos en `html body`.
 

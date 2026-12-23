@@ -9,14 +9,14 @@
   es el que aparece en el permiso y en el catastro.{% endcomment %}
   {% comment %}LV-413: el enlace a la ficha lleva la consulta de la lista (`?back=`), y la
   ficha la usa en «Volver a la lista»: se vuelve a la misma búsqueda, filtros y página.{% endcomment %}
-  <td class="wt-c-number"><a href="{{ object.pk }}/{% if list_query %}?back={{ list_query|urlencode:'' }}{% endif %}" class="table-primary-value" title="{{ object.full_name }}">{{ object.listing_name }}</a>{% if object.left_company_on %} <span class="badge sev-advisory"><span aria-hidden="true">→</span> {% blocktranslate with date=object.left_company_on|date:"d-m-Y" %}Former employee · left on {{ date }}{% endblocktranslate %}</span>{% elif not object.is_active %} <span class="badge bg-secondary">{% translate "Archived" %}</span>{% endif %}
+  <td class="wt-c-number"><a href="{{ object.pk }}/{% if list_query %}?back={{ list_query|urlencode:'' }}{% endif %}" class="table-primary-value" title="{{ object.full_name }}">{{ object.listing_name }}</a>{% if object.left_company_on %} <span class="badge sev-advisory"><span aria-hidden="true">→</span> {% blocktranslate with date=object.left_company_on|date:"d-m-Y" %}Former employee · left on {{ date }}{% endblocktranslate %}</span>{% elif not object.is_active %} <span class="badge bg-secondary"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}
     {% if object.rut %}<span class="table-primary-sub cell-truncate">{{ object.rut }}</span>{% endif %}
   </td>
   {% comment %}LV-177: el folio de la credencial es un número y se alineaba a la
   izquierda como texto, con cifras de ancho variable. Alineado a la derecha y con
   `tabular-nums`, comparar dos folios de la lista deja de exigir leerlos
   dígito por dígito.{% endcomment %}
-  <td class="cell-truncate cell-numeric wt-extra">{{ object.dgac_credential|default:"—" }}</td>
+  <td class="cell-truncate cell-numeric wt-extra">{% if object.dgac_credential %}{% include "generic/_id_ref.html" with kind="folio" value=object.dgac_credential nolabel=1 only %}{% else %}—{% endif %}</td>
   {% comment %}LV-413: el semáforo. Antes toda fecha futura iba en ámbar —también una que
   vence en 2029—, así que el color no distinguía nada. La banda sale de
   `Operator.credential_state` (cortes 30/60 de la escala de documento) y cada una se dice
@@ -51,7 +51,7 @@
   </td>
   {% comment %}LV-413: «Sin asignar» iba en `text-muted` y se perdía; ahora en el color
   secundario del texto (contraste calculado ≥ 4,5:1 en los dos temas).{% endcomment %}
-  <td class="cell-truncate wt-c-centre">{% if object.cost_center %}<span title="{{ object.cost_center }}">{{ object.cost_center.code }}</span>{% else %}<span class="op-unassigned">{% translate "Unassigned" %}</span>{% endif %}</td>
+  <td class="cell-truncate wt-c-centre">{% if object.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code title=object.cost_center extra="cc-chip" only %}{% else %}<span class="op-unassigned">{% translate "Unassigned" %}</span>{% endif %}</td>
   {% comment %}LV-152: la habilitación, tal como la escribe la DGAC. Era una
   insignia derivada de las habilitaciones estructuradas que decía "Vigente"
   siempre que el vencimiento fuera nulo, o sea para todas las importadas — un

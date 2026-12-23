@@ -1,0 +1,128 @@
+"""LV-530: identificadores reconocibles por tipo, chips centrados y bordes a 3:1 (sólo pantalla)."""
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+from django.template.loader import render_to_string
+
+ROOT = Path(__file__).resolve().parents[2]
+TEMPLATES = ROOT / "templates"
+TECH = (ROOT / "static" / "css" / "tech.css").read_text(encoding="utf-8")
+KINDS = ("permit", "folio", "cc", "aircraft", "person", "document")
+CSS_FILES = [
+    str(ROOT / "static" / "css" / name)
+    for name in ("app.css", "identity.css", "tech.css")
+]
+
+
+def _contrast():
+    path = ROOT / ".claude/skills/diseno-ui/scripts/contrast.py"
+    spec = importlib.util.spec_from_file_location("contrast_lv530", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _render(**context):
+    return render_to_string("generic/_id_ref.html", context)
+
+
+def test_every_kind_has_its_own_class_icon_and_spoken_name():
+    drawn = {kind: _render(kind=kind, value="X-1") for kind in KINDS}
+
+    icons = {re.search(r"<svg.*?</svg>", html).group(0) for html in drawn.values()}
+    names = {
+        re.search(r'visually-hidden">([^<]+)<', html).group(1)
+        for html in drawn.values()
+    }
+    assert len(icons) == len(names) == len(KINDS)
+    for kind, html in drawn.items():
+        assert f"id-ref--{kind}" in html
+        assert '<span class="id-ref__v">X-1</span>' in html
+
+
+def test_the_spoken_name_can_be_left_out_when_the_text_already_says_it():
+    assert "visually-hidden" not in _render(kind="folio", value="DGAC: 1", nolabel=1)
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_each_kind_reads_at_aa_in_both_themes(kind):
+    contrast = _contrast()
+    themes = contrast.load(CSS_FILES)
+
+    for theme, tokens in themes.items():
+        ratio, why = contrast.measure(tokens, f"id-ref-{kind}", f"id-ref-{kind}-bg")
+        assert ratio is not None and ratio >= 4.5, (theme, kind, ratio, why)
+
+
+def test_the_chip_border_reaches_three_to_one_in_both_themes():
+    contrast = _contrast()
+
+    for theme, tokens in contrast.load(CSS_FILES).items():
+        for surface in ("ac-surface", "ac-bg"):
+            ratio, why = contrast.measure(tokens, "ac-control-border", surface)
+            assert ratio is not None and ratio >= 3, (theme, surface, ratio, why)
+
+
+def _screen_block():
+    layer = TECH[TECH.index("LV-530") :]
+    start = layer.index("@media screen {")
+    return layer[:start], layer[start:]
+
+
+def test_the_new_rules_are_screen_only():
+    """Fuera de `@media screen` sólo quedan tokens y el icono oculto (que protege lo impreso)."""
+    before, screen = _screen_block()
+
+    selectors = re.findall(r"(?m)^([.:\[][^{\n]*?)\s*\{", before)
+    assert selectors == [":root", '[data-theme="dark"]', ".id-ref__ico"]
+    assert screen.rstrip().endswith("}") and screen.count("{") == screen.count("}")
+
+
+def test_chips_share_one_height_are_centred_and_bordered():
+    _, screen = _screen_block()
+
+    assert "min-height: 1.5rem" in screen
+    assert "align-content: center" in screen
+    assert "justify-content: center" in screen
+    assert "border-color: var(--ac-control-border) !important" in screen
+    for selector in (".id-chip", ".cc-chip", ".op-qual", ".btn-outline-secondary"):
+        assert selector in screen
+
+
+def test_a_code_is_never_cut_only_names_and_titles_are():
+    _, screen = _screen_block()
+
+    ellipsis = [
+        line for line in screen.splitlines() if "text-overflow: ellipsis" in line
+    ]
+    assert len(ellipsis) == 1
+    assert ":is(.id-ref--person, .id-ref--document)" in ellipsis[0]
+
+
+def test_no_listing_draws_a_bare_cost_centre_chip_any_more():
+    bare = [
+        f"{path.relative_to(TEMPLATES)}: {match}"
+        for path in TEMPLATES.rglob("*.html")
+        for match in re.findall(
+            r'class="cc-chip[^"]*"', path.read_text(encoding="utf-8")
+        )
+        if "is-empty" not in match
+    ]
+
+    assert bare == []
+
+
+@pytest.mark.parametrize(
+    "status", ["approved", "in_review", "rejected", "editing", "draft"]
+)
+def test_a_plan_status_is_an_icon_and_a_word_and_prints_only_the_word(status):
+    html = render_to_string(
+        "geo/_status_badge.html", {"status": status, "label": "Word"}
+    )
+
+    assert re.search(
+        r'<span class="d-print-none" aria-hidden="true">[^<\s]</span> Word', html
+    )

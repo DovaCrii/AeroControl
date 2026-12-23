@@ -14,6 +14,7 @@ import re
 from datetime import timedelta
 
 import pytest
+from django.template.loader import render_to_string
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -250,7 +251,16 @@ class TestPresentation:
             current_location="on_site", current_site=fleet["other"]
         )
         rows = _rows(login_as(VIEW).get(URL, {"q": "RPA-OK"}))
-        assert f'<span class="cc-chip" title="{fleet["other"]}">CC21</span>' in rows
+        chip = render_to_string(
+            "generic/_id_ref.html",
+            {
+                "kind": "cc",
+                "value": "CC21",
+                "title": fleet["other"],
+                "extra": "cc-chip",
+            },
+        )
+        assert chip in rows
         assert gettext("On site") in rows
 
     def test_headquarters_is_plain_text(self, fleet):
@@ -260,7 +270,7 @@ class TestPresentation:
 
     def test_cost_center_chip_and_the_empty_one(self, fleet):
         client = login_as(VIEW)
-        assert '<span class="cc-chip" title="' in _rows(
+        assert '<span class="id-ref id-ref--cc cc-chip" title="' in _rows(
             client.get(URL, {"q": "RPA-OK"})
         )
         empty = _rows(client.get(URL, {"q": "RPA-MNT"}))

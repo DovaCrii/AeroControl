@@ -514,7 +514,8 @@ def test_every_svg_says_what_it_shows_and_prints_its_figure_beside_it(section_ht
     svgs = [
         s
         for s in re.findall(r"<svg\b.*?</svg>", section_html, flags=re.S)
-        if 'class="nav-icon"' not in s
+        # LV-530: el icono de un identificador es decorativo, como el de la navegación.
+        if 'class="nav-icon"' not in s and 'class="id-ref__ico"' not in s
     ]
     # LV-367: los anillos ya no se dibujan. LV-376: quedan el gráfico de barras de las alertas, una barra
     # apilada por categoría con vencimientos y, decorativas (`aria-hidden`), las barras de días de los permisos.

@@ -9,6 +9,7 @@ rojo con «Ninguno», como si la faena no tuviera nada. El conteo firmado no cam
 from datetime import timedelta
 
 import pytest
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -85,7 +86,10 @@ class TestTheRowSaysWhenItStarts:
 
         # LV-359 (fase 4): la tabla vive en la sección «Cumplimiento».
         html = admin_client.get(reverse("dashboard-compliance")).content.decode()
-        marker = 'cc-chip me-2">CC684'
+        marker = render_to_string(
+            "generic/_id_ref.html",
+            {"kind": "cc", "value": "CC684", "extra": "cc-chip me-2"},
+        )
         row = html.split(marker)[1].split("</tr>")[0]
 
         assert start.strftime("%d-%m") in row
@@ -95,7 +99,10 @@ class TestTheRowSaysWhenItStarts:
 
     def test_a_centre_with_nothing_is_still_critical(self, centre, admin_client):
         html = admin_client.get(reverse("dashboard-compliance")).content.decode()
-        marker = 'cc-chip me-2">CC684'
+        marker = render_to_string(
+            "generic/_id_ref.html",
+            {"kind": "cc", "value": "CC684", "extra": "cc-chip me-2"},
+        )
 
         tr_open = html[: html.index(marker)].rsplit("<tr", 1)[1].split(">")[0]
         assert "row-critical" in tr_open

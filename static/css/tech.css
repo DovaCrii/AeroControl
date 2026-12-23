@@ -64,3 +64,63 @@
   stroke: var(--id-tk-accent);
   fill: var(--id-tk-accent);
 }
+
+/* LV-530: chips e identificadores. Sólo pantalla; lo impreso no cambia. Todo borde llega a 3:1 (`--ac-control-border`). */
+:root {
+  --id-ref-permit: #2f3f99; --id-ref-permit-bg: #e9ecfb;
+  --id-ref-folio: #5b2f91; --id-ref-folio-bg: #f1eafa;
+  --id-ref-cc: #07544f; --id-ref-cc-bg: #e0f3f1;
+  --id-ref-aircraft: #24415e; --id-ref-aircraft-bg: #e6edf5;
+  --id-ref-person: #7d2c5c; --id-ref-person-bg: #f9e8f2;
+  --id-ref-document: #5c4424; --id-ref-document-bg: #f3ede3;
+}
+[data-theme="dark"] {
+  --id-ref-permit: #bac4ff; --id-ref-permit-bg: #1f2547;
+  --id-ref-folio: #d6bcf7; --id-ref-folio-bg: #2c2042;
+  --id-ref-cc: #7fe0d5; --id-ref-cc-bg: #0f302e;
+  --id-ref-aircraft: #bcd4ec; --id-ref-aircraft-bg: #1b2c3f;
+  --id-ref-person: #f5b5db; --id-ref-person-bg: #3b1d30;
+  --id-ref-document: #e3cda6; --id-ref-document-bg: #332a1b;
+}
+.id-ref__ico { display: none; }
+
+@media screen {
+  .id-ref, .id-chip, .cc-chip, .op-qual, .tk-code, :is(main, .modal) .badge {
+    min-height: 1.5rem;
+    padding-block: 0.0625rem;
+    line-height: 1.25;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .id-ref, .id-chip, .cc-chip, .tk-code { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
+  /* `align-content` centra sin romper el flujo del texto (flex separaría «2 · <b>x</b>» en columnas). */
+  .op-qual, :is(main, .modal) .badge, .btn-outline-secondary { align-content: center; }
+  :is(main, .modal) .badge.badge, .id-chip, .cc-chip, .op-qual { border-color: var(--ac-control-border) !important; }
+  [data-theme] .btn-outline-secondary:not(:hover):not(:focus-visible) { border-color: var(--ac-control-border); }
+  .table-normalized col[data-col-cc] { width: 12%; }
+  @media (max-width: 575.98px) { main .badge:not(.id-chip) { text-align: center; } }
+
+  .id-ref, .id-ref.cc-chip, .id-ref.tk-code {
+    --id-ref-ink: var(--ac-text);
+    --id-ref-fill: var(--id-tk-code-bg);
+    max-width: 100%;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--ac-control-border);
+    border-radius: 4px;
+    background: var(--id-ref-fill);
+    color: var(--id-ref-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  /* Un código nunca se corta ni se parte (el folio DGAC, largo, sí parte línea). Sólo nombres y títulos se abrevian. */
+  .id-ref__v { min-width: 0; white-space: nowrap; }
+  .id-ref--folio .id-ref__v { white-space: normal; overflow-wrap: anywhere; }
+  :is(.id-ref--person, .id-ref--document) .id-ref__v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-ref__ico { display: block; flex: none; width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .id-ref.id-ref--permit { --id-ref-ink: var(--id-ref-permit); --id-ref-fill: var(--id-ref-permit-bg); box-shadow: inset 3px 0 0 currentColor; padding-left: 0.6rem; font-weight: 700; }
+  .id-ref.id-ref--folio { --id-ref-ink: var(--id-ref-folio); --id-ref-fill: var(--id-ref-folio-bg); font-variant-numeric: tabular-nums; }
+  .id-ref.id-ref--cc { --id-ref-ink: var(--id-ref-cc); --id-ref-fill: var(--id-ref-cc-bg); border-radius: 999px; gap: 0.2em; padding-inline: 0.375rem; font-weight: 700; letter-spacing: 0.03em; }
+  .id-ref.id-ref--aircraft { --id-ref-ink: var(--id-ref-aircraft); --id-ref-fill: var(--id-ref-aircraft-bg); border-radius: 0; font-weight: 700; font-feature-settings: "zero"; }
+  .id-ref.id-ref--person { --id-ref-ink: var(--id-ref-person); --id-ref-fill: var(--id-ref-person-bg); border-radius: 999px; font-weight: 500; }
+  .id-ref.id-ref--document { --id-ref-ink: var(--id-ref-document); --id-ref-fill: var(--id-ref-document-bg); border-radius: 2px 10px 2px 2px; font-weight: 500; }
+}
