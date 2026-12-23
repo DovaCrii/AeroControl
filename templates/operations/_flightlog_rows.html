@@ -4,7 +4,7 @@
 <tr data-pk="{{ object.pk }}">
   <td class="wt-c-number text-nowrap"><a href="{% url 'flight-analysis' object.pk %}" class="table-primary-value">{{ d.date }}</a>
     <span class="table-primary-sub">{{ d.time }}{% if not d.started %} · {% translate "Upload date" %}{% endif %}</span></td>
-  <td class="cell-truncate wt-c-centre">{% if object.cost_center %}<span class="cc-chip" title="{{ object.cost_center }}">{{ object.cost_center.code }}</span>{% else %}<span class="cc-chip is-empty">{% translate "Unassigned" %}</span>{% endif %}</td>
+  <td class="cell-truncate wt-c-centre">{% if object.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code title=object.cost_center extra="cc-chip" only %}{% else %}<span class="cc-chip is-empty">{% translate "Unassigned" %}</span>{% endif %}</td>
   <td class="wt-c-validity">{% if object.aircraft %}<span class="table-primary-value">{{ object.aircraft.registration }}</span>
     <span class="table-primary-sub cell-truncate" title="{{ object.aircraft.model }}">{{ object.aircraft.model|default:"—" }}{% if object.aircraft.serial_number %} · S/N {{ object.aircraft.serial_number }}{% endif %}</span>
     {% else %}<span class="text-muted">—</span>{% endif %}

@@ -12,6 +12,7 @@ faenas con problema por omisión, con un chip de estado y el detalle en `<detail
 import re
 
 import pytest
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import translation
 
@@ -383,7 +384,11 @@ class TestTheSimplePermitTable:
         html = response.content.decode()
         block = _permits_block(html)
         for code in codes:
-            assert f'<span class="cc-chip me-2">{code}</span>' in block
+            chip = render_to_string(
+                "generic/_id_ref.html",
+                {"kind": "cc", "value": code, "extra": "cc-chip me-2"},
+            )
+            assert chip in block
         assert re.search(r'<b class="id-cx-count">12</b>', html)
         assert "See all" not in html
         del none_a, none_b

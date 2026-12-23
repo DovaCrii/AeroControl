@@ -64,3 +64,61 @@
   stroke: var(--id-tk-accent);
   fill: var(--id-tk-accent);
 }
+
+/* LV-530: chips e identificadores. Sólo pantalla; lo impreso no cambia. Todo borde llega a 3:1 (`--ac-control-border`). */
+:root { --id-ref-permit: #2f3f99; --id-ref-cc: #07544f; --id-ref-cc-bg: #e0f3f1; --id-ref-aircraft: #24415e; --id-ref-document: #5c4424; }
+[data-theme="dark"] { --id-ref-permit: #bac4ff; --id-ref-cc: #7fe0d5; --id-ref-cc-bg: #0f302e; --id-ref-aircraft: #bcd4ec; --id-ref-document: #e3cda6; }
+.id-ref__ico { display: none; }
+
+@media screen {
+  .id-ref, .id-chip, .cc-chip, .op-qual, .tk-code, :is(main, .modal) .badge {
+    min-height: 1.5rem;
+    padding-block: 0.0625rem;
+    line-height: 1.25;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .id-ref, .id-chip, .cc-chip, .tk-code { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
+  /* `align-content` centra sin romper el flujo del texto (flex separaría «2 · <b>x</b>» en columnas). */
+  .op-qual, :is(main, .modal) .badge { align-content: center; }
+  /* `min-height` de app.css sin centrado: un `<a class="btn">` dejaba el texto arriba. Todas las variantes. */
+  .btn, .op-quick-chip, .worktable-view { align-content: center; }
+  /* Barra de filtros: todo mide lo que los campos; el `gap` del `<details>` subía «Más filtros» 4 px. */
+  .wt-controls :is(.btn, .worktable-view) { min-height: 2.25rem; }
+  .wt-controls details.wt-more { gap: 0; }
+  /* Una sola barra en TODAS las listas (work-table.css sólo la daba a algunas) y «Filtrar/Limpiar» en fila. */
+  .wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.75rem; }
+  /* Base `auto`: si no caben juntos, baja la barra de vistas y no «Filtrar». */
+  .wt-controls > .id-filters { flex: 1 1 auto; min-width: 0; }
+  .wt-controls > .worktable-toolbar { flex: 0 0 auto; margin: 0 0 var(--id-sp-2); }
+  .wt-controls > .bulk-bar { order: 3; flex: 1 0 100%; }
+  .id-filter.id-filter--action { flex-direction: row; align-items: center; gap: var(--id-sp-1); }
+  :is(main, .modal) .badge.badge, .id-chip, .cc-chip, .op-qual { border-color: var(--ac-control-border) !important; }
+  [data-theme] .btn-outline-secondary:not(:hover):not(:focus-visible) { border-color: var(--ac-control-border); }
+  .table-normalized col[data-col-cc] { width: 12%; }
+  @media (max-width: 575.98px) { main .badge:not(.id-chip) { text-align: center; } }
+
+  /* Jerarquía: relleno sólo en Centro de Costo (y en los estados). Permiso, matrícula y documento, borde e
+     icono; folio DGAC y persona, icono y texto sin caja. */
+  .id-ref, .id-ref.cc-chip, .id-ref.tk-code {
+    --id-ref-ink: var(--ac-text);
+    max-width: 100%;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--ac-control-border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--id-ref-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .id-ref__v { min-width: 0; white-space: nowrap; }
+  :is(.id-ref--person, .id-ref--document) .id-ref__v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-ref__ico { display: block; flex: none; width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .id-ref.id-ref--permit { --id-ref-ink: var(--id-ref-permit); box-shadow: inset 3px 0 0 currentColor; padding-left: 0.6rem; font-weight: 700; }
+  .id-ref.id-ref--cc { --id-ref-ink: var(--id-ref-cc); background: var(--id-ref-cc-bg); border-radius: 999px; gap: 0.2em; padding-inline: 0.375rem; font-weight: 700; letter-spacing: 0.03em; }
+  .id-ref.id-ref--aircraft { --id-ref-ink: var(--id-ref-aircraft); border-radius: 0; font-weight: 700; font-feature-settings: "zero"; }
+  .id-ref.id-ref--document { --id-ref-ink: var(--id-ref-document); border-radius: 2px 10px 2px 2px; font-weight: 500; }
+  .id-ref.id-ref--folio, .id-ref.id-ref--person { min-height: 0; padding: 0; border: 0; border-radius: 0; }
+  .id-ref.id-ref--folio { --id-ref-ink: var(--ac-text-secondary); font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .id-ref.id-ref--person { font-size: inherit; font-weight: 400; }
+}

@@ -12,7 +12,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   (número arriba, folio DGAC como subtítulo).{% endcomment %}
   <td>
     <a href="{% url 'geo-plan-detail' plan.pk %}" class="table-primary-value"><strong>{{ plan.folio|default:"—" }}</strong></a>
-    {% if not plan.is_active %} <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Archived" %}</span>{% endif %}
+    {% if not plan.is_active %} <span class="badge bg-secondary-subtle text-secondary-emphasis"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}
   </td>
   {% comment %}LV-149: la columna muestra sólo el nombre del KMZ, que es lo único
   que distingue dos planes de la misma faena -- el código de faena ya está en la
@@ -24,7 +24,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   nombre en el `title`. Como texto completo («CC738 - Faena …») se partía en dos
   líneas y duplicaba la altura de cada fila. La FK es obligatoria, así que no hay
   rama sin faena.{% endcomment %}
-  <td><span class="cc-chip" title="{{ plan.cost_center }}">{{ plan.cost_center.code }}</span></td>
+  <td>{% include "generic/_id_ref.html" with kind="cc" value=plan.cost_center.code title=plan.cost_center extra="cc-chip" only %}</td>
   {% comment %}LV-246: **el plan aprobado cuyo permiso ya no autoriza.** Pedido del
   usuario mirando esta lista: *"mostrar también cuando el permiso que se cruza con
   el geoespacial está vencido"*. Quince planes decían «Aprobado» en verde y la

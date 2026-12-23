@@ -17148,6 +17148,10 @@ msgid_plural "reviewed (many)"
 msgstr[0] "revisado"
 msgstr[1] "revisados"
 
+# LV-530
+msgid "Person"
+msgstr "Persona"
+
 msgid "Frozen draft"
 msgstr "Borrador congelado"
 

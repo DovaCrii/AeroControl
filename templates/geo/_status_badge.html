@@ -1,6 +1,6 @@
 {% load i18n %}
-{% if status == "approved" %}<span class="badge bg-success">{{ label }}</span>
-{% elif status == "in_review" %}<span class="badge bg-warning text-dark">{{ label }}</span>
-{% elif status == "rejected" %}<span class="badge bg-danger">{{ label }}</span>
-{% elif status == "editing" %}<span class="badge bg-info text-dark">{{ label }}</span>
-{% else %}<span class="badge bg-secondary">{{ label }}</span>{% endif %}
+{% if status == "approved" %}<span class="badge bg-success"><span class="d-print-none" aria-hidden="true">✓</span> {{ label }}</span>
+{% elif status == "in_review" %}<span class="badge bg-warning text-dark"><span class="d-print-none" aria-hidden="true">●</span> {{ label }}</span>
+{% elif status == "rejected" %}<span class="badge bg-danger"><span class="d-print-none" aria-hidden="true">✕</span> {{ label }}</span>
+{% elif status == "editing" %}<span class="badge bg-info text-dark"><span class="d-print-none" aria-hidden="true">✎</span> {{ label }}</span>
+{% else %}<span class="badge bg-secondary"><span class="d-print-none" aria-hidden="true">○</span> {{ label }}</span>{% endif %}

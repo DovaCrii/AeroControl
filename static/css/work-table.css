@@ -58,7 +58,7 @@
 
 /* Reparto de permisos en escritorio, contado desde el final: `worktable.js` antepone la columna de casillas. */
 @media screen and (min-width: 1366px) {
-  #table-wrapper .wt-permits colgroup > col:nth-last-child(7) { width: 142px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(7) { width: 172px; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(6) { width: 96px; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(5) { width: auto; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(4) { width: 130px; }
@@ -68,14 +68,14 @@
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(6) { width: 250px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(5) { width: 122px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(4) { width: auto; }
-  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 150px; }
-  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 80px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 172px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 100px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(1) { width: 104px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(7) { width: 196px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(6) { width: 84px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(5) { width: 176px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(4) { width: 84px; }
-  #table-wrapper .wt-operators colgroup > col:nth-last-child(3) { width: 76px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(3) { width: 92px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(2) { width: auto; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(1) { width: 104px; }
   #table-wrapper .wt-maintenance colgroup > col:nth-last-child(1) { width: 150px; }
@@ -95,10 +95,10 @@
   #table-wrapper .wt-alerts { table-layout: fixed; }
   #table-wrapper .wt-alerts > thead > tr > th { white-space: normal; }
   #table-wrapper .wt-alerts > tbody > tr > td { padding-block: 0.1rem; overflow-wrap: anywhere; }
-  .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: left; }
+  .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: center; }
   .wt-alerts th[data-col="entity_type"] { width: 100px; }
-  .wt-alerts th[data-col="entity"] { width: 128px; }
-  .wt-alerts th[data-col="cost_centre"] { width: 62px; }
+  .wt-alerts th[data-col="entity"] { width: 146px; }
+  .wt-alerts th[data-col="cost_centre"] { width: 92px; }
   .wt-alerts th[data-col="owner"] { width: 126px; }
   .wt-alerts th[data-col="triggered"] { width: 92px; }
   .wt-alerts th[data-col="expiry"] { width: 124px; }
