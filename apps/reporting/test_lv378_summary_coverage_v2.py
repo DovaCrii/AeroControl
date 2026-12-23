@@ -21,6 +21,7 @@ import shutil
 import signal
 import subprocess
 import time
+import warnings
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 from pathlib import Path
 
@@ -637,6 +638,10 @@ def _launch_edge(command, *, timeout, capture=False):
     return output
 
 
+class EdgeRetryWarning(UserWarning):
+    """Un Edge colgado se relanzó: pytest lo lista al final y así se puede contar."""
+
+
 def _run_edge(command_for, *, timeout, source, capture=False):
     """`_launch_edge` con un reintento. `command_for(intento)` arma cada vez la orden,
     con un perfil propio: el del proceso colgado puede seguir bloqueado."""
@@ -649,6 +654,13 @@ def _run_edge(command_for, *, timeout, source, capture=False):
                     f"Edge no terminó en {timeout} s, "
                     f"{PDF_LAUNCH_ATTEMPTS} veces seguidas: {source}"
                 )
+            # El identificador de pytest es relativo al repositorio: sin rutas del equipo.
+            test = os.environ.get("PYTEST_CURRENT_TEST", "?").rsplit(" (", 1)[0]
+            warnings.warn(
+                f"Edge no terminó en {timeout} s y se relanza: {test}",
+                EdgeRetryWarning,
+                stacklevel=2,
+            )
 
 
 def _pdf_of(html, directory):

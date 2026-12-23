@@ -121,6 +121,21 @@ def test_a_dom_probe_that_hangs_twice_fails_out_loud(probe, tmp_path, monkeypatc
     assert len(launched) == 2
 
 
+def test_each_retry_leaves_a_warning_with_the_test_name_and_no_paths(
+    tmp_path, monkeypatch
+):
+    _fake_edge(monkeypatch, hangs=1)
+
+    with pytest.warns(helper.EdgeRetryWarning) as caught:
+        helper._pdf_of("<p>ficticio</p>", tmp_path)
+
+    (warning,) = caught
+    message = str(warning.message)
+    assert "test_each_retry_leaves_a_warning" in message
+    assert str(tmp_path) not in message
+    assert tmp_path.as_posix() not in message
+
+
 def test_the_captured_output_of_the_launched_process_comes_back():
     out = helper._launch_edge(
         [sys.executable, "-c", "print('dom')"], timeout=60, capture=True
