@@ -12,6 +12,7 @@ from django.utils.text import capfirst
 
 from apps.compliance.attachments import attached_documents_context, category_rank
 from apps.compliance.models import Document, newest_first
+from apps.core.list_summary import list_summary
 from apps.core.audit import set_audit_context
 from apps.core.views import (
     apply_cost_center_filter,
@@ -146,6 +147,18 @@ class MaintenanceRecordList(MList):
             or context["current_sent_by"]
             or self.request.GET.get("needs_planning") == "1"
             or self.cost_center_filter
+        )
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                ("status", _("Status"), MaintenanceRecord.STATUSES),
+                ("maintenance_type", _("Type"), MaintenanceRecord.TYPES),
+                ("sent_by", _("Sent by"), WorkshopIntake.SENT_BY_CHOICES),
+                ("needs_planning", _("Show"), (("1", _("Maintenance to define")),)),
+            ),
+            more=("sent_by",),
         )
         return context
 

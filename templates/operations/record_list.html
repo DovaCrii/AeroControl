@@ -1,10 +1,11 @@
 {% extends "generic/list.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
 
 {% comment %}LV-254: reparto declarado. La primera columna es una fecha —ancho fijo,
 no el 26 % de un nombre—, y el permiso también: su rótulo es el folio interno, de
 ancho casi uniforme. La flexible es la del piloto, el texto más largo de la fila
 (criterio de `LV-162`).{% endcomment %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/work-table.css' %}">{% endblock %}
 {% block list_table_class %}table-normalized{% endblock %}
 {% block list_colgroup %}
 <colgroup>
@@ -28,12 +29,11 @@ ancho casi uniforme. La flexible es la del piloto, el texto más largo de la fil
 {% comment %}LV-292: «Vuelos» es la entrada principal del registro de operaciones. Cada
 vuelo pertenece a un permiso, así que el primer paso es elegirlo: el permiso trae su
 faena, su responsable y su equipo (operadores y aeronaves).{% endcomment %}
-{% block list_intro %}
+{% block worktable_description %}{% include "generic/_list_summary.html" %}
 {% if register_permits %}
-<form method="get" action="{% url 'permission-operations-pick' %}" class="border rounded p-3 mb-3 d-flex flex-wrap gap-2 align-items-end" id="register-permits">
-  <div class="flex-grow-1" style="min-width:16rem;max-width:36rem">
-    <label for="register-permit-select" class="form-label fw-semibold mb-1">{% translate "Register operations" %}</label>
-    <select id="register-permit-select" name="permission" class="form-select" required>
+<form method="get" action="{% url 'permission-operations-pick' %}" class="wt-register" id="register-permits">
+  <label for="register-permit-select" class="fw-semibold mb-0">{% translate "Register operations" %}</label>
+    <select id="register-permit-select" name="permission" class="form-select form-select-sm" required>
       <option value="">{% translate "Pick the flight permit the operations belong to." %}</option>
       {% regroup register_permits by cost_center as by_centre %}
       {% for group in by_centre %}
@@ -42,8 +42,7 @@ faena, su responsable y su equipo (operadores y aeronaves).{% endcomment %}
       </optgroup>
       {% endfor %}
     </select>
-  </div>
-  <button type="submit" class="btn btn-primary">{% translate "Open register" %}</button>
+  <button type="submit" class="btn btn-sm btn-primary">{% translate "Open register" %}</button>
 </form>
 {% endif %}
 {% endblock %}

@@ -27,6 +27,7 @@ from django.contrib.contenttypes.prefetch import GenericPrefetch
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import capfirst
 
+from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
 from apps.workboard.models import KanbanTask
 from apps.core.views import (
@@ -1741,6 +1742,36 @@ class AlertList(ComplianceList):
         # they pushed work into a place nobody navigates to any more -- so the
         # query went with them rather than costing one lookup per page load for
         # a value no template reads. Restoring the buttons means restoring this.
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                # Sólo lo que se aparta de la bandeja de partida (sin resolver, críticas).
+                (
+                    "is_resolved",
+                    _("Show"),
+                    (("true", _("Resolved")), ("all", _("All alerts"))),
+                ),
+                (
+                    "level",
+                    _("Level"),
+                    (("info", _("Informational")), ("all", _("All levels"))),
+                ),
+                ("entity_type", _("Entity type"), context["entity_types"]),
+                (
+                    "cost_center",
+                    _("Cost center"),
+                    cost_center_choices(context["cost_centers"] or []),
+                ),
+                (
+                    "owner",
+                    _("Owner"),
+                    (("me", _("My pending items")), ("unassigned", _("Unassigned"))),
+                ),
+            ),
+            more=("entity_type", "cost_center", "owner"),
+        )
         return context
 
     def _cost_center_code(self, alert):

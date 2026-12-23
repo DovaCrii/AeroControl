@@ -21,6 +21,7 @@ from django.views.generic import FormView, ListView
 
 from apps.compliance.models import Document, DocumentType
 from apps.compliance.views import save_uploaded_file, uploaded_file_cleanup
+from apps.core.list_summary import DATE, cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
 from apps.core.tenancy import scope_queryset_to_tenant
 from apps.core.views import (
@@ -208,6 +209,31 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
                 ),
                 "search_placeholder": _("Registration, serial number or file name…"),
             }
+        )
+        list_summary(
+            context,
+            self.request.GET,
+            (
+                ("q", _("Search"), None),
+                (
+                    "cost_center",
+                    _("Cost center"),
+                    cost_center_choices(context["cost_center_options"]),
+                ),
+                (
+                    "aircraft",
+                    _("Aircraft"),
+                    [
+                        (str(item.pk), item.registration)
+                        for item in context["aircraft_options"]
+                    ],
+                ),
+                ("status", _("Status"), context["status_choices"]),
+                ("is_active", _("Show"), (("archived", _("Archived")),)),
+                ("date_from", _("From"), DATE),
+                ("date_to", _("To"), DATE),
+            ),
+            more=("status", "is_active", "date_from", "date_to"),
         )
         return context
 

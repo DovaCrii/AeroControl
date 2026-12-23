@@ -18,7 +18,7 @@ lista hacia abajo. El nivel se deriva del mismo mapa que la píldora de
 vencimiento (`urgency_level`), así que el borde y la píldora de una fila no
 pueden decir cosas distintas.{% endcomment %}
 {% for object in objects %}<tr data-pk="{{ object.pk }}"{% if object.urgency_level %} data-sev="{{ object.urgency_level }}"{% endif %}>
-  <td><span class="badge {{ object.entity_tone_css }}">{{ object.entity_label }}</span></td>
+  <td class="wt-extra"><span class="badge {{ object.entity_tone_css }}">{{ object.entity_label }}</span></td>
   {% comment %}La entidad lleva a su ficha, que es donde está el estado y los
   documentos. Sin el enlace, una alerta decía "RPA-5534, seguro por vencer" y
   para hacer algo al respecto había que ir al padrón, buscar la matrícula y
@@ -36,34 +36,34 @@ pueden decir cosas distintas.{% endcomment %}
   escritorio, fuera de vista en angosto— pasa a ser alcanzable, y el chip dejaba
   de ser la mejor forma: obligaba a leer dos cosas apiladas en una celda para
   responder "¿de qué faena es esto?".{% endcomment %}
-  <td>{% with ficha=object.content_object.get_absolute_url %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}"><strong>{{ object.content_object }}</strong></a>{% else %}<strong>{{ object.content_object|default:_("Record unavailable") }}</strong>{% endif %}{% endwith %}</td>
+  <td class="wt-c-number">{% with ficha=object.content_object.get_absolute_url %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}"><strong>{{ object.content_object }}</strong></a>{% else %}<strong>{{ object.content_object|default:_("Record unavailable") }}</strong>{% endif %}{% endwith %}</td>
   {% comment %}Sin faena se dibuja un guion y no una celda vacía: una celda en
   blanco se lee como "todavía no cargó" y el guion dice "no tiene", que en una
   alerta sobre un documento de empresa es la respuesta correcta.{% endcomment %}
-  <td>{% if object.cost_center %}<span class="cc-chip" title="{{ object.cost_center }}">{{ object.cost_center.code }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  <td class="wt-c-validity">{% if object.cost_center %}<span class="cc-chip" title="{{ object.cost_center }}">{{ object.cost_center.code }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
   {% comment %}`UX-14`: el dueño, y el atajo para ponerlo. **"Sin asignar" se
   dice**, no se deja en blanco: una celda vacía se lee como dato que no cargó, y
   acá la ausencia de dueño es el hecho que hay que ver.
 
   El enlace abre el mismo modal que "Resolver" y por la misma razón: una fila
   apretada no tiene sitio para un selector de personas.{% endcomment %}
-  <td>{% if object.assigned_to %}{{ object.assigned_to.get_full_name|default:object.assigned_to.username }}{% else %}<span class="al-flag">{% include "generic/_signal_icon.html" with kind="warn" %}{% translate "Unassigned" %}</span>{% endif %}{% if perms.compliance.change_alert %} <a class="btn btn-sm btn-outline-secondary ac-glyph-control" data-alert-assign href="{% url 'alert-assign' object.pk %}" hx-get="{% url 'alert-assign' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" aria-label="{% translate 'Assign an owner' %}" title="{% translate 'Assign an owner' %}"><span aria-hidden="true">✎</span></a>{% endif %}</td>
-  <td>{{ object.alert_rule.name }}</td>
-  <td><span class="text-nowrap">{{ object.triggered_at|date:'d-m-Y' }}</span></td>
+  <td class="wt-extra wt-owner">{% if object.assigned_to %}{{ object.assigned_to.get_full_name|default:object.assigned_to.username }}{% else %}<span class="al-flag">{% include "generic/_signal_icon.html" with kind="warn" %}{% translate "Unassigned" %}</span>{% endif %}{% if perms.compliance.change_alert %} <a class="btn btn-sm btn-outline-secondary ac-glyph-control" data-alert-assign href="{% url 'alert-assign' object.pk %}" hx-get="{% url 'alert-assign' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" aria-label="{% translate 'Assign an owner' %}" title="{% translate 'Assign an owner' %}"><span aria-hidden="true">✎</span></a>{% endif %}</td>
+  <td class="wt-c-centre">{{ object.alert_rule.name }}</td>
+  <td class="wt-extra"><span class="text-nowrap">{{ object.triggered_at|date:'d-m-Y' }}</span></td>
   {% comment %}LV-118: la fecha es la **congelada al crear la alerta**
   (`triggering_date`), no la que el registro tiene hoy. Antes se leía en vivo, y
   por eso una alerta resuelta mostraba el valor que dejó la renovación en vez
   del que la disparó -- dos filas de `RPA-5532` levantadas por una póliza
   vencida el 2026-08-08 decían "vencimiento 2027-08-04". El color sale del
   tramo de urgencia, con los mismos cortes que el digest diario.{% endcomment %}
-  <td>{% if object.triggering_date %}{% include "compliance/_urgency_chip.html" %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  <td class="wt-c-status">{% if object.triggering_date %}{% include "compliance/_urgency_chip.html" %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
   {% comment %}LV-110: el estado de la alerta y su motivo, juntos y con espacio
   propio. El motivo vivía sólo en un `title` (invisible al tacto), después pasó a
   una línea diminuta debajo de los botones -- la evidencia ISO 10.2 seguía siendo
   de facto ilegible. Las insignias de estado vienen acá con él porque describen
   **qué pasó con la alerta**, que es lo mismo que cuenta el motivo; "Acciones"
   queda sólo con lo que se puede hacer.{% endcomment %}
-  <td>
+  <td class="wt-extra">
     {% if object.is_resolved %}
     <span class="badge bg-success">{% translate "Resolved" %}</span>
     {% comment %}R7.6 (ISO 10.2): resolver dejó de ser terminal -- nadie volvía a
@@ -77,7 +77,8 @@ pueden decir cosas distintas.{% endcomment %}
   {% comment %}Un solo envoltorio para las dos ramas y botones que no se parten,
   así una fila resuelta conserva la altura del resto en vez de encogerse.
   {% endcomment %}
-  <td class="text-end">
+  <td class="wt-c-actions text-end">
+    {% include "generic/_card_more.html" %}
     <div class="alert-actions">
     {% if object.is_resolved %}
       {% if not object.effectiveness_verified_at and object.effectiveness_is_due and perms.compliance.change_alert %}

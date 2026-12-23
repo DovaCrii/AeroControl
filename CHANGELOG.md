@@ -12,6 +12,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Informe mensual, diseño 3: «por vencer» y «renovar ya» ya no tocan los drones, «Pendiente» queda dentro de la tabla, los rótulos de la tira de vencimientos no quedan atravesados por las guías y no se imprime «(LV-227)». Sólo CSS (`report-a4-v3.css`): el HTML de lo congelado no cambia, pero **al volver a imprimir un informe de diseño 3 se ve con estas correcciones**.
 - Informe mensual, diseño 4 (el de los informes nuevos): las secciones siguen una a otra cuando eso ahorra una hoja (con 20 centros de costo, 10 en vez de 11) y el resumen lista hasta 10 acciones si caben. Los diseños anteriores se dibujan como se emitieron. Sin migración; **lleva estáticos** (`report-a4-v3.css`, `report-a4-v4.css`).
 
+### LV-515 (2026-12-22)
+- Aeronaves, operadores, vuelos, logs de vuelo, alertas y mantenciones usan la tabla compacta de `LV-512`: total y filtros quitables en la línea del título, los filtros menos usados en «Más filtros», y en móvil «Ver más». Los informes no cambian. Sin migración; lleva estáticos.
 ### LV-524 (2026-12-22)
 - Informes, hoja para entregar: el estado documental, el catastro y el Dato Ejecutivo abren con la conclusión, las cifras y «qué hay que resolver», y cada centro de costo muestra sus **drones vinculados** (aeronaves activas, no dadas de baja, con ese centro de costo). Excel y CSV del catastro suman la hoja «Por faena». El Dato Ejecutivo congelado antes se dibuja como se emitió. Sin migración; **lleva estáticos** (`report-brief.css`) y `.mo`.
 

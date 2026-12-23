@@ -43,7 +43,7 @@
   `change_flightpermission`. LV-135: sin «Restaurar» el filtro «Archivados» sería
   una lista sin salida. El parcial no dibuja lo que no trae show_* verdadero.{% endcomment %}
   <td class="wt-c-actions text-end text-nowrap">
-    <details class="wt-card-more"><summary class="btn btn-sm btn-outline-secondary">{% translate "See more" %}</summary></details>
+    {% include "generic/_card_more.html" %}
     <div class="id-rowactions">
       <a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>
       {% translate "Renew permit" as renew_label %}{% translate "Archive" as archive_label %}{% translate "Restore" as restore_label %}
@@ -69,4 +69,4 @@ existen y les reparte el ancho de la flexible — medido en operadores: de 424 p
   </td>
 </tr>
 {% endfor %}
-{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% include "operations/_permission_summary.html" with oob=True %}{% endif %}
+{% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% include "generic/_list_summary.html" with oob=True %}{% endif %}

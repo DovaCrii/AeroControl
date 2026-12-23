@@ -1,6 +1,7 @@
 /* LV-512 · Tabla de trabajo compacta (patrón: Permisos de vuelo).
  *
- * Se carga sólo en las listas que la adoptan (`extrahead`); las demás no cambian hasta `LV-515`.
+ * Se carga sólo en las listas que la adoptan (`extrahead`): permisos y, desde `LV-515`, aeronaves,
+ * operadores, vuelos, logs, alertas y mantenciones.
  * Sólo tokens existentes. Meta medida a 1366x768: la tabla empieza en y <= 220 y caben 9 filas. */
 
 #main-content { padding-top: 0.75rem !important; }
@@ -25,8 +26,24 @@
 .wt-controls details.wt-more { min-width: 0; }
 .wt-more > summary { list-style: none; }
 .wt-more > summary::-webkit-details-marker { display: none; }
+.wt-more-count:empty { display: none; }
 .wt-more-count { display: inline-block; min-width: 1.25rem; border: 1px solid currentColor; border-radius: 999px; font-size: var(--id-fs-xs); }
 .wt-more-panel { position: absolute; z-index: 20; top: calc(100% + 0.25rem); right: 0; display: flex; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--ac-border); border-radius: var(--id-r-card); background: var(--ac-surface); box-shadow: var(--id-lift); }
+
+/* LV-515 · Lo que sólo usan las otras listas. Las líneas secundarias, más juntas. */
+.wt-controls .id-filterbar > .id-filter { flex: 1 1 8rem; }
+.wt-controls .id-filterbar > .id-filter--grow { flex: 2 1 10rem; min-width: 10rem; }
+.wt-controls .id-filterbar > :is(.wt-more, .id-filter--action) { flex: 0 0 auto; }
+#table-wrapper .id-worktable .table-primary-sub { line-height: 1rem; }
+.wt-summary ~ .op-quick { gap: 0.25rem; margin: 0; }
+.wt-summary ~ .op-quick .op-quick-chip { min-height: 24px; gap: 0.25rem; padding: 0 0.5rem; font-size: var(--id-fs-xs); }
+.wt-summary ~ .op-quick .op-quick-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wt-register { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.wt-register .form-select { width: 12rem; }
+.wt-alerts :is(th, td) { padding-inline: 0.35rem !important; }
+#table-wrapper .wt-alerts .alert-actions { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; }
+#table-wrapper .wt-alerts .alert-actions .btn { padding-block: 0; min-height: 24px; font-size: var(--id-fs-xs); }
+#main-content .page-header > .d-flex .btn { font-size: var(--id-fs-sm); padding: 0.3rem 0.6rem; }
 
 /* Fila cómoda de 48 px (compacta de 40): primero más «+N» y acciones discretas. */
 #table-wrapper .id-worktable > tbody > tr > td { padding-block: 0.2rem; line-height: 1.25rem; }
@@ -43,15 +60,55 @@
 .wt-rest ul { margin: 0; padding: 0; list-style: none; }
 .wt-card-more { display: none; }
 
-/* Reparto en escritorio, contado desde el final: `worktable.js` antepone la columna de casillas. */
+/* Reparto de permisos en escritorio, contado desde el final: `worktable.js` antepone la columna de casillas. */
 @media screen and (min-width: 1366px) {
-  #table-wrapper colgroup > col:nth-last-child(7) { width: 142px; }
-  #table-wrapper colgroup > col:nth-last-child(6) { width: 96px; }
-  #table-wrapper colgroup > col:nth-last-child(5) { width: auto; }
-  #table-wrapper colgroup > col:nth-last-child(4) { width: 130px; }
-  #table-wrapper colgroup > col:nth-last-child(3) { width: 208px; }
-  #table-wrapper colgroup > col:nth-last-child(2) { width: 120px; }
-  #table-wrapper colgroup > col:nth-last-child(1) { width: 104px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(7) { width: 142px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(6) { width: 96px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(5) { width: auto; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(4) { width: 130px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(3) { width: 208px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(2) { width: 120px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(1) { width: 104px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(6) { width: 250px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(5) { width: 122px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(4) { width: auto; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 150px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 80px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(1) { width: 104px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(7) { width: 196px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(6) { width: 84px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(5) { width: 176px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(4) { width: 84px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(3) { width: 76px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(2) { width: auto; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(1) { width: 104px; }
+  #table-wrapper .wt-maintenance colgroup > col:nth-last-child(1) { width: 150px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(10) { width: 150px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(9) { width: 84px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(8) { width: auto; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(7) { width: 74px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(6) { width: 80px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(5) { width: 66px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(4) { width: 68px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(3) { width: 104px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(2) { width: 62px; }
+  #table-wrapper .wt-logs colgroup > col:nth-last-child(1) { width: 112px; }
+  #table-wrapper .wt-logs :is(th, td) { padding-inline: 0.35rem; }
+  #table-wrapper .wt-logs > tbody > tr > td { padding-block: 0.1rem; }
+  /* Alertas: nueve columnas sin colgroup; ancho fijo por nombre de columna. */
+  #table-wrapper .wt-alerts { table-layout: fixed; }
+  #table-wrapper .wt-alerts > thead > tr > th { white-space: normal; }
+  #table-wrapper .wt-alerts > tbody > tr > td { padding-block: 0.1rem; overflow-wrap: anywhere; }
+  .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: left; }
+  .wt-alerts th[data-col="entity_type"] { width: 100px; }
+  .wt-alerts th[data-col="entity"] { width: 128px; }
+  .wt-alerts th[data-col="cost_centre"] { width: 62px; }
+  .wt-alerts th[data-col="owner"] { width: 126px; }
+  .wt-alerts th[data-col="triggered"] { width: 92px; }
+  .wt-alerts th[data-col="expiry"] { width: 124px; }
+  .wt-alerts th[data-col="resolution"] { width: 80px; }
+  .wt-alerts thead th:first-child:not([data-col]) { width: 34px; }
+  .wt-alerts thead th:last-child { width: 108px; }
   /* La casilla injertada: una fila de filtros activos no la ensancha. */
   #table-wrapper colgroup > col.col-select { width: 36px; }
 }
@@ -62,6 +119,8 @@
 
 /* Móvil: tarjeta con folio, estado, vigencia y centro; el resto en «Ver más». */
 @media screen and (max-width: 767.98px) {
+  #main-content .page-header--module { flex-wrap: wrap; row-gap: 0.5rem; }
+  #main-content .page-header--module > div:first-child { flex-basis: 100%; }
   .wt-more-panel { position: static; flex-direction: column; margin-top: 0.5rem; box-shadow: none; }
 
   #table-wrapper .table-responsive tbody tr[data-pk] { display: flex; flex-direction: column; padding: 0.75rem; }
