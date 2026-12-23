@@ -16988,67 +16988,6 @@ msgid_plural "operators listed"
 msgstr[0] "operador listado"
 msgstr[1] "operadores listados"
 
-#~ msgid "Credential file"
-#~ msgstr "Credencial adjunta"
-
-#~ msgid "No qualifications recorded yet."
-#~ msgstr "Aún no hay habilitaciones registradas."
-
-#~ msgid "Enter the employee ID."
-#~ msgstr "Ingrese el ID de empleado."
-
-#~ msgid "SIGO requests"
-#~ msgstr "Solicitudes SIGO"
-
-#~ msgid "Search title or cost center..."
-#~ msgstr "Buscar título o centro de costo..."
-
-#, python-format
-#~ msgid ""
-#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgid_plural ""
-#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
-#~ "%(months)s months and is filed on your record."
-#~ msgstr[0] ""
-#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-#~ msgstr[1] ""
-#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
-#~ "%(months)s meses y queda en su ficha."
-
-#~ msgid "Active Aircraft"
-#~ msgstr "Aeronaves activas"
-
-#~ msgid "Active Operators"
-#~ msgstr "Operadores activos"
-
-#~ msgid "missing or lapsed"
-#~ msgstr "faltantes o vencidos"
-
-#~ msgid "Expiring in 30 days"
-#~ msgstr "Vence en 30 días"
-
-#~ msgid "No documents attached to this permission."
-#~ msgstr "No hay documentos adjuntos a este permiso."
-
-#~ msgid "Split a plan"
-#~ msgstr "Separar un plan"
-
-#~ msgid "No flight requests yet. Split a geospatial plan to create them."
-#~ msgstr ""
-#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
-
-#~ msgid "Smallest circle that encloses it"
-#~ msgstr "La circunferencia más chica que la encierra"
-
-#~ msgid ""
-#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
-#~ "circle per request, and that is the smallest one covering the whole area."
-#~ msgstr ""
-#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
-#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
-
 #: .\apps\core\navigation.py .\templates\core\_sidebar.html
 msgid "Help and administration"
 msgstr "Ayuda y administración"
@@ -17066,8 +17005,12 @@ msgid "You do not have access to this page"
 msgstr "No tiene acceso a esta página"
 
 #: .\templates\403.html
-msgid "Your account does not have permission to see it. If you need it, ask an administrator."
-msgstr "Su cuenta no tiene permiso para verla. Si la necesita, pídala a un administrador."
+msgid ""
+"Your account does not have permission to see it. If you need it, ask an "
+"administrator."
+msgstr ""
+"Su cuenta no tiene permiso para verla. Si la necesita, pídala a un "
+"administrador."
 
 #: .\templates\404.html
 msgid "Page not found"
@@ -17075,15 +17018,20 @@ msgstr "Página no encontrada"
 
 #: .\templates\404.html
 msgid "The address may be mistyped, or the record may no longer be available."
-msgstr "La dirección puede estar mal escrita, o el registro ya no está disponible."
+msgstr ""
+"La dirección puede estar mal escrita, o el registro ya no está disponible."
 
 #: .\templates\500.html
 msgid "Something went wrong"
 msgstr "Algo salió mal"
 
 #: .\templates\500.html
-msgid "The server could not complete the request. Try again in a moment; if it keeps happening, tell an administrator."
-msgstr "El servidor no pudo completar la solicitud. Vuelva a intentarlo en un momento; si se repite, avise a un administrador."
+msgid ""
+"The server could not complete the request. Try again in a moment; if it "
+"keeps happening, tell an administrator."
+msgstr ""
+"El servidor no pudo completar la solicitud. Vuelva a intentarlo en un "
+"momento; si se repite, avise a un administrador."
 
 #: .\templates\generic\_error_shell.html
 msgid "Go to the dashboard"
@@ -17156,23 +17104,39 @@ msgstr[1] "revisados"
 
 #: apps/reporting/invariants.py
 #, python-format
-msgid "The linked drones and the drones in the fleet differ in these cost centres: %(sites)s."
-msgstr "Los drones vinculados y los drones de la flota no coinciden en estos centros de costo: %(sites)s."
+msgid ""
+"The linked drones and the drones in the fleet differ in these cost centres: "
+"%(sites)s."
+msgstr ""
+"Los drones vinculados y los drones de la flota no coinciden en estos centros"
+" de costo: %(sites)s."
 
 #: apps/reporting/invariants.py
 #, python-format
-msgid "%(count)s figures of the year-end section do not match the figures of this report."
-msgstr "%(count)s cifras de la sección de cierre del año no coinciden con las de este informe."
+msgid ""
+"%(count)s figures of the year-end section do not match the figures of this "
+"report."
+msgstr ""
+"%(count)s cifras de la sección de cierre del año no coinciden con las de "
+"este informe."
 
 #: apps/reporting/invariants.py
 #, python-format
-msgid "The drones listed by cost centre do not add up to the linked drones in: %(sites)s."
-msgstr "Los drones listados por centro de costo no suman los drones vinculados en: %(sites)s."
+msgid ""
+"The drones listed by cost centre do not add up to the linked drones in: "
+"%(sites)s."
+msgstr ""
+"Los drones listados por centro de costo no suman los drones vinculados en: "
+"%(sites)s."
 
 #: apps/reporting/invariants.py
 #, python-format
-msgid "The drones listed for these permits are not the ones the permit names: %(permits)s."
-msgstr "Los drones listados en estos permisos no son los que el permiso nombra: %(permits)s."
+msgid ""
+"The drones listed for these permits are not the ones the permit names: "
+"%(permits)s."
+msgstr ""
+"Los drones listados en estos permisos no son los que el permiso nombra: "
+"%(permits)s."
 
 # LV-530
 msgid "Person"
@@ -17200,8 +17164,10 @@ msgstr "Observación pendiente"
 msgid "Figures that do not add up"
 msgstr "Cifras que no cuadran"
 
-msgid "Nothing is pending: the report is an issued document and is not edited."
-msgstr "No queda nada pendiente: el informe es un documento emitido y no se edita."
+msgid ""
+"Nothing is pending: the report is an issued document and is not edited."
+msgstr ""
+"No queda nada pendiente: el informe es un documento emitido y no se edita."
 
 #, python-format
 msgid "Role %(role)s: freeze the period as a draft."
@@ -17233,19 +17199,31 @@ msgid "Who goes next"
 msgstr "Quién sigue"
 
 #, python-format
-msgid "Approving closes the report: it stops being editable. To correct it, revision %(next)s is issued, today with the command generate_monthly_report --force, requested from the administration. Continue?"
-msgstr "Aprobar cierra el informe: deja de ser editable. Para corregirlo se emite la revisión %(next)s, hoy con el comando generate_monthly_report --force, solicitándolo a la administración. ¿Continuar?"
+msgid ""
+"Approving closes the report: it stops being editable. To correct it, "
+"revision %(next)s is issued from this screen. Continue?"
+msgstr ""
+"Aprobar cierra el informe: deja de ser editable. Para corregirlo se emite la"
+" revisión %(next)s desde esta pantalla. ¿Continuar?"
 
 #, python-format
 msgid "Available from %(date)s"
 msgstr "Disponible desde el %(date)s"
 
 #, python-format
-msgid "Preview: the figures change with the database. From %(date)s you can freeze them as a draft."
-msgstr "Vista previa: las cifras cambian con la base. Desde el %(date)s podrá congelarlas como borrador."
+msgid ""
+"Preview: the figures change with the database. From %(date)s you can freeze "
+"them as a draft."
+msgstr ""
+"Vista previa: las cifras cambian con la base. Desde el %(date)s podrá "
+"congelarlas como borrador."
 
-msgid "Preview: the figures change with the database. You can freeze them as a draft."
-msgstr "Vista previa: las cifras cambian con la base. Puede congelarlas como borrador."
+msgid ""
+"Preview: the figures change with the database. You can freeze them as a "
+"draft."
+msgstr ""
+"Vista previa: las cifras cambian con la base. Puede congelarlas como "
+"borrador."
 
 msgid "sheet 2 · Summary"
 msgstr "hoja 2 · Resumen"
@@ -17262,27 +17240,48 @@ msgid "only in the executive brief"
 msgstr "solo en el Dato Ejecutivo"
 
 #, python-format
-msgid "This period already had a report: opening revision %(revision)s (%(status)s)."
-msgstr "Este período ya tenía informe: se abre la revisión %(revision)s (%(status)s)."
+msgid ""
+"This period already had a report: opening revision %(revision)s "
+"(%(status)s)."
+msgstr ""
+"Este período ya tenía informe: se abre la revisión %(revision)s "
+"(%(status)s)."
 
 #, python-format
-msgid "Draft frozen (revision %(revision)s). The figures no longer change; you can write the findings and the observation."
-msgstr "Borrador congelado (revisión %(revision)s). Las cifras ya no cambian; puede redactar hallazgos y observación."
+msgid ""
+"Draft frozen (revision %(revision)s). The figures no longer change; you can "
+"write the findings and the observation."
+msgstr ""
+"Borrador congelado (revisión %(revision)s). Las cifras ya no cambian; puede "
+"redactar hallazgos y observación."
 
 #, python-format
-msgid "An approved report is not edited. To correct it, revision %(next)s is issued; today this is done with the command generate_monthly_report --force: request it from the administration."
-msgstr "Un informe aprobado no se edita. Para corregirlo se emite la revisión %(next)s; hoy se hace con el comando generate_monthly_report --force: solicítelo a la administración."
+msgid ""
+"An approved report is not edited. To correct it, revision %(next)s is issued"
+" from the report screen, with a reason."
+msgstr ""
+"Un informe aprobado no se edita. Para corregirlo se emite la revisión "
+"%(next)s desde la pantalla del informe, indicando el motivo."
 
 #, python-format
-msgid "Report approved (revision %(revision)s). It is now an issued document: it is no longer edited."
-msgstr "Informe aprobado (revisión %(revision)s). Queda como documento emitido: ya no se edita."
+msgid ""
+"Report approved (revision %(revision)s). It is now an issued document: it is"
+" no longer edited."
+msgstr ""
+"Informe aprobado (revisión %(revision)s). Queda como documento emitido: ya "
+"no se edita."
 
 #, python-format
 msgid "The period observation (section %(section)d) is still not written."
-msgstr "La observación del período (sección %(section)d) todavía no está redactada."
+msgstr ""
+"La observación del período (sección %(section)d) todavía no está redactada."
 
-msgid "Only a draft can be approved. To correct an issued report, a new revision is issued: today with the command generate_monthly_report --force, requested from the administration."
-msgstr "Solo se puede aprobar un borrador. Para corregir un informe emitido se emite una nueva revisión: hoy con el comando generate_monthly_report --force, solicitándolo a la administración."
+msgid ""
+"Only a draft can be approved. To correct an issued report, a new revision is"
+" issued from the report screen."
+msgstr ""
+"Solo se puede aprobar un borrador. Para corregir un informe emitido se emite"
+" una nueva revisión desde la pantalla del informe."
 
 #, python-format
 msgid "%(count)s action"
@@ -17408,3 +17407,150 @@ msgstr "%(wind)s km/h"
 #, python-format
 msgid "gusts %(gust)s"
 msgstr "ráfagas %(gust)s"
+
+msgid ""
+"There is already a later revision of this period: open it instead of issuing"
+" another one."
+msgstr ""
+"Ya existe una revisión posterior de este período: ábrala en lugar de emitir "
+"otra."
+
+msgid "Only an approved report can be corrected."
+msgstr "Sólo se puede corregir un informe aprobado."
+
+#, python-format
+msgid ""
+"Draft of revision %(revision)s created with the figures recalculated today. "
+"Review the narrative and approve it."
+msgstr ""
+"Se creó el borrador de la revisión %(revision)s con las cifras recalculadas "
+"hoy. Revise la redacción y apruébelo."
+
+#, python-format
+msgid ""
+"A draft of revision %(next)s will be created with the figures recalculated "
+"today. Revision %(current)s is not modified. Continue?"
+msgstr ""
+"Se creará un borrador de la revisión %(next)s con las cifras recalculadas "
+"hoy. La revisión %(current)s no se modifica. ¿Continuar?"
+
+#, python-format
+msgid "Correction · reason: %(reason)s"
+msgstr "Corrección · motivo: %(reason)s"
+
+#, python-format
+msgid ""
+"Figures recalculated on %(built)s with the cutoff at %(cutoff)s: data as of "
+"the issue date may have changed since the previous revision."
+msgstr ""
+"Cifras recalculadas el %(built)s con corte al %(cutoff)s: los datos a la "
+"fecha de emisión pueden haber cambiado desde la revisión anterior."
+
+#, python-format
+msgid "Issue revision %(next)s"
+msgstr "Emitir revisión %(next)s"
+
+msgid ""
+"The figures are recalculated today with the cutoff at the end of the period:"
+" data recorded or changed since the previous issue may differ. The written "
+"text is copied for you to review."
+msgstr ""
+"Las cifras se recalculan hoy con corte al cierre del período: los datos "
+"registrados o modificados desde la emisión anterior pueden diferir. El texto"
+" redactado se copia para que lo revise."
+
+msgid "Create the revision draft"
+msgstr "Crear el borrador de la revisión"
+
+msgid "This period has no such revision."
+msgstr "Este período no tiene esa revisión."
+
+msgid "A later revision replaced this one: it is read only."
+msgstr "Una revisión posterior reemplazó a ésta: es de sólo lectura."
+
+msgid "Revisions of this period"
+msgstr "Revisiones de este período"
+
+msgid "Issued · in force"
+msgstr "Emitido · vigente"
+
+msgid "Draft · not issued"
+msgstr "Borrador · no emitido"
+
+msgid "Issued, later replaced"
+msgstr "Emitido, luego reemplazado"
+
+msgid "Replaced draft · never issued"
+msgstr "Borrador reemplazado · nunca emitido"
+
+#, python-format
+msgid "The issued report in force is revision %(number)s."
+msgstr "La emisión vigente es la revisión %(number)s."
+
+msgid ""
+"This revision is not an issued report: every printed sheet is marked as a "
+"draft."
+msgstr ""
+"Esta revisión no es un informe emitido: cada hoja impresa lleva la marca de "
+"borrador."
+
+#~ msgid "Credential file"
+#~ msgstr "Credencial adjunta"
+
+#~ msgid "No qualifications recorded yet."
+#~ msgstr "Aún no hay habilitaciones registradas."
+
+#~ msgid "Enter the employee ID."
+#~ msgstr "Ingrese el ID de empleado."
+
+#~ msgid "SIGO requests"
+#~ msgstr "Solicitudes SIGO"
+
+#~ msgid "Search title or cost center..."
+#~ msgstr "Buscar título o centro de costo..."
+
+#, python-format
+#~ msgid ""
+#~ "%(counter)s question, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgid_plural ""
+#~ "%(counter)s questions, %(percent)s%% to pass. The result is valid for "
+#~ "%(months)s months and is filed on your record."
+#~ msgstr[0] ""
+#~ "%(counter)s pregunta, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+#~ msgstr[1] ""
+#~ "%(counter)s preguntas, %(percent)s%% para aprobar. El resultado vale "
+#~ "%(months)s meses y queda en su ficha."
+
+#~ msgid "Active Aircraft"
+#~ msgstr "Aeronaves activas"
+
+#~ msgid "Active Operators"
+#~ msgstr "Operadores activos"
+
+#~ msgid "missing or lapsed"
+#~ msgstr "faltantes o vencidos"
+
+#~ msgid "Expiring in 30 days"
+#~ msgstr "Vence en 30 días"
+
+#~ msgid "No documents attached to this permission."
+#~ msgstr "No hay documentos adjuntos a este permiso."
+
+#~ msgid "Split a plan"
+#~ msgstr "Separar un plan"
+
+#~ msgid "No flight requests yet. Split a geospatial plan to create them."
+#~ msgstr ""
+#~ "Aún no hay solicitudes de vuelo. Separa un plan geoespacial para crearlas."
+
+#~ msgid "Smallest circle that encloses it"
+#~ msgstr "La circunferencia más chica que la encierra"
+
+#~ msgid ""
+#~ "The ↳ row appears when the drawn area is not a circle: SIGO accepts one "
+#~ "circle per request, and that is the smallest one covering the whole area."
+#~ msgstr ""
+#~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
+#~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."

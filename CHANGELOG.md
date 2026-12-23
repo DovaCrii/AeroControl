@@ -10,6 +10,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-537 (2026-12-23)
 - «Entorno hoy»: Clima, Centelleo GNSS y Espacio aéreo llevan su símbolo en una chapa (también las pestañas de Entorno) y un instrumento: anemómetro con viento y ráfagas, reloj de 24 horas con la noche y la ventana típica, y regla de distancia a las zonas cercanas. Son hechos, sin veredicto de vuelo. Sin migraciones; con estáticos y traducciones.
+### LV-536 (2026-12-23)
+- La línea sobre el título muestra el icono y el color de la sección, con una marca fina hasta el borde; los subtítulos de tarjetas llevan un cuadrado y una línea. Requiere JavaScript para la marca de sección y no cambia lo impreso.
 
 ### LV-534 (2026-12-23)
 - Cada Centro de Costo tiene un color propio y guardado (hasta 20 activos, sin repetir): su píldora se reconoce en listas, fichas, panel y bandeja. Archivar no lo cambia; al reactivar se conserva si sigue libre. Sin casilla libre la píldora es neutra. Sólo pantalla. **Lleva migración** (`registry.0047` y `0048`) y **estáticos** (`tech.css`).
@@ -21,6 +23,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Los rótulos largos («Evaluación de conocimientos») pasan a dos líneas en vez de cortarse.
 ### LV-532 (2026-12-23)
 - Panel: «Próximos 90 días» queda justo debajo de «Requiere atención», sin el hueco que abría el alto de «Entorno hoy». «Entorno hoy» usa una sola escala de texto, enlaces sin subrayado fijo, la unidad junto al número de zonas de espacio aéreo y cada zona con su permiso en bloque propio. Sin migración; lleva estáticos y `.mo`.
+
+### LV-531 (2026-12-23)
+- Informe mensual aprobado: botón «Emitir revisión N+1» para corregirlo. Pide el motivo (visible en pantalla y en la auditoría, no se imprime), recalcula las cifras hoy con corte al cierre del período y deja un borrador que sigue el flujo normal; la revisión aprobada no cambia hasta que se aprueba la nueva. Las revisiones anteriores siguen visibles e imprimibles (lista de revisiones en el informe, sólo lectura, sin recalcular) y todo informe congelado sin aprobar (también el primero) imprime «BORRADOR · NO EMITIDO»; los aprobados no cambian. El aviso del panel muestra la revisión aprobada aunque haya una corrección abierta, y la paleta de comandos ya no sale al imprimir. Sin migración; **lleva estáticos** (`report-draft.css`, nueva) y `.mo`.
 
 ### LV-530 (2026-12-23)
 - Etiquetas e identificadores: el número de permiso, el folio DGAC, el centro de costo, la aeronave, la persona y el documento se distinguen por icono y forma (hay nombre para lector de pantalla). Sólo el centro de costo y los estados llevan relleno; permiso, matrícula y documento van con borde e icono; folio DGAC y persona, con icono y texto. Todos los chips y los botones secundarios centran su texto y su borde llega a 3:1 en claro y oscuro. Los códigos no se cortan (se ensancharon columnas). Los estados de las listas llevan icono además de la palabra. Sólo pantalla.
