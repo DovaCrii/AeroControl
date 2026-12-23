@@ -26,8 +26,7 @@
 /* ── Tokens de la identidad (LV-315, ola 0) ─────────────────────────────────
  * Escalas para que las olas de rediseño no inventen números: tipografía (razón 1,25 sobre
  * 16 px), espaciado (base 8 px), radios, sombras y movimiento. Sólo prefijo `--id-`: nunca se
- * redefine `--ac-*` ni `--sev-*` (lo vigila `test_lv315_identity_foundation.py`). Ninguna regla
- * los usa todavía; esta ola no cambia nada visible. */
+ * redefine `--ac-*` ni `--sev-*` (lo vigila `test_lv315_identity_foundation.py`). */
 :root {
   --id-fs-xs: 0.75rem; /* mínimo en pantalla (LV-500) */
   --id-fs-sm: 0.8125rem;
@@ -48,9 +47,10 @@
 
   --id-lift-2: 0 2px 4px rgb(16 24 40 / 10%), 0 22px 40px -16px rgb(16 24 40 / 40%);
 
-  /* Visual v3 (LV-367, fase 1). Borde de figuras y tarjetas con >= 3:1 (WCAG 1.4.11) contra `--ac-bg`, `--ac-surface` y `--id-tile`; superficie interna de las tarjetas nuevas. `--ac-border` (1,12:1 contra la tarjeta) sigue siendo el trazo decorativo. */
+  /* Visual v3 (LV-367, fase 1). Borde de figuras y tarjetas con >= 3:1 (WCAG 1.4.11) contra `--ac-bg`, `--ac-surface` y `--id-tile`; superficie interna de las tarjetas nuevas. */
   --id-edge: #7d8aa0;
   --id-tile: #f7f9fc;
+  --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
 
   --id-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --id-t-fast: 120ms;
@@ -66,6 +66,7 @@
 [data-theme="dark"] {
   --id-lift-2: 0 2px 4px rgb(0 0 0 / 45%), 0 24px 44px -16px rgb(0 0 0 / 80%);
   --id-edge: #7389ab;
+  --id-sec-flight: #9cc8ff; --id-sec-compliance: #c3b5ff; --id-sec-fleet: #e3a9f2; --id-sec-sites: #ffa6d2; --id-sec-reports: #b9c5d6;
   --id-tile: #1d2a3c;
   --id-ok-bg: #14361f;
   --id-ok-border: #2c6b40;
@@ -520,7 +521,6 @@
   outline-offset: 2px;
 }
 
-/* LV-533: título del bloque, en mayúscula inicial y texto principal. */
 .sidebar .sidebar-label {
   color: var(--ac-text);
   font-size: var(--id-fs-sm);
@@ -528,7 +528,6 @@
   padding: 0.4rem 0.45rem;
 }
 
-/* La administración es lo que se usa menos: filas más tenues. */
 .nav-admin-zone .nav-item { opacity: 0.82; }
 .nav-admin-zone .nav-item:hover,
 .nav-admin-zone .nav-item:focus-visible,
@@ -607,8 +606,7 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
 }
 
-/* LV-533: cada grupo es un bloque; el color de sección sólo va en el filo y en el icono del
- * título (lo pone `app.js`, junto con la clase `nav-<clave>`). Sin sección, neutro. */
+/* LV-533: color de sección sólo en el filo y el icono (`app.js`); sin sección, neutro. */
 .sidebar .nav-group {
   position: relative;
   margin-top: 6px;
@@ -619,16 +617,11 @@
   background: var(--ac-bg);
 }
 [data-theme="dark"] .sidebar .nav-group { background: var(--ac-surface-raised); }
-.nav-group.nav-flight { --nav-section: #4a78b5; }
-.nav-group.nav-compliance { --nav-section: #7a6bcf; }
-.nav-group.nav-fleet { --nav-section: #a45cbb; }
-.nav-group.nav-sites { --nav-section: #c0558c; }
-.nav-group.nav-reports { --nav-section: #44526a; }
-[data-theme="dark"] .nav-group.nav-flight { --nav-section: #9cc8ff; }
-[data-theme="dark"] .nav-group.nav-compliance { --nav-section: #c3b5ff; }
-[data-theme="dark"] .nav-group.nav-fleet { --nav-section: #e3a9f2; }
-[data-theme="dark"] .nav-group.nav-sites { --nav-section: #ffa6d2; }
-[data-theme="dark"] .nav-group.nav-reports { --nav-section: #b9c5d6; }
+.nav-group.nav-flight { --nav-section: var(--id-sec-flight); }
+.nav-group.nav-compliance { --nav-section: var(--id-sec-compliance); }
+.nav-group.nav-fleet { --nav-section: var(--id-sec-fleet); }
+.nav-group.nav-sites { --nav-section: var(--id-sec-sites); }
+.nav-group.nav-reports { --nav-section: var(--id-sec-reports); }
 .sidebar .nav-group > .nav-group-icon {
   color: var(--nav-section);
   position: absolute;
@@ -661,6 +654,35 @@
     box-shadow: none;
   }
 }
+
+
+/* LV-536 «Instrumento»: `app.js` marca `.ac-orientation`. */
+@media screen {
+  main:has([data-section="flight"]) { --id-sec: var(--id-sec-flight); }
+  main:has([data-section="compliance"]) { --id-sec: var(--id-sec-compliance); }
+  main:has([data-section="fleet"]) { --id-sec: var(--id-sec-fleet); }
+  main:has([data-section="sites"]) { --id-sec: var(--id-sec-sites); }
+  main:has([data-section="reports"]) { --id-sec: var(--id-sec-reports); }
+  .ac-orientation { position: relative; display: flex; }
+  .ac-orientation > :is(nav, p) { min-width: 0; }
+  .ac-section-icon { position: absolute; top: 1px; left: 0; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; color: var(--id-sec); }
+  .ac-orientation[data-section] { padding-left: 22px; }
+  .ac-orientation[data-section]::after {
+    content: ""; flex: 1 1 0; height: 7px; align-self: center; margin-left: var(--id-sp-1);
+    background:
+      linear-gradient(var(--id-sec) 0 0) 0 50% / 32px 2px no-repeat,
+      repeating-linear-gradient(90deg, #0000 0 7px, var(--ac-border) 7px 8px) 100% 50% / 64px 7px no-repeat,
+      linear-gradient(var(--ac-border) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+  :is(.section-title:not(legend, summary), .wx-h, .admin-section-title) { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+  :is(.section-title:not(legend, summary), .wx-h, .admin-section-title)::before { content: ""; flex: none; width: 6px; height: 6px; border: 1.5px solid var(--id-sec, var(--ac-control-border)); }
+  :is(.section-title:not(legend, summary), .wx-h, .admin-section-title)::after { content: ""; flex: 1; height: 1px; background: var(--ac-border); }
+}
+/* Sitio del icono, antes de `app.js`. */
+@media screen and (scripting: enabled) {
+  body:has(.nav-group:not(.nav-admin-zone) .nav-item.active) .ac-orientation { padding-left: 22px; }
+}
+@media screen and (max-width: 575.98px) { .ac-orientation[data-section]::after { background-size: 32px 2px, 0 0, 100% 1px; } }
 
 
 /* ── Tipografía de AeroAcademy (LV-307) ──────────────────────────────────────
@@ -1360,6 +1382,7 @@ form.is-submitting-slow .btn-primary::after {
 
   /* LV-523 (R5): papel claro; ver `app.css`. */
   html body {
+      --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
     --id-ok-bg: #e4f6ea;
     --id-ok-border: #a7d9b8;
     --id-ok-text: #1f7a43;
@@ -1952,7 +1975,7 @@ summary:focus-visible {
 
 .wx-body { display: grid; gap: var(--id-sp-2) var(--id-sp-3); padding: var(--id-sp-2) var(--id-sp-3); }
 .wx-col { min-width: 0; }
-.wx-h { margin: var(--id-sp-2) 0 0.4rem; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ac-text-secondary); }
+.wx-h { margin: var(--id-sp-2) 0 0.4rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ac-text-secondary); }
 .wx-col > .wx-h:first-child { margin-top: 0; }
 
 .wx-strip { overflow-x: auto; padding-bottom: 0.25rem; border-radius: var(--id-r-control); }
@@ -2259,6 +2282,9 @@ summary:focus-visible {
      opacidad de reposo) y el halo del estado vacío se asienta. */
   @keyframes ac-module-in { from { opacity: 0; } }
   @keyframes ac-halo-in { from { opacity: 0; scale: 0.92; } }
+
+  @keyframes ac-sec-in { from { clip-path: inset(0 100% 0 0); } }
+  .ac-orientation[data-section]::after { animation: ac-sec-in 260ms ease-out both; }
 
   .page-header--module::before { animation: ac-module-in 300ms ease-out both; }
   .empty-art-wrap::before,

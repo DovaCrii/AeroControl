@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-536 (2026-12-23)
+- La línea sobre el título muestra el icono y el color de la sección, con una marca fina hasta el borde; los subtítulos de tarjetas llevan un cuadrado y una línea. Requiere JavaScript para la marca de sección y no cambia lo impreso.
+
 ### LV-534 (2026-12-23)
 - Cada Centro de Costo tiene un color propio y guardado (hasta 20 activos, sin repetir): su píldora se reconoce en listas, fichas, panel y bandeja. Archivar no lo cambia; al reactivar se conserva si sigue libre. Sin casilla libre la píldora es neutra. Sólo pantalla. **Lleva migración** (`registry.0047` y `0048`) y **estáticos** (`tech.css`).
 ### LV-535 (2026-12-23)

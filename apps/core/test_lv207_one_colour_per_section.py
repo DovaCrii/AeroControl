@@ -45,13 +45,24 @@ def _hue(colour):
     return colorsys.rgb_to_hls(r, g, b)[0] * 360
 
 
+def _tokens(theme):
+    """`--id-sec-*` de `identity.css`; el oscuro pisa al claro (`LV-536`)."""
+    blocks = [r":root"] + ([r'\[data-theme="dark"\]'] if theme == "dark" else [])
+    tokens = {}
+    for selector in blocks:
+        for body in re.findall(rf"(?m)^{selector} \{{([^}}]*)\}}", IDENTITY):
+            tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", body))
+    return tokens
+
+
 def _section_colours(theme):
-    prefix = DARK if theme == "dark" else ""
-    pattern = (
-        rf"(?m)^{re.escape(prefix)}\.nav-group\.nav-([a-z]+) "
-        r"\{ --nav-section: (#[0-9a-f]{6}); \}"
+    used = re.findall(
+        r"(?m)^\.nav-group\.nav-([a-z]+) \{ --nav-section: var\((--id-sec-[a-z]+)\); \}",
+        IDENTITY,
     )
-    return dict(re.findall(pattern, IDENTITY))
+    assert all(token == f"--id-sec-{name}" for name, token in used), used
+    tokens = _tokens(theme)
+    return {name: tokens[token] for name, token in used}
 
 
 def _rule(css, selector):
@@ -92,6 +103,9 @@ def test_each_section_has_its_own_colour_and_the_others_none(theme):
 
     assert tuple(sorted(colours)) == tuple(sorted(SECTIONS))
     assert len(set(colours.values())) == len(SECTIONS)
+    assert theme == "light" or set(colours.values()).isdisjoint(
+        _section_colours("light").values()
+    )
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])

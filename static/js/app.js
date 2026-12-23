@@ -207,20 +207,37 @@
   // hermano del boton para seguir visible en modo icono, donde el rotulo no se
   // dibuja. «Enlaces oficiales» no tiene simbolo.
   var NAV_GROUP_ICONS = ['flight', 'compliance', 'fleet', 'sites', 'reports'];
+  function groupIcon(spriteUrl, key, className) {
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    var icon = document.createElementNS(SVG_NS, 'svg');
+    icon.setAttribute('class', className);
+    icon.setAttribute('aria-hidden', 'true');
+    icon.setAttribute('focusable', 'false');
+    var use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', spriteUrl + '#icon-group-' + key);
+    icon.appendChild(use);
+    return icon;
+  }
+  // LV-536: la linea de orientacion dice la misma seccion que la barra. Se marca
+  // desde aqui, con el grupo de la entrada activa: `.ac-orientation` esta dentro
+  // del HTML que los informes congelan.
+  function markSection(spriteUrl) {
+    var line = document.querySelector('.ac-orientation');
+    var here = document.querySelector('.nav-group-items .nav-item.active');
+    if (!line || !here) return;
+    var key = here.closest('.nav-group').querySelector('.nav-group-toggle').dataset.navGroup;
+    if (NAV_GROUP_ICONS.indexOf(key) === -1) return;
+    line.setAttribute('data-section', key);
+    line.insertBefore(groupIcon(spriteUrl, key, 'ac-section-icon'), line.firstChild);
+  }
   var spriteUse = document.querySelector('.sidebar .nav-icon use');
   if (spriteUse) {
     var spriteUrl = spriteUse.getAttribute('href').split('#')[0];
-    var SVG_NS = 'http://www.w3.org/2000/svg';
+    markSection(spriteUrl);
     navToggles.forEach(function (toggle) {
       var key = toggle.dataset.navGroup;
       if (NAV_GROUP_ICONS.indexOf(key) === -1) return;
-      var icon = document.createElementNS(SVG_NS, 'svg');
-      icon.setAttribute('class', 'nav-icon nav-group-icon');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.setAttribute('focusable', 'false');
-      var use = document.createElementNS(SVG_NS, 'use');
-      use.setAttribute('href', spriteUrl + '#icon-group-' + key);
-      icon.appendChild(use);
+      var icon = groupIcon(spriteUrl, key, 'nav-icon nav-group-icon');
       // `nav-<clave>` en el contenedor: toma el color de seccion (`LV-207`).
       toggle.parentNode.classList.add('nav-' + key);
       toggle.parentNode.insertBefore(icon, toggle);

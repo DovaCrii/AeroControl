@@ -1011,7 +1011,7 @@ main {
 @media (min-width: 769px) {
   .sidebar.is-collapsed {
     --ac-sidebar-width: 72px;
-    /* LV-535: `sticky` encierra el z-index de la burbuja; bajo la barra superior (1030). */
+    /* LV-535: burbuja; bajo la barra (1030). */
     z-index: 1020;
     padding-inline: 0.75rem !important;
   }
@@ -1900,7 +1900,7 @@ time,
 .admin-list { overflow: hidden; }
 .admin-section + .admin-section { border-top: 1px solid var(--ac-border); }
 .admin-section-header { padding: 1.15rem 1.25rem 0.75rem; }
-.admin-section-title { margin: 0; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ac-text-secondary); }
+.admin-section-title { margin: 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ac-text-secondary); }
 .admin-section-description { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--ac-text-muted); }
 .admin-item { display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: center; gap: 0.9rem; padding: 0.75rem 1.25rem; color: var(--ac-text); text-decoration: none; }
 .admin-item + .admin-item { border-top: 1px solid var(--ac-border); }
