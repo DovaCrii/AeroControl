@@ -3209,8 +3209,8 @@ main h1[class],
 }
 
 /* `LV-516` (P4): el título cae en el mismo lugar en todas las pantallas. Encima sólo va la línea de
- * orientación, de alto fijo; una cabecera enmarcada (`.head-box`) se sale hacia el margen justo lo
- * que suman su borde y su relleno. Sólo en pantalla: el papel no cambia. */
+ * orientación, de alto fijo; la cabecera (`.head-box`) va sin marco, así el título no se corre y nada
+ * sobresale de las tarjetas. La portada conserva su foto. Sólo en pantalla: el papel no cambia. */
 @media screen {
   main h1, main h1[class], .page-title { margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.75rem; }
   #main-content { padding-top: 0.75rem !important; }
@@ -3218,9 +3218,9 @@ main h1[class],
   .ac-orientation :is(p, ol) { flex-wrap: nowrap; margin: 0; }
   .ac-section { color: var(--ac-text-secondary); font-weight: 600; }
   #main-content .page-header { align-items: flex-start; }
-  #main-content .head-box { margin: calc(-0.375rem - 1px) calc(-1rem - 1px) 1rem; padding: 0.375rem 1rem 1rem !important; }
-  /* La cabecera del permiso va sin marco: con él quedaba más ancha que las tarjetas de abajo. */
-  #main-content .permit-head.head-box { margin: 0 0 1rem; padding: 0 !important; border: 0; background: none; box-shadow: none; }
+  #main-content .head-box { margin: 0 0 1rem; padding: 0.375rem 1rem 1rem !important; }
+  #main-content .st-hero.head-box { margin-top: calc(-0.375rem - 1px); }
+  #main-content .head-box:not(.st-hero) { padding: 0 !important; border: 0; background: none; box-shadow: none; }
 }
 
 /* == UX-11 · La barra de la selección ======================================
