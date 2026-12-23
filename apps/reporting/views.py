@@ -23,7 +23,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _, ngettext
 from django.views.generic import TemplateView, View
@@ -33,6 +33,7 @@ from apps.core.views import (
     ModelPermissionRequiredMixin,
     ModelViewPermissionRequiredMixin,
 )
+from apps.reporting.brief import brief_sheet
 from apps.reporting.builder import build, month_bounds
 from apps.reporting.checks import pre_issue_warnings
 from apps.reporting.forms import (
@@ -330,6 +331,11 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             layout3=True,
         )
         context["hab_sheets"] = hab
+        if ((payload.get("meta") or {}).get("layout") or 1) >= 4:
+            # LV-525: el diseño 4 reparte las mismas secciones sin abrir una hoja por cada una.
+            from .flow import compose
+
+            return compose(payload, context, groups, period_note)
         return context
 
     @staticmethod
@@ -393,8 +399,8 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 FOOTER_TOP_PX,
                 V2_CONTINUATION_TOP_PX,
                 V2_MANUAL_FIRST_TOP_PX,
-                V2_MANUAL_ROW_PX,
                 manual_closing_px,
+                manual_row_px,
             )
 
             manual_rows = (payload["manual"].get("missions") or {}).get("rows") or []
@@ -405,7 +411,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             manual_sheets = sheets_for(
                 manual_rows,
                 closing_px=0,
-                estimate=lambda _row: V2_MANUAL_ROW_PX,
+                estimate=manual_row_px,
                 first_top=V2_MANUAL_FIRST_TOP_PX,
                 continuation_top=V2_CONTINUATION_TOP_PX,
                 safety=V2_SAFETY_PX,
@@ -416,7 +422,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 V2_MANUAL_FIRST_TOP_PX
                 if len(manual_sheets) == 1
                 else V2_CONTINUATION_TOP_PX
-            ) + V2_MANUAL_ROW_PX * len(tail["rows"])
+            ) + sum(manual_row_px(row) for row in tail["rows"])
             if (
                 used + manual_closing_px(manual_note, gaps) + V2_SAFETY_PX
                 > FOOTER_TOP_PX
@@ -553,6 +559,13 @@ class ExecutiveBriefView(MonthlyReportView):
     """
 
     template_name = "reporting/executive_brief.html"
+    #: LV-524: la hoja nueva; la de siempre queda para lo congelado antes.
+    sheet_template_name = "reporting/executive_brief_sheet.html"
+
+    def get_template_names(self):
+        if self.payload.get("linked_drones") is None:
+            return [self.template_name]
+        return [self.sheet_template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -574,6 +587,11 @@ class ExecutiveBriefView(MonthlyReportView):
         # como los hallazgos. Sin informe congelado no hay dónde escribirlas, y
         # la hoja lo dice en vez de dibujar una tabla vacía.
         context["actions"] = context["run"].actions if context["run"] else []
+        self.payload = payload
+        if payload.get("linked_drones") is not None:
+            # El documento se entrega en español, como el informe mensual.
+            with translation.override("es"):
+                context["sheet"] = brief_sheet(payload)
         return context
 
 

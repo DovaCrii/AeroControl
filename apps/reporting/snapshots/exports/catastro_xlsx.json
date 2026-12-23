@@ -1,7 +1,8 @@
 {
  "order": [
   "Flota",
-  "Personal"
+  "Personal",
+  "Por faena"
  ],
  "sheets": {
   "Flota": {
@@ -119,6 +120,55 @@
     "D": 18.0,
     "E": 17.0,
     "F": 29.0
+   }
+  },
+  "Por faena": {
+   "bold_rows": [
+    3
+   ],
+   "filter": "A3:D4",
+   "formats": {
+    "C4": "0",
+    "D4": "0"
+   },
+   "freeze": "A4",
+   "right": [
+    "C3",
+    "D3",
+    "C4",
+    "D4"
+   ],
+   "rows": [
+    [
+     "1 aeronave y 1 operador inscritos al 26-10-2026.",
+     null,
+     null,
+     null
+    ],
+    [
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "Código",
+     "Centro de costo",
+     "Drones vinculados",
+     "Operadores"
+    ],
+    [
+     "CC738",
+     "Los Pelambres",
+     1,
+     1
+    ]
+   ],
+   "widths": {
+    "A": 40.0,
+    "B": 17.0,
+    "C": 19.0,
+    "D": 12.0
    }
   }
  }

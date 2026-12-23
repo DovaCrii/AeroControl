@@ -10,6 +10,8 @@ from datetime import datetime, timedelta
 from django.utils import timezone
 from django.utils.html import escape
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
+from django.utils.translation import gettext_lazy as _lazy
 from django.views.generic import TemplateView, View
 
 from apps.core.exports import display_value
@@ -37,8 +39,11 @@ from .reports import (
     alert_rows,
     build_compliance_report,
     compare_periods,
+    compliance_conclusion,
     cost_center_rows,
     latest_snapshot_before,
+    pending_items,
+    pending_summary,
     previous_period,
     totals_from_snapshot,
 )
@@ -80,6 +85,20 @@ class ComplianceReportMixin(ModelViewPermissionRequiredMixin):
             doc_type=doc_type,
             user=request.user,
         )
+
+    def sheet_for(self, request, report, comparison, snapshot):
+        """LV-524: lo que abre la hoja: la conclusión y qué hay que resolver."""
+        _start, _end, cost_center, doc_type = self._filters(request)
+        previous = None
+        if snapshot is not None:
+            previous = next(
+                row["previous"] for row in comparison if row.get("key") == "expired"
+            )
+        items = pending_items(request.user, cost_center, doc_type)
+        return {
+            "conclusion": compliance_conclusion(report, previous),
+            "pending": pending_summary(report, items),
+        }
 
     def report_and_comparison_for(self, request):
         """R6.4: the current report plus the same current-vs-previous-period
@@ -136,6 +155,7 @@ class ComplianceReportView(ComplianceReportMixin, TemplateView):
         context.update(
             report=report,
             comparison=comparison,
+            sheet=self.sheet_for(self.request, report, comparison, snapshot),
             # R7.7: the template says *where* the comparison baseline came
             # from. "Compared with the previous period" is misleading when
             # there is no history and both sides are the same instant.
@@ -183,6 +203,7 @@ def _total_row(report):
     return (
         _("TOTAL"),
         "",
+        "—" if totals["drones"] is None else totals["drones"],
         totals["total"],
         totals["valid"],
         totals["valid_pct"],
@@ -191,6 +212,59 @@ def _total_row(report):
         totals["due_15"],
         totals["due_30"],
     )
+
+
+PENDING_HEADERS = (
+    _lazy("Status"),
+    _lazy("Record"),
+    _lazy("What it is"),
+    _lazy("Cost center"),
+    _lazy("Expired / expires"),
+)
+
+
+def _drones_label(count):
+    return ngettext("linked drone", "linked drones", count or 0)
+
+
+def _figures(report):
+    """Las cuatro cifras de la primera hoja: `[(valor, rótulo)]`."""
+    totals = report["totals"]
+    if totals["total"]:
+        up_to_date = _("%(valid)s of %(total)s") % {
+            "valid": totals["valid"],
+            "total": totals["total"],
+        }
+        share = _("up to date (%(pct)s%%)") % {
+            "pct": display_value(totals["valid_pct"])
+        }
+    else:
+        up_to_date, share = _("No data"), _("up to date")
+    drones = totals["drones"]
+    return [
+        (up_to_date, share),
+        (
+            str(totals["expired"]),
+            ngettext("expired item", "expired items", totals["expired"]),
+        ),
+        (
+            str(totals["due_horizon"]),
+            _("expire within %(days)s days") % {"days": report["horizon_days"]},
+        ),
+        ("—" if drones is None else str(drones), _drones_label(drones)),
+    ]
+
+
+def _pending_rows(sheet):
+    return [
+        [row["status"], row["record"], row["what"], row["code"], row["date"]]
+        for row in sheet["pending"]["rows"]
+    ]
+
+
+def _more_text(sheet):
+    more = sheet["pending"]["more"]
+    return _("and %(more)s more.") % {"more": more} if more else ""
 
 
 def _summary_table(report):
@@ -254,7 +328,9 @@ def build_report_workbook_bytes(report):
 
 class ComplianceReportDocxView(ComplianceReportMixin, View):
     def get(self, request):
-        report = self.report_for(request)
+        report, comparison, snapshot = self.report_and_comparison_for(request)
+        sheet = self.sheet_for(request, report, comparison, snapshot)
+        conclusion = sheet["conclusion"]
         period = report["period"]
         resolution = report["resolution"]
         blocks = [
@@ -266,7 +342,25 @@ class ComplianceReportDocxView(ComplianceReportMixin, View):
                     "end": display_value(period["end"]),
                 },
             ),
+            ("heading", conclusion["headline"]),
             ("paragraph", _summary_sentence(report)),
+            (
+                "paragraph",
+                " · ".join(f"{value} {label}" for value, label in _figures(report)),
+            ),
+            ("heading", _("What to resolve")),
+            (
+                (
+                    "table",
+                    Table(
+                        headers=tuple(str(h) for h in PENDING_HEADERS),
+                        rows=tuple(_pending_rows(sheet)),
+                    ),
+                )
+                if sheet["pending"]["rows"]
+                else ("paragraph", _("Nothing expired or about to expire."))
+            ),
+            *([("paragraph", _more_text(sheet))] if _more_text(sheet) else []),
             ("heading", _("By cost center")),
             (
                 "table",
@@ -328,7 +422,9 @@ class ComplianceReportPdfView(ComplianceReportMixin, View):
 
         from apps.core import pdf as corepdf
 
-        report, comparison, _snapshot = self.report_and_comparison_for(request)
+        report, comparison, snapshot = self.report_and_comparison_for(request)
+        sheet = self.sheet_for(request, report, comparison, snapshot)
+        conclusion = sheet["conclusion"]
         styles = corepdf.executive_stylesheet()
         title = str(_("AeroControl — Compliance status report"))
         letterhead = corepdf.Letterhead(
@@ -367,24 +463,27 @@ class ComplianceReportPdfView(ComplianceReportMixin, View):
                 elements.append(Paragraph(str(empty_message), styles["Normal"]))
             elements.append(Spacer(1, 0.25 * inch))
 
+        # LV-524: conclusión, cifras y acciones en la primera hoja.
+        elements.append(Paragraph(escape(conclusion["headline"]), styles["Heading2"]))
         elements.append(
             Paragraph(escape(str(_summary_sentence(report))), styles["Normal"])
         )
+        elements.append(Spacer(1, 0.12 * inch))
+        figures = _figures(report)
+        elements.append(corepdf.figure_row(figures, styles))
         elements.append(Spacer(1, 0.2 * inch))
 
         add_table(
-            _("Compared with the previous period"),
-            [_("KPI"), _("This period"), _("Change"), _("Previous period")],
-            # LV-523 (R4): la variación ya viene escrita (`0`, `+2`, `−1`) y no pasa
-            # por `neutralize`: un PDF no ejecuta fórmulas, y el apóstrofo salía impreso.
-            [
-                [row["label"], row["current"], row["delta_text"], row["previous"]]
-                for row in comparison
-            ],
-            _("No comparison available."),
-            weights=[200, 80, 80, 90],
-            right={1, 2, 3},
+            _("What to resolve"),
+            [str(h) for h in PENDING_HEADERS],
+            _pending_rows(sheet),
+            _("Nothing expired or about to expire."),
+            weights=[62, 150, 140, 62, 70],
+            right={4},
         )
+        if _more_text(sheet):
+            elements.append(Paragraph(escape(_more_text(sheet)), styles["Normal"]))
+
         # LV-144: the last four columns of COST_CENTER_HEADERS *are* the
         # digest's buckets, in the digest's own order, so each is tinted with
         # the colour its dates already carry on the dashboard -- a "3" under
@@ -400,8 +499,8 @@ class ComplianceReportPdfView(ComplianceReportMixin, View):
             COST_CENTER_HEADERS,
             centers,
             _("No cost centers to report."),
-            # Código, nombre, documentos, vigentes, % vigentes, vencidos y los tres tramos.
-            weights=[52, 124, 66, 50, 52, 52, 50, 50, 50],
+            # Código, nombre, drones, documentos, vigentes, % vigentes, vencidos y tramos.
+            weights=[52, 94, 58, 62, 48, 48, 50, 44, 44, 46],
             right=set(range(2, len(COST_CENTER_HEADERS))),
             extra=corepdf.urgency_commands(
                 (
@@ -413,6 +512,19 @@ class ComplianceReportPdfView(ComplianceReportMixin, View):
             ),
         )
 
+        add_table(
+            _("Compared with the previous period"),
+            [_("KPI"), _("This period"), _("Change"), _("Previous period")],
+            # LV-523 (R4): la variación ya viene escrita (`0`, `+2`, `−1`) y no pasa
+            # por `neutralize`: un PDF no ejecuta fórmulas, y el apóstrofo salía impreso.
+            [
+                [row["label"], row["current"], row["delta_text"], row["previous"]]
+                for row in comparison
+            ],
+            _("No comparison available."),
+            weights=[200, 80, 80, 90],
+            right={1, 2, 3},
+        )
         resolution = report["resolution"]
         elements.append(
             Paragraph(str(_("Alert resolution in the period")), styles["Heading2"])
@@ -444,6 +556,10 @@ class ComplianceReportPdfView(ComplianceReportMixin, View):
             weights=[150, 70, 150, 60, 60],
             right={3, 4},
         )
+
+        # LV-524: un espaciador al final basta para abrir una hoja en blanco.
+        while isinstance(elements[-1], Spacer):
+            elements.pop()
 
         return corepdf.pdf_response(
             elements,

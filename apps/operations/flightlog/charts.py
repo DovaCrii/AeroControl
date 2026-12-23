@@ -6,6 +6,7 @@ pone quien llama (ya traducidos) y se escapan.
 
 from __future__ import annotations
 
+from django.utils.formats import number_format
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 
@@ -43,12 +44,15 @@ def line_chart(series, y_label: str, x_label: str):
         f'<line class="fa-axis" x1="{LEFT}" y1="{H - BOTTOM}" '
         f'x2="{W - RIGHT}" y2="{H - BOTTOM}"/>',
     ]
-    for v in (lo, (lo + hi) / 2, hi):
+    ticks = (lo, (lo + hi) / 2, hi)
+    # LV-526: los decimales necesarios para que dos líneas de la grilla no se rotulen igual.
+    decimals = next((d for d in (0, 1) if len({f"{v:.{d}f}" for v in ticks}) == 3), 2)
+    for v in ticks:
         y = py(v)
         parts.append(
             f'<line class="fa-grid" x1="{LEFT}" y1="{y:.1f}" x2="{W - RIGHT}" y2="{y:.1f}"/>'
             f'<text class="fa-tick" x="{LEFT - 8}" y="{y + 4:.1f}" text-anchor="end">'
-            f"{v:.0f}</text>"
+            f"{number_format(v, decimals)}</text>"
         )
     # Primera y última etiqueta ancladas hacia dentro: la última no se corta en el borde.
     for t, anchor in ((t0, "start"), ((t0 + t1) / 2, "middle"), (t1, "end")):
@@ -68,5 +72,5 @@ def line_chart(series, y_label: str, x_label: str):
     area = f"{px(t0):.1f},{base} {path} {px(t1):.1f},{base}"
     parts.append(f'<polygon class="fa-area" points="{area}"/>')
     parts.append(f'<polyline class="fa-line" points="{path}"/></svg>')
-    # Sólo números formateados con `:.1f`/`:.0f` (fallan si no son números) y rótulos escapados.
+    # Sólo números formateados (`:.1f`/`number_format`) y rótulos escapados.
     return mark_safe("".join(parts))  # noqa: S308  # nosec B308 B703

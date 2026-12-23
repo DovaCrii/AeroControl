@@ -12,6 +12,10 @@
   "Nombre completo,RUT,Credencial DGAC,Tipo de operador,Centro de costo,Vencimiento credencial DGAC",
   "Ana Rivas,—,—,'+piloto,CC738,—",
   "",
+  "Por centro de costo",
+  "Código,Centro de costo,Drones vinculados,Operadores",
+  "CC738,Los Pelambres,1,1",
+  "",
   ""
  ]
 }

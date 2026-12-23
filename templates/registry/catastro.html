@@ -57,6 +57,35 @@ models -- so the second sentence exists to say how much.{% endcomment %}
   {% for sentence in sentences %}<p class="mb-0 {% if not forloop.first %}text-muted small mt-1{% endif %}">{{ sentence }}</p>{% endfor %}
 </div>
 
+{% include "reporting/_conclusion.html" with conclusion=sheet.conclusion %}
+<div class="row g-3 mb-4">
+  {% for value, label in sheet.figures %}
+  <div class="col-md-3 col-sm-6"><div class="summary-card"><small>{{ label }}</small><strong>{{ value }}</strong></div></div>
+  {% endfor %}
+</div>
+{% include "reporting/_to_resolve.html" with pending=sheet.pending %}
+
+<div class="card mb-4" data-contracts>
+  <div class="p-3 border-bottom"><h2 class="h5 mb-0">{% translate "By cost center" %}</h2></div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr>
+        <th scope="col">{% translate "Code" %}</th>
+        <th scope="col">{% translate "Cost center" %}</th>
+        <th scope="col" class="text-end">{% translate "Linked drones" %}</th>
+        <th scope="col" class="text-end">{% translate "Operators" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for row in sheet.contracts %}<tr>
+        <th scope="row">{{ row.code }}</th><td>{{ row.name }}</td>
+        <td class="text-end">{{ row.drones }}</td><td class="text-end">{{ row.operators }}</td>
+      </tr>{% empty %}<tr><td colspan="4" class="text-muted">{% translate "No cost centers to report." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small mb-0 px-3 py-2 border-top">{% translate "Linked drones: active aircraft, not retired, whose cost center is this contract today." %}</p>
+</div>
+
 <div class="card mb-4">
   <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
     <h2 class="h5 mb-0">{% translate "Fleet" %}</h2>

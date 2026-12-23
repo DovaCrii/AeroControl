@@ -1,5 +1,15 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-23 — fusionado sin desplegar
+
+El último despliegue **registrado aquí** es `ecebde0` (entrada de abajo); confirmar el hash real en la VM antes de desplegar. Desde ese hash hasta `main` hay:
+
+- **Migraciones:** `compliance 0032`, `0033`, `0034` y `registry 0046`.
+- **Dependencias:** cambian `pyproject.toml` y `uv.lock` (`uv sync`; `pypdf` y `sqlparse` corrigen CVE que la VM aún tiene).
+- **Estáticos y traducciones:** sí (`collectstatic` y reinicio).
+
+**Pendiente de decisión:** `LV-516` a `LV-519` (ramas locales `codex/encabezados` y `codex/fichas`, sin fusionar).
+
 ## ▶️ 2026-11-09 — retomar en la CLI de Claude (lista de pendientes)
 
 **Producción (`p340`) = `ecebde0`** (RESUMEN pegado 2026-11-19: `DEPLOY OK 00a0d8a -> ecebde0` (20 commits), 1 migración (`compliance 0031`) con respaldo restorable, 5 permisos de rol agregados, 8 estáticos, `active`, health 200, 17 timers, HEAD == origin/main). Lleva `LV-447` (revisión REG-016 en 24 h), `LV-449` (fuente mono), `LV-450` (ficha del operador por tarjetas), `LV-451` (ilustraciones) y `LV-452` (dirección y habilitaciones de la credencial). Después: `backfill_mission_reviews --since 2026-11-10` abrió 0 (no había REG-016 sin revisión) y `seed_alert_rules --with-optional` creó 0 (la regla «Revisión REG-016 en 24 h» ya la había puesto la migración). **Pendiente del usuario:** asignar `review_missionreview` al Gerente de Operaciones; cargar el banco REG-019 (`private/` → `--manage load_assessment_bank <ruta> --dry-run` → sin `--dry-run`), las horas base de cada hoja de vida y las fases del plan Act. 19 antes de congelar noviembre; confirmar `HOURS_NOTICE_RATIO = 0.10`; capturas de la revisión visual (ficha, ilustraciones, fuente mono). Fusionado y no en la VM: `LV-453` (el permiso pide primero el centro de costo y acota drones y operadores; sólo estáticos y `.mo`, sin migración).

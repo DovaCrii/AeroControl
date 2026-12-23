@@ -280,3 +280,14 @@
 /* El anexo con la columna «Estado»: N° JEJ · N° DGAC · CC · Vigencia · Estado · Operadores.
  * «Vigencia» a 132 px para que «03-06 → 23-12-2026» no se parta; «Estado» a 92 px. */
 .rpt3-roster .rpt3-reg { grid-template-columns: 96px 78px 66px 132px 92px 1fr; }
+/* -- LV-525 (R9 y R10): choques de texto. Solo CSS: el HTML congelado no cambia. ------------ */
+
+/* «por vencer» y «renovar ya» salían de su columna (146 px) y tocaban los drones. */
+.rpt3-barline .rpt3-bar { width: 60px; }
+/* «Pendiente» se salía de la tabla por la columna «Desde» (70 px). */
+.rpt3-act > div:last-child { padding-left: 2px; padding-right: 2px; }
+.rpt3-act .rpt-pending { padding: 0 2px; }
+/* En la tira de vencimientos las guías punteadas atravesaban los rótulos: un halo más ancho. */
+.rpt2-page .rpt2-label-svg { stroke-width: 8px; }
+/* El código interno de la tarea pendiente («LV-227») no es parte del informe. */
+.rpt-page .rpt-pending-row { display: none; }

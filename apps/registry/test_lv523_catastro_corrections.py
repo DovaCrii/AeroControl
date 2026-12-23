@@ -61,13 +61,14 @@ def _pages(content):
     return [p.extract_text() for p in PdfReader(BytesIO(content)).pages]
 
 
-def test_the_first_sheet_carries_the_fleet_and_not_two_lines(client, elements):
+def test_the_fleet_sheet_carries_the_table_and_not_two_lines(client, elements):
     """R7: la tabla cabía en una hoja pero no en lo que quedaba de la primera, y se iba
     entera a la segunda."""
     pages = _pages(client.get(reverse("registry-roster-pdf")).content)
 
-    assert "RPA-000" in pages[0]
-    assert "RPA-018" not in pages[0] or len(pages) >= 2  # sigue en la hoja siguiente
+    # LV-524: la primera hoja es la de conclusión y acciones; la flota abre la segunda.
+    assert "Qué hay que resolver" in pages[0]
+    assert "RPA-000" in pages[1] and "RPA-010" in pages[1]
 
 
 def test_no_table_of_the_roster_leaves_the_landscape_page(client, elements):
@@ -76,7 +77,7 @@ def test_no_table_of_the_roster_leaves_the_landscape_page(client, elements):
     page = elements["kwargs"]["pagesize"]
     usable = corepdf.usable_width(page)
     tables = [e for e in elements["elements"] if hasattr(e, "_cellvalues")]
-    assert len(tables) == 2
+    assert len(tables) == 5  # cifras, por resolver, por faena, flota y personal
     for table in tables:
         assert table.wrap(usable, 10**6)[0] <= usable + 0.01
 

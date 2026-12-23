@@ -389,6 +389,35 @@ def fit_widths(weights, pagesize=A4):
     return [int(weight * scale * 10) / 10 for weight in weights]
 
 
+def figure_row(figures, styles, pagesize=A4):
+    """LV-524: las cifras de la primera hoja, `[(valor, rótulo)]`, en una fila de casillas."""
+    value = ParagraphStyle(
+        "Figure",
+        parent=styles["Normal"],
+        fontName=branding.FONT_BOLD,
+        fontSize=18,
+        leading=22,
+        textColor=HexColor(branding.BLUE),
+    )
+    border = HexColor("#D7DEE6")
+    return Table(
+        [
+            [[Paragraph(escape(str(v)), value)] for v, _label in figures],
+            [[Paragraph(escape(str(t)), styles["Normal"])] for _value, t in figures],
+        ],
+        colWidths=fit_widths([1] * len(figures), pagesize),
+        style=TableStyle(
+            [
+                ("LINEBEFORE", (0, 0), (-1, -1), 0.75, border),
+                ("LINEAFTER", (-1, 0), (-1, -1), 0.75, border),
+                ("LINEABOVE", (0, 0), (-1, 0), 0.75, border),
+                ("LINEBELOW", (0, -1), (-1, -1), 0.75, border),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        ),
+    )
+
+
 def grid_table(headers, rows, styles, weights=None, pagesize=A4, extra=(), right=()):
     """Una tabla del informe que **no puede salirse de la hoja** (LV-523, R1).
 

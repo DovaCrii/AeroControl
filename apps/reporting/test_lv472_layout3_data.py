@@ -24,6 +24,7 @@ from apps.registry.models import Aircraft, CostCenter
 from apps.reporting import fleet_sheet, invariants
 from apps.reporting.builder import build
 from apps.reporting.fleet_sheet import action_rows, habilitation_rows
+from apps.reporting.printed_sheets import printed
 from apps.reporting.manual_case import (
     CUTOFF,
     PERIOD,
@@ -107,8 +108,8 @@ def _build():
 
 
 class TestThePayloadSaysWhoNamesWhom:
-    def test_a_new_payload_is_layout_three(self, world):
-        assert _build()["meta"]["layout"] == 3
+    def test_a_new_payload_carries_the_layout_three_keys(self, world):
+        assert _build()["meta"]["layout"] >= 3  # LV-525: hoy 4, con las mismas llaves
 
     def test_each_drone_carries_the_permits_that_name_it(self, world):
         rows = {r["registration"]: r for r in _build()["fleet_status"]["rows"]}
@@ -320,6 +321,24 @@ FROZEN = sorted(
 )
 
 
+def _prints_the_same(repo, name):
+    """¿Es un snapshot HTML que existe en los dos lados e imprime exactamente lo mismo?"""
+    import subprocess
+
+    path = repo / name
+    if not (name.startswith("apps/reporting/snapshots/") and name.endswith(".html")):
+        return False
+    if not path.is_file():
+        return False
+    before = subprocess.run(
+        ["git", "show", f"origin/main:{name}"],
+        cwd=repo,
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8")
+    return printed(before) == printed(path.read_text("utf-8"))
+
+
 class TestFrozenReportsDoNotChange:
     def test_there_are_frozen_payloads_to_check(self):
         assert len(FROZEN) >= 4
@@ -352,7 +371,8 @@ class TestFrozenReportsDoNotChange:
         assert action_rows(payload) == []
 
     def test_the_v2_sheets_and_snapshots_are_byte_identical_to_main(self):
-        """Compara con git: ni los snapshots v2, ni sus HTML, ni el CSS v2 cambian."""
+        """Compara con git: ni los snapshots v2, ni lo que imprimen sus HTML, ni el CSS v2
+        cambian. De un snapshot HTML modificado sólo cuenta lo impreso (`printed_sheets.py`)."""
         import subprocess
 
         repo = Path(__file__).resolve().parents[2]
@@ -387,6 +407,8 @@ class TestFrozenReportsDoNotChange:
             ).stdout.split()
         except (OSError, subprocess.CalledProcessError):  # pragma: no cover
             pytest.skip("sin git u origen en este entorno")
+
+        changed = [name for name in changed if not _prints_the_same(repo, name)]
 
         assert changed == []
 

@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-526 (2026-12-23)
+- Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
+
+### LV-525 (2026-12-22)
+- Informe mensual, diseño 3: «por vencer» y «renovar ya» ya no tocan los drones, «Pendiente» queda dentro de la tabla, los rótulos de la tira de vencimientos no quedan atravesados por las guías y no se imprime «(LV-227)». Sólo CSS (`report-a4-v3.css`): el HTML de lo congelado no cambia, pero **al volver a imprimir un informe de diseño 3 se ve con estas correcciones**.
+- Informe mensual, diseño 4 (el de los informes nuevos): las secciones siguen una a otra cuando eso ahorra una hoja (con 20 centros de costo, 10 en vez de 11) y el resumen lista hasta 10 acciones si caben. Los diseños anteriores se dibujan como se emitieron. Sin migración; **lleva estáticos** (`report-a4-v3.css`, `report-a4-v4.css`).
+
 ### LV-521 (2026-12-23)
 - Hojas de estilo más livianas: se retiraron reglas que otra posterior ya reemplazaba y estilos de ilustraciones que ninguna pantalla usa. Sin cambios visuales. Sin migración; lleva estáticos.
 ### LV-520 (2026-12-23)
@@ -22,9 +29,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - El título de cada pantalla cae en el mismo lugar y con el mismo tamaño (22 px). Sobre él hay una sola línea de orientación con la sección del menú (en las fichas, las migas).
 - Menú: Panel, Bandeja y Alertas arriba; luego Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos e Informes; al final «Ayuda y administración», con «Cómo funciona». Sólo se abre el grupo en uso (ya no se recuerda cuáles se abrieron) y los iconos usan un solo color.
 - Barra superior: búsqueda, tema y un menú con el nombre de la persona (idioma, filas compactas, contraseña y salida). En el teléfono, una sola fila.
-- Sin cambios de rutas, permisos ni informes emitidos (sus hojas no cambian; las huellas HTML se regeneran porque incluyen menú y barra). Sin migración; lleva estáticos.
+- Sin cambios de rutas, permisos ni informes emitidos (sus hojas no cambian; las pruebas de informes congelados comparan ahora sólo lo que se imprime). Sin migración; lleva estáticos.
+
 ### LV-515 (2026-12-22)
 - Aeronaves, operadores, vuelos, logs de vuelo, alertas y mantenciones usan la tabla compacta de `LV-512`: total y filtros quitables en la línea del título, los filtros menos usados en «Más filtros», y en móvil «Ver más». Los informes no cambian. Sin migración; lleva estáticos.
+### LV-524 (2026-12-22)
+- Informes, hoja para entregar: el estado documental, el catastro y el Dato Ejecutivo abren con la conclusión, las cifras y «qué hay que resolver», y cada centro de costo muestra sus **drones vinculados** (aeronaves activas, no dadas de baja, con ese centro de costo). Excel y CSV del catastro suman la hoja «Por faena». El Dato Ejecutivo congelado antes se dibuja como se emitió. Sin migración; **lleva estáticos** (`report-brief.css`) y `.mo`.
+
 ### LV-512 (2026-12-22)
 - Permisos de vuelo: encabezado de una línea con total, pendientes y filtros quitables; filtros, vistas y columnas en una fila; filas de 48 px con «+N» para operadores y aeronaves; en móvil, tarjeta con «Ver más». Sin migración; lleva estáticos.
 - Corrección: la paginación de las listas conserva los filtros (antes los enlaces salían sin ellos).

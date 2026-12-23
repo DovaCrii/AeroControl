@@ -27,7 +27,11 @@ FIRST_DAY = 1
 #: (`named_in`/`named_until`/`named_elsewhere` por dron, `enabled_until` y `permit_matrix`
 #: por faena) y las invariantes I14/I15 sólo miran payloads de este diseño; los de diseño
 #: 2 se siguen dibujando y verificando como se emitieron.
-LAYOUT = 3
+#:
+#: LV-525: `4` son las mismas cifras y secciones del 3 (mismas llaves) repartidas sin hojas
+#: medio vacías (`flow.py`) y con más acciones en el resumen. Los de diseño 3 ya congelados
+#: se siguen dibujando como se emitieron.
+LAYOUT = 4
 
 
 def month_bounds(period):
@@ -1261,6 +1265,7 @@ def build(period, cutoff=None, early=False, early_reason=""):
     filed = collect_filed_requests(cutoff, operating_codes, alive_pks)
     cost_centres = collect_cost_centres(cutoff, permits, centres, upcoming, filed)
     from apps.reporting import fleet as fleet_module
+    from apps.reporting.brief import collect_linked_drones
     from apps.reporting.manual import collect_manual
 
     # LV-463: la flota y los incidentes **al corte**. Las llaves nuevas (`fleet_status`,
@@ -1296,6 +1301,9 @@ def build(period, cutoff=None, early=False, early_reason=""):
         # LV-463: el estado de cada aeronave al corte y el registro de incidentes con su
         # estado de inscripción (sin nombres). Ver `fleet.py` y `MAPPING.md`.
         "fleet_status": fleet.status,
+        # LV-524: drones vinculados al servicio por faena (hoja del Dato Ejecutivo). Los
+        # payloads anteriores no la traen y su hoja se dibuja como se emitió.
+        "linked_drones": collect_linked_drones(cutoff),
         "incident_log": incident_log,
         # LV-235: el plan de la página 5, con la fase que corresponde al período.
         # Contra el **período** y no contra hoy: reimprimir agosto en diciembre

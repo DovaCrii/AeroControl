@@ -5,7 +5,8 @@ la hoja 2 con «Faenas que pueden volar hoy» y el reparto en hojas, sobre los c
 de `layout3_case.py` (CC-T*, RPA-T*, JEJ-T-*; corte 30-11-2026). Una prueba por pieza, y la
 que cuenta que ninguna cifra ni matrícula se repite fuera de la sección de habilitación, de
 la lista de acciones y del anexo. La identidad de los informes congelados se vigila por
-huella: ni un byte de las plantillas v2, el CSS v2 ni los snapshots.
+huella: ni un byte de las plantillas v2, el CSS v2 ni los snapshots JSON; de los snapshots HTML,
+ni un byte de lo que se imprime (`printed_sheets.py`; el menú y la barra no van al papel).
 """
 
 import hashlib
@@ -26,6 +27,7 @@ from apps.reporting.fleet_sheet import (
     matrix_blocks,
     short_folios,
 )
+from apps.reporting.printed_sheets import fingerprint, printed
 from apps.reporting.pagination import (
     FOOTER_TOP_PX,
     V2_SAFETY_PX,
@@ -86,11 +88,6 @@ def heavy():
 # -- Los informes congelados no cambian ni un byte --------------------------------------
 
 FROZEN = {
-    "apps/reporting/snapshots/brief_2026_08.html": "b5f9672a242c8f04",
-    "apps/reporting/snapshots/monthly_2026_08.html": "4bcd5ac23a48a329",
-    "apps/reporting/snapshots/monthly_2026_10_v2.html": "13fd320aa1a36a59",
-    "apps/reporting/snapshots/monthly_2026_11_fleet.html": "7f5b67aa5d6f8954",
-    "apps/reporting/snapshots/monthly_2026_11_manual.html": "f5ee24e332063caa",
     "apps/reporting/snapshots/payload_2026_08.json": "fef1697efd7c3f2b",
     "apps/reporting/snapshots/payload_2026_10_v2.json": "88518a526a7e69cc",
     "apps/reporting/snapshots/payload_2026_11_fleet.json": "9192b5cea3e91607",
@@ -113,6 +110,21 @@ FROZEN = {
 }
 
 
+#: De los snapshots HTML, sólo lo impreso: (hojas, huella). Calculadas sobre los de `main` antes
+#: de LV-516.
+FROZEN_PRINTED = {
+    "brief_2026_08": (1, "300e9dad7792e90e"),
+    "monthly_2026_08": (5, "179e08503ac235e4"),
+    "monthly_2026_10_v2": (7, "be693c6313c4bf28"),
+    "monthly_2026_11_fleet": (9, "f8abca0694aa555a"),
+    "monthly_2026_11_manual": (5, "806a11ce2c4f8ce6"),
+}
+
+
+def snapshot(name):
+    return (SNAPSHOTS / f"{name}.html").read_text("utf-8")
+
+
 class TestFrozenReportsAreByteIdentical:
     """⚠️ Si esto falla, alguien tocó lo que dibuja los informes ya emitidos. Si fue a propósito,
     se actualiza la huella **y** se regeneran los snapshots revisando el diff."""
@@ -122,6 +134,41 @@ class TestFrozenReportsAreByteIdentical:
         data = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
 
         assert hashlib.sha256(data).hexdigest()[:16] == FROZEN[name], name
+
+    @pytest.mark.parametrize("name", sorted(FROZEN_PRINTED))
+    def test_the_printed_sheets_match_their_fingerprint(self, name):
+        assert fingerprint(snapshot(name)) == FROZEN_PRINTED[name], name
+
+    def test_a_change_inside_a_sheet_changes_the_fingerprint(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace('<div class="rpt-page">', '<div class="rpt-page"> x', 1)
+
+        assert fingerprint(altered)[1] != FROZEN_PRINTED["monthly_2026_08"][1]
+
+    def test_the_application_chrome_does_not_count(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace("<nav ", '<nav data-x="1" ').replace(
+            'class="page-header d-print-none"', 'class="page-header d-print-none x"'
+        )
+
+        assert altered != html
+        assert fingerprint(altered) == FROZEN_PRINTED["monthly_2026_08"]
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            ('class="rpt-doc"', 'class="rpt-doc d-print-none"'),  # nada que imprimir
+            ('<div class="rpt-doc">', '<p>x</p><div class="rpt-doc">'),
+            ('<div class="rpt-doc">', 'x<div class="rpt-doc">'),
+            ("css/report-a4.css", "css/otra.css"),
+        ],
+    )
+    def test_the_extractor_fails_instead_of_looking_the_other_way(self, old, new):
+        html = snapshot("monthly_2026_08")
+        assert old in html
+
+        with pytest.raises(AssertionError):
+            printed(html.replace(old, new))
 
     def test_every_v2_template_is_fingerprinted(self):
         on_disk = {
@@ -823,9 +870,12 @@ class TestAccessibility:
     def test_every_class_has_the_rpt3_prefix(self):
         # LV-475: la única excepción es el bloque «letra mínima», que sube a 11,3 px las clases del
         # encabezado, el pie, el plan y la portada (de `report-a4.css`, que no se toca).
+        # LV-525: la otra es el bloque de R9 y R10 (al final del archivo), que corrige choques en
+        # piezas heredadas y sólo puede vivir aquí sin cambiar el HTML de lo emitido.
         start = V3_CSS.index("/* -- LV-475: letra mínima")
         end = V3_CSS.index("/* Una fecha no se parte")
-        rules = re.sub(r"/\*.*?\*/", "", V3_CSS[:start] + V3_CSS[end:], flags=re.S)
+        fixes = V3_CSS.index("/* -- LV-525")
+        rules = re.sub(r"/\*.*?\*/", "", V3_CSS[:start] + V3_CSS[end:fixes], flags=re.S)
         classes = set(re.findall(r"\.([a-zA-Z][\w-]*)", rules))
 
         assert classes and all(c.startswith("rpt3-") for c in classes), sorted(
