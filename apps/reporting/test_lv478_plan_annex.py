@@ -18,7 +18,6 @@ Todo es **sólo del diseño 3**. Las fechas de los casos son fijas (`layout3_cas
 """
 
 import copy
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -33,6 +32,7 @@ from apps.reporting.fleet_sheet import (
     manual_section_number,
     plan_annex_printed,
 )
+from apps.reporting.printed_sheets import fingerprint
 from apps.reporting.test_lv378_summary_coverage_v2 import _edge, _pdf_of
 from apps.reporting.test_lv464_fleet_templates import html_of, login, pages, render
 
@@ -73,12 +73,11 @@ class TestNovemberIsDrawnExactlyAsItWasIssued:
     """⚠️ El informe de noviembre (diseño 3, revisión 12) ya salió: al reabrirlo no cambia."""
 
     def test_the_stored_snapshot_is_the_one_of_main(self):
-        # La huella del HTML que `origin/main` guarda del informe de noviembre. Si falla, alguien
-        # regeneró el snapshot: el informe emitido cambió.
-        data = (SNAPSHOTS / "monthly_2026_11_layout3.html").read_bytes()
-        digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()[:16]
+        # La huella de lo que se imprime del informe de noviembre que `main` guarda (el menú y la
+        # barra no van al papel). Si falla, el informe emitido cambió.
+        html = (SNAPSHOTS / "monthly_2026_11_layout3.html").read_text("utf-8")
 
-        assert digest == "97815b762b8f41b5"
+        assert fingerprint(html) == (8, "6f6ef24cb701d9e6")
 
     def test_the_prototype_is_a_november_report(self, proto):
         assert proto["meta"]["period"] == "2026-11"

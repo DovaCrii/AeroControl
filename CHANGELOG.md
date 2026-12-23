@@ -19,7 +19,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - El título de cada pantalla cae en el mismo lugar y con el mismo tamaño (22 px). Sobre él hay una sola línea de orientación con la sección del menú (en las fichas, las migas).
 - Menú: Panel, Bandeja y Alertas arriba; luego Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos e Informes; al final «Ayuda y administración», con «Cómo funciona». Sólo se abre el grupo en uso (ya no se recuerda cuáles se abrieron) y los iconos usan un solo color.
 - Barra superior: búsqueda, tema y un menú con el nombre de la persona (idioma, filas compactas, contraseña y salida). En el teléfono, una sola fila.
-- Sin cambios de rutas, permisos ni informes emitidos (sus hojas no cambian; las huellas HTML se regeneran porque incluyen menú y barra). Sin migración; lleva estáticos.
+- Sin cambios de rutas, permisos ni informes emitidos (sus hojas no cambian; las pruebas de informes congelados comparan ahora sólo lo que se imprime). Sin migración; lleva estáticos.
 
 ### LV-515 (2026-12-22)
 - Aeronaves, operadores, vuelos, logs de vuelo, alertas y mantenciones usan la tabla compacta de `LV-512`: total y filtros quitables en la línea del título, los filtros menos usados en «Más filtros», y en móvil «Ver más». Los informes no cambian. Sin migración; lleva estáticos.
