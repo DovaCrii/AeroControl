@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-537 (2026-12-23)
+- «Entorno hoy»: Clima, Centelleo GNSS y Espacio aéreo llevan su símbolo en una chapa (también las pestañas de Entorno) y un instrumento: anemómetro con viento y ráfagas, reloj de 24 horas con la noche y la ventana típica, y regla de distancia a las zonas cercanas. Son hechos, sin veredicto de vuelo. Sin migraciones; con estáticos y traducciones.
+
 ### LV-532 (2026-12-23)
 - Panel: «Próximos 90 días» queda justo debajo de «Requiere atención», sin el hueco que abría el alto de «Entorno hoy». «Entorno hoy» usa una sola escala de texto, enlaces sin subrayado fijo, la unidad junto al número de zonas de espacio aéreo y cada zona con su permiso en bloque propio. Sin migración; lleva estáticos y `.mo`.
 

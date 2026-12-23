@@ -1,4 +1,7 @@
-"""SVG de servidor del centelleo GNSS (LV-367, fases 2 y 3): la banda compacta de la franja del panel.
+"""SVG de servidor de «Entorno»: banda y línea del centelleo GNSS (LV-367) e instrumentos (LV-537).
+
+Los instrumentos (anemómetro, reloj de 24 h y regla de distancia) tienen sus estilos en
+`environment.css`; dibujan hechos, sin escala de límites ni veredicto de vuelo.
 
 Mismas reglas que `compliance_charts` (las vigila `test_lv367_gnss_day.py`):
 
@@ -11,10 +14,14 @@ Mismas reglas que `compliance_charts` (las vigila `test_lv367_gnss_day.py`):
 - Sin JavaScript ni animación. Todo texto se escapa; el HTML sólo se arma con números formateados acá.
 """
 
+import math
+
 from django import template
+from django.template.defaultfilters import floatformat
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext, pgettext
 
 register = template.Library()
 
@@ -178,6 +185,162 @@ def render_day_chart(day, uid):
         )
     parts.append("</svg>")
     return "".join(parts)
+
+
+# Instrumentos de la franja (LV-537). Diales de 56x56 con centro (28, 28).
+DIAL = 56
+MID = DIAL / 2
+RULER_W, RULER_H = 120, 20
+RULER_X0, RULER_X1, RULER_Y = 6, 114, 5
+
+
+def _svg(css_class, width, height, uid, title, desc, body):
+    return (
+        f'<svg class="{css_class}" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        f'role="img" aria-labelledby="{uid}-t {uid}-d" focusable="false">'
+        f'<title id="{uid}-t">{escape(title)}</title>'
+        f'<desc id="{uid}-d">{escape(desc)}</desc>{body}</svg>'
+    )
+
+
+def render_anemometer(weather, uid):
+    """Anillo N/E/S/O y flecha que entra desde donde viene el viento; sin dirección no hay flecha."""
+    uid = escape(uid)
+    desc = _("Wind %(wind)s km/h.") % {"wind": weather["wind"]}
+    if weather["gust"] is not None:
+        desc += " " + _("Gusts %(gust)s km/h.") % {"gust": weather["gust"]}
+    direction = weather["wind_dir"]
+    if direction is None:
+        desc += " " + _("No wind direction.")
+    else:
+        desc += " " + _("The arrow comes from where the wind blows.")
+    body = f'<circle class="env-ring" cx="{_n(MID)}" cy="{_n(MID)}" r="16"/>'
+    for x, y, letter in (
+        (MID, 10, pgettext("compass point", "N")),
+        (50.5, 32.5, pgettext("compass point", "E")),
+        (MID, 55, pgettext("compass point", "S")),
+        (5.5, 32.5, pgettext("compass point", "W")),
+    ):
+        body += (
+            f'<text class="env-letter" x="{_n(x)}" y="{_n(y)}" '
+            f'text-anchor="middle">{escape(letter)}</text>'
+        )
+    if direction is not None:
+        # Dibujada para viento del norte (entra por arriba); el giro la lleva a su origen.
+        body += (
+            f'<path class="env-arrow" d="M28 15V37M23 31L28 37L33 31" '
+            f'transform="rotate({_n(direction % 360)} {_n(MID)} {_n(MID)})"/>'
+        )
+    return _svg("env-dial", DIAL, DIAL, uid, _("Wind now"), desc, body)
+
+
+def _polar(fraction, radius):
+    """El punto del dial para una fracción del tramo de 24 h: 0 (las 12:00) arriba, en sentido horario."""
+    angle = 2 * math.pi * fraction
+    return MID + radius * math.sin(angle), MID - radius * math.cos(angle)
+
+
+def _sector(x0, x1, outer, inner):
+    """El trozo de anillo entre dos fracciones (nunca la vuelta entera, que SVG no dibuja)."""
+    x1 = min(x1, x0 + 0.999)
+    large = 1 if x1 - x0 > 0.5 else 0
+    a, b = _polar(x0, outer), _polar(x1, outer)
+    c, d = _polar(x1, inner), _polar(x0, inner)
+    return (
+        f"M{_n(a[0])} {_n(a[1])}A{outer} {outer} 0 {large} 1 {_n(b[0])} {_n(b[1])}"
+        f"L{_n(c[0])} {_n(c[1])}A{inner} {inner} 0 {large} 0 {_n(d[0])} {_n(d[1])}Z"
+    )
+
+
+def render_clock(day, uid):
+    """Reloj de 24 h: noche por fuera, ventana típica (con su trama) por dentro y aguja en la hora actual."""
+    uid = escape(uid)
+    title = _("Night, typical window and current time on a 24-hour dial")
+    body = (
+        f'<defs><pattern id="{uid}-h" width="6" height="6" patternUnits="userSpaceOnUse" '
+        f'patternTransform="rotate(45)"><line class="id-gx-hatch" x1="0" y1="0" x2="0" y2="6" '
+        f'stroke-width="2.5"/></pattern></defs>'
+        f'<circle class="env-ring" cx="28" cy="28" r="26"/>'
+        f'<circle class="env-ring" cx="28" cy="28" r="12"/>'
+    )
+    for x0, x1 in day["night"]:
+        body += f'<path class="id-gx-night" d="{_sector(x0, x1, 26, 21)}"/>'
+    for x0, x1 in day["window"]:
+        body += (
+            f'<path class="id-gx-win" d="{_sector(x0, x1, 21, 12)}" '
+            f'fill="url(#{uid}-h)"/>'
+        )
+    # Las cuatro marcas de cada 6 horas (12, 18, 00 y 06).
+    for quarter in range(4):
+        a, b = _polar(quarter / 4, 26), _polar(quarter / 4, 22)
+        body += (
+            f'<line class="env-tick" x1="{_n(a[0])}" y1="{_n(a[1])}" '
+            f'x2="{_n(b[0])}" y2="{_n(b[1])}"/>'
+        )
+    x, y = _polar(day["now"], 23)
+    body += (
+        f'<g class="env-needle"><line x1="28" y1="28" x2="{_n(x)}" y2="{_n(y)}"/></g>'
+        f'<circle class="env-hub" cx="28" cy="28" r="2.5"/>'
+    )
+    return _svg("env-dial", DIAL, DIAL, uid, title, describe_full(day)[1], body)
+
+
+def render_ruler(fact, uid):
+    """Regla de 0 a `fact.km` con un rombo hueco por zona nombrada, a su distancia (0 si toca)."""
+    uid = escape(uid)
+    near = float(fact["km"])
+    limit = floatformat(near, -1)
+    distances = [pair["distance_km"] for pair in fact["pairs"]]
+    if distances:
+        desc = ngettext(
+            "%(count)s zone within %(km)s km, at %(list)s km.",
+            "%(count)s zones within %(km)s km, at %(list)s km.",
+            len(distances),
+        ) % {
+            "count": len(distances),
+            "km": limit,
+            "list": "; ".join(floatformat(d, 1) for d in distances),
+        }
+    else:
+        desc = _("No zones within %(km)s km.") % {"km": limit}
+    if fact["more"]:
+        desc += " " + ngettext(
+            "%(count)s more zone is not drawn.",
+            "%(count)s more zones are not drawn.",
+            fact["more"],
+        ) % {"count": fact["more"]}
+    body = (
+        f'<path class="env-line" d="M{RULER_X0} {RULER_Y}H{RULER_X1}'
+        f'M{RULER_X0} 2V8M{RULER_X1} 2V8"/>'
+    )
+    for index, distance in enumerate(distances, 1):
+        share = min(max(distance / near, 0), 1) if near > 0 else 0
+        x = RULER_X0 + share * (RULER_X1 - RULER_X0)
+        body += (
+            f'<path class="env-mark env-mark--{index}" d="M{_n(x)} 1L{_n(x + 4)} {RULER_Y}'
+            f'L{_n(x)} 9L{_n(x - 4)} {RULER_Y}Z"/>'
+        )
+    body += (
+        f'<text class="env-letter" x="0" y="19">0</text>'
+        f'<text class="env-letter" x="{RULER_W}" y="19" text-anchor="end">{escape(limit)} km</text>'
+    )
+    title = _("Distance from the permit areas to the nearby zones")
+    return _svg("env-ruler", RULER_W, RULER_H, uid, title, desc, body)
+
+
+@register.simple_tag
+def env_anemometer(weather, uid):
+    return mark_safe(render_anemometer(weather, uid))  # nosec B308 B703
+
+
+@register.simple_tag
+def env_clock(day, uid):
+    return mark_safe(render_clock(day, uid))  # nosec B308 B703
+
+
+@register.simple_tag
+def env_ruler(fact, uid):
+    return mark_safe(render_ruler(fact, uid))  # nosec B308 B703
 
 
 @register.simple_tag

@@ -17324,3 +17324,66 @@ msgid "%(counter)s lapsed this month (outside the total)"
 msgid_plural "%(counter)s lapsed this month (outside the total)"
 msgstr[0] "%(counter)s venció este mes (fuera del total)"
 msgstr[1] "%(counter)s vencieron este mes (fuera del total)"
+
+#, python-format
+msgid "Wind %(wind)s km/h."
+msgstr "Viento de %(wind)s km/h."
+
+#, python-format
+msgid "Gusts %(gust)s km/h."
+msgstr "Ráfagas de %(gust)s km/h."
+
+msgid "No wind direction."
+msgstr "Sin dirección del viento."
+
+msgid "The arrow comes from where the wind blows."
+msgstr "La flecha entra desde donde viene el viento."
+
+msgid "Wind now"
+msgstr "Viento ahora"
+
+msgctxt "compass point"
+msgid "N"
+msgstr "N"
+
+msgctxt "compass point"
+msgid "E"
+msgstr "E"
+
+msgctxt "compass point"
+msgid "S"
+msgstr "S"
+
+msgctxt "compass point"
+msgid "W"
+msgstr "O"
+
+msgid "Night, typical window and current time on a 24-hour dial"
+msgstr "Noche, ventana típica y hora actual en un dial de 24 horas"
+
+#, python-format
+msgid "%(count)s zone within %(km)s km, at %(list)s km."
+msgid_plural "%(count)s zones within %(km)s km, at %(list)s km."
+msgstr[0] "%(count)s zona a %(km)s km o menos, a %(list)s km."
+msgstr[1] "%(count)s zonas a %(km)s km o menos, a %(list)s km."
+
+#, python-format
+msgid "No zones within %(km)s km."
+msgstr "Sin zonas a %(km)s km o menos."
+
+#, python-format
+msgid "%(count)s more zone is not drawn."
+msgid_plural "%(count)s more zones are not drawn."
+msgstr[0] "Hay %(count)s zona más sin dibujar."
+msgstr[1] "Hay %(count)s zonas más sin dibujar."
+
+msgid "Distance from the permit areas to the nearby zones"
+msgstr "Distancia desde las áreas de los permisos a las zonas cercanas"
+
+#, python-format
+msgid "%(wind)s km/h"
+msgstr "%(wind)s km/h"
+
+#, python-format
+msgid "gusts %(gust)s"
+msgstr "ráfagas %(gust)s"

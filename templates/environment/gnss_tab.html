@@ -4,7 +4,7 @@
 {% block env_tab %}
 {% with card=env_summary.gnss day=gnss_day %}
 <section class="env-panel" aria-labelledby="env-gnss-window">
-  <h2 id="env-gnss-window" class="env-title">{% translate "Tonight's window" %}</h2>
+  <h2 id="env-gnss-window" class="env-title env-title--badged">{% include "environment/_badge.html" with key="gnss" %}{% translate "Tonight's window" %}</h2>
   {% with line=env_summary.gnss_line %}{% if line %}<p class="env-cell-line">{% if line.level != "info" %}<span class="env-lvl env-lvl--{{ line.level }}"><span aria-hidden="true">{{ line.symbol }}</span> {{ line.level_label }}</span> {% endif %}<b>{{ line.text }}</b></p>{% endif %}{% endwith %}
   {% gnss_day_chart day "env-gx-day" %}
   <dl class="id-gx-facts">

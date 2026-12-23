@@ -417,7 +417,7 @@ def _now_state(forecast, local_now):
 
 
 def current_conditions(forecast):
-    """Lo mínimo que dibuja la franja del panel (LV-358, E2): temperatura, condición e icono de día/noche.
+    """Lo mínimo que dibuja la franja del panel: temperatura, condición, icono de día/noche y viento.
 
     Sale del MISMO cálculo que la tarjeta completa (`_now_state`), de modo que ambas no pueden
     discrepar, y no arma las horas, los días ni la escena del cielo.
@@ -433,6 +433,10 @@ def current_conditions(forecast):
         "is_night": not state["is_day"],
         "temp": _round(temp),
         "feels": _round(current.get("apparent_temperature")),
+        # LV-537: el anemómetro de la franja, en km/h como la tarjeta; dirección = de dónde viene.
+        "wind": _round(state["wind"]),
+        "gust": _round(state["gust"]),
+        "wind_dir": _round(current.get("wind_direction_10m")),
     }
 
 

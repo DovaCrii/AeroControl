@@ -1,0 +1,32 @@
+/* LV-537: estilo «Instrumento» de «Entorno hoy» y de la sección Entorno. Sólo tokens; el nivel
+   (filete y chip) sigue en identity.css. Lo impreso no cambia (bloque final). */
+.env-badge { display: inline-flex; flex: 0 0 28px; align-items: center; justify-content: center; box-sizing: border-box; width: 28px; height: 28px; border: 1px solid var(--id-edge); border-radius: 6px; background: var(--ac-surface); color: var(--ac-text-secondary); }
+.env-badge .nav-icon { width: 16px; height: 16px; flex: 0 0 16px; }
+.env-tab { display: inline-flex; align-items: center; gap: 0.5rem; }
+.env-title--badged { display: flex; align-items: center; gap: 0.5rem; }
+.env-inst { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0; }
+.env-inst svg { flex: none; max-width: 100%; }
+.env-inst .env-cell-line { flex: 1 1 8rem; }
+.env-inst-text { font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.env-ring { fill: none; stroke: var(--id-edge); stroke-width: 1; }
+.env-arrow, .env-line, .env-tick { fill: none; stroke: var(--ac-text-secondary); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.env-letter { fill: var(--ac-text-secondary); font-size: 0.75rem; }
+.env-needle line { stroke: var(--ac-text); stroke-width: 2; stroke-linecap: round; }
+.env-hub { fill: var(--ac-text); }
+.env-mark { fill: var(--id-tile); stroke: var(--ac-text-secondary); stroke-width: 1.5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .env-needle { transform-origin: 28px 28px; animation: env-needle 400ms ease-out; }
+  .env-mark { animation: env-mark 200ms ease-out backwards; }
+  .env-mark--2 { animation-delay: 150ms; }
+  .env-mark--3 { animation-delay: 300ms; }
+}
+@keyframes env-needle { from { transform: rotate(-30deg); } }
+@keyframes env-mark { from { opacity: 0; } }
+
+@media print {
+  .env-inst { display: block; }
+  .env-badge, .env-inst svg, .env-inst--wind, .env-inst--ruler { display: none; }
+  .env-cell--gnss .env-badge, .env-cell--airspace .env-badge { display: inline-flex; flex-basis: 1.4rem; width: 1.4rem; height: 1.4rem; border: 0; background: none; }
+  .env-cell--gnss .env-badge .nav-icon, .env-cell--airspace .env-badge .nav-icon { width: 1.4rem; height: 1.4rem; flex-basis: 1.4rem; }
+}

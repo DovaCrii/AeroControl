@@ -217,7 +217,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
         crossorigin="anonymous"></script>
 {{ chart_data|json_script:"chart-data" }}
 <script defer src="{% static 'js/dashboard.js' %}"></script>
-{% load environment_tags %}{% environment_strip_enabled as strip_on %}{% if strip_on %}<script defer src="{% static 'js/weather-card.js' %}"></script>{% endif %}
+{% load environment_tags %}{% environment_strip_enabled as strip_on %}{% if strip_on %}<link rel="stylesheet" href="{% static 'css/environment.css' %}"><script defer src="{% static 'js/weather-card.js' %}"></script>{% endif %}
 {% endblock %}
 
 {% block extrascripts %}
