@@ -28,6 +28,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-516 (2026-12-22)
 - El título de cada pantalla cae en el mismo lugar y con el mismo tamaño (22 px). Sobre él hay una sola línea de orientación con la sección del menú (en las fichas, las migas).
 - Menú: Panel, Bandeja y Alertas arriba; luego Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos e Informes; al final «Ayuda y administración», con «Cómo funciona». Sólo se abre el grupo en uso (ya no se recuerda cuáles se abrieron) y los iconos usan un solo color.
+- Las cabeceras de fichas, formularios y panel ya no sobresalen de las tarjetas (van sin marco; la de «Cómo funciona» conserva su foto) y el total de registros de las listas queda en la línea del título.
 - Barra superior: búsqueda, tema y un menú con el nombre de la persona (idioma, filas compactas, contraseña y salida). En el teléfono, una sola fila.
 - Sin cambios de rutas, permisos ni informes emitidos (sus hojas no cambian; las pruebas de informes congelados comparan ahora sólo lo que se imprime). Sin migración; lleva estáticos.
 

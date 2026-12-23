@@ -7,7 +7,7 @@
 /* Encabezado de una línea, sin dibujo detrás (D6). */
 #main-content .page-header--module { min-height: 0; padding: 0; margin-bottom: 0.5rem; }
 #main-content .page-header--module::before { display: none; }
-#main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
+#main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
 .wt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); }
 .wt-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 24px; padding: 0 0.5rem; border: 1px solid var(--ac-border); border-radius: 999px; background: var(--ac-surface); text-decoration: none; }
 

@@ -150,3 +150,25 @@ def test_the_top_bar_keeps_search_theme_and_the_person(client, db):
         reverse("logout"),
     ):
         assert piece in menu and piece not in visible, piece
+
+
+def _css(name):
+    return (CSS / name).read_text(encoding="utf-8")
+
+
+def test_a_header_box_never_sticks_out_past_the_cards():
+    """`main` y las tarjetas comparten borde: un margen lateral negativo se sale de ellas."""
+    margins = re.findall(
+        r"#main-content [^{}\n]*\.head-box[^{}]*\{[^}]*?margin:\s*([^;}]+)",
+        _css("app.css"),
+    )
+
+    assert margins == ["0 0 1rem"]
+
+
+def test_the_record_count_sits_on_the_title_baseline():
+    rule = re.search(
+        r"\.page-header--module > div:first-child \{[^}]*\}", _css("work-table.css")
+    )[0]
+
+    assert "align-items: baseline" in rule
