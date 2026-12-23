@@ -11,7 +11,7 @@
    sin JS las pestañas no se dibujan y se ven todas las filas). «Entorno hoy» al costado, por htmx.
 4. «Próximos 90 días»: tabla tipo x franja; es a la vez la línea y su alternativa para lector de pantalla.
 5. Debajo: Cumplimiento por faena (htmx), vuelos por mes y la bienvenida, que se puede ocultar.
-Los enlaces SIGO y SIPA dejaron el panel: están en el menú lateral («Enlaces oficiales») y en «Cómo funciona».
+SIGO y SIPA están arriba de «Entorno hoy» (`LV-527`), además del menú lateral y de «Cómo funciona».
 Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; ninguna regla de negocio acá.{% endcomment %}
 <div class="pn">
 <div class="page-header page-header--hero pn-head head-box">
@@ -40,6 +40,10 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   </div>
 </div>
 
+<div class="pn-2{% if show_onboarding %} pn-2--solo{% endif %}">
+{% comment %}LV-527: accesos directos SIGO y SIPA (vuelven al panel por pedido del usuario). Van primero en el HTML: en una columna quedan arriba de todo; en escritorio, sobre «Entorno hoy» (`dashboard.css`).{% endcomment %}
+{% include "dashboard/_official_links.html" %}
+
 {% if not show_onboarding %}
 {% comment %}LV-89/LV-129/LV-201/LV-241/LV-243: cada indicador es una fracción con su faltante nombrado, y sale de los mismos campos que vigila el motor de alertas. Un «0/0» no afirma «todo al día» (LV-243): con `total` en cero dice «sin registros». La barra son tramos excluyentes que suman el total; es decorativa (`aria-hidden`) porque el texto de abajo dice lo mismo.{% endcomment %}
 <div class="readiness-strip pn-kpis">
@@ -56,7 +60,10 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
     {% if item.segments %}<svg class="kpi-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for seg in item.segments %}<rect class="kpi-seg kpi-seg--{{ seg.kind }}" x="{{ seg.x }}" y="0" width="{{ seg.w }}" height="6" rx="1"/>{% endfor %}{% if item.target_x %}<rect class="kpi-target" x="{{ item.target_x }}" y="0" width="0.8" height="6"/>{% endif %}</svg>{% endif %}
     <small class="kpi-note">
       {% if item.lapsed or item.missing or item.awaiting or item.not_started %}
-        {% if item.lapsed %}{% blocktranslate count counter=item.lapsed %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
+        {% if item.key == "permits" %}
+        {% if item.lapsed_open %}{% blocktranslate count counter=item.lapsed_open %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
+        {% if item.expired_outside %}{% if item.lapsed_open %}·{% endif %} {% blocktranslate count counter=item.expired_outside %}{{ counter }} lapsed this month (outside the total){% plural %}{{ counter }} lapsed this month (outside the total){% endblocktranslate %}{% endif %}
+        {% elif item.lapsed %}{% blocktranslate count counter=item.lapsed %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
         {% if item.lapsed and item.missing %}·{% endif %}
         {% if item.missing %}{% blocktranslate count counter=item.missing %}{{ counter }} with no date on file{% plural %}{{ counter }} with no date on file{% endblocktranslate %}{% endif %}
         {% if item.awaiting %}{% if item.lapsed or item.missing %}·{% endif %} {% blocktranslate count counter=item.awaiting %}{{ counter }} awaiting approval{% plural %}{{ counter }} awaiting approval{% endblocktranslate %}{% endif %}
@@ -70,7 +77,6 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
 
 {% endif %}
 
-<div class="pn-2{% if show_onboarding %} pn-2--solo{% endif %}">
 {% if not show_onboarding %}
 {% comment %}LV-310/LV-522: «Requiere atención». Una lista única con estado (texto y símbolo, no sólo color), qué, dónde, cuánto y acción; primero lo vencido. Cada fila es un enlace. LV-191: las filas de vencimientos ya vienen filtradas por los permisos de lectura de cada fuente. Las pestañas nacen `hidden`: sin JS se ven todas las filas.{% endcomment %}
 <section id="panel-attention" class="pn-card" aria-labelledby="panel-attention-title">
@@ -86,7 +92,8 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
     {% for row in attention_rows %}
     <a class="pn-row" data-attention="{{ row.key }}" data-group="{{ row.group }}" href="{{ row.url }}">
       <span class="pn-st {{ row.tone }}"><span aria-hidden="true">{{ row.symbol }}</span> {{ row.status }}</span>
-      <span class="pn-what"><b>{% if row.show_cc %}{% if row.cost_center %}<span class="cc-chip me-2">{{ row.cost_center }}</span>{% else %}<span class="cc-chip is-empty me-2" title="{% translate 'No cost center on file' %}">—</span>{% endif %}{% endif %}{% if row.kind %}<span class="badge {{ row.kind_css }} me-2">{{ row.kind }}</span>{% endif %}{{ row.title }}</b>{% if row.where %}<span class="pn-sub">{% if row.key == "expiry" %}· {% endif %}{{ row.where }}</span>{% endif %}</span>
+      <span class="pn-id">{% if row.show_cc %}<span class="pn-cc">{% if row.cost_center %}<span class="cc-chip">{{ row.cost_center }}</span>{% else %}<span class="cc-chip is-empty" title="{% translate 'No cost center on file' %}">—</span>{% endif %}</span>{% endif %}{% if row.kind %}<span class="pn-kind"><span class="badge {{ row.kind_css }}">{{ row.kind }}</span></span>{% endif %}<b class="pn-name">{{ row.title }}</b></span>
+      {% if row.where %}<span class="pn-sub pn-detail">{{ row.where }}</span>{% endif %}
       <span class="pn-when">{% if row.date %}<span class="pn-date {{ row.text_tone }}">{{ row.date|date:"d-m-Y" }}</span>{% if row.days < 0 %}{% blocktranslate count n=row.days_abs %}{{ n }} day ago{% plural %}{{ n }} days ago{% endblocktranslate %}{% elif row.days == 0 %}{% translate "Today" %}{% else %}{% blocktranslate count n=row.days %}in {{ n }} day{% plural %}in {{ n }} days{% endblocktranslate %}{% endif %}{% elif row.wait is not None %}{% blocktranslate count days=row.wait %}longest wait: {{ days }} day{% plural %}longest wait: {{ days }} days{% endblocktranslate %}{% endif %}</span>
       <span class="pn-go">{{ row.action }} <span aria-hidden="true">→</span></span>
     </a>
@@ -194,7 +201,6 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   <a class="btn btn-primary btn-sm" href="{% url 'start' %}">{% translate "How it works" %}</a>
   <button type="button" class="btn-close d-none" data-start-card-dismiss hidden aria-label="{% translate 'Hide this card' %}" title="{% translate 'Hide this card' %}"></button>
 </section>
-<script src="{% static 'js/start-card.js' %}"></script>
 <script src="{% static 'js/start-card.js' %}"></script>
 </div>
 {% endblock %}

@@ -392,9 +392,9 @@ class TestThePanel:
 
     def test_the_panel_budget_is_untouched(self):
         # +1 en LV-399 (banner oficial de SIGO/SIPA), no por esta franja; -1 en LV-522, cuando el panel
-        # dejó de dibujar esas tarjetas. La franja sigue sin costar consultas.
-        assert budget.PANEL_QUERY_BUDGET == 49
-        assert budget.PANEL_FILTERED_QUERY_BUDGET == 50
+        # dejó de dibujar esas tarjetas; +1 en LV-527, que las repone. La franja sigue sin costar consultas.
+        assert budget.PANEL_QUERY_BUDGET == 50
+        assert budget.PANEL_FILTERED_QUERY_BUDGET == 51
 
     def test_the_hole_costs_the_panel_no_query(self, on, settings):
         client = login_as(VIEW)

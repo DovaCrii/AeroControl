@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-527 (2026-12-23)
+- Panel: «Requiere atención» en columnas alineadas (la acción ya no se sale de la tarjeta); «Vence hoy»; las faenas sin permiso tienen pestaña propia y se nombran; la tarjeta de permisos dice cuántos vencieron este mes fuera del total. Vuelven los accesos SIGO y SIPA, sobre «Entorno hoy» (una consulta más). Sin migración; **lleva estáticos** (`dashboard.css`) y `.mo`.
+
 ### LV-526 (2026-12-23)
 - Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
 
