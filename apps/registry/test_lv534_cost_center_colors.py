@@ -220,6 +220,34 @@ def test_each_tone_reads_at_aa_and_its_border_reaches_three_to_one(tone):
         assert ratio is not None and ratio >= 3, (theme, edge, ratio, why)
 
 
+def _luminance(rgb):
+    low, high, cut = 12.92, 1.055, 0.04045
+    linear = [c / low if c <= cut else ((c + 0.055) / high) ** 2.4 for c in rgb]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def _rgb(value):
+    return [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+
+
+@pytest.mark.parametrize("tone", range(1, 6))
+def test_the_reinforced_solid_fill_keeps_the_text_readable(tone):
+    percent = int(re.search(r"var\(--id-cce\) (\d+)%, var\(--id-ccb\)", TECH).group(1))
+    values = {
+        part: re.findall(rf"--id-cc{tone}{part}: (#[0-9a-fA-F]{{6}})", TECH)
+        for part in "ibe"
+    }
+    assert all(len(found) >= 2 for found in values.values())  # claro y oscuro
+
+    for ink, bg, edge in zip(values["i"], values["b"], values["e"], strict=True):
+        fill = [
+            e * percent / 100 + b * (1 - percent / 100)
+            for e, b in zip(_rgb(edge), _rgb(bg), strict=True)
+        ]
+        high, low = sorted([_luminance(_rgb(ink)), _luminance(fill)], reverse=True)
+        assert (high + 0.05) / (low + 0.05) >= 4.5, (ink, bg, edge)
+
+
 def _slots_of(pattern, prefix=r"\.id-ref\.id-ref--cc:is\("):
     """Las casillas que nombra la regla que calza con `pattern`."""
     match = re.search(rf"(?m)^  {prefix}([^{{]*?){pattern}", TECH)

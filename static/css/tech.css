@@ -138,6 +138,8 @@
   .cc-s4, .cc-s9, .cc-s14, .cc-s19 { --id-cci: var(--id-cc4i); --id-ccb: var(--id-cc4b); --id-cce: var(--id-cc4e); }
   .cc-s5, .cc-s10, .cc-s15, .cc-s20 { --id-cci: var(--id-cc5i); --id-ccb: var(--id-cc5b); --id-cce: var(--id-cc5e); }
   .id-ref.id-ref--cc[class*="cc-s"] { --id-ref-ink: var(--id-cci); background: var(--id-ccb); border-color: var(--id-cce) !important; }
+  /* Sólidas reforzadas: el borde al 30 % sobre el fondo, para que no se confundan con las de contorno. */
+  .id-ref.id-ref--cc:is(.cc-s1, .cc-s2, .cc-s3, .cc-s4, .cc-s5, .cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15) { background: color-mix(in srgb, var(--id-cce) 30%, var(--id-ccb)); }
   .id-ref.id-ref--cc:is(.cc-s6, .cc-s7, .cc-s8, .cc-s9, .cc-s10, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20) { background: transparent; }
   .id-ref.id-ref--cc:is(.cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20)::before { content: ""; width: 0.5em; height: 0.5em; background: currentColor; }
   .id-ref.id-ref--aircraft { --id-ref-ink: var(--id-ref-aircraft); border-radius: 0; font-weight: 700; font-feature-settings: "zero"; }
