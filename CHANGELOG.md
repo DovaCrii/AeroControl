@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-540 (2026-12-23)
+- Pruebas: la impresión a PDF con Edge espera a que el archivo esté completo y falla de forma explícita si no llega. Sin cambios en la aplicación.
+
 ### LV-539 (2026-12-23)
 - Despliegue: los `manage.py` de `deploy.sh` corren con `uv run --no-dev`; el paso final compara con el hash planificado, muestra el commit y el resumen trae el hash completo. Sin migración ni estáticos.
 
