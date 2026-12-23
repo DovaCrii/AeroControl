@@ -24,7 +24,7 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
 <form method="post" class="card p-3">
   {% csrf_token %}
 
-  <h2 class="h5">{% translate "Findings" %}</h2>
+  <h2 class="h5" id="findings">{% translate "Findings" %} <span class="text-muted small fw-normal">· {% translate "sheet 2 · Summary" %}</span></h2>
   <p class="text-muted small">{% translate "A finding is a judgement about the figures, not a query: it is written by whoever signs the report." %}</p>
 
   {{ finding_formset.management_form }}
@@ -62,7 +62,7 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
 
   <hr>
 
-  <h2 class="h5">{{ note_form.period_note.label }}</h2>
+  <h2 class="h5" id="period_note">{{ note_form.period_note.label }} <span class="text-muted small fw-normal">· {% blocktranslate %}section {{ permits_section }}{% endblocktranslate %}</span></h2>
   {{ note_form.period_note }}
   <p class="form-text">{{ note_form.period_note.help_text }}</p>
   {{ note_form.period_note.errors }}
@@ -70,10 +70,12 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
   {% comment %}LV-445: la observación de la sección 5 (Manual de Operaciones, Act. 19).
   Campo declarado en `PeriodNoteForm`, así que **tiene que dibujarse acá**: esta
   plantilla va campo por campo y uno que falta se guarda vacío (lección LV-211).{% endcomment %}
-  <h2 class="h5 mt-4">{{ note_form.manual_note.label }}</h2>
+  {% if note_form.manual_note %}
+  <h2 class="h5 mt-4" id="manual_note">{{ note_form.manual_note.label }} <span class="text-muted small fw-normal">· {% blocktranslate %}section {{ manual_section }}{% endblocktranslate %}</span></h2>
   {{ note_form.manual_note }}
   <p class="form-text">{{ note_form.manual_note.help_text }}</p>
   {{ note_form.manual_note.errors }}
+  {% endif %}
 
   <hr>
 
@@ -87,7 +89,7 @@ número, que es la garantía que lo hace firmable.{% endcomment %}
   Es lo único de esa hoja que no se puede calcular: todo lo demás —los seis
   indicadores, la tabla por faena, los vencimientos, las solicitudes y hasta el
   detalle de los incidentes— sale del payload.{% endcomment %}
-  <h2 class="h5">{% translate "Actions required this month" %}</h2>
+  <h2 class="h5" id="actions">{% translate "Actions required this month" %} <span class="text-muted small fw-normal">· {% translate "only in the executive brief" %}</span></h2>
   <p class="text-muted small">{% translate "The only part of the executive brief that cannot be computed: what gets done, by whom, and by when." %}</p>
 
   {{ action_formset.management_form }}

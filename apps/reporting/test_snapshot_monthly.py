@@ -55,8 +55,16 @@ STATIC_HASH = re.compile(r"(/static/[^\s\"'?]*?)\.[0-9a-f]{12}(\.[a-z0-9]+)")
 STATIC_QUERY = re.compile(r"(/static/[^\s\"']*?)\?v=[^\s\"']*")
 
 
+# LV-528: entre el encabezado de la pantalla y la primera hoja todo es `d-print-none` (lo
+# vigila `test_lv528`): no es salida del informe y se compara fuera de la huella.
+SCREEN_HEADER = re.compile(
+    r'<div class="page-header d-print-none">.*?(?=<div class="rpt-doc">)', re.DOTALL
+)
+
+
 def normalize(html):
     """El HTML sin lo que cambia entre corridas y no es salida del informe."""
+    html = SCREEN_HEADER.sub("", html)
     html = UUID.sub("<uuid>", html)
     html = CSRF.sub(r"\1<csrf>\2", html)
     html = CSRF_META.sub(r"\1<csrf>\2", html)
@@ -116,7 +124,7 @@ def _check(name, html):
         path.write_text(current, encoding="utf-8", newline="\n")
         return
     assert path.exists(), f"falta {path.name}: corre con UPDATE_SNAPSHOTS=1"
-    expected = path.read_text(encoding="utf-8")
+    expected = normalize(path.read_text(encoding="utf-8"))
     if current != expected:
         old, new = expected.splitlines(), current.splitlines()
         first = next(

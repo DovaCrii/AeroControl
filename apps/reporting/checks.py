@@ -324,72 +324,126 @@ def incident_warnings(payload, run):
     return found
 
 
+#: Grupos de la revisión previa (`LV-528`): cifras que no cuadran, texto escrito y el resto.
+FIGURES, WRITING, OTHER = "figures", "writing", "other"
+
+
 def pre_issue_warnings(payload, run, previous=None):
     """Los avisos, ya redactados. Lista vacía si no hay nada que mirar."""
+    return [text for _g, text, _t in grouped_pre_issue_warnings(payload, run, previous)]
+
+
+def grouped_pre_issue_warnings(payload, run, previous=None):
+    """Los mismos avisos, `[(FIGURES|WRITING|OTHER, texto, destino), …]` (`LV-528`).
+
+    `destino` es dónde se corrige, o `None` si no hay pantalla para eso: un ancla de la
+    redacción (`"period_note"`, `"findings"`, `""` = la pantalla) o `"centre:CC1"`.
+    """
     warnings = []
-    warnings.extend(early_cutoff_warnings(payload))
-    warnings.extend(manual_warnings(payload))
-    warnings.extend(incident_warnings(payload, run))
+
+    def add(group, texts, target=None):
+        warnings.extend((group, text, target) for text in texts)
+
+    add(OTHER, early_cutoff_warnings(payload))
+    add(OTHER, manual_warnings(payload))
+    add(OTHER, incident_warnings(payload, run))
     # LV-378: que las cifras del documento cuadren entre sí, y que lo escrito no
     # las contradiga. Avisos, no bloqueos.
-    warnings.extend(invariants.check(payload))
-    warnings.extend(narrative_vs_figures(payload, run))
+    add(FIGURES, invariants.check(payload))
+    add(WRITING, narrative_vs_figures(payload, run), "")
     # LV-474: la nota de la faena se imprime tal cual; el informe no nombra personas.
     noted = [
         row["code"] for row in payload.get("cost_centres") or [] if row.get("note")
     ]
     if noted:
         warnings.append(
-            _(
-                "The report prints the note of these cost centres (%(codes)s): "
-                "check that it names no people."
+            (
+                WRITING,
+                _(
+                    "The report prints the note of these cost centres (%(codes)s): "
+                    "check that it names no people."
+                )
+                % {"codes": ", ".join(noted)},
+                None,
             )
-            % {"codes": ", ".join(noted)}
         )
     for item in permits_outside_coverage(payload):
         warnings.append(
-            _(
-                "%(code)s has a permit in force (%(folios)s) but is not in the "
-                "coverage table: it is closed, inactive or marked as not flying. "
-                "The “X of N cost centres” figure does not count it."
+            (
+                FIGURES,
+                _(
+                    "%(code)s has a permit in force (%(folios)s) but is not in the "
+                    "coverage table: it is closed, inactive or marked as not flying. "
+                    "The “X of N cost centres” figure does not count it."
+                )
+                % {"code": item["code"], "folios": ", ".join(item["folios"])},
+                f"centre:{item['code']}",
             )
-            % {"code": item["code"], "folios": ", ".join(item["folios"])}
         )
     for code in unknown_codes_in_text(payload, run):
         warnings.append(
-            _(
-                "The written text names %(code)s, which is not a cost centre of "
-                "this report."
+            (
+                WRITING,
+                _(
+                    "The written text names %(code)s, which is not a cost centre of "
+                    "this report."
+                )
+                % {"code": code},
+                "",
             )
-            % {"code": code}
         )
     if run is not None and run.is_editable:
         if not run.period_note:
             warnings.append(
-                _("The period observation (section 2) is still not written.")
+                (
+                    WRITING,
+                    _(
+                        "The period observation (section %(section)d) is still not written."
+                    )
+                    % {
+                        "section": 3
+                        if (payload.get("meta") or {}).get("layout", 1) >= 3
+                        else 2
+                    },
+                    "period_note",
+                )
             )
         if not run.findings:
-            warnings.append(_("The findings of the period are still not written."))
+            warnings.append(
+                (
+                    WRITING,
+                    _("The findings of the period are still not written."),
+                    "findings",
+                )
+            )
     # LV-477 (7b): la comparación con el mes anterior debe decir contra qué se hizo.
     if previous is not None and getattr(previous, "status", "approved") != "approved":
         warnings.append(
-            _(
-                "The previous month (revision %(revision)s) is not approved "
-                "(status: %(status)s): the comparison is against it all the same."
+            (
+                OTHER,
+                _(
+                    "The previous month (revision %(revision)s) is not approved "
+                    "(status: %(status)s): the comparison is against it all the same."
+                )
+                % {
+                    "revision": previous.revision,
+                    "status": previous.get_status_display().lower(),
+                },
+                None,
             )
-            % {
-                "revision": previous.revision,
-                "status": previous.get_status_display().lower(),
-            }
         )
     change = previous_total_change(payload, previous)
     if change:
         warnings.append(
-            _(
-                "The total of cost centres went from %(before)s to %(now)s since "
-                "the previous report. Closed cost centres stopped counting on "
-                "2026-09-14; if that is not the reason, review the registry."
+            (
+                OTHER,
+                _(
+                    "The total of cost centres went from %(before)s to %(now)s since "
+                    "the previous report. Closed cost centres stopped counting on "
+                    "2026-09-14; if that is not the reason, review the registry."
+                )
+                % {"before": change[0], "now": change[1]},
+                None,
             )
-            % {"before": change[0], "now": change[1]}
         )
     return warnings

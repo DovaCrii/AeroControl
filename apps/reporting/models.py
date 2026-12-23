@@ -433,7 +433,12 @@ class ReportRun(BaseModel):
 
         if self.status != self.STATUS_DRAFT:
             raise ValidationError(
-                _("Only a draft can be approved; issue a new revision instead.")
+                _(
+                    "Only a draft can be approved. To correct an issued report, a "
+                    "new revision is issued: today with the command "
+                    "generate_monthly_report --force, requested from the "
+                    "administration."
+                )
             )
         self.status = self.STATUS_APPROVED
         self.approved_at = timezone.now()

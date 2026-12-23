@@ -35,7 +35,8 @@ from apps.core.views import (
 )
 from apps.reporting.brief import brief_sheet
 from apps.reporting.builder import build, month_bounds
-from apps.reporting.checks import pre_issue_warnings
+from apps.reporting.checks import grouped_pre_issue_warnings
+from apps.reporting.fleet_sheet import manual_section_number
 from apps.reporting.forms import (
     FINDING_TEXT_MAX,
     ActionFormSet,
@@ -44,6 +45,7 @@ from apps.reporting.forms import (
     PeriodNoteForm,
 )
 from apps.reporting.models import ReportRun
+from apps.reporting.stages import report_stages
 from apps.reporting.summary import executive_summary, executive_summary_v2
 
 # Cuatro dígitos de año y dos de mes, exactos. Partir por el guion y confiar en
@@ -153,7 +155,14 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             )
         # LV-265: lo que conviene mirar antes de emitir, sólo en pantalla.
         previous = ReportRun.previous_month_run(period)
-        context["warnings"] = pre_issue_warnings(payload, run, previous)
+        grouped = grouped_pre_issue_warnings(payload, run, previous)
+        context["warnings"] = [text for _group, text, _target in grouped]
+        # LV-528: las etapas del borrador y lo que falta para aprobar, sólo en pantalla.
+        _first, end = month_bounds(period)
+        context["freeze_available_from"] = end if end > today else None
+        context["stages"] = report_stages(
+            run, grouped, len(context["missing_fields"] or [])
+        )
         # LV-375: el botón del corte anticipado sólo existe donde la vía lo acepta.
         context["can_issue_early"] = self._can_issue_early(period, run, today)
         return context
@@ -646,12 +655,22 @@ class ReportDraftCreate(ModelPermissionRequiredMixin, View):
             # quien apretó el botón dos veces tiene que saber cuál de las dos
             # cosas pasó.
             messages.info(
-                request, _("This period already had a report; opening the latest one.")
+                request,
+                _(
+                    "This period already had a report: opening revision "
+                    "%(revision)s (%(status)s)."
+                )
+                % {"revision": run.revision, "status": run.get_status_display()},
             )
         else:
             set_audit_context(request, run, action="create")
             messages.success(
-                request, _("Draft frozen. You can now write its narrative.")
+                request,
+                _(
+                    "Draft frozen (revision %(revision)s). The figures no longer "
+                    "change; you can write the findings and the observation."
+                )
+                % {"revision": run.revision},
             )
         return redirect(f"{reverse('monthly-report')}?period={period:%Y-%m}")
 
@@ -775,18 +794,29 @@ class ReportNarrativeUpdate(ModelPermissionRequiredMixin, View):
 
     def get(self, request, pk):
         run = get_object_or_404(ReportRun, pk=pk)
+        if not run.is_editable:
+            return self._refuse(request, run)
         return self._render(
             request, run, self._note(run), self._findings(run), self._actions(run)
         )
 
+    @staticmethod
+    def _refuse(request, run):
+        messages.error(
+            request,
+            _(
+                "An approved report is not edited. To correct it, revision "
+                "%(next)s is issued; today this is done with the command "
+                "generate_monthly_report --force: request it from the administration."
+            )
+            % {"next": run.revision + 1},
+        )
+        return redirect(f"{reverse('monthly-report')}?period={run.period:%Y-%m}")
+
     def post(self, request, pk):
         run = get_object_or_404(ReportRun, pk=pk)
         if not run.is_editable:
-            messages.error(
-                request,
-                _("An approved report is not edited: issue a new revision instead."),
-            )
-            return redirect(f"{reverse('monthly-report')}?period={run.period:%Y-%m}")
+            return self._refuse(request, run)
 
         note = self._note(run, request.POST)
         findings = self._findings(run, request.POST)
@@ -845,10 +875,13 @@ class ReportNarrativeUpdate(ModelPermissionRequiredMixin, View):
 
     @staticmethod
     def _render(request, run, note, findings, actions):
+        layout = (run.payload.get("meta") or {}).get("layout") or 1
         return render(
             request,
             "reporting/narrative_form.html",
             {
+                "permits_section": 3 if layout >= 3 else 2,
+                "manual_section": manual_section_number(run.payload),
                 "run": run,
                 "note_form": note,
                 "finding_formset": findings,
@@ -1059,5 +1092,12 @@ class ReportApprove(ModelPermissionRequiredMixin, View):
             messages.error(request, error.messages[0])
         else:
             set_audit_context(request, run, action="approve")
-            messages.success(request, _("Report approved. It is now read-only."))
+            messages.success(
+                request,
+                _(
+                    "Report approved (revision %(revision)s). It is now an issued "
+                    "document: it is no longer edited."
+                )
+                % {"revision": run.revision},
+            )
         return redirect(f"{reverse('monthly-report')}?period={run.period:%Y-%m}")

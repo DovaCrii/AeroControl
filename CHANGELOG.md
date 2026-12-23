@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-528 (2026-12-23)
+- Informe mensual, borradores: un solo panel «Estado del informe» con etapas, acciones, lista de verificación compacta y qué rol sigue, en lugar de las cajas de aviso apiladas; mensajes de vista previa, congelar, aprobar y corregir reescritos; con el mes abierto «Congelar» aparece deshabilitado con la fecha; la pantalla de redacción dice dónde se imprime cada bloque. El documento impreso no cambia. Sin migración; **lleva estáticos** (`report-stages.css`, nueva) y `.mo`.
+
 ### LV-526 (2026-12-23)
 - Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
 
