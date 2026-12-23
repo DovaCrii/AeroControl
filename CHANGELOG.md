@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-517 (2026-12-23)
+- Fichas: los datos aparecen arriba; «Qué falta» y el trámite van a la derecha (en el teléfono, primero). Una sola forma de tabla de datos, sin filas con y sin marco. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
 ### LV-516 (2026-12-22)
 - El título de cada pantalla cae en el mismo lugar y con el mismo tamaño (22 px). Sobre él hay una sola línea de orientación con la sección del menú (en las fichas, las migas).
 - Menú: Panel, Bandeja y Alertas arriba; luego Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos e Informes; al final «Ayuda y administración», con «Cómo funciona». Sólo se abre el grupo en uso (ya no se recuerda cuáles se abrieron) y los iconos usan un solo color.

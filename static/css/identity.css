@@ -1103,26 +1103,6 @@ main .entity-title h1[class] { overflow-wrap: anywhere; }
 
 .entity-section { scroll-margin-top: var(--id-sp-3); }
 
-/* Datos clave: pares rótulo/valor con el rótulo en versalitas. La tabla de campos de toda
- * ficha genérica pasa de rejilla de bordes a lista de pares. */
-.card .table-bordered:has(> tbody > tr > th[scope="row"].w-25) {
-  border: 0;
-}
-
-.card .table-bordered > tbody > tr > th[scope="row"].w-25 {
-  width: 28% !important;
-  border-width: 0 0 1px;
-  background: transparent;
-  color: var(--ac-text-secondary);
-  font-size: var(--id-fs-sm);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.card .table-bordered > tbody > tr > th[scope="row"].w-25 + td {
-  border-width: 0 0 1px;
-}
-
 /* Trazabilidad como línea de tiempo (LV-317). */
 .id-timeline {
   position: relative;

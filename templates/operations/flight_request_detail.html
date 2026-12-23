@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ request_obj.title }} - AeroControl{% endblock %}
 
 {% comment %}R9.5: la ficha de una solicitud SIGO.
@@ -13,6 +13,7 @@ La barra de progreso y el historial son los mismos de siempre
 (`generic/_traceability.html`): un cuarto dibujo de lo mismo sería un cuarto
 lenguaje visual que aprender.{% endcomment %}
 
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
   <div>
@@ -33,6 +34,8 @@ lenguaje visual que aprender.{% endcomment %}
   </div>
 </div>
 
+<div class="ac-record">
+<aside class="ac-record-aside">
 {% comment %}Las acciones de flujo, cada una sólo desde el estado en que tiene
 sentido: el propio `StatusTransitionView` rechaza lo demás, y ofrecer un botón
 que va a fallar es peor que no ofrecerlo.{% endcomment %}
@@ -69,15 +72,17 @@ que va a fallar es peor que no ofrecerlo.{% endcomment %}
 </div>
 {% endif %}
 
-<div class="card p-4 mb-3">
+</aside>
+<div class="ac-record-main">
+<div class="card p-3 mb-3">
   <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <h2 class="h5 mb-0">{% translate "SIGO form sheet" %}</h2>
     <span class="small text-body-secondary">{% translate "Copy each value into its box in SIGO." %}</span>
   </div>
 
-  <table class="table table-bordered align-middle mb-0">
+  <table class="table ac-facts align-middle mb-0">
     <tbody>
-      <tr><th scope="row" class="w-25">{% translate "Request type" %}</th><td>{{ sheet.request_type }}</td></tr>
+      <tr><th scope="row">{% translate "Request type" %}</th><td>{{ sheet.request_type }}</td></tr>
       <tr><th scope="row">{% translate "Area modality" %}</th><td>{{ sheet.area_modality_label }}</td></tr>
       <tr>
         <th scope="row">{% translate "Work area / objective" %}</th>
@@ -218,4 +223,6 @@ llevan el permiso y las fichas del registro.{% endcomment %}
 
 {% translate "Request history" as request_history_title %}
 {% include "generic/_traceability.html" with record=request_obj steps=request_obj.status_steps history=history history_title=request_history_title %}
+</div>
+</div>
 {% endblock %}

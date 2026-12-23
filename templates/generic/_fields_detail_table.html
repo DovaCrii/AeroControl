@@ -1,11 +1,11 @@
 {% load aero_tags i18n %}
 {% with exclude=exclude|default:"" %}
-<table class="table table-bordered">
+<div class="ac-facts-wrap"><table class="table ac-facts ac-facts--2" role="table">
   <tbody>
     {% for field in object|fields_detail:exclude %}
-    <tr>
-      <th class="w-25" scope="row">{{ field.label }}</th>
-      <td>
+    <tr role="row">
+      <th role="rowheader" scope="row">{{ field.label }}</th>
+      <td role="cell">
         {% if field.value %}
           {% if field.is_boolean %}{% if field.value %}✅ {% translate "Yes" %}{% else %}❌ {% translate "No" %}{% endif %}
           {% elif field.is_choice %}{{ field.choice_value }}
@@ -17,5 +17,5 @@
     </tr>
     {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% endwith %}
