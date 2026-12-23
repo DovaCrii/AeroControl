@@ -243,18 +243,6 @@
     setHidden(box, false);
   }
 
-  // LV-318 (ola C): al volver con errores, el foco va al resumen para que se
-  // lea y no parezca que «Guardar» volvió al inicio sin hacer nada.
-  function focusErrorSummary() {
-    var summary = document.getElementById('form-error-summary');
-    if (!summary || summary.closest('.modal')) return;
-    try {
-      summary.focus({ preventScroll: false });
-    } catch (error) {
-      /* sin foco programático: el resumen sigue visible arriba */
-    }
-  }
-
   // LV-318: estado de envío sin parpadeo. Sólo marca el botón (el CSS espera
   // 300 ms antes de mostrar el giro) y se desmarca al volver con bfcache.
   function setUpSubmitState() {
@@ -287,7 +275,6 @@
   });
 
   function init() {
-    focusErrorSummary();
     setUpSubmitState();
     document.querySelectorAll('[data-form-draft]').forEach(setUp);
     document.querySelectorAll('[data-draft-index]').forEach(setUpIndex);

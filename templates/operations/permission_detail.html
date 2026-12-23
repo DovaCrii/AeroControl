@@ -8,9 +8,9 @@
 si htmx reemplaza el bloque: por eso la ficha no se reemplaza por htmx. Lo plegado sigue en el HTML,
 así que las pruebas que buscan texto lo siguen encontrando.
 
-LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde se mira primero.{% endcomment %}
-<div class="card permit-journey" aria-label="{% translate 'Permit progress' %}">{% include "generic/_status_steps.html" with steps=permission.status_steps %}</div>
-<div class="card p-4 permit-head"><div class="entity-bar"><div class="entity-title"><h1 class="h3 mb-0">{{ permission }}</h1><div class="entity-chips">
+LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde se mira primero; desde
+`LV-517` va al costado, con «Qué falta» (en el teléfono, antes de los datos).{% endcomment %}
+<div class="card p-4 permit-head head-box"><div class="entity-bar"><div class="entity-title"><h1 class="h3 mb-0">{{ permission }}</h1><div class="entity-chips">
   {% comment %}LV-246: `has_lapsed`, no el estado a secas, para que la ficha no diga «Aprobado» de un
   permiso que la lista ya marcó vencido. **Un solo chip de estado**: la fila «Estado» que lo repetía
   (con `bg-danger` para «denegado») se eliminó.{% endcomment %}
@@ -50,11 +50,16 @@ LV-302: el recorrido del permiso (Solicitado, Aprobado…) sigue arriba, donde s
     </ul>
   </div>
 </div></div>
+</div>
+
+<div class="ac-record">
+<aside class="ac-record-aside">
+{% include "operations/_permit_attention.html" %}
 {% if status_actions %}
 {% comment %}R2.5: un desplegable en vez de un botón de color por transición. La acción estática del
 formulario apunta a la primera opción para que funcione sin JS; permission-status.js la reemplaza
 por la elegida justo antes de enviar.{% endcomment %}
-<form method="post" action="{{ status_actions.0.1 }}" id="permission-status-form" class="d-flex gap-2 align-items-end flex-wrap">
+<form method="post" action="{{ status_actions.0.1 }}" id="permission-status-form" class="card p-3 d-flex flex-row gap-2 align-items-end flex-wrap">
   {% csrf_token %}
   <div>
     <label class="form-label small mb-0" for="permission-status-action">{% translate "Change status" %}</label>
@@ -69,15 +74,14 @@ por la elegida justo antes de enviar.{% endcomment %}
   <button type="submit" class="btn btn-sm btn-primary">{% translate "Apply" %}</button>
 </form>
 {% endif %}
-</div>
-
-{% include "operations/_permit_attention.html" %}
-
+<div class="card permit-journey" aria-label="{% translate 'Permit progress' %}">{% include "generic/_status_steps.html" with steps=permission.status_steps %}</div>
+</aside>
+<div class="ac-record-main">
 <details class="permit-section" id="permit-operation"{% if open_sections.operation %} open{% endif %}>
 <summary><span class="permit-section-title">{% translate "Operation" %}</span></summary>
 <div class="permit-section-body">
-<div class="card p-4"><table class="table table-bordered mb-0"><tbody>
-  <tr><th scope="row" class="w-25">{% translate "Internal folio" %}</th><td>{{ permission.internal_folio }}</td></tr>
+<div class="card p-4"><table class="table ac-facts mb-0"><tbody>
+  <tr><th scope="row">{% translate "Internal folio" %}</th><td>{{ permission.internal_folio }}</td></tr>
   {% comment %}LV-231: el número que la autorización DGAC trae escrito, ofrecido para confirmar.
 
   ⚠️ **Propone, nunca escribe solo.** Extraer de un PDF es heurística: si la DGAC cambia el
@@ -96,8 +100,8 @@ por la elegida justo antes de enviar.{% endcomment %}
 <details class="permit-section" id="permit-location"{% if open_sections.location %} open{% endif %}>
 <summary><span class="permit-section-title">{% translate "Location and area" %}</span></summary>
 <div class="permit-section-body">
-<div class="card p-4"><table class="table table-bordered mb-0"><tbody>
-  <tr><th scope="row" class="w-25">{% translate "Location" %}</th><td>{{ permission.location }}</td></tr>
+<div class="card p-4"><table class="table ac-facts mb-0"><tbody>
+  <tr><th scope="row">{% translate "Location" %}</th><td>{{ permission.location }}</td></tr>
   {% comment %}LV-220: la fila de región **siempre** se dibuja, y si falta lo dice: una fila ausente no
   se distingue de un dato que no aplica, y la región sí aplica (la DGAC la pide en el SIGO).
   Lo derivado va con su propio rótulo —`_derived_location.html`, una sola definición del aviso de la
@@ -251,9 +255,12 @@ se quedó sin lo que LV-92 y LV-104 le dieron a las demás fichas.{% endcomment 
 <div class="card p-4">{% include "generic/_traceability.html" with record=permission hide_steps=True embedded=True %}</div>
 </div>
 </details>
+</div>
+</div>
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/record.css' %}">
 {% if linked_plan_reading %}
 <link rel="stylesheet" href="{% static 'css/geo-mini-map.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"

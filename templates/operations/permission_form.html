@@ -12,7 +12,7 @@ Misma forma que `LV-36` le dio al centro de costo: `fieldset` con `legend`, los
 campos ordinarios por `as_crispy_field` y los dos rosters por su propio partial.
 No se toca `Meta.fields` ni el orden de guardado; lo que cambia es dónde se lee
 cada cosa.{% endcomment %}
-<div class="form-shell card p-4">
+<div class="form-shell card p-4 head-box">
   <div class="page-header">
     <h1 class="h3">{% if title %}{{ title }}{% elif view.object %}{{ view.object }}{% else %}{% translate "New record" %}{% endif %}</h1>
   </div>
@@ -32,14 +32,8 @@ cada cosa.{% endcomment %}
     {% comment %}LV-295: al guardar con errores la página se dibuja de nuevo desde arriba y el
     mensaje de cada campo queda junto al campo, lejos del botón: parecía que «Guardar» no
     hacía nada y volvía al inicio. Este resumen lo dice arriba, con un enlace a cada campo.{% endcomment %}
-    {% if form.errors %}
-    <div class="alert alert-danger" role="alert" id="form-error-summary" tabindex="-1">
-      <strong>{% translate "The permit was not saved. Fix these fields:" %}</strong>
-      <ul class="mb-0 mt-1">
-        {% for field in form %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ field.errors|join:" " }}</li>{% endif %}{% endfor %}
-      </ul>
-    </div>
-    {% endif %}
+    {% translate "The permit was not saved. Fix these fields:" as summary_title %}
+    {% include "generic/_form_errors.html" %}
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
 
     <fieldset class="cc-form-section mb-4">

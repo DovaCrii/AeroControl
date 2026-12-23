@@ -25,8 +25,8 @@ invita a buscar cómo habilitarlo; un acta no.{% endcomment %}
   <div>
     {% comment %}LV-238: el encabezado sale de `subject`, no del vuelo: un chequeo hecho
     antes de volar cuelga del permiso y la aeronave, y todavía no tiene vuelo.{% endcomment %}
-    <p class="page-eyebrow mb-1"><a href="{{ subject.link_url }}">{{ subject.link_label }}</a></p>
     {% translate "preflight check" as preflight_label %}<h1 class="h3 mb-0">{{ preflight_label|capfirst }}</h1>
+    <p class="page-eyebrow mb-1"><a href="{{ subject.link_url }}">{{ subject.link_label }}</a></p>
     <p class="page-description mb-0">{{ subject.aircraft.registration }}{% if subject.who %} · {{ subject.who }}{% endif %} · {{ subject.date|date:"d-m-Y" }}</p>
   </div>
 </div>

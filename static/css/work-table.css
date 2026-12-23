@@ -4,14 +4,10 @@
  * operadores, vuelos, logs, alertas y mantenciones.
  * Sólo tokens existentes. Meta medida a 1366x768: la tabla empieza en y <= 220 y caben 9 filas. */
 
-#main-content { padding-top: 0.75rem !important; }
-
 /* Encabezado de una línea, sin dibujo detrás (D6). */
-#main-content .page-header--module { min-height: 0; padding: 0; margin-bottom: 0.5rem; align-items: center; }
+#main-content .page-header--module { min-height: 0; padding: 0; margin-bottom: 0.5rem; }
 #main-content .page-header--module::before { display: none; }
-#main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
-#main-content .page-header .module-tag,
-#main-content .page-header h1 { margin: 0; }
+#main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
 .wt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); }
 .wt-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 24px; padding: 0 0.5rem; border: 1px solid var(--ac-border); border-radius: 999px; background: var(--ac-surface); text-decoration: none; }
 
@@ -62,7 +58,7 @@
 
 /* Reparto de permisos en escritorio, contado desde el final: `worktable.js` antepone la columna de casillas. */
 @media screen and (min-width: 1366px) {
-  #table-wrapper .wt-permits colgroup > col:nth-last-child(7) { width: 142px; }
+  #table-wrapper .wt-permits colgroup > col:nth-last-child(7) { width: 172px; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(6) { width: 96px; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(5) { width: auto; }
   #table-wrapper .wt-permits colgroup > col:nth-last-child(4) { width: 130px; }
@@ -72,14 +68,14 @@
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(6) { width: 250px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(5) { width: 122px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(4) { width: auto; }
-  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 150px; }
-  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 80px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 172px; }
+  #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 100px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(1) { width: 104px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(7) { width: 196px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(6) { width: 84px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(5) { width: 176px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(4) { width: 84px; }
-  #table-wrapper .wt-operators colgroup > col:nth-last-child(3) { width: 76px; }
+  #table-wrapper .wt-operators colgroup > col:nth-last-child(3) { width: 92px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(2) { width: auto; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(1) { width: 104px; }
   #table-wrapper .wt-maintenance colgroup > col:nth-last-child(1) { width: 150px; }
@@ -99,10 +95,10 @@
   #table-wrapper .wt-alerts { table-layout: fixed; }
   #table-wrapper .wt-alerts > thead > tr > th { white-space: normal; }
   #table-wrapper .wt-alerts > tbody > tr > td { padding-block: 0.1rem; overflow-wrap: anywhere; }
-  .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: left; }
+  .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: center; }
   .wt-alerts th[data-col="entity_type"] { width: 100px; }
-  .wt-alerts th[data-col="entity"] { width: 128px; }
-  .wt-alerts th[data-col="cost_centre"] { width: 62px; }
+  .wt-alerts th[data-col="entity"] { width: 146px; }
+  .wt-alerts th[data-col="cost_centre"] { width: 92px; }
   .wt-alerts th[data-col="owner"] { width: 126px; }
   .wt-alerts th[data-col="triggered"] { width: 92px; }
   .wt-alerts th[data-col="expiry"] { width: 124px; }

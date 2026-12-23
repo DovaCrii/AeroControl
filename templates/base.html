@@ -75,28 +75,35 @@
             aria-label="{% translate 'Search in AeroControl' %}" title="{% translate 'Search in AeroControl' %}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
     </button>
-    <span class="text-white d-flex align-items-center gap-2 small">
-      <span class="opacity-75">{{ user.get_username }}</span>
-      <a class="btn btn-sm btn-outline-light" href="{% url 'password_change' %}">{% translate "Change password" %}</a>
-      <form method="post" action="{% url 'set_language' %}" class="d-inline" hx-boost="false">
-        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <select class="form-select form-select-sm language-switch" name="language" data-autosubmit aria-label="{% translate 'Language' %}">
-          <option value="en" {% if CURRENT_LANGUAGE == "en" %}selected{% endif %}>EN</option>
-          <option value="es" {% if CURRENT_LANGUAGE == "es" %}selected{% endif %}>ES</option>
-        </select>
-      </form>
-      <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-light" type="submit">{% translate "Sign out" %}</button></form>
-      {% comment %}UX-08: la densidad de las tablas. Junto al del tema porque son
-      la misma clase de cosa —una preferencia de quien mira, no del dato— y
-      buscarlas en dos sitios distintos sería peor que tenerlas juntas.{% endcomment %}
-      <button class="btn btn-sm btn-outline-light" id="density-toggle" type="button" aria-pressed="false" aria-label="{% translate 'Toggle row density' %}" data-label-compact="{% translate 'Use compact rows' %}" data-label-comfortable="{% translate 'Use comfortable rows' %}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
+    {% comment %}`LV-516` (P8): a la vista quedan la búsqueda, el tema y la persona. Idioma, densidad de
+    las tablas, contraseña y salida son de uso raro y van en su menú.{% endcomment %}
+    <div class="navbar-account d-flex align-items-center gap-2">
       <button class="btn btn-sm btn-outline-light theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="{% translate 'Toggle theme' %}" title="{% translate 'Toggle theme' %}" data-label-light="{% translate 'Use light theme' %}" data-label-dark="{% translate 'Use dark theme' %}">
         <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 10.4A6.1 6.1 0 0 1 5.6 2.4a6.5 6.5 0 1 0 8 8z"/></svg>
         <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.5M8 13.3v1.5M1.2 8h1.5M13.3 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
       </button>
-    </span>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-light dropdown-toggle account-toggle" type="button" id="account-menu" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{% translate 'Account and preferences' %}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+          <span class="account-name">{% firstof user.get_full_name user.get_username %}</span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="account-menu">
+          <form method="post" action="{% url 'set_language' %}" class="px-3 py-1" hx-boost="false">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label class="form-label small mb-1" for="account-language">{% translate "Language" %}</label>
+            <select class="form-select form-select-sm" id="account-language" name="language" data-autosubmit>
+              <option value="en" {% if CURRENT_LANGUAGE == "en" %}selected{% endif %}>English</option>
+              <option value="es" {% if CURRENT_LANGUAGE == "es" %}selected{% endif %}>Español</option>
+            </select>
+          </form>
+          {% comment %}UX-08: la densidad de las tablas es una preferencia de quien mira, no del dato.{% endcomment %}
+          <button class="dropdown-item" id="density-toggle" type="button" aria-pressed="false" data-label-compact="{% translate 'Use compact rows' %}" data-label-comfortable="{% translate 'Use comfortable rows' %}">{% translate "Compact rows" %}</button>
+          <a class="dropdown-item" href="{% url 'password_change' %}">{% translate "Change password" %}</a>
+          <div class="dropdown-divider"></div>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item" type="submit">{% translate "Sign out" %}</button></form>
+        </div>
+      </div>
+    </div>
   </nav>
 
   {% comment %}LV-381 F5: el fondo del cajón móvil (<769 px). `app.js` lo muestra mientras el cajón está
@@ -104,13 +111,14 @@
   botón de la cabecera de la barra; esto es sólo el gesto de tocar fuera.{% endcomment %}
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
   <div class="d-flex">
-    <aside class="sidebar p-3 d-flex flex-column" id="sidebar" aria-label="{% translate 'Main navigation' %}">
+    <aside class="sidebar px-3 py-2 d-flex flex-column" id="sidebar" aria-label="{% translate 'Main navigation' %}">
       {% include "core/_sidebar.html" %}
     </aside>
 
     {% comment %}LV-419: región viva de errores de htmx; la escribe htmx-state.js con el texto de data-error-label.{% endcomment %}
     <div class="htmx-status d-print-none" id="htmx-status" role="alert"
-         data-error-label="{% translate 'The list could not be updated. Please try again.' %}"></div>
+         data-error-label="{% translate 'The list could not be updated. Please try again.' %}"
+         data-denied-label="{% translate 'You do not have permission to do this.' %}" data-retry-label="{% translate 'Retry' %}" data-load-label="{% translate 'This could not be loaded. Please try again.' %}"></div>
 
     <main class="container-fluid p-4" id="main-content" tabindex="-1">
       {% include "core/_breadcrumbs.html" %}

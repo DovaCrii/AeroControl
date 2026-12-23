@@ -1,7 +1,7 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td class="wt-c-number"><a href="{{ object.pk }}/" class="table-primary-value"><span class="tk-code">{{ object }}</span></a><span class="table-primary-sub cell-truncate">{% translate "DGAC" %}: {% if object.permission_number %}{{ object.permission_number }}{% else %}{% translate "In process" %}{% endif %}</span></td>
+  <td class="wt-c-number"><a href="{{ object.pk }}/" class="table-primary-value">{% include "generic/_id_ref.html" with kind="permit" value=object extra="tk-code" only %}</a><span class="table-primary-sub cell-truncate">{% if object.permission_number %}{% translate "DGAC" as dgac %}{% with folio=dgac|add:": "|add:object.permission_number %}{% include "generic/_id_ref.html" with kind="folio" value=folio nolabel=1 only %}{% endwith %}{% else %}{% translate "DGAC" %}: {% translate "In process" %}{% endif %}</span></td>
   {% comment %}LV-192: el mismo `cc-chip` de la bandeja de alertas y del panel, y
   no texto suelto: un código de faena se reconoce por su forma, y si acá fuera
   texto plano sería el tercer dibujo del mismo dato en la app.
@@ -10,12 +10,12 @@
   .cost_center` es una FK **obligatoria**, así que un permiso sin faena no
   existe. En `Aircraft` y `Operator` sí es nula, y de ahí viene el guion de esas
   otras vistas.{% endcomment %}
-  <td class="wt-c-centre"><span class="cc-chip">{{ object.cost_center.code }}</span></td>
+  <td class="wt-c-centre">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code title=object.cost_center extra="cc-chip" only %}</td>
   {% comment %}LV-254 y LV-512: el primero y «+N más», para que la fila quede en 48 px. El
   resto se despliega con teclado (`<details>`) y la nómina entera sigue en el `title` y en la
   ficha. Sale de la precarga de la vista, sin consultas extra.{% endcomment %}
-  <td class="wt-c-operators wt-extra">{% with ops=object.operators.all %}{% if ops %}<div class="wt-roster"><span class="wt-first" title="{{ ops.0 }}">{{ ops.0 }}</span>{% if ops|length > 1 %}<details class="wt-rest" data-more-operators><summary title="{% for operator in ops %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=ops|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for operator in ops|slice:"1:" %}<li>{{ operator }}</li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
-  <td class="wt-c-aircraft wt-extra">{% with fleet=object.aircraft_fleet.all %}{% if fleet %}<div class="wt-roster"><span class="wt-first"><span class="tk-code">{{ fleet.0 }}</span></span>{% if fleet|length > 1 %}<details class="wt-rest" data-more-aircraft><summary title="{% for aircraft in fleet %}{{ aircraft }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=fleet|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for aircraft in fleet|slice:"1:" %}<li><span class="tk-code">{{ aircraft }}</span></li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
+  <td class="wt-c-operators wt-extra">{% with ops=object.operators.all %}{% if ops %}<div class="wt-roster"><span class="wt-first">{% include "generic/_id_ref.html" with kind="person" value=ops.0 title=ops.0 only %}</span>{% if ops|length > 1 %}<details class="wt-rest" data-more-operators><summary title="{% for operator in ops %}{{ operator }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=ops|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for operator in ops|slice:"1:" %}<li>{{ operator }}</li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
+  <td class="wt-c-aircraft wt-extra">{% with fleet=object.aircraft_fleet.all %}{% if fleet %}<div class="wt-roster"><span class="wt-first">{% include "generic/_id_ref.html" with kind="aircraft" value=fleet.0 extra="tk-code" only %}</span>{% if fleet|length > 1 %}<details class="wt-rest" data-more-aircraft><summary title="{% for aircraft in fleet %}{{ aircraft }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% blocktranslate count counter=fleet|length|add:"-1" %}+{{ counter }} more{% plural %}+{{ counter }} more{% endblocktranslate %}</summary><ul>{% for aircraft in fleet|slice:"1:" %}<li>{% include "generic/_id_ref.html" with kind="aircraft" value=aircraft extra="tk-code" only %}</li>{% endfor %}</ul></details>{% endif %}</div>{% endif %}{% endwith %}</td>
   {% comment %}LV-219: sin vigencia la celda mostraba un guion suelto entre dos
   huecos, que se lee como un dato que falta por descuido. Dice qué es: la DGAC
   todavía no ha respondido, y por eso no hay fechas que poner.{% endcomment %}

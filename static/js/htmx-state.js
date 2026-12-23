@@ -42,24 +42,66 @@
     target.classList.remove('is-loading');
   }
 
-  function announceError() {
+  // LV-519: sin permiso (403) se dice tal cual y no se ofrece reintentar. Si falla una
+  // lectura (GET) hay botón «Reintentar»; un envío no se repite solo. En el cuadro emergente el
+  // aviso va dentro (la región de la página queda detrás) y un envío fallido conserva lo escrito.
+  function retryButton(label, detail) {
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-outline-secondary ms-2';
+    button.textContent = label;
+    button.addEventListener('click', function () {
+      var options = { target: detail.target };
+      if (detail.elt && document.body.contains(detail.elt)) options.source = detail.elt;
+      window.htmx.ajax('GET', detail.requestConfig.path, options);
+    });
+    return button;
+  }
+
+  function modalBox(target, verb) {
+    var box = target.querySelector('[data-htmx-error]');
+    if (box && verb !== 'get') return box;
+    box = document.createElement('div');
+    box.className = 'alert alert-danger';
+    box.setAttribute('role', 'alert');
+    box.setAttribute('data-htmx-error', '');
+    // Una lectura fallida deja «Cargando…» puesto: se reemplaza.
+    if (verb === 'get') target.textContent = '';
+    target.insertBefore(box, target.firstChild);
+    return box;
+  }
+
+  function announceError(event) {
     var region = document.getElementById('htmx-status');
     if (!region) return;
-    var label = region.dataset.errorLabel;
+    var detail = event.detail || {};
+    var config = detail.requestConfig || {};
+    var denied = !!detail.xhr && detail.xhr.status === 403;
+    var inModal = !!detail.target && detail.target.id === 'modal-content';
+    var label = (denied && region.dataset.deniedLabel) ||
+      (inModal && region.dataset.loadLabel) || region.dataset.errorLabel;
     if (!label) return;
+    var retry = !denied && config.verb === 'get' && config.path && region.dataset.retryLabel;
+    var box = inModal ? modalBox(detail.target, config.verb) : region;
     // Vaciar y volver a escribir: un lector de pantalla no repite un texto que
     // no cambió, y el segundo fallo seguido también hay que anunciarlo.
-    region.textContent = '';
+    box.textContent = '';
     window.setTimeout(function () {
-      region.textContent = label;
+      box.textContent = label;
+      if (retry) box.appendChild(retryButton(retry, detail));
     }, 50);
     window.clearTimeout(clearTimer);
-    clearTimer = window.setTimeout(function () {
-      region.textContent = '';
-    }, HIDE_AFTER_MS);
+    // Con un botón el aviso no se borra solo: quien usa teclado no alcanzaría.
+    if (!retry && !inModal) {
+      clearTimer = window.setTimeout(function () {
+        region.textContent = '';
+      }, HIDE_AFTER_MS);
+    }
   }
 
   document.body.addEventListener('htmx:beforeRequest', function (event) {
+    var region = document.getElementById('htmx-status');
+    if (region) region.textContent = '';
     mark(event.detail.target);
   });
   document.body.addEventListener('htmx:afterRequest', function (event) {

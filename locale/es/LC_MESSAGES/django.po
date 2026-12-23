@@ -8007,8 +8007,8 @@ msgid "Printed from AeroControl"
 msgstr "Impreso desde AeroControl"
 
 #: templates/reporting/monthly_report.html
-msgid "Monthly RPA reportability report to the DGAC."
-msgstr "Informe mensual de reportabilidad RPA ante la DGAC."
+msgid "Monthly RPA reportability report."
+msgstr "Informe mensual de reportabilidad RPA."
 
 #: templates/reporting/_leaf.html
 msgid "No data at the cutoff: the report does not invent a figure."
@@ -17043,6 +17043,62 @@ msgstr[1] "operadores listados"
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
+#: .\apps\core\navigation.py .\templates\core\_sidebar.html
+msgid "Help and administration"
+msgstr "Ayuda y administración"
+
+#: .\templates\base.html
+msgid "Account and preferences"
+msgstr "Cuenta y preferencias"
+
+#: .\templates\base.html
+msgid "Compact rows"
+msgstr "Filas compactas"
+
+#: .\templates\403.html
+msgid "You do not have access to this page"
+msgstr "No tiene acceso a esta página"
+
+#: .\templates\403.html
+msgid "Your account does not have permission to see it. If you need it, ask an administrator."
+msgstr "Su cuenta no tiene permiso para verla. Si la necesita, pídala a un administrador."
+
+#: .\templates\404.html
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+#: .\templates\404.html
+msgid "The address may be mistyped, or the record may no longer be available."
+msgstr "La dirección puede estar mal escrita, o el registro ya no está disponible."
+
+#: .\templates\500.html
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
+#: .\templates\500.html
+msgid "The server could not complete the request. Try again in a moment; if it keeps happening, tell an administrator."
+msgstr "El servidor no pudo completar la solicitud. Vuelva a intentarlo en un momento; si se repite, avise a un administrador."
+
+#: .\templates\generic\_error_shell.html
+msgid "Go to the dashboard"
+msgstr "Ir al panel"
+
+#: .\templates\base.html
+msgid "You do not have permission to do this."
+msgstr "No tiene permiso para hacer esto."
+
+#: .\templates\base.html
+msgid "This could not be loaded. Please try again."
+msgstr "No se pudo cargar. Vuelva a intentarlo."
+
+#: templates/generic/worktable.html
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: templates/generic/worktable.html
+msgid "Select row"
+msgstr "Seleccionar fila"
+
 msgctxt "one aircraft"
 msgid "Aircraft"
 msgstr "Aeronave"
@@ -17112,3 +17168,153 @@ msgstr "Los drones listados por centro de costo no suman los drones vinculados e
 msgid "The drones listed for these permits are not the ones the permit names: %(permits)s."
 msgstr "Los drones listados en estos permisos no son los que el permiso nombra: %(permits)s."
 
+# LV-530
+msgid "Person"
+msgstr "Persona"
+
+msgid "Frozen draft"
+msgstr "Borrador congelado"
+
+msgid "Writing"
+msgstr "Redacción"
+
+msgid "Pre-issue review"
+msgstr "Revisión previa"
+
+#, python-format
+msgid "Findings %(count)s/%(max)s"
+msgstr "Hallazgos %(count)s/%(max)s"
+
+msgid "Observation written"
+msgstr "Observación escrita"
+
+msgid "Observation pending"
+msgstr "Observación pendiente"
+
+msgid "Figures that do not add up"
+msgstr "Cifras que no cuadran"
+
+msgid "Nothing is pending: the report is an issued document and is not edited."
+msgstr "No queda nada pendiente: el informe es un documento emitido y no se edita."
+
+#, python-format
+msgid "Role %(role)s: freeze the period as a draft."
+msgstr "Rol %(role)s: congelar el período como borrador."
+
+#, python-format
+msgid "Role %(role)s: write, review the notices and approve."
+msgstr "Rol %(role)s: redactar, revisar los avisos y aprobar."
+
+msgid "Done"
+msgstr "Hecha"
+
+msgid "Current stage"
+msgstr "Etapa actual"
+
+msgid "Not reached"
+msgstr "No alcanzada"
+
+msgid "Notices on this report"
+msgstr "Avisos de este informe"
+
+msgid "What is missing to approve"
+msgstr "Qué falta para aprobar"
+
+msgid "These notices do not block approval."
+msgstr "Estos avisos no bloquean la aprobación."
+
+msgid "Who goes next"
+msgstr "Quién sigue"
+
+#, python-format
+msgid "Approving closes the report: it stops being editable. To correct it, revision %(next)s is issued, today with the command generate_monthly_report --force, requested from the administration. Continue?"
+msgstr "Aprobar cierra el informe: deja de ser editable. Para corregirlo se emite la revisión %(next)s, hoy con el comando generate_monthly_report --force, solicitándolo a la administración. ¿Continuar?"
+
+#, python-format
+msgid "Available from %(date)s"
+msgstr "Disponible desde el %(date)s"
+
+#, python-format
+msgid "Preview: the figures change with the database. From %(date)s you can freeze them as a draft."
+msgstr "Vista previa: las cifras cambian con la base. Desde el %(date)s podrá congelarlas como borrador."
+
+msgid "Preview: the figures change with the database. You can freeze them as a draft."
+msgstr "Vista previa: las cifras cambian con la base. Puede congelarlas como borrador."
+
+msgid "sheet 2 · Summary"
+msgstr "hoja 2 · Resumen"
+
+#, python-format
+msgid "section %(permits_section)s"
+msgstr "sección %(permits_section)s"
+
+#, python-format
+msgid "section %(manual_section)s"
+msgstr "sección %(manual_section)s"
+
+msgid "only in the executive brief"
+msgstr "solo en el Dato Ejecutivo"
+
+#, python-format
+msgid "This period already had a report: opening revision %(revision)s (%(status)s)."
+msgstr "Este período ya tenía informe: se abre la revisión %(revision)s (%(status)s)."
+
+#, python-format
+msgid "Draft frozen (revision %(revision)s). The figures no longer change; you can write the findings and the observation."
+msgstr "Borrador congelado (revisión %(revision)s). Las cifras ya no cambian; puede redactar hallazgos y observación."
+
+#, python-format
+msgid "An approved report is not edited. To correct it, revision %(next)s is issued; today this is done with the command generate_monthly_report --force: request it from the administration."
+msgstr "Un informe aprobado no se edita. Para corregirlo se emite la revisión %(next)s; hoy se hace con el comando generate_monthly_report --force: solicítelo a la administración."
+
+#, python-format
+msgid "Report approved (revision %(revision)s). It is now an issued document: it is no longer edited."
+msgstr "Informe aprobado (revisión %(revision)s). Queda como documento emitido: ya no se edita."
+
+#, python-format
+msgid "The period observation (section %(section)d) is still not written."
+msgstr "La observación del período (sección %(section)d) todavía no está redactada."
+
+msgid "Only a draft can be approved. To correct an issued report, a new revision is issued: today with the command generate_monthly_report --force, requested from the administration."
+msgstr "Solo se puede aprobar un borrador. Para corregir un informe emitido se emite una nueva revisión: hoy con el comando generate_monthly_report --force, solicitándolo a la administración."
+
+#, python-format
+msgid "%(count)s action"
+msgid_plural "%(count)s actions"
+msgstr[0] "%(count)s acción"
+msgstr[1] "%(count)s acciones"
+
+#, python-format
+msgid "%(count)s notice"
+msgid_plural "%(count)s notices"
+msgstr[0] "%(count)s aviso"
+msgstr[1] "%(count)s avisos"
+
+msgid "Report status"
+msgstr "Estado del informe"
+
+msgid "Writing pending"
+msgstr "Redacción pendiente"
+
+msgid "Reminders"
+msgstr "Recordatorios"
+
+msgid "Does not add up"
+msgstr "No cuadra"
+
+msgid "To write or review"
+msgstr "Por redactar o revisar"
+
+msgid "Reminder"
+msgstr "Recordatorio"
+
+msgid "Fix"
+msgstr "Corregir"
+
+msgid "Due today"
+msgstr "Vence hoy"
+
+msgid "%(counter)s lapsed this month (outside the total)"
+msgid_plural "%(counter)s lapsed this month (outside the total)"
+msgstr[0] "%(counter)s venció este mes (fuera del total)"
+msgstr[1] "%(counter)s vencieron este mes (fuera del total)"

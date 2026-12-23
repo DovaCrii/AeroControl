@@ -1,0 +1,47 @@
+/* LV-528: panel «Estado del informe» (templates/reporting/_report_state.html). Sólo pantalla;
+   sólo tokens --ac-* / --sev-*, así sigue los dos temas. */
+.rpt-state { margin-bottom: 1rem; }
+.rpt-state-line { margin: 0 0 8px; font-size: 0.875rem; }
+.rpt-state-line.is-preview { background: none; border: 0; border-left: 4px solid var(--sev-caution-text); border-radius: 0; color: var(--ac-text); padding: 2px 0 2px 8px; }
+.rpt-stage-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.rpt-stage-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 8px;
+  padding: 6px 8px;
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-top: 3px solid var(--ac-border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.rpt-stage-step.is-done { border-top-color: var(--ac-primary); }
+.rpt-stage-step.is-current { border-color: var(--ac-primary); background: var(--ac-primary-soft); }
+.rpt-stage-mark { grid-column: 1; grid-row: 1; font-weight: 600; color: var(--ac-primary); }
+.is-todo .rpt-stage-mark { color: var(--ac-text-secondary); }
+.rpt-stage-name { grid-column: 2; grid-row: 1; font-weight: 600; font-size: 0.875rem; }
+.rpt-stage-detail { grid-column: 2; font-size: 0.8125rem; line-height: 1.125rem; color: var(--ac-text-secondary); }
+.rpt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.rpt-actions form { margin: 0; }
+.rpt-stage-next { font-size: 0.875rem; margin-bottom: 12px; }
+.rpt-checks-title { font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; }
+.rpt-counters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.rpt-counter { border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-primary); border-radius: 6px; padding: 2px 10px; font-size: 0.8125rem; }
+.rpt-counter.is-figures { border-left-color: var(--sev-critical-text); }
+.rpt-counter.is-writing { border-left-color: var(--sev-caution-text); }
+.rpt-counter.is-zero { border-left-color: var(--ac-border); color: var(--ac-text-secondary); }
+.rpt-check-list { margin: 0; padding: 0; list-style: none; }
+.rpt-check { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--ac-border); font-size: 0.8125rem; }
+.rpt-check-sev { font-weight: 600; }
+.rpt-check-text { overflow-wrap: anywhere; }
+.rpt-check-fix { grid-column: 3; white-space: nowrap; }
+.rpt-checks summary { cursor: pointer; font-size: 0.8125rem; font-weight: 600; padding: 4px 0; }
+@media (max-width: 991.98px) {
+  .rpt-stage-bar { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (max-width: 600px) {
+  .rpt-check { grid-template-columns: minmax(0, 1fr) auto; }
+  .rpt-check-text { grid-column: 1 / -1; grid-row: 2; }
+  .rpt-check-fix { grid-column: 2; grid-row: 1; }
+}

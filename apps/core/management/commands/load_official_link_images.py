@@ -55,7 +55,8 @@ class Command(BaseCommand):
     def _load(self, link, current):
         url = link["source_image_url"]
         data, host = fetch_image(url, settings.OFFICIAL_LINK_IMAGE_ALLOWED_HOSTS)
-        storage_key = store_image("official-links", normalize_image(data))
+        # La tarjeta muestra el banner a ~300 px: 640 sobra para pantallas de doble densidad.
+        storage_key = store_image("official-links", normalize_image(data, max_side=640))
         previous_key = current.storage_key if current is not None else ""
         OfficialLinkImage.objects.update_or_create(
             link_key=link["key"],

@@ -55,7 +55,7 @@ traducirse. Los encabezados van llanos, que es como `worktable_th` degrada.{% en
     seis columnas ya llenas, una séptima manda a desplazamiento horizontal.{% endcomment %}
     {% if row.subject %}<div class="small text-body-secondary">{{ row.subject }}</div>{% endif %}
   </td>
-  <td>{% if row.cost_centre %}<span class="cc-chip" title="{{ row.cost_centre }}">{{ row.cost_centre.code }}</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  <td>{% if row.cost_centre %}{% include "generic/_id_ref.html" with kind="cc" value=row.cost_centre.code title=row.cost_centre extra="cc-chip" only %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
   {% comment %}"Sin asignar" sólo donde el dueño **puede** existir. Un permiso
   esperando a la DGAC no está sin asignar: es que no se asigna, y decir lo
   contrario inventaría un pendiente de gestión que no existe.{% endcomment %}

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
+from django.template.loader import render_to_string
 from django.conf import settings
 from django.urls import reverse
 
@@ -34,7 +35,11 @@ def test_registration_and_serial_are_identifier_plates():
     Aircraft.objects.create(registration="CC-T504", serial_number="FICT504")
     response = login_as("view_aircraft").get(reverse("aircraft-list"))
     rows = response.content.decode().split('id="table-body"')[-1]
-    assert '<span class="tk-code">CC-T504</span></a>' in rows
+    plate = render_to_string(
+        "generic/_id_ref.html",
+        {"kind": "aircraft", "value": "CC-T504", "extra": "tk-code"},
+    )
+    assert f"{plate}</a>" in rows
     assert '<span class="tk-code">S/N FICT504</span>' in rows
 
 

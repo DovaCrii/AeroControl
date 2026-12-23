@@ -1,0 +1,46 @@
+/* LV-517: fichas. Datos clave en una sola forma (D5) y «Qué falta» y trámite al costado (P5).
+   Sólo tokens --ac-* e --id-*; la cargan las fichas desde `extrahead`. */
+.ac-facts-wrap { container-type: inline-size; }
+.ac-facts { --bs-table-bg: transparent; }
+.ac-facts > tbody > tr > * { border: solid var(--ac-border); border-width: 0 0 1px; }
+.ac-facts > tbody > tr > th { width: 28%; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); font-weight: 600; white-space: normal; }
+
+@container (min-width: 46rem) {
+  .ac-facts--2 > tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .ac-facts--2 > tbody > tr { display: grid; grid-template-columns: minmax(8rem, 38%) minmax(0, 1fr); border-bottom: 1px solid var(--ac-border); }
+  .ac-facts--2 > tbody > tr > * { width: auto; border: 0; overflow-wrap: anywhere; }
+}
+
+/* En el DOM el costado va primero (en el teléfono «Qué falta» es lo primero); desde 1200 px, a la derecha. */
+.ac-record { display: grid; gap: var(--id-sp-2); align-items: start; }
+.ac-record > * { min-width: 0; }
+.ac-record-aside > * + * { margin-top: var(--id-sp-2); }
+.ac-record-aside > .permit-attention,
+.ac-record-aside > .permit-journey { margin-bottom: 0; }
+.ac-record-aside > .permit-attention { margin-top: 0; }
+.ac-record-aside #permission-status-form .permit-status-notes { flex-basis: 100%; max-width: none; }
+.ac-record-main > :first-child { margin-top: 0; }
+.ac-record-main .permit-section-body > .card { padding: 0.5rem 1rem !important; }
+
+/* Recorrido en columna: en 19 rem, cuatro pasos en fila no se leen. */
+.ac-record-aside .status-steps { flex-direction: column; gap: 0.85rem; }
+.ac-record-aside .status-step { flex-direction: row; align-items: center; padding: 0; text-align: left; }
+.ac-record-aside .status-step:not(:first-child)::before { top: -0.85rem; left: 17px; right: auto; width: 2px; height: 0.85rem; }
+
+@media screen and (min-width: 1200px) {
+  .ac-record { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .ac-record-aside { grid-column: 2; grid-row: 1; }
+  .ac-record-main { grid-column: 1; grid-row: 1; }
+}
+
+/* Cabecera de ficha compacta: título, chips y contexto sin empujar los datos. */
+.entity-bar { margin-bottom: 0.75rem; padding-bottom: 0.5rem; }
+.entity-title { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
+.entity-title > .entity-subtitle { order: 1; flex-basis: 100%; }
+.entity-title > .entity-chips { margin-top: 0; }
+.entity-head > .illus-sm { width: 3.5rem; height: 3.5rem; }
+.entity-head > .illus-sm img { max-width: 100%; max-height: 100%; }
+/* Cuatro acciones caben en la línea del título: la fila propia empujaba los datos. */
+.entity-actions .btn { min-height: 34px; padding: 0.25rem 0.6rem; font-size: var(--id-fs-sm); }
+/* Un nombre largo se parte en dos líneas antes que mandar las acciones a una fila propia. */
+.entity-bar > .entity-head { flex: 1 1 22rem; min-width: 0; }

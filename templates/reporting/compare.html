@@ -15,7 +15,6 @@ no deja ver contra qué.{% endcomment %}
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="page-eyebrow mb-1">{% translate "Reports" %}</p>
     <h1 class="h3 mb-0">{% translate "Changes" %} · {{ run.code }} {% blocktranslate with revision=run.revision %}rev. {{ revision }}{% endblocktranslate %}</h1>
     {% if baseline %}
     <p class="page-description mb-0">{% blocktranslate with code=baseline.code revision=baseline.revision %}Compared with {{ code }} rev. {{ revision }}.{% endblocktranslate %}</p>

@@ -11,6 +11,12 @@ invisible. La pregunta que se le hace a esta página es "qué se movió", y
 responderla con todo el registro desde el principio entierra las tres filas de
 esta semana bajo las ochenta del año pasado -- pero un listado que recorta sin
 decirlo es peor que uno largo.{% endcomment %}
+{% comment %}LV-530: fuera de los filtros para no descuadrar la barra.{% endcomment %}
+{% block worktable_intro %}
+<p class="text-muted small mb-2">
+  {% blocktranslate count counter=movement_count %}{{ counter }} movement in this period.{% plural %}{{ counter }} movements in this period.{% endblocktranslate %}
+</p>
+{% endblock %}
 {% block worktable_filters %}
 <form method="get" class="id-filterbar">
   {% include "generic/_sort_state.html" %}
@@ -34,10 +40,6 @@ decirlo es peor que uno largo.{% endcomment %}
   </div>
   <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 </form>
-
-<p class="text-muted small mb-2">
-  {% blocktranslate count counter=movement_count %}{{ counter }} movement in this period.{% plural %}{{ counter }} movements in this period.{% endblocktranslate %}
-</p>
 {% endblock %}
 {% block worktable_header %}
           {% comment %}"Recurso" no ordena: la celda resuelve el operador o la

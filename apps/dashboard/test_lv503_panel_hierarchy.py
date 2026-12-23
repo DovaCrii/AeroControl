@@ -6,6 +6,7 @@ el orden del HTML y la hoja cargada, sí (las capturas cubren lo visual).
 
 LV-522 ajusta dos cosas a propósito: el orden pasa a filtro -> indicadores -> «Requiere atención» ->
 ayuda (el estado va antes de lo que hay que hacer), y SIGO/SIPA dejan el panel (están en el menú).
+LV-527 revierte esto último: vuelven, arriba de «Entorno hoy» y primeros en el HTML.
 """
 
 from datetime import timedelta
@@ -59,13 +60,14 @@ def test_attention_comes_right_after_the_filter_and_before_the_help():
 
 
 @pytest.mark.django_db
-def test_sigo_and_sipa_left_the_panel_but_stay_in_the_menu():
+def test_sigo_and_sipa_are_back_in_the_panel_and_stay_in_the_menu():
+    """LV-527: LV-522 los había sacado; el usuario los pidió de vuelta."""
     _expired_aircraft()
 
     html = _panel()
 
-    assert "data-official-link" not in html
-    assert 'id="ol-banners-title"' not in html
+    assert html.index('data-official-link="sigo"') < html.index("readiness-strip")
+    assert html.index('data-official-link="sipa"') < html.index('id="panel-attention"')
     group = html.split('id="nav-group-official-links"')[-1].split("</nav>")[0]
     assert group.count('rel="noopener noreferrer"') >= 2
 

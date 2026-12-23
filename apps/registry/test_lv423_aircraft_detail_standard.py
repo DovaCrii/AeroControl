@@ -120,7 +120,11 @@ class TestHeroAndTable:
         aircraft = _aircraft(today)
         content = _detail(aircraft).content.decode()
         hero = _between(content, 'class="fleet-hero-facts"', "</dl>")
-        table = _between(content, '<table class="table table-bordered">', "</table>")
+        table = _between(
+            content,
+            '<table class="table ac-facts ac-facts--2" role="table">',
+            "</table>",
+        )
         assert f"<dt>{gettext('Status')}</dt>" not in hero
         assert f">{gettext('Status')}</th>" not in table
         # La tabla ya no repite lo que dice el héroe.
@@ -136,9 +140,9 @@ class TestHeroAndTable:
         hero = _between(
             _detail(aircraft).content.decode(), 'class="fleet-hero-facts"', "</dl>"
         )
-        assert 'class="cc-chip" title="CC738' in hero
+        assert 'class="id-ref id-ref--cc cc-chip" title="CC738' in hero
         assert aircraft.get_current_location_display() in hero
-        assert 'class="cc-chip" title="CC21' in hero
+        assert 'class="id-ref id-ref--cc cc-chip" title="CC21' in hero
 
     def test_hero_without_cost_center_shows_the_empty_chip(self, today):
         aircraft = _aircraft(today)

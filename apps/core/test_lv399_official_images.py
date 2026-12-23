@@ -338,3 +338,11 @@ class TestTheIconTakesTheTokenColour:
                 "</symbol>"
             )[0]
             assert "fill=" not in symbol and "stroke=" not in symbol, link["key"]
+
+
+def test_lv527_link_banner_is_reduced_to_the_requested_side():
+    """El banner de SIPA llega a 2100 px de ancho y se muestra a ~300: no se guarda entero."""
+    result = Image.open(
+        io.BytesIO(service.normalize_image(png_bytes(size=(2100, 250)), max_side=640))
+    )
+    assert max(result.size) == 640

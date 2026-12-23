@@ -19,6 +19,7 @@ from apps.reporting import invariants, v5, v5_case
 from apps.reporting.builder import LAYOUT, build
 from apps.reporting.fleet_sheet import habilitation_rows
 from apps.reporting.models import ReportRun
+from apps.reporting.printed_sheets import fingerprint
 from apps.reporting.test_lv378_summary_coverage_v2 import _edge
 from apps.reporting.test_lv464_fleet_templates import login
 from apps.reporting.test_lv475_legibility import small_text
@@ -34,9 +35,9 @@ CUTOFF = date(2026, 12, 31)
 DECEMBER_BUILD_CEILING = 40
 
 #: Los diseños 1 a 4 no cambian ni un byte (huellas tomadas de `main` 3971debd). Las
-#: instantáneas anteriores las vigila además `test_lv473_layout3_views.FROZEN`.
+#: instantáneas anteriores las vigila además `test_lv473_layout3_views.FROZEN`. El HTML del
+#: diseño 3 lleva también el menú y la pantalla: de él se compara lo impreso (LV-516).
 FROZEN = {
-    "apps/reporting/snapshots/monthly_2026_11_layout3.html": "97815b762b8f41b5",
     "apps/reporting/snapshots/payload_2026_11_layout3.json": "26e5b9d885687af6",
     "static/css/report-a4-v2.css": "cb0feaa68d508764",
     "static/css/report-a4-v3.css": "60d97aa4400dfb97",
@@ -78,6 +79,13 @@ FROZEN = {
 }
 
 
+#: LV-528: el panel «Estado del informe», sólo de pantalla; no dibuja ningún diseño.
+SCREEN_ONLY = {
+    "templates/reporting/_report_checks.html",
+    "templates/reporting/_report_state.html",
+}
+
+
 def _digest(name):
     data = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
     return hashlib.sha256(data).hexdigest()[:16]
@@ -86,6 +94,12 @@ def _digest(name):
 @pytest.mark.parametrize("name", sorted(FROZEN))
 def test_the_earlier_layouts_do_not_change_a_byte(name):
     assert _digest(name) == FROZEN[name], name
+
+
+def test_the_layout_three_snapshot_prints_the_same():
+    html = (SNAPSHOTS / "monthly_2026_11_layout3.html").read_text("utf-8")
+
+    assert fingerprint(html) == (8, "13f6afe1bc0616ad")
 
 
 def test_every_earlier_template_and_stylesheet_is_fingerprinted():
@@ -100,7 +114,8 @@ def test_every_earlier_template_and_stylesheet_is_fingerprinted():
         for p in ROOT.glob(pattern)
     }
 
-    assert on_disk <= set(FROZEN), sorted(on_disk - set(FROZEN))
+    missing = on_disk - set(FROZEN) - SCREEN_ONLY
+    assert not missing, sorted(missing)
 
 
 def test_new_reports_are_emitted_with_layout_five():

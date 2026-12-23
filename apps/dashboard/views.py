@@ -322,6 +322,11 @@ def panel_readiness(today, cost_center=None, user=None):
                 # el defecto que `LV-129` corrigió en la tarjeta de seguros.
                 "awaiting": permits["awaiting"],
                 "soon": permits["soon"],
+                # LV-527: el rótulo de la tarjeta separa lo caducado este mes, que no
+                # está en `total`, de lo aprobado y sin cerrar, que sí. La barra sigue
+                # usando `lapsed` (la suma).
+                "lapsed_open": permits["lapsed"],
+                "expired_outside": permits["expired_this_month"],
                 "url": reverse("permission-list"),
             },
         ]
@@ -361,7 +366,7 @@ _ATTENTION_ACTIONS = {
 }
 _ATTENTION_ROWS = {
     # clave: (grupo, rango, símbolo)
-    "sites_without_permit": ("overdue", 1, "✕"),
+    "sites_without_permit": ("no_permit", 1, "✕"),
     "maintenance_to_define": ("define", 2, "●"),
     "awaiting_sigo": ("waiting", 3, "●"),
     "monthly_close": ("define", 4, "●"),
@@ -374,6 +379,13 @@ _BUCKET_STATUS = {
 }
 
 
+def _bucket_status(bucket, days):
+    """El tramo `due_7` incluye el día mismo: ahí se dice «hoy» y no «en 7 días»."""
+    if days == 0:
+        return _("Due today")
+    return _BUCKET_STATUS.get(bucket, lambda: "")()
+
+
 def build_attention_rows(attention, expirations, today, maintenance=(), requests=()):
     """LV-522: reúne en una sola lista lo que antes eran avisos, vencimientos, espera y mantenciones.
 
@@ -383,6 +395,8 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
     rows = []
     for item in expirations:
         overdue = item["bucket"] == "overdue"
+        days = (item["date"] - today).days
+        subject = item.get("subject") or ""
         rows.append(
             {
                 "group": "overdue" if overdue else "soon",
@@ -393,17 +407,18 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 "tone": item.get("badge_css") or BUCKET_BADGE_CSS["later"],
                 "text_tone": item["tone"],
                 "symbol": "✕" if overdue else "◆",
-                "status": _BUCKET_STATUS.get(item["bucket"], lambda: "")(),
+                "status": _bucket_status(item["bucket"], days),
                 # LV-146 y LV-217: la faena va como chip y antes del tipo.
                 "show_cc": True,
                 "cost_center": item.get("cost_center_code", ""),
                 "kind": item["kind"],
                 "kind_css": item.get("kind_css", ""),
                 "title": item["label"],
-                "where": item.get("subject") or "",
+                # LV-527: un folio que el nombre ya dice no se repite al lado.
+                "where": "" if subject in item["label"] else subject,
                 "date": item["date"],
-                "days": (item["date"] - today).days,
-                "days_abs": abs((item["date"] - today).days),
+                "days": days,
+                "days_abs": abs(days),
                 "action": _("Review"),
                 "url": item["url"],
                 "key": "expiry",
@@ -427,7 +442,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 "tone": BUCKET_BADGE_CSS[bucket],
                 "text_tone": BUCKET_TEXT_CSS[bucket],
                 "symbol": "✕" if overdue else "◆",
-                "status": _BUCKET_STATUS[bucket](),
+                "status": _bucket_status(bucket, (date - today).days),
                 "show_cc": True,
                 "cost_center": center.code if center else "",
                 "title": f"{_('Maintenance')} · {record.aircraft.registration}",
@@ -461,13 +476,14 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                     "waiting": _("Waiting"),
                 }[group],
                 "title": f"{chip['count']} {chip['label']}",
-                # R9.6: la espera dice cuáles son, no solo cuántas.
+                # R9.6: la espera dice cuáles son, no solo cuántas. LV-527: las faenas
+                # sin permiso también.
                 "where": "; ".join(
                     f"{request.cost_center.code} · {request.title}"
                     for request in requests
                 )
                 if chip["key"] == "awaiting_sigo"
-                else "",
+                else ", ".join(chip.get("sites", ())),
                 "date": None,
                 "days": None,
                 "wait": chip.get("longest_wait"),
@@ -492,6 +508,7 @@ def attention_tabs(rows):
     """Pestañas del filtro: «Todo» y sólo los grupos que tienen filas, con su cantidad."""
     labels = (
         ("overdue", pgettext("attention filter", "Overdue")),
+        ("no_permit", _("No permit")),
         ("define", _("To be defined")),
         ("waiting", _("Waiting")),
         ("soon", _("Due soon")),
@@ -895,9 +912,10 @@ def dashboard(request):
             permission__cost_center=selected_cost_center
         )
 
-    cost_centres_without_permit = sum(
-        1 for row in permit_status_rows if not row["in_force"]
-    )
+    sites_without_permit = [
+        row["cost_center"].code for row in permit_status_rows if not row["in_force"]
+    ]
+    cost_centres_without_permit = len(sites_without_permit)
 
     # LV-310: «Requiere atención» — lo que alguien tiene que hacer hoy, en un solo
     # lugar y antes de los indicadores. **Ninguna cifra es dato nuevo**: todas
@@ -931,6 +949,7 @@ def dashboard(request):
             {
                 "key": "sites_without_permit",
                 "count": cost_centres_without_permit,
+                "sites": sites_without_permit,
                 "label": ngettext(
                     "site without a permit",
                     "sites without a permit",

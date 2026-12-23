@@ -18,8 +18,15 @@
   display: none;
 }
 
+.htmx-status .btn { vertical-align: baseline; }
+
 .htmx-status {
-  margin: 0 1.5rem 0.75rem;
+  /* LV-519: flota; en el flujo de la página quedaba como una columna que aplastaba la lista. */
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1085;
+  max-width: min(28rem, calc(100vw - 2rem));
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--bs-danger, #b02a37);
   border-left-width: 4px;
