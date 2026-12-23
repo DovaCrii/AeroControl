@@ -11,7 +11,7 @@ Qué se vigila:
 """
 
 import re
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from uuid import uuid4
 
 import pytest
@@ -375,8 +375,11 @@ def _alert(rule, age_days, assigned_to=None):
         message="x",
         assigned_to=assigned_to,
     )
+    # El filtro compara fechas locales: a mediodía del día medido, para que la hora en
+    # que corre la prueba no la mueva de tramo (fallaba entre las 00:00 y las 01:00).
+    day = timezone.localdate() - timedelta(days=age_days)
     Alert.objects.filter(pk=alert.pk).update(
-        triggered_at=timezone.now() - timedelta(days=age_days, hours=1)
+        triggered_at=timezone.make_aware(datetime.combine(day, time(12)))
     )
     return alert
 
