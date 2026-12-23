@@ -4,21 +4,49 @@ Un informe se muestra dentro de la aplicación, así que su HTML lleva además e
 y los botones, que no van al papel y cambian sin que el informe emitido cambie (LV-516). Las
 huellas de los informes congelados miran sólo lo impreso:
 
-- las hojas de estilo que carga el documento (deciden cómo sale en papel);
-- del `<main>`, todo salvo sus hijos directos que no se imprimen (`NOT_PRINTED`). Lo que
-  queda tiene que ser el documento y nada más: algo nuevo que se imprima fuera de las hojas
-  falla en vez de quedar sin vigilar.
+- las hojas de estilo que carga el documento y sus `<style>`, estén donde estén (deciden cómo
+  sale en papel);
+- los atributos de `<html>`, `<body>`, `<main>` y lo que envuelva a `<main>` (un `style` o una
+  clase ahí cambia todo lo que se imprime);
+- del `<main>`, todo salvo sus hijos directos que no se imprimen. Lo que queda tiene que ser el
+  documento y nada más: algo nuevo que se imprima fuera de las hojas falla en vez de quedar sin
+  vigilar.
 
-Fuera de `<main>` no se imprime nada: `app.css` oculta `.navbar`, `.sidebar`, `.skip-link` y
-`.modal`, y el resto nace con `hidden` o `d-none`. El sello `.print-stamp` lo apaga
-`report-a4.css`, por eso se exige que el documento la cargue.
+Fuera de `<main>` no puede imprimirse nada: lo que haya ahí tiene que estar oculto en papel o
+la huella falla. Lo que se oculta sale de las reglas `@media print` de `app.css` y
+`report-a4.css` (por eso se exige que el documento cargue las dos), más `hidden` y `d-none` de
+Bootstrap.
 """
 
 import hashlib
+import re
 from html.parser import HTMLParser
+from pathlib import Path
 
-#: Clases que `@media print` oculta (`app.css`; `.no-print` y `.print-stamp`, `report-a4.css`).
-NOT_PRINTED = {"d-print-none", "no-print", "print-stamp"}
+PRINT_SHEETS = ("css/app.css", "css/report-a4.css")
+
+
+def _hidden_on_paper():
+    """Las clases que un `@media print` de `PRINT_SHEETS` deja en `display: none`."""
+    hidden = set()
+    for name in PRINT_SHEETS:
+        path = Path(__file__).resolve().parents[2] / "static" / name
+        css = re.sub(r"/\*.*?\*/", "", path.read_text("utf-8"), flags=re.S)
+        for block in re.findall(r"@media print\s*\{((?:[^{}]*\{[^{}]*\})*)", css):
+            for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", block):
+                if re.search(r"display:\s*none", body):
+                    for selector in selectors.split(","):
+                        found = re.fullmatch(
+                            r"(?:html body )?\.([\w-]+)", selector.strip()
+                        )
+                        if found:
+                            hidden.add(found[1])
+    return frozenset(hidden)
+
+
+NOT_PRINTED = _hidden_on_paper()
+#: Etiquetas que el navegador nunca dibuja.
+NOT_DRAWN = frozenset({"head", "script", "style", "template"})
 #: El documento: el contenedor de las hojas A4, o la hoja única del Dato Ejecutivo.
 DOCUMENT = {"rpt-doc", "rpt-sheet"}
 SHEET = {"rpt-page", "rpt-sheet"}
@@ -35,6 +63,10 @@ class _Reader(HTMLParser):
             self.starts.append(self.starts[-1] + len(line))
         self.html = html
         self.stylesheets = []
+        self.styles = []  # contenido de cada <style>, con su etiqueta de apertura
+        self.in_style = False
+        self.outside = []  # abiertos fuera de <main>: [etiqueta, apertura, oculto, tiene_main]
+        self.wrappers = []  # aperturas de <main> y de todo lo que lo envuelve
         self.children = []  # hijos directos de <main>: (clases, inicio, fin)
         self.sheets = 0
         self.mains = 0
@@ -42,6 +74,8 @@ class _Reader(HTMLParser):
         self.open = None
         self.feed(html)
         self.close()
+        while self.outside:
+            self._close_outside()
 
     def _offset(self):
         line, column = self.getpos()
@@ -52,11 +86,11 @@ class _Reader(HTMLParser):
         classes = set((attrs.get("class") or "").split())
         if tag == "link" and attrs.get("rel") == "stylesheet":
             self.stylesheets.append(self.get_starttag_text())
-        if tag == "main":
-            self.mains += 1
-            self.depth = 0
-            return
+        if tag == "style":
+            self.in_style = True
+            self.styles.append(self.get_starttag_text())
         if self.depth is None:
+            self._open_outside(tag, attrs, classes)
             return
         if self.depth == 0:
             self.open = (classes, self._offset())
@@ -68,13 +102,56 @@ class _Reader(HTMLParser):
         else:
             self.depth += 1
 
+    def _open_outside(self, tag, attrs, classes):
+        hidden = bool(
+            (self.outside and self.outside[-1][2])
+            or tag in NOT_DRAWN
+            or classes & NOT_PRINTED
+            or "hidden" in attrs
+            or (
+                "d-none" in classes
+                and not any(
+                    c.startswith("d-print-") and c != "d-print-none" for c in classes
+                )
+            )
+        )
+        if tag == "main":
+            self.mains += 1
+            assert not hidden and not (classes & NOT_PRINTED), "<main> no se imprime"
+            for entry in self.outside:
+                entry[3] = True
+            self.wrappers = [entry[1] for entry in self.outside]
+            self.wrappers.append(self.get_starttag_text())
+            self.depth = 0
+            return
+        if tag in VOID:
+            assert hidden or tag in {"meta", "link", "base"}, (
+                f"se imprime algo fuera de <main>: {self.get_starttag_text()[:80]!r}"
+            )
+            return
+        self.outside.append([tag, self.get_starttag_text(), hidden, False])
+
+    def _close_outside(self):
+        tag, start, hidden, holds_main = self.outside.pop()
+        assert hidden or holds_main or tag in {"html", "body"}, (
+            f"se imprime algo fuera de <main>: {start[:80]!r}"
+        )
+
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag not in VOID and self.depth is not None:
+        if tag not in VOID:
             self.handle_endtag(tag)  # `<path />` dentro de un SVG
 
     def handle_endtag(self, tag):
-        if self.depth is None or tag in VOID:
+        if tag == "style":
+            self.in_style = False
+        if tag in VOID:
+            return
+        if self.depth is None:
+            if any(entry[0] == tag for entry in self.outside):
+                while self.outside[-1][0] != tag:
+                    self._close_outside()
+                self._close_outside()
             return
         if tag == "main":
             assert self.depth == 0, (
@@ -91,6 +168,13 @@ class _Reader(HTMLParser):
         self.children.append((classes, start, end))
 
     def handle_data(self, data):
+        if self.in_style:
+            self.styles.append(data)
+        elif self.depth is None and data.strip() and self.outside:
+            tag, _, hidden, _ = self.outside[-1]
+            assert hidden or tag == "html", (
+                f"texto suelto fuera de <main>, que se imprimiría: {data.strip()[:60]!r}"
+            )
         assert not (self.depth == 0 and data.strip()), (
             f"texto suelto en <main>, que se imprimiría: {data.strip()[:60]!r}"
         )
@@ -102,9 +186,10 @@ def printed(html):
     html = html.replace("\r\n", "\n").replace("<now>", "[now]")
     read = _Reader(html)
     assert read.mains == 1, f"se esperaba un <main>, hay {read.mains}"
-    assert any("css/report-a4.css" in link for link in read.stylesheets), (
-        "sin report-a4.css el sello de impresión y los botones saldrían en papel"
-    )
+    for name in PRINT_SHEETS:
+        assert any(name in link for link in read.stylesheets), (
+            f"sin {name} lo que sólo es de pantalla saldría en papel"
+        )
     documents = []
     for classes, start, end in read.children:
         if classes & NOT_PRINTED:
@@ -114,7 +199,8 @@ def printed(html):
         )
         documents.append(html[start:end])
     assert documents and read.sheets, "no se encontró ninguna hoja que imprimir"
-    return read.sheets, "\n".join([*read.stylesheets, *documents]) + "\n"
+    parts = [*read.wrappers, *read.stylesheets, *read.styles, *documents]
+    return read.sheets, "\n".join(parts) + "\n"
 
 
 def fingerprint(html):

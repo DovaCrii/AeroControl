@@ -110,14 +110,14 @@ FROZEN = {
 }
 
 
-#: De los snapshots HTML, sólo lo impreso: (hojas, huella). Calculadas sobre los de `main` antes
+#: De los snapshots HTML, sólo lo impreso: (hojas, huella). Calculadas sobre los de `main` de antes
 #: de LV-516.
 FROZEN_PRINTED = {
-    "brief_2026_08": (1, "300e9dad7792e90e"),
-    "monthly_2026_08": (5, "179e08503ac235e4"),
-    "monthly_2026_10_v2": (7, "be693c6313c4bf28"),
-    "monthly_2026_11_fleet": (9, "f8abca0694aa555a"),
-    "monthly_2026_11_manual": (5, "806a11ce2c4f8ce6"),
+    "brief_2026_08": (1, "e5a7af6ca728aa2d"),
+    "monthly_2026_08": (5, "e59ffe8cf74aa7c5"),
+    "monthly_2026_10_v2": (7, "279859d43c89520b"),
+    "monthly_2026_11_fleet": (9, "10fc25c7a3a4c8de"),
+    "monthly_2026_11_manual": (5, "8b069fe58f843a0f"),
 }
 
 
@@ -144,6 +144,30 @@ class TestFrozenReportsAreByteIdentical:
         altered = html.replace('<div class="rpt-page">', '<div class="rpt-page"> x', 1)
 
         assert fingerprint(altered)[1] != FROZEN_PRINTED["monthly_2026_08"][1]
+
+    def test_a_print_style_in_the_head_changes_the_fingerprint(self):
+        html = snapshot("monthly_2026_08")
+        style = "<style>@media print { .rpt-page { zoom: 2 } }</style>"
+        altered = html.replace("</head>", f"{style}</head>")
+
+        assert altered != html
+        assert fingerprint(altered) != fingerprint(html)
+
+    def test_something_visible_before_main_fails(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace("<main ", "<div>Aviso</div><main ")
+
+        assert altered != html
+        with pytest.raises(AssertionError, match="fuera de <main>"):
+            printed(altered)
+
+    @pytest.mark.parametrize("tag", ["<html ", "<body ", "<main "])
+    def test_a_style_attribute_changes_the_fingerprint(self, tag):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace(tag, f'{tag}style="zoom:2" ', 1)
+
+        assert altered != html
+        assert fingerprint(altered) != fingerprint(html)
 
     def test_the_application_chrome_does_not_count(self):
         html = snapshot("monthly_2026_08")
