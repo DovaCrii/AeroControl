@@ -240,7 +240,7 @@ def read_upload(uploaded, *, max_bytes=None):
     return data
 
 
-def normalize_image(data):
+def normalize_image(data, *, max_side=MAX_SIDE):
     """WebP de hasta ~300 KB, re-codificado desde los píxeles (sin metadatos)."""
     invalid = OfficialImageError(
         _("The file is not a valid image. Use a JPEG, PNG or WebP image.")
@@ -276,7 +276,7 @@ def normalize_image(data):
     # Una imagen nueva hecha sólo de píxeles: nada de `info` (EXIF, ICC, XMP) pasa al WebP.
     pixels = Image.frombytes(mode, converted.size, converted.tobytes())
     encoded = b""
-    for side in (MAX_SIDE, 1280, 1024, 800, 640):
+    for side in (max_side, *(s for s in (1280, 1024, 800, 640) if s < max_side)):
         candidate = pixels.copy()
         candidate.thumbnail((side, side))
         for quality in (82, 72, 62, 50):
