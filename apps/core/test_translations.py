@@ -11,11 +11,14 @@ fail on a machine that lacks the tooling -- which is exactly the machine where
 the drift happens.
 """
 
+import ast
 import re
 from pathlib import Path
 
+import polib
 import pytest
 from django.conf import settings
+from django.utils.translation.template import templatize
 
 PO_PATH = Path(settings.BASE_DIR) / "locale" / "es" / "LC_MESSAGES" / "django.po"
 
@@ -172,6 +175,129 @@ def _source_strings():
             line = content.count("\n", 0, offset) + 1
             found.setdefault(literal, f"{path.relative_to(root).as_posix()}:{line}")
     return found
+
+
+# `{% blocktranslate %}` no se puede leer con las expresiones de arriba: la clave
+# de gettext no es el texto del archivo (`{{ x }}` pasa a `%(x)s`, `trimmed`
+# junta las líneas, `{% plural %}` da dos claves). Se le pregunta a `templatize`,
+# que es el conversor que usa `makemessages` y es Python puro: no necesita GNU
+# gettext instalado. Antes de esto nada escaneaba esas etiquetas y cuatro textos
+# salían en inglés (LV-542): sus entradas del catálogo decían `{x}`, una clave que
+# Django nunca pide.
+_PY_STRING = r"u?(?:'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\")"
+_EXTRACTED = re.compile(r"\b(n?p?gettext)\(((?:\s*" + _PY_STRING + r"\s*,?)+)")
+
+
+def _template_messages(content):
+    """(offset, msgctxt, msgid, msgid_plural) de lo que una plantilla extrae."""
+    output = templatize(content)
+    for match in _EXTRACTED.finditer(output):
+        function = match.group(1)
+        args = [
+            ast.literal_eval(literal)
+            for literal in re.findall(_PY_STRING, match.group(2))
+        ]
+        msgctxt = args.pop(0) if "p" in function else ""
+        plural = args[1] if function.startswith("n") else None
+        yield output.count("\n", 0, match.start()), msgctxt, args[0], plural
+
+
+def _block_tag_messages():
+    root = Path(settings.BASE_DIR)
+    paths = list((root / "templates").rglob("*.html")) + list(
+        (root / "apps").rglob("*.html")
+    )
+    for path in paths:
+        content = path.read_text(encoding="utf-8", errors="replace")
+        if "blocktrans" not in content:
+            continue
+        blanked = _without_template_comments(content)
+        for line, msgctxt, msgid, plural in _template_messages(blanked):
+            where = f"{path.relative_to(root).as_posix()}:{line + 1}"
+            yield where, msgctxt, msgid, plural
+
+
+def _missing_from(messages, entries):
+    """Lo que `messages` pide y `entries` (de polib) no contesta."""
+    translated = {
+        (entry.msgctxt or "", entry.msgid, entry.msgid_plural or None)
+        for entry in entries
+        if not entry.obsolete
+        and "fuzzy" not in entry.flags
+        and (all(entry.msgstr_plural.values()) if entry.msgid_plural else entry.msgstr)
+    }
+    return [
+        f"{where}: {msgid!r}" + (f" / {plural!r}" if plural else "")
+        for where, msgctxt, msgid, plural in messages
+        if (msgctxt, msgid, plural) not in translated
+    ]
+
+
+@pytest.mark.parametrize(
+    "source, expected",
+    [
+        (
+            "{% blocktranslate %}Plain block{% endblocktranslate %}",
+            ("", "Plain block", None),
+        ),
+        (
+            "{% blocktranslate with name=a.b %}Hello {{ name }}."
+            "{% endblocktranslate %}",
+            ("", "Hello %(name)s.", None),
+        ),
+        (
+            "{% blocktrans with n=a %}Old form {{ n }}{% endblocktrans %}",
+            ("", "Old form %(n)s", None),
+        ),
+        (
+            "{% blocktranslate trimmed %}\n  first\n  second\n{% endblocktranslate %}",
+            ("", "first second", None),
+        ),
+        (
+            "{% blocktranslate count n=items|length %}{{ n }} row{% plural %}"
+            "{{ n }} rows{% endblocktranslate %}",
+            ("", "%(n)s row", "%(n)s rows"),
+        ),
+        (
+            "{% blocktranslate context 'eyebrow' %}It's {{ x }} at 100%"
+            "{% endblocktranslate %}",
+            ("eyebrow", "It's %(x)s at 100%%", None),
+        ),
+        (
+            "{% blocktranslate context 'c' count n=m %}one{% plural %}many"
+            "{% endblocktranslate %}",
+            ("c", "one", "many"),
+        ),
+    ],
+)
+def test_block_tags_are_scanned(source, expected):
+    """El guardián del guardián: la clave que sale es la que Django busca."""
+    found = [message[1:] for message in _template_messages(source)]
+
+    assert found == [expected]
+
+
+def test_a_block_key_with_braces_does_not_count_as_translated():
+    """La forma exacta del defecto: la entrada existía, con otra clave."""
+    messages = [("x.html:1", "", "On file at %(origin)s", None)]
+    braces = polib.POEntry(msgid="On file at {origin}", msgstr="Cargado en {origin}")
+    plural = polib.POEntry(
+        msgid="%(n)s row",
+        msgid_plural="%(n)s rows",
+        msgstr_plural={0: "%(n)s fila", 1: ""},
+    )
+
+    assert _missing_from(messages, [braces])
+    assert _missing_from([("x.html:1", "", "%(n)s row", "%(n)s rows")], [plural])
+
+
+def test_every_block_translation_is_in_the_catalog():
+    messages = list(_block_tag_messages())
+    assert messages, "no se extrajo ningún blocktranslate: esto ya no vigila nada"
+
+    missing = _missing_from(messages, polib.pofile(str(PO_PATH)))
+
+    assert not missing, "ausentes del catalogo:\n  " + "\n  ".join(missing)
 
 
 @pytest.fixture(scope="module")
@@ -397,10 +523,11 @@ def test_source_strings_are_written_in_english():
     Two validation messages had been written directly in Spanish, which put the
     translation out of reach of the catalog."""
     accents = re.compile(r"[áéíóúñ¿¡]", re.IGNORECASE)
+    sources = [(where, literal) for literal, where in _source_strings().items()]
+    for where, _msgctxt, msgid, plural in _block_tag_messages():
+        sources += [(where, msgid), (where, plural or "")]
     offenders = [
-        f"{where}: {literal!r}"
-        for literal, where in _source_strings().items()
-        if accents.search(literal)
+        f"{where}: {literal!r}" for where, literal in sources if accents.search(literal)
     ]
 
     assert not offenders, "cadenas fuente en espanol:\n  " + "\n  ".join(offenders)
@@ -651,8 +778,6 @@ def test_the_tuteo_detector_flags_what_it_should(msgstr, expected):
 
 def test_the_spanish_catalog_has_no_tuteo():
     """Impersonal o de usted, nunca de tu (AGENTS.md, español neutral)."""
-    import polib
-
     offenders = []
     for entry in polib.pofile(str(PO_PATH)):
         if entry.obsolete or "fuzzy" in entry.flags:

@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-542 (2026-12-23)
+- En español cuatro textos que salían en inglés (adjuntar un documento ya cargado, hora de consulta del clima y borrar una vista guardada). Las pruebas vigilan ahora también `blocktranslate`. Sin migración ni estáticos; lleva `.mo`.
+
 ### LV-541 (2026-12-23)
 - Documentación: `docs/imagenes-oficiales.md` indica cómo cargar las imágenes de SIGO y SIPA en la VM; corregido un comentario de la navegación.
 
