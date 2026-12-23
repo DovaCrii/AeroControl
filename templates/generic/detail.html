@@ -2,7 +2,7 @@
 {% load aero_tags i18n %}
 {% block title %}{{ object|default:"Detail" }} - AeroControl{% endblock %}
 {% block content %}
-<div class="card p-4">
+<div class="card p-4 head-box">
   {% comment %}Real links, not javascript:history.back(): that button did
   nothing when the page was reached from a digest email or bookmark, and dies
   under an enforcing CSP. And the page offered no way to edit or archive, so

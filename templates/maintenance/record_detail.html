@@ -4,7 +4,7 @@
 {% block content %}
 {% blocktranslate asvar head_title with registration=record.aircraft.registration kind=record.get_maintenance_type_display %}{{ registration }} · {{ kind }}{% endblocktranslate %}
 {% url 'maintenance-list' as maintenance_list_url %}
-<div class="card p-4">
+<div class="card p-4 head-box">
   {% comment %}LV-426: la misma cabecera que las demás fichas (`_entity_head`): el título nombra
   la aeronave y el chip dice el estado. Las transiciones y «Anular» no son acciones de la
   cabecera genérica (dependen del estado del registro), así que van en su propia fila, y el

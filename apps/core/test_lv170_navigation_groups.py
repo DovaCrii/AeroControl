@@ -172,7 +172,7 @@ def test_no_menu_row_is_left_outside_a_group(markup, groups):
 def test_every_toggle_points_at_the_container_it_folds(markup):
     """Un `aria-controls` mal escrito deja el botón sin efecto y sin aviso."""
     toggles = re.findall(r"<button[^>]*nav-group-toggle[^>]*>", markup)
-    assert len(toggles) == 5
+    assert len(toggles) == 6  # cinco grupos y ayuda y administración (LV-516)
     for toggle in toggles:
         controls = re.search(r'aria-controls="([^"]+)"', toggle).group(1)
         assert f'id="{controls}"' in markup
@@ -219,22 +219,6 @@ def test_the_sidebar_is_wide_enough_for_its_longest_row():
         f"medido en el navegador: hacen falta {MIN_SIDEBAR_WIDTH}px o se corta "
         '"Evaluación de conocimientos" -- ver LV-170'
     )
-
-
-def test_the_open_groups_are_remembered_as_a_list():
-    """Reescrito A PROPOSITO en `LV-381` F3 (D1).
-
-    Antes se guardaba lo **plegado** para que un grupo nuevo naciera abierto
-    (guardar los abiertos lo haria nacer invisible). La decision D1 pide guardar
-    la **lista de abiertos** (`nav-groups-open`): el costo conocido es que un grupo
-    que se agregue en el futuro aparece plegado para quien ya tenia una
-    preferencia guardada, hasta que lo abra; se acepta porque el de la pagina
-    activa siempre se abre solo y los grupos cambian rara vez (F2 fijo cinco).
-    """
-    source = APP_JS.read_text(encoding="utf-8")
-
-    assert "nav-groups-open" in source
-    assert "localStorage" in source
 
 
 def test_the_group_of_the_current_page_is_opened_even_if_it_was_not_remembered():

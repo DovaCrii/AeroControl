@@ -2,7 +2,7 @@
 {% load aero_tags i18n %}
 {% block title %}{{ object }} - AeroControl{% endblock %}
 {% block content %}
-<div class="card p-4">
+<div class="card p-4 head-box">
   {% aircraft_art object as art %}
   {% comment %}LV-423: la cabecera va **sin** `art`: la imagen sale una vez, en el héroe de abajo.{% endcomment %}
   {% include "generic/_entity_head.html" with art="" chip_label=object.get_status_display chip_tone=object.status|status_tone %}

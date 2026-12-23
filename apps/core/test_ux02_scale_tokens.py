@@ -65,6 +65,7 @@ class TestTheScaleIsDeclared:
             "--fs-base",
             "--fs-lg",
             "--fs-xl",
+            "--fs-title",  # LV-516: el título de página
         }
 
     def test_the_spacing_scale_exists(self):
