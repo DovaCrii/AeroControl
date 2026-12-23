@@ -17,6 +17,7 @@
   los dos datos en la URL.{% endcomment %}
   <p class="text-muted mb-4">{% translate "All the files in one batch are filed against the same record, with the same document type and dates. Each one is checked individually." %}</p>
   <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include "generic/_form_errors.html" %}
     {% if form.non_field_errors %}
     <div class="alert alert-danger">{{ form.non_field_errors }}</div>
     {% endif %}

@@ -15,6 +15,16 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Informe mensual, diseño 3: «por vencer» y «renovar ya» ya no tocan los drones, «Pendiente» queda dentro de la tabla, los rótulos de la tira de vencimientos no quedan atravesados por las guías y no se imprime «(LV-227)». Sólo CSS (`report-a4-v3.css`): el HTML de lo congelado no cambia, pero **al volver a imprimir un informe de diseño 3 se ve con estas correcciones**.
 - Informe mensual, diseño 4 (el de los informes nuevos): las secciones siguen una a otra cuando eso ahorra una hoja (con 20 centros de costo, 10 en vez de 11) y el resumen lista hasta 10 acciones si caben. Los diseños anteriores se dibujan como se emitieron. Sin migración; **lleva estáticos** (`report-a4-v3.css`, `report-a4-v4.css`).
 
+### LV-521 (2026-12-23)
+- Hojas de estilo más livianas: se retiraron reglas que otra posterior ya reemplazaba y estilos de ilustraciones que ninguna pantalla usa. Sin cambios visuales. Sin migración; lleva estáticos.
+### LV-520 (2026-12-23)
+- Accesibilidad: en el teléfono, el menú abierto recibe el foco (también con movimiento reducido) y el encabezado de las listas aparece al recorrerlas con teclado; las casillas de selección dicen qué fila marcan y están en español; en tema oscuro se leen los pasos cumplidos y rechazados del trámite. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
+### LV-519 (2026-12-23)
+- Páginas propias para «sin acceso» (403), «no encontrada» (404) y error del servidor (500), cada una con una salida. Si una lista o un cuadro emergente no carga, el aviso ofrece «Reintentar»; sin permiso se dice tal cual. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
+### LV-518 (2026-12-23)
+- Formularios: al guardar con errores, el resumen de arriba recibe el foco y cada enlace lleva a su campo, también en las casillas de operadores y aeronaves; el cuadro emergente abre con el foco en el primer campo. Ancho de lectura limitado. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
+### LV-517 (2026-12-23)
+- Fichas: los datos aparecen arriba; «Qué falta» y el trámite van a la derecha (en el teléfono, primero). Una sola forma de tabla de datos, sin filas con y sin marco. Sin cambios de rutas, permisos ni informes. Sin migración; lleva estáticos.
 ### LV-516 (2026-12-22)
 - El título de cada pantalla cae en el mismo lugar y con el mismo tamaño (22 px). Sobre él hay una sola línea de orientación con la sección del menú (en las fichas, las migas).
 - Menú: Panel, Bandeja y Alertas arriba; luego Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos e Informes; al final «Ayuda y administración», con «Cómo funciona». Sólo se abre el grupo en uso (ya no se recuerda cuáles se abrieron) y los iconos usan un solo color.

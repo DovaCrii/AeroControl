@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ finding.title }} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="page-header d-flex justify-content-between align-items-start">
   <div>
@@ -13,8 +14,8 @@
 </div>
 
 <div class="card mb-3 p-4">
-  <table class="table table-bordered mb-0"><tbody>
-    <tr><th scope="row" class="w-25">{% translate "Status" %}</th><td><span class="badge bg-{% if finding.status == 'closed' %}success{% else %}warning text-dark{% endif %}">{{ finding.get_status_display }}</span></td></tr>
+  <table class="table ac-facts mb-0"><tbody>
+    <tr><th scope="row">{% translate "Status" %}</th><td><span class="badge bg-{% if finding.status == 'closed' %}success{% else %}warning text-dark{% endif %}">{{ finding.get_status_display }}</span></td></tr>
     <tr><th scope="row">{% translate "Detected on" %}</th><td>{{ finding.detected_on|date:"d-m-Y" }}</td></tr>
     {% if finding.source == 'incident' %}
     {% comment %}LV-461: los hechos del incidente. Nulo es «Pendiente» (no se sabe), no «No».{% endcomment %}

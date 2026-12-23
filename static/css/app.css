@@ -11,9 +11,6 @@ body {
 /* ── Navbar ───────────────────────────────────────── */
 /* El anillo de foco sobre la barra superior azul marino usa el turquesa de marca (6,56:1); #087f78 daria 2,92:1. */
 .navbar-dark.navy { --ac-focus-ring: #2EC4B6; }
-.navbar-dark.navy {
-  background: var(--ac-navy);
-}
 
 .brand-mark {
   width: 2rem;
@@ -136,22 +133,10 @@ body.is-resizing-sidebar {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--ac-navy);
-  padding: 0.6rem 0.8rem;
   text-decoration: none;
-  border-radius: 6px;
-  font-size: 0.92rem;
-  transition: background 0.15s ease;
-}
-
-.sidebar a:hover {
-  background: #e4f8f5;
-  color: var(--ac-navy);
 }
 
 .sidebar a.active {
-  background: #d4f5f0;
-  color: #1B2A4A;
   font-weight: 600;
 }
 
@@ -169,10 +154,6 @@ body.is-resizing-sidebar {
 /* `LV-516`: un solo color de acento en el menú (antes uno por sección, `LV-207`). */
 .sidebar .nav-icon,
 .sidebar .nav-group-icon { color: var(--ac-primary); }
-
-.sidebar a.active {
-  box-shadow: inset 3px 0 0 var(--ac-turquoise);
-}
 
 .sidebar a .badge {
   margin-left: auto;
@@ -266,19 +247,9 @@ body.is-resizing-sidebar {
 
 .sidebar hr {
   margin: 0.5rem 0.8rem;
-  opacity: 0.15;
 }
 
 /* ── Buttons ──────────────────────────────────────── */
-.btn-primary {
-  background: var(--ac-navy);
-  border-color: var(--ac-navy);
-}
-
-.btn-primary:hover {
-  background: #24355e;
-  border-color: #24355e;
-}
 
 .btn-outline-light:hover {
   background: rgba(255,255,255,0.1);
@@ -416,19 +387,6 @@ body.palette-open { overflow: hidden; }
   .account-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 }
 
-/* ── Cards / Summary ──────────────────────────────── */
-/* The real .summary-card/.card rules live further down (--ac-* token
-   generation); this block used to duplicate them with hardcoded colors
-   (--ac-navy background, #fff text) that the newer rules don't override,
-   leaving white text with no matching background. Only .card's border/shadow/
-   radius survive here -- .summary-card's actual styling comes from the block
-   near the bottom of this file. */
-.card {
-  border: none;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  border-radius: 10px;
-}
-
 .skip-link {
   position: fixed;
   top: 0.5rem;
@@ -466,8 +424,6 @@ body.palette-open { overflow: hidden; }
 
 /* ── Tables ───────────────────────────────────────── */
 .table th {
-  font-weight: 600;
-  color: #555;
   border-top: none;
 }
 
@@ -489,18 +445,11 @@ body.palette-open { overflow: hidden; }
 /* ── Kanban Board ─────────────────────────────────── */
 .kanban-board {
   display: flex;
-  gap: 1rem;
   overflow-x: auto;
-  padding-bottom: 1rem;
-  min-height: 70vh;
   align-items: flex-start;
 }
 
 .kanban-column {
-  background: #f1f3f5;
-  border-radius: 10px;
-  min-width: 300px;
-  max-width: 340px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -510,12 +459,10 @@ body.palette-open { overflow: hidden; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1rem;
   font-weight: 600;
   font-size: 0.92rem;
   border-top: 3px solid var(--ac-turquoise);
   border-radius: 10px 10px 0 0;
-  background: #fff;
 }
 
 .kanban-header-counts {
@@ -525,8 +472,6 @@ body.palette-open { overflow: hidden; }
 }
 
 .kanban-count {
-  background: #dee2e6;
-  color: #555;
   font-size: 0.78rem;
   padding: 0.15rem 0.5rem;
   border-radius: 10px;
@@ -559,22 +504,16 @@ body.palette-open { overflow: hidden; }
 [data-bs-theme="dark"] .kanban-count.kanban-count-wip-exceeded { background: #fbbf24; color: #2a1400; }
 
 .kanban-cards {
-  padding: 0.5rem;
   flex: 1;
-  min-height: 60px;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
 .kanban-card {
-  background: #fff;
   border-radius: 8px;
   padding: 0.7rem 0.9rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
   cursor: grab;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
-  border-left: 3px solid transparent;
 }
 
 .kanban-card.priority-low { border-left-color: #95a5a6; }
@@ -583,7 +522,6 @@ body.palette-open { overflow: hidden; }
 .kanban-card.priority-critical { border-left-color: #e74c3c; }
 
 .kanban-card:hover {
-  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
   transform: translateY(-1px);
 }
 
@@ -592,10 +530,7 @@ body.palette-open { overflow: hidden; }
 }
 
 .kanban-card-title {
-  font-weight: 600;
-  font-size: 0.85rem;
   margin-bottom: 0.35rem;
-  color: var(--ac-navy);
   word-break: break-word;
 }
 
@@ -612,7 +547,6 @@ body.palette-open { overflow: hidden; }
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.1rem 0.5rem;
-  border-radius: 4px;
   line-height: 1.4;
 }
 
@@ -641,17 +575,14 @@ body.palette-open { overflow: hidden; }
 
 .kanban-assignee {
   font-size: 0.78rem;
-  color: #6c757d;
 }
 
 .kanban-due {
   font-size: 0.78rem;
-  color: #adb5bd;
   margin-top: 0.2rem;
 }
 
 .kanban-empty {
-  color: #adb5bd;
   font-size: 0.85rem;
   text-align: center;
   padding: 1.5rem 0;
@@ -698,7 +629,9 @@ body.palette-open { overflow: hidden; }
        includes transform, and duplicating it here is exactly the trap this
        fix removes elsewhere. */
   }
-  .sidebar.is-open { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+  /* LV-520: al abrir, `visibility` no transiciona; si no, el foco no entra al cajón. */
+  .sidebar.is-open { transform: translateX(0); visibility: visible; transition-property: transform; }
+  .sidebar.is-open * { transition-property: background-color, color; }
   .sidebar-backdrop:not([hidden]) {
     position: fixed;
     inset: 0;
@@ -710,7 +643,6 @@ body.palette-open { overflow: hidden; }
   .sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; }
   .brand-subtitle { display: none; }
   .navbar-account { margin-left: auto; }
-  main { min-width: 0; }
   .table-responsive { border-radius: 0.5rem; }
   .modal-dialog { margin: 0.5rem; }
   .modal-body { max-height: calc(100vh - 10rem); overflow-y: auto; }
@@ -771,10 +703,6 @@ body.palette-open { overflow: hidden; }
   --bs-table-hover-bg: #263246;
   color: var(--ac-text);
   background-color: var(--ac-surface);
-}
-
-[data-theme="dark"] .table th {
-  color: var(--ac-text-secondary);
 }
 
 [data-theme="dark"] .table-light {
@@ -855,11 +783,6 @@ body.palette-open { overflow: hidden; }
 
 [data-theme="dark"] .bg-light {
   background-color: var(--ac-surface) !important;
-}
-
-[data-theme="dark"] .table .btn-outline-secondary {
-  color: var(--ac-text);
-  border-color: var(--ac-border);
 }
 
 [data-theme="dark"] .kanban-column {
@@ -1179,8 +1102,7 @@ main {
 }
 
 .page-header,
-.toolbar,
-.panel-header {
+.toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1261,16 +1183,14 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
-  vertical-align: middle;
 }
-.table td { vertical-align: middle; }
 .table td, .table th { font-variant-numeric: tabular-nums; }
 .table-primary-value { color: var(--ac-text); font-weight: 700; }
 
 .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
 .summary-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.65rem 0.85rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-surface); box-shadow: var(--ac-shadow); }
 .summary-card span { color: var(--ac-text-secondary); font-size: 0.78rem; font-weight: 700; }
-.summary-card strong { color: var(--ac-primary); font-size: 1.65rem; line-height: 1; }
+.summary-card strong { color: var(--ac-primary); line-height: 1; }
 .summary-card-warning strong { color: #d97706; }
 
 .empty-state {
@@ -1703,7 +1623,6 @@ tr.row-awaiting > td:first-child {
    tarjetas, no globalmente: en prosa, `tabular-nums` empeora el ritmo. */
 .table td,
 .table th,
-.readiness-value,
 .kpi-value,
 time,
 .sev-text-critical,
@@ -2005,9 +1924,6 @@ time,
 .fc .fc-daygrid-day-frame { min-height: 6.2rem; }
 .fc-daygrid-event { margin-block: 1px; }
 
-.calendar-fallback .calendar-day { min-width: 8rem; height: auto; min-height: 105px; padding: 0.45rem; text-align: left; vertical-align: top; }
-.calendar-day.is-empty { background: var(--ac-bg); }
-.calendar-day.is-today { background: var(--ac-primary-soft); }
 .calendar-event { display: block; overflow: hidden; margin-top: 0.35rem; padding: 0.2rem 0.35rem; border-left: 3px solid currentColor; border-radius: 4px; color: var(--ac-text-secondary); font-size: var(--id-fs-xs); text-decoration: none; line-height: 1.25; overflow-wrap: anywhere; }
 .calendar-event:hover { color: var(--ac-text); background: var(--ac-primary-soft); }
 .event-permission { color: #b26900; }
@@ -2305,6 +2221,11 @@ time,
 }
 
 .status-step.is-current .status-step-label { font-weight: 700; }
+
+/* LV-520: en oscuro el blanco sobre turquesa o rojo claro no se lee (1,8:1). */
+@media screen {
+  [data-theme="dark"] .status-step:is(.is-done, .is-blocked) .status-step-badge { color: var(--ac-bg); }
+}
 
 /* A denied permit is not "pending the rest": the flow stopped here. */
 .status-step.is-blocked .status-step-badge {
@@ -3460,6 +3381,11 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* LV-520: con teclado el encabezado se muestra; oculto, el foco no se ve. */
+  .table-responsive thead:focus-within {
+    position: static; display: block; width: auto; height: auto; clip-path: none; white-space: normal;
+  }
+  .table-responsive thead:focus-within th { display: inline-block; }
 
   /* Cada fila es una tarjeta con su propio borde: sin él, veinte filas
    * apiladas se leen como un solo bloque de texto. */

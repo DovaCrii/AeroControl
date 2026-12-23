@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
 {% block title %}{{ object|default:"Detail" }} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="card p-4 head-box">
   {% comment %}Real links, not javascript:history.back(): that button did

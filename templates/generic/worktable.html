@@ -64,7 +64,7 @@ una franja compacta.{% endcomment %}
 
     El nombre de las columnas escondidas viaja en `data-hidden-columns` y no en
     una etiqueta `<script>`: la CSP del proyecto no admite JS embebido.{% endcomment %}
-    <table class="table table-hover id-worktable mb-0 {% if worktable_prefs.hidden %}wt-pending {% endif %}{% block worktable_table_class %}{% endblock %}" data-hidden-columns="{{ worktable_prefs.hidden|join:"," }}">
+    <table class="table table-hover id-worktable mb-0 {% if worktable_prefs.hidden %}wt-pending {% endif %}{% block worktable_table_class %}{% endblock %}" data-hidden-columns="{{ worktable_prefs.hidden|join:"," }}" data-label-select-all="{% translate 'Select all' %}" data-label-select-row="{% translate 'Select row' %}">
       {% block worktable_colgroup %}{% endblock %}
       <thead>
         <tr>{% block worktable_header %}{% endblock %}</tr>

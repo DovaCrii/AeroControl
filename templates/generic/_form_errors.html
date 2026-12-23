@@ -3,12 +3,14 @@
 a cada campo, para reutilizar el patrón de `permission_form.html` (LV-295).
 Los errores de cada campo ya quedan junto al campo y enlazados con
 `aria-describedby` por Django; esto sólo dice arriba que «Guardar» no guardó. Los
-errores sin campo (`__all__`) los dibuja `crispy` y no se repiten aquí.{% endcomment %}
+errores sin campo (`__all__`) los dibuja `crispy` y no se repiten aquí.
+LV-518: `app.js` lleva el foco al resumen y, desde cada enlace, al campo (abriendo su `<details>`).{% endcomment %}
 {% if form.errors|length > 1 or form.errors and not form.non_field_errors %}
 <div class="alert alert-danger form-error-summary" role="alert" id="form-error-summary" tabindex="-1">
-  <strong>{% translate "The form was not saved. Fix these fields:" %}</strong>
+  {% translate "The form was not saved. Fix these fields:" as default_title %}
+  <strong>{{ summary_title|default:default_title }}</strong>
   <ul class="mb-0 mt-1">
-    {% for field in form %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ field.errors|join:" " }}</li>{% endif %}{% endfor %}
+    {% for field in form %}{% if field.errors %}<li><a href="#{{ field.id_for_label|default:field.auto_id }}">{{ field.label }}</a>: {{ field.errors|join:" " }}</li>{% endif %}{% endfor %}
   </ul>
 </div>
 {% endif %}
