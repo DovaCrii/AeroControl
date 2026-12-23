@@ -161,3 +161,13 @@ def test_a_plan_status_is_an_icon_and_a_word_and_prints_only_the_word(status):
     assert re.search(
         r'<span class="d-print-none" aria-hidden="true">[^<\s]</span> Word', html
     )
+
+
+def test_every_button_centres_its_text_and_the_filter_bar_has_one_height():
+    """Un `<a class="btn">` con `min-height` y sin centrado deja el texto pegado arriba."""
+    _, screen = _screen_block()
+
+    centred = re.search(r"(?m)^  \.btn, [^{]*\{ align-content: center; \}", screen)
+    assert centred, "la regla debe cubrir `.btn` a secas, no una sola variante"
+    assert ".wt-controls :is(.btn, .worktable-view) { min-height: 2.25rem; }" in screen
+    assert ".wt-controls details.wt-more { gap: 0; }" in screen

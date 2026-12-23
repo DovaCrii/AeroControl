@@ -80,7 +80,12 @@
   }
   .id-ref, .id-chip, .cc-chip, .tk-code { display: inline-flex; align-items: center; justify-content: center; gap: 0.3em; }
   /* `align-content` centra sin romper el flujo del texto (flex separaría «2 · <b>x</b>» en columnas). */
-  .op-qual, :is(main, .modal) .badge, .btn-outline-secondary { align-content: center; }
+  .op-qual, :is(main, .modal) .badge { align-content: center; }
+  /* `min-height` de app.css sin centrado: un `<a class="btn">` dejaba el texto arriba. Todas las variantes. */
+  .btn, .op-quick-chip, .worktable-view { align-content: center; }
+  /* Barra de filtros: todo mide lo que los campos; el `gap` del `<details>` subía «Más filtros» 4 px. */
+  .wt-controls :is(.btn, .worktable-view) { min-height: 2.25rem; }
+  .wt-controls details.wt-more { gap: 0; }
   :is(main, .modal) .badge.badge, .id-chip, .cc-chip, .op-qual { border-color: var(--ac-control-border) !important; }
   [data-theme] .btn-outline-secondary:not(:hover):not(:focus-visible) { border-color: var(--ac-control-border); }
   .table-normalized col[data-col-cc] { width: 12%; }
