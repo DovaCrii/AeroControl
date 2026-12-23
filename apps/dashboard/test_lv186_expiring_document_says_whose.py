@@ -138,4 +138,4 @@ def test_the_subject_reaches_the_drawn_row(permit, client, django_user_model):
         "Carta Permiso"
     ]
     # La fila dice de qué cuelga: "Documento · Carta Permiso · JEJ-2026-004".
-    assert f"· {permit.internal_folio}" in html
+    assert f'pn-detail">{permit.internal_folio}<' in html

@@ -33,9 +33,10 @@ def test_registry_urls_are_the_constants():
     assert urls == {"sigo": registry.SIGO_URL, "sipa": registry.SIPA_URL}
 
 
-def test_the_panel_no_longer_shows_the_banners(client, django_user_model):
+def test_the_panel_shows_both_banners(client, django_user_model):
+    """LV-527: vuelven al panel por pedido del usuario (el orden lo vigila `test_lv503`)."""
     content = _get_panel(client, django_user_model)
-    assert "data-official-link" not in content
+    assert len(_banners(content)) == 2
 
 
 def test_the_start_page_shows_both_banners_with_safe_external_links(

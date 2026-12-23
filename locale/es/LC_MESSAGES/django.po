@@ -17091,3 +17091,11 @@ msgid "reviewed (one)"
 msgid_plural "reviewed (many)"
 msgstr[0] "revisado"
 msgstr[1] "revisados"
+
+msgid "Due today"
+msgstr "Vence hoy"
+
+msgid "%(counter)s lapsed this month (outside the total)"
+msgid_plural "%(counter)s lapsed this month (outside the total)"
+msgstr[0] "%(counter)s venció este mes (fuera del total)"
+msgstr[1] "%(counter)s vencieron este mes (fuera del total)"
