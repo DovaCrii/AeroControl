@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static report_leaf %}
 <section class="rpt-state card d-print-none" aria-labelledby="rpt-state-title">
   <link rel="stylesheet" href="{% static 'css/report-stages.css' %}" media="screen">
   <div class="card-body">
@@ -17,6 +17,14 @@
     {% comment %}LV-375: el motivo del corte anticipado **no** va al papel.{% endcomment %}
     {% if payload.meta.early_cutoff %}
     <div class="rpt-state-line is-preview d-print-none" role="status"><span aria-hidden="true">✂</span> {% blocktranslate with cutoff=cutoff_date|date:"d-m" reason=payload.meta.early_reason %}Report with an early cutoff on {{ cutoff }} · reason: {{ reason }}{% endblocktranslate %}</div>
+    {% endif %}
+
+    {% comment %}LV-531: el motivo de la corrección es de pantalla, no va al papel.{% endcomment %}
+    {% if payload.meta.correction_reason %}
+    <div class="rpt-state-line is-preview d-print-none" role="status">
+      <span aria-hidden="true">✎</span> {% blocktranslate with reason=payload.meta.correction_reason %}Correction · reason: {{ reason }}{% endblocktranslate %}
+      <br>{% blocktranslate with built=payload.meta.built_on|as_date|date:"d-m-Y" cutoff=cutoff_date|date:"d-m-Y" %}Figures recalculated on {{ built }} with the cutoff at {{ cutoff }}: data as of the issue date may have changed since the previous revision.{% endblocktranslate %}
+    </div>
     {% endif %}
 
     <ol class="rpt-stage-bar">
@@ -49,12 +57,13 @@
       {% comment %}R5. Aprobar cierra el informe. La pregunta la engancha `app.js` leyendo
       `data-confirm` y **no** un `onsubmit=`: la política de seguridad de contenido no lleva
       `unsafe-inline` en `script-src`. El guard de verdad vive en el modelo.{% endcomment %}
-      {% blocktranslate with next=run.revision|add:1 asvar approve_confirm %}Approving closes the report: it stops being editable. To correct it, revision {{ next }} is issued, today with the command generate_monthly_report --force, requested from the administration. Continue?{% endblocktranslate %}
+      {% blocktranslate with next=run.revision|add:1 asvar approve_confirm %}Approving closes the report: it stops being editable. To correct it, revision {{ next }} is issued from this screen. Continue?{% endblocktranslate %}
       <form method="post" action="{% url 'monthly-report-approve' run.pk %}" data-confirm="{{ approve_confirm }}">
         {% csrf_token %}
         <button class="btn {% if stages.primary == 'approve' %}btn-primary{% else %}btn-outline-primary{% endif %}">{% translate "Approve" %}</button>
       </form>
       {% endif %}
+      {% if can_correct %}<a class="btn btn-outline-primary" href="{% url 'monthly-report-revision' run.pk %}">{% blocktranslate with next=run.revision|add:1 %}Issue revision {{ next }}{% endblocktranslate %}</a>{% endif %}
       <button type="button" class="btn {% if stages.primary == 'print' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-print data-print-title="{{ payload.meta.code }}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
               title="{% translate 'Opens the print dialog: choose “Save as PDF” as the destination.' %}">{% translate "Download PDF" %}</button>
       {% comment %}LV-235: la hoja de una página, del mismo payload.{% endcomment %}

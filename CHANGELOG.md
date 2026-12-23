@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-531 (2026-12-23)
+- Informe mensual aprobado: botón «Emitir revisión N+1» para corregirlo. Pide el motivo (visible en pantalla y en la auditoría, no se imprime), recalcula las cifras hoy con corte al cierre del período y deja un borrador que sigue el flujo normal; la revisión aprobada no cambia hasta que se aprueba la nueva. Sin migración ni estáticos; **lleva `.mo`**.
+
 ### LV-530 (2026-12-23)
 - Etiquetas e identificadores: el número de permiso, el folio DGAC, el centro de costo, la aeronave, la persona y el documento se distinguen por icono y forma (hay nombre para lector de pantalla). Sólo el centro de costo y los estados llevan relleno; permiso, matrícula y documento van con borde e icono; folio DGAC y persona, con icono y texto. Todos los chips y los botones secundarios centran su texto y su borde llega a 3:1 en claro y oscuro. Los códigos no se cortan (se ensancharon columnas). Los estados de las listas llevan icono además de la palabra. Sólo pantalla.
 - Listas con filtros: campos, «Filtrar»/«Limpiar» y vistas van en una sola barra (bajan de línea sólo si no caben) y los dos botones quedan lado a lado. El conteo de Movimientos de recursos pasa arriba de la barra.

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% blocktranslate with next=next_revision %}Issue revision {{ next }}{% endblocktranslate %} - AeroControl{% endblock %}
+
+{% comment %}LV-531: corregir un informe aprobado. El motivo es obligatorio; la confirmación
+la engancha `app.js` leyendo `data-confirm`. Las reglas viven en `ReportRun.issue_correction`.{% endcomment %}
+
+{% block content %}
+{% blocktranslate with next=next_revision asvar page_title %}Issue revision {{ next }}{% endblocktranslate %}
+<div class="page-header">
+  {% include "generic/_page_header.html" with page_description=run.code %}
+  <a class="btn btn-outline-secondary" href="{% url 'monthly-report' %}?period={{ run.period|date:'Y-m' }}">{% translate "Back to the report" %}</a>
+</div>
+
+<form method="post" class="card p-3" data-confirm="{{ confirm_text }}">
+  {% csrf_token %}
+  {% include "generic/_form_errors.html" %}
+  <p class="mb-3">{% translate "The figures are recalculated today with the cutoff at the end of the period: data recorded or changed since the previous issue may differ. The written text is copied for you to review." %}</p>
+  <div class="mb-3">
+    <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+    {{ form.reason }}
+    <div class="form-text">{{ form.reason.help_text }}</div>
+    {{ form.reason.errors }}
+  </div>
+  <div>
+    <button class="btn btn-primary">{% translate "Create the revision draft" %}</button>
+  </div>
+</form>
+{% endblock %}

@@ -28,7 +28,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _, ngettext
 from django.views.generic import TemplateView, View
 
-from apps.core.audit import set_audit_context
+from apps.core.audit import add_audit_sibling, set_audit_context
 from apps.core.views import (
     ModelPermissionRequiredMixin,
     ModelViewPermissionRequiredMixin,
@@ -40,6 +40,7 @@ from apps.reporting.fleet_sheet import manual_section_number
 from apps.reporting.forms import (
     FINDING_TEXT_MAX,
     ActionFormSet,
+    CorrectionForm,
     EarlyFreezeForm,
     FindingFormSet,
     PeriodNoteForm,
@@ -166,6 +167,13 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         )
         # LV-375: el botón del corte anticipado sólo existe donde la vía lo acepta.
         context["can_issue_early"] = self._can_issue_early(period, run, today)
+        # LV-531: la corrección, sólo sobre la última revisión aprobada de un mes cerrado.
+        context["can_correct"] = (
+            run is not None
+            and run.status == ReportRun.STATUS_APPROVED
+            and end <= today
+            and self.request.user.has_perms(ReportRevisionCreate.PERMISSIONS)
+        )
         return context
 
     def _can_issue_early(self, period, run, today):
@@ -787,6 +795,74 @@ class ReportEarlyFreeze(ModelPermissionRequiredMixin, View):
         return redirect(back)
 
 
+class ReportRevisionCreate(ModelPermissionRequiredMixin, View):
+    """LV-531: «Emitir revisión N+1» sobre un informe aprobado.
+
+    Pide `change_reportrun` (corregir un informe) **y** `add_reportrun` (crea una
+    fila). Las reglas viven en `ReportRun.issue_correction`; acá sólo se pide el
+    motivo y se audita. El GET no escribe nada.
+    """
+
+    PERMISSIONS = ("reporting.change_reportrun", "reporting.add_reportrun")
+
+    model = ReportRun
+    permission_action = "change"
+    template_name = "reporting/correction_form.html"
+
+    def get_permission_required(self):
+        return self.PERMISSIONS
+
+    def get(self, request, pk):
+        run = get_object_or_404(ReportRun, pk=pk)
+        return self._render(request, run, CorrectionForm())
+
+    def post(self, request, pk):
+        run = get_object_or_404(ReportRun, pk=pk)
+        form = CorrectionForm(request.POST)
+        if not form.is_valid():
+            return self._render(request, run, form)
+        back = f"{reverse('monthly-report')}?period={run.period:%Y-%m}"
+        reason = form.cleaned_data["reason"]
+        try:
+            draft = run.issue_correction(request.user.get_username(), reason)
+        except ValidationError as refused:
+            messages.error(request, refused.messages[0])
+            return redirect(back)
+        set_audit_context(
+            request,
+            draft,
+            action="create",
+            metadata={"reason": reason, "corrects_revision": run.revision},
+        )
+        messages.success(
+            request,
+            _(
+                "Draft of revision %(revision)s created with the figures recalculated "
+                "today. Review the narrative and approve it."
+            )
+            % {"revision": draft.revision},
+        )
+        return redirect(back)
+
+    def _render(self, request, run, form):
+        next_revision = run.revision + 1
+        return render(
+            request,
+            self.template_name,
+            {
+                "form": form,
+                "run": run,
+                "next_revision": next_revision,
+                "confirm_text": _(
+                    "A draft of revision %(next)s will be created with the figures "
+                    "recalculated today. Revision %(current)s is not modified. "
+                    "Continue?"
+                )
+                % {"next": next_revision, "current": run.revision},
+            },
+        )
+
+
 class ReportNarrativeUpdate(ModelPermissionRequiredMixin, View):
     """Los hallazgos y la observación del período, escritos a mano.
 
@@ -813,8 +889,7 @@ class ReportNarrativeUpdate(ModelPermissionRequiredMixin, View):
             request,
             _(
                 "An approved report is not edited. To correct it, revision "
-                "%(next)s is issued; today this is done with the command "
-                "generate_monthly_report --force: request it from the administration."
+                "%(next)s is issued from the report screen, with a reason."
             )
             % {"next": run.revision + 1},
         )
@@ -1077,7 +1152,7 @@ class ReportApprove(ModelPermissionRequiredMixin, View):
     por esas cifras.
 
     Aprobar **cierra** el informe: deja de ser editable y una corrección nace
-    como revisión siguiente (`--force` del comando). Por eso no se re-aprueba —
+    como revisión siguiente (`ReportRevisionCreate` o `--force` del comando). Por eso no se re-aprueba —
     el guard vive en `ReportRun.approve` y no acá, para que el admin y el shell
     tropiecen con el mismo.
 
@@ -1094,11 +1169,13 @@ class ReportApprove(ModelPermissionRequiredMixin, View):
     def post(self, request, pk):
         run = get_object_or_404(ReportRun, pk=pk)
         try:
-            run.approve(request.user.get_username())
+            replaced = run.approve(request.user.get_username())
         except ValidationError as error:
             messages.error(request, error.messages[0])
         else:
             set_audit_context(request, run, action="approve")
+            for older in replaced:
+                add_audit_sibling(request, older, action="update")
             messages.success(
                 request,
                 _(
