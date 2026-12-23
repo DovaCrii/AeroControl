@@ -15,10 +15,13 @@ y no recordaba qué había cambiado desde septiembre. Esto vigila el rediseño:
 """
 
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import time
+import warnings
 from datetime import date, datetime, timedelta, timezone as dt_timezone
 from pathlib import Path
 
@@ -597,6 +600,69 @@ def _wait_for_pdf(pdf):
     )
 
 
+# LV-543: Edge sin cabeza a veces no termina; se relanza una vez.
+PDF_LAUNCH_SECONDS = 180
+PDF_LAUNCH_ATTEMPTS = 2
+
+
+def _kill_tree(process):
+    """Mata `process`, que lanzó esta prueba, y sus descendientes; nada más."""
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            check=False,
+        )
+    else:
+        # `_launch_edge` le dio su propio grupo de procesos.
+        os.killpg(process.pid, signal.SIGKILL)
+    process.kill()
+    process.wait(timeout=30)
+
+
+def _launch_edge(command, *, timeout, capture=False):
+    """Lanza `command` y devuelve su salida estándar (`None` sin `capture`)."""
+    process = subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.DEVNULL if capture else None,
+        start_new_session=os.name != "nt",
+    )
+    try:
+        output, _ = process.communicate(timeout=timeout)
+    except BaseException:  # también Ctrl+C: no dejar el navegador colgado
+        _kill_tree(process)
+        raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, command)
+    return output
+
+
+class EdgeRetryWarning(UserWarning):
+    """Un Edge colgado se relanzó: pytest lo lista al final y así se puede contar."""
+
+
+def _run_edge(command_for, *, timeout, source, capture=False):
+    """`_launch_edge` con un reintento. `command_for(intento)` arma cada vez la orden,
+    con un perfil propio: el del proceso colgado puede seguir bloqueado."""
+    for attempt in range(1, PDF_LAUNCH_ATTEMPTS + 1):
+        try:
+            return _launch_edge(command_for(attempt), timeout=timeout, capture=capture)
+        except subprocess.TimeoutExpired:
+            if attempt == PDF_LAUNCH_ATTEMPTS:
+                pytest.fail(
+                    f"Edge no terminó en {timeout} s, "
+                    f"{PDF_LAUNCH_ATTEMPTS} veces seguidas: {source}"
+                )
+            # El identificador de pytest es relativo al repositorio: sin rutas del equipo.
+            test = os.environ.get("PYTEST_CURRENT_TEST", "?").rsplit(" (", 1)[0]
+            warnings.warn(
+                f"Edge no terminó en {timeout} s y se relanza: {test}",
+                EdgeRetryWarning,
+                stacklevel=2,
+            )
+
+
 def _pdf_of(html, directory):
     """El PDF que Edge sin cabeza imprime de `html` (con el CSS en línea): el método de
     `LV-263`, el mismo que usa quien descarga el informe."""
@@ -613,20 +679,20 @@ def _pdf_of(html, directory):
     source = Path(directory) / "report.html"
     source.write_text(page, encoding="utf-8")
     pdf = Path(directory) / "report.pdf"
-    pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
-    subprocess.run(
-        [
+
+    def command(attempt):
+        pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
+        return [
             _edge(),
             "--headless=new",
             "--disable-gpu",
-            f"--user-data-dir={Path(directory) / 'profile'}",
+            f"--user-data-dir={Path(directory) / f'profile-{attempt}'}",
             "--no-pdf-header-footer",
             f"--print-to-pdf={pdf}",
             source.as_uri(),
-        ],
-        check=True,
-        timeout=180,
-    )
+        ]
+
+    _run_edge(command, timeout=PDF_LAUNCH_SECONDS, source=source)
     # Edge devuelve antes de terminar de escribir: se espera al archivo.
     _wait_for_pdf(pdf)
     return pdf

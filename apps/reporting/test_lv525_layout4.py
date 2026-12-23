@@ -7,7 +7,6 @@ Se mide en Edge sin cabeza sobre el HTML real, con 12 y con 20 faenas ficticias
 import html as htmllib
 import json
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -15,7 +14,7 @@ import pytest
 from apps.reporting import layout3_case
 from apps.reporting.builder import LAYOUT
 from apps.reporting.summary import executive_summary_v3
-from apps.reporting.test_lv378_summary_coverage_v2 import _edge
+from apps.reporting.test_lv378_summary_coverage_v2 import _edge, _run_edge
 from apps.reporting.test_lv464_fleet_templates import login, render
 from apps.reporting.test_lv475_legibility import inline_css, small_text
 from apps.reporting.views import MonthlyReportView
@@ -83,21 +82,21 @@ def collisions(html, directory):
     page = inline_css(html).replace("</body>", PROBE + "</body>")
     source = Path(directory) / "collisions.html"
     source.write_text(page, encoding="utf-8")
-    done = subprocess.run(
-        [
+    output = _run_edge(
+        lambda attempt: [
             _edge(),
             "--headless=new",
             "--disable-gpu",
-            f"--user-data-dir={Path(directory) / 'collisions-profile'}",
+            f"--user-data-dir={Path(directory) / f'collisions-profile-{attempt}'}",
             "--virtual-time-budget=2000",
             "--dump-dom",
             source.as_uri(),
         ],
-        capture_output=True,
         timeout=300,
-        check=True,
+        source=source,
+        capture=True,
     )
-    dom = done.stdout.decode("utf-8", "replace")
+    dom = output.decode("utf-8", "replace")
     found = re.search(r'<pre id="probe-out">(.*?)</pre>', dom, re.S)
     assert found, "la sonda no corrió"
     return json.loads(htmllib.unescape(found.group(1)))

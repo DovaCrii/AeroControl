@@ -19,7 +19,7 @@ DELAY = 2.5
 def _fake_edge(monkeypatch, *, finishes):
     threads = []
 
-    def run(command, **kwargs):
+    def launch(command, **kwargs):
         target = next(
             a.split("=", 1)[1] for a in command if a.startswith("--print-to-pdf=")
         )
@@ -36,7 +36,7 @@ def _fake_edge(monkeypatch, *, finishes):
             threads[-1].start()
 
     monkeypatch.setattr(helper, "_edge", lambda: "edge-simulado")
-    monkeypatch.setattr(helper.subprocess, "run", run)
+    monkeypatch.setattr(helper, "_launch_edge", launch)
     return threads
 
 

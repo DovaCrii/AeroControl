@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-543 (2026-12-23)
+- Pruebas: la impresión a PDF y las sondas de maquetación relanzan una vez un Edge que no termina y lo avisan en el resumen. Sin cambios en la aplicación.
+
 ### LV-542 (2026-12-23)
 - En español cuatro textos que salían en inglés (adjuntar un documento ya cargado, hora de consulta del clima y borrar una vista guardada). Las pruebas vigilan ahora también `blocktranslate`. Sin migración ni estáticos; lleva `.mo`.
 

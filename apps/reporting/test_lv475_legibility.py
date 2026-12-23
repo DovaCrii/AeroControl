@@ -8,13 +8,12 @@ tocan, y que el CSS del diseño 3 tiene que subir).
 
 import json
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
 
 from apps.reporting import layout3_case
-from apps.reporting.test_lv378_summary_coverage_v2 import ROOT, _edge
+from apps.reporting.test_lv378_summary_coverage_v2 import ROOT, _edge, _run_edge
 from apps.reporting.test_lv464_fleet_templates import login, render
 
 MIN_PX = 11.3
@@ -101,21 +100,21 @@ def small_text(html, directory):
     page = inline_css(html).replace("</body>", (PROBE % MIN_PX) + "</body>")
     source = Path(directory) / "probe.html"
     source.write_text(page, encoding="utf-8")
-    done = subprocess.run(
-        [
+    output = _run_edge(
+        lambda attempt: [
             _edge(),
             "--headless=new",
             "--disable-gpu",
-            f"--user-data-dir={Path(directory) / 'probe-profile'}",
+            f"--user-data-dir={Path(directory) / f'probe-profile-{attempt}'}",
             "--virtual-time-budget=2000",
             "--dump-dom",
             source.as_uri(),
         ],
-        capture_output=True,
         timeout=300,
-        check=True,
+        source=source,
+        capture=True,
     )
-    dom = done.stdout.decode("utf-8", "replace")
+    dom = output.decode("utf-8", "replace")
     found = re.search(r'<pre id="probe-out">(.*?)</pre>', dom, re.S)
     assert found, "la sonda no corrió"
     import html as htmllib
