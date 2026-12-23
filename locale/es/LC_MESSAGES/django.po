@@ -8007,8 +8007,8 @@ msgid "Printed from AeroControl"
 msgstr "Impreso desde AeroControl"
 
 #: templates/reporting/monthly_report.html
-msgid "Monthly RPA reportability report to the DGAC."
-msgstr "Informe mensual de reportabilidad RPA ante la DGAC."
+msgid "Monthly RPA reportability report."
+msgstr "Informe mensual de reportabilidad RPA."
 
 #: templates/reporting/_leaf.html
 msgid "No data at the cutoff: the report does not invent a figure."
