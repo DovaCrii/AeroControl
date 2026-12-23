@@ -99,7 +99,7 @@ def test_the_bar_is_screen_only_and_separates_figures_from_wording(site):
     # Entre el encabezado y la primera hoja (lo que las huellas no comparan) no puede
     # haber nada imprimible.
     screen = html[html.index('<div class="page-header d-print-none">') :]
-    screen = screen[: screen.index('<div class="rpt-doc">')]
+    screen = screen[: screen.index('<div class="rpt-doc is-unissued">')]
     assert _top_level_classes(screen) and all(
         "d-print-none" in classes for classes in _top_level_classes(screen)
     )

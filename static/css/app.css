@@ -3458,6 +3458,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   .btn,
   .btn-close,
   .pagination,
+  .command-palette,
   .d-print-none { display: none !important; }
 
   /* Sin la barra lateral, el contenido ocupa la hoja. */

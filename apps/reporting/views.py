@@ -126,11 +126,11 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 "in_force_run": next(
                     (r for r in runs if r.status == ReportRun.STATUS_APPROVED), None
                 ),
-                # LV-531: nunca se aprobó y el período ya tiene algo emitido: en el
-                # papel sería idéntico al emitido, así que se marca «BORRADOR».
+                # LV-531: lo congelado que nunca se aprobó, sea o no la primera emisión,
+                # en el papel sería idéntico a lo emitido: se marca «BORRADOR».
                 "unissued": bool(run)
                 and run.approved_at is None
-                and any(r.approved_at for r in runs),
+                and run.status != ReportRun.STATUS_APPROVED,
                 "payload": payload,
                 "missing_fields": missing,
                 "period_date": period,
@@ -834,6 +834,10 @@ class ReportRevisionCreate(ModelPermissionRequiredMixin, View):
 
     def get(self, request, pk):
         run = get_object_or_404(ReportRun, pk=pk)
+        refusal = run.correction_refusal()
+        if refusal:
+            messages.error(request, refusal)
+            return redirect(f"{reverse('monthly-report')}?period={run.period:%Y-%m}")
         return self._render(request, run, CorrectionForm())
 
     def post(self, request, pk):

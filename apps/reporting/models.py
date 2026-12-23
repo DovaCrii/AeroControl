@@ -389,6 +389,30 @@ class ReportRun(BaseModel):
             period, generated_by, payload, missing, latest
         ), True
 
+    def correction_refusal(self):
+        """Por qué este informe no admite una revisión nueva, o `None` si la admite.
+
+        Lo leen `issue_correction` y el GET del formulario, para que no se pida un motivo
+        que después se va a rechazar.
+        """
+        from apps.reporting.builder import month_bounds
+
+        cls = type(self)
+        latest = cls.objects.filter(period=self.period).order_by("-revision").first()
+        if latest.pk != self.pk:
+            return _(
+                "There is already a later revision of this period: open it instead of "
+                "issuing another one."
+            )
+        if latest.status != cls.STATUS_APPROVED:
+            return _("Only an approved report can be corrected.")
+        if month_bounds(self.period)[1] > timezone.localdate():
+            return _(
+                "The period %(period)s has not finished yet: a monthly report "
+                "cannot be frozen before its month closes."
+            ) % {"period": f"{self.period:%Y-%m}"}
+        return None
+
     def issue_correction(self, generated_by, reason):
         """LV-531: el borrador de la revisión siguiente de un informe **aprobado**.
 
@@ -401,7 +425,7 @@ class ReportRun(BaseModel):
         diferencia de `--force`, la aprobada **no se toca** al crear el borrador:
         sigue siendo el documento emitido hasta que `approve` apruebe la nueva.
         """
-        from apps.reporting.builder import build, month_bounds
+        from apps.reporting.builder import build
 
         cls = type(self)
         reason = (reason or "").strip()
@@ -410,23 +434,10 @@ class ReportRun(BaseModel):
                 _("The reason must have between %(min)s and %(max)s characters.")
                 % {"min": cls.EARLY_REASON_MIN, "max": cls.EARLY_REASON_MAX}
             )
-        latest = cls.objects.filter(period=self.period).order_by("-revision").first()
-        already = _(
-            "There is already a later revision of this period: open it instead of "
-            "issuing another one."
-        )
-        if latest.pk != self.pk:
-            raise ValidationError(already)
-        if latest.status != cls.STATUS_APPROVED:
-            raise ValidationError(_("Only an approved report can be corrected."))
-        if month_bounds(self.period)[1] > timezone.localdate():
-            raise ValidationError(
-                _(
-                    "The period %(period)s has not finished yet: a monthly report "
-                    "cannot be frozen before its month closes."
-                )
-                % {"period": f"{self.period:%Y-%m}"}
-            )
+        refusal = self.correction_refusal()
+        if refusal:
+            raise ValidationError(refusal)
+        latest = cls.objects.get(pk=self.pk)
 
         payload, missing = build(self.period)
         payload["meta"]["correction_reason"] = reason
@@ -445,7 +456,12 @@ class ReportRun(BaseModel):
             )
         except IntegrityError as clash:
             # Dos pedidos a la vez: el segundo choca con (período, revisión).
-            raise ValidationError(already) from clash
+            raise ValidationError(
+                _(
+                    "There is already a later revision of this period: open it instead "
+                    "of issuing another one."
+                )
+            ) from clash
 
     @classmethod
     def _create_revision(

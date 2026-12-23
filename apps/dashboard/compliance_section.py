@@ -17,6 +17,7 @@ elegida viaja explícita en la URL y, a diferencia del panel, se acota por tenan
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Case, IntegerField, When
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.template.loader import render_to_string
@@ -97,16 +98,24 @@ def blocks_for(user):
 
 
 def report_notice(user):
-    """El último informe mensual DGAC: su corte y su estado, tal como se congelaron.
+    """El informe mensual DGAC del último período: su corte y su estado, tal como se congelaron.
+
+    Dentro del período manda la revisión **aprobada** (el criterio de `previous_month_run`):
+    un borrador de corrección no es lo emitido. Sin aprobada, la revisión más alta.
 
     Se lee del modelo; no se recalcula ni se compara con «hoy». Sólo con `view_reportrun` (el permiso
     de la pantalla del informe). `None` si no hay informe o la persona no puede verlo.
     """
     if not user.has_perm(REPORT_PERMISSION):
         return None
+    approved_first = Case(
+        When(status=ReportRun.STATUS_APPROVED, then=0),
+        default=1,
+        output_field=IntegerField(),
+    )
     run = (
         ReportRun.objects.filter(is_active=True)
-        .order_by("-period", "-revision")
+        .order_by("-period", approved_first, "-revision")
         .first()
     )
     if run is None:

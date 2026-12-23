@@ -27,7 +27,7 @@ cifras → qué hay que resolver → tabla por faena → detalle → fuente. Tod
 {% comment %}El mismo aviso que las cinco páginas: en el papel el borrador y el
 emitido son idénticos, así que la pantalla tiene que decir cuál se mira.{% endcomment %}
 <div class="alert {% if run %}alert-secondary{% else %}alert-warning{% endif %} no-print">
-  {% if run %}{% blocktranslate with label=revision_label %}Frozen payload · {{ label }}{% endblocktranslate %} · {{ run.get_status_display }}{% else %}{% translate "Live preview: nothing is frozen for this period yet." %}{% endif %}
+  {% if run %}{% blocktranslate with label=revision_label %}Frozen payload · {{ label }}{% endblocktranslate %}<span data-lv531> · {{ run.get_status_display }}</span>{% else %}{% translate "Live preview: nothing is frozen for this period yet." %}{% endif %}
 </div>
 
 <div class="rpt-sheet rpt-brief rpt-brief-sheet{% if unissued %} is-unissued{% endif %}">

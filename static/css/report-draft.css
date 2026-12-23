@@ -1,5 +1,5 @@
-/* LV-531: marca de un borrador de un período que ya tiene informe emitido. Se carga sólo
-   en ese caso, así que ningún informe emitido cambia. Va en pantalla y en el papel. */
+/* LV-531: marca de un informe congelado que nunca se aprobó. Se carga sólo en ese caso,
+   así que ningún informe emitido cambia. Va en pantalla y en el papel. */
 .rpt-doc.is-unissued .rpt-page,
 .rpt-sheet.is-unissued {
   position: relative;

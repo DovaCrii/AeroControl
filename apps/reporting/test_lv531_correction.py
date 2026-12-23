@@ -275,12 +275,95 @@ def test_the_brief_follows_the_revision_and_marks_the_draft(approved):
 
 
 @pytest.mark.django_db
-def test_a_first_draft_is_not_marked(site):
-    ReportRun.freeze(PERIOD, "redactora")
+def test_a_first_draft_is_marked_until_it_is_approved(site):
+    run, _created = ReportRun.freeze(PERIOD, "redactora")
 
-    html = _get(_client()).content.decode()
+    draft = _get(_client()).content.decode()
+    run.approve("jefatura")
+    issued = _get(login_as("view_reportrun")).content.decode()
 
-    assert "is-unissued" not in html and "rpt-revisions" not in html
+    assert '<div class="rpt-doc is-unissued">' in draft and "(BORRADOR)" in draft
+    assert "report-draft.css" in draft and "rpt-revisions" not in draft
+    assert "is-unissued" not in issued and "report-draft.css" not in issued
+
+
+@pytest.mark.django_db
+def test_the_old_brief_of_an_old_payload_keeps_the_revision(approved):
+    # Lo congelado antes de LV-524 no trae `linked_drones` y usa `executive_brief.html`.
+    approved.payload.pop("linked_drones")
+    approved.save(update_fields=["payload"])
+    ReportRun.objects.create(
+        period=PERIOD, revision=1, generated_by="x", payload=approved.payload
+    )
+    client = _client()
+
+    draft = _get(client, name="monthly-report-brief")
+    issued = _get(client, 0, name="monthly-report-brief")
+
+    for response in (draft, issued):
+        assert response.templates[0].name == "reporting/executive_brief.html"
+    draft, issued = draft.content.decode(), issued.content.decode()
+    assert "rpt-brief is-unissued" in draft and "Borrador" in draft
+    assert "is-unissued" not in issued and "Aprobado" in issued
+    assert "?period=2026-08&amp;revision=0" in issued
+
+
+@pytest.mark.django_db
+def test_a_revision_inserted_while_building_is_refused(approved, monkeypatch):
+    from apps.reporting import builder
+
+    real = builder.build
+
+    def racing_build(period, *args, **kwargs):
+        ReportRun.objects.create(period=PERIOD, revision=1, generated_by="otra")
+        return real(period, *args, **kwargs)
+
+    monkeypatch.setattr(builder, "build", racing_build)
+
+    with pytest.raises(ValidationError) as refused:
+        approved.issue_correction("redactora", REASON)
+
+    assert "revisión posterior" in refused.value.messages[0]
+    assert list(
+        ReportRun.objects.order_by("revision").values_list("generated_by", flat=True)
+    ) == ["redactora", "otra"]
+
+
+@pytest.mark.django_db
+def test_the_form_is_not_shown_for_a_report_that_cannot_be_corrected(site):
+    run, _created = ReportRun.freeze(PERIOD, "redactora")
+
+    response = _client().get(_url(run), follow=True, **ES)
+
+    html = response.content.decode()
+    assert response.redirect_chain
+    assert "Sólo se puede corregir un informe aprobado." in html
+    assert 'name="reason"' not in html
+
+
+@pytest.mark.django_db
+def test_the_dashboard_notice_prefers_the_approved_revision(approved):
+    from apps.dashboard.compliance_section import report_notice
+
+    user = login_as("view_reportrun").user
+    approved.issue_correction("redactora", REASON)
+
+    assert report_notice(user)["status"] == ReportRun.STATUS_APPROVED
+
+    # Sin aprobada en el último período, la revisión más alta, como antes.
+    ReportRun.freeze(date(2026, 9, 1), "redactora")
+    notice = report_notice(user)
+    assert notice["period"] == date(2026, 9, 1)
+    assert notice["status"] == ReportRun.STATUS_DRAFT
+
+
+def test_the_command_palette_does_not_print():
+    from pathlib import Path
+
+    css = Path(__file__).resolve().parents[2] / "static" / "css" / "app.css"
+    printed = css.read_text(encoding="utf-8").split("@media print {")[-1]
+
+    assert ".command-palette," in printed.split("display: none !important")[0]
 
 
 @pytest.mark.django_db
@@ -294,3 +377,52 @@ def test_a_revision_that_does_not_exist_is_a_404(approved, revision):
 def test_reading_a_revision_needs_view(approved, name):
     assert _get(login_as(), 0, name=name).status_code == 403
     assert _get(login_as("view_reportrun"), 0, name=name).status_code == 200
+
+
+@pytest.mark.django_db
+@pytest.mark.usefixtures("example_contact")
+def test_the_approved_report_keeps_the_frozen_fingerprints(client, monkeypatch):
+    # El mismo caso ficticio de `test_snapshot_monthly`, pero emitido: lo impreso tiene que ser
+    # byte a byte el de los snapshots guardados, sin marca de ninguna clase.
+    import json
+
+    from django.contrib.auth.models import User
+
+    from apps.core.testing import pin_now
+    from apps.reporting import test_snapshot_monthly as frozen
+    from apps.reporting.test_lv473_layout3_views import FROZEN_PRINTED, fingerprint
+
+    pin_now(monkeypatch, frozen.NOW)
+    payload = json.loads((frozen.SNAPSHOTS / "payload_2026_08.json").read_text("utf-8"))
+    run = ReportRun.objects.create(
+        period=PERIOD,
+        generated_by="test",
+        payload=payload,
+        findings=[
+            {
+                "title": "Dependencia de una persona",
+                "text": "La faena CC102 depende de un solo operador designado.",
+            }
+        ],
+        period_note="Nota ficticia del periodo para la prueba.",
+        actions=[
+            {
+                "action": "Renovar el permiso JEJ-2026-901",
+                "owner": "ADC",
+                "due": "15-09-2026",
+            }
+        ],
+    )
+    run.approve("jefatura")
+    user = User.objects.create_user("reader", password="x")
+    user.user_permissions.add(Permission.objects.get(codename="view_reportrun"))
+    client.force_login(user)
+
+    for name, route in (
+        ("monthly_2026_08", "monthly-report"),
+        ("brief_2026_08", "monthly-report-brief"),
+    ):
+        html = client.get(reverse(route), {"period": "2026-08"}).content.decode()
+
+        assert "is-unissued" not in html and "report-draft.css" not in html
+        assert fingerprint(frozen.normalize(html)) == FROZEN_PRINTED[name], name
