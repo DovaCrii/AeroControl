@@ -322,7 +322,9 @@ def _section_two_blocks(payload):
         if block["kind"] == "site":
             block["linked"] = linked.get(block["code"], 0)
     extra = named_blocks(payload)
-    extra += [{"kind": "links", **row} for row in link_rows(payload)]
+    links = link_rows(payload)
+    has_rest = any(row["rest"] for row in links)
+    extra += [{"kind": "links", "has_rest": has_rest, **row} for row in links]
     outside = outside_links(payload)
     if outside:
         extra.append({"kind": "links", "outside": outside})

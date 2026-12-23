@@ -493,7 +493,7 @@ def _manual_violations(payload):
 def _layout5_violations(payload):
     """I16 a I19, sólo con `meta.layout >= 5`.
 
-    **I16** — en cada CC, los drones vinculados son al menos los que evalúa la flota.
+    **I16** — en cada CC con operación, los drones vinculados son los que evalúa la flota.
     **I18** — los drones listados por CC suman los vinculados.
     **I19** — las matrículas listadas en un permiso son las que el permiso nombra.
     **I17** — la columna de este informe en «Cierre del año» repite las cifras del payload.
@@ -508,7 +508,12 @@ def _layout5_violations(payload):
             code = row.get("cost_centre")
             if code:
                 fleet[code] = fleet.get(code, 0) + 1
-        short = sorted(code for code, n in fleet.items() if linked.get(code, 0) < n)
+        # Los dos recuentos parten de la misma definición en un CC con operación.
+        short = sorted(
+            centre["code"]
+            for centre in payload.get("cost_centres") or []
+            if linked.get(centre["code"], 0) != fleet.get(centre["code"], 0)
+        )
         if short:
             found.append(("I16", {"sites": ", ".join(short)}))
     sites = payload.get("site_drones")
@@ -653,8 +658,8 @@ def _message(code, data):
     if code == "I16":
         return (
             _(
-                "Fewer linked drones than drones in the fleet in these cost "
-                "centres: %(sites)s."
+                "The linked drones and the drones in the fleet differ in these "
+                "cost centres: %(sites)s."
             )
             % data
         )

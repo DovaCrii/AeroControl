@@ -122,7 +122,7 @@ dibujo. Texto en español y sin `{% translate %}`: es el documento. Sin nombres 
     {% elif run.kind == "links" %}
     <div>
       <div class="rpt3-lab">Drones vinculados por CC · cómo se reparten{% if run.continued %} · continuación{% endif %}</div>
-      {% if not run.continued %}<div class="rpt5-note">● puede operar · ▲ operativo sin permiso que lo nombre · ✕ no operativo · ○ resto: vinculado al CC y fuera de la flota que evalúa este informe.</div>{% endif %}
+      {% if not run.continued %}<div class="rpt5-note">● puede operar · ▲ operativo sin permiso que lo nombre · ✕ no operativo{% if run.blocks.0.has_rest %} · ○ resto: vinculado al CC y fuera de la flota que evalúa este informe{% endif %}.</div>{% endif %}
       {% for row in run.blocks %}
       {% if row.outside %}
       <div class="rpt5-outside"><strong>CC sin operación con drones vinculados:</strong> {% for code, count in row.outside %}{{ code }} ({{ count }}){% if not forloop.last %} · {% endif %}{% endfor %}.</div>

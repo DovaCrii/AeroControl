@@ -17094,8 +17094,8 @@ msgstr[1] "revisados"
 
 #: apps/reporting/invariants.py
 #, python-format
-msgid "Fewer linked drones than drones in the fleet in these cost centres: %(sites)s."
-msgstr "Hay menos drones vinculados que drones en la flota en estos centros de costo: %(sites)s."
+msgid "The linked drones and the drones in the fleet differ in these cost centres: %(sites)s."
+msgstr "Los drones vinculados y los drones de la flota no coinciden en estos centros de costo: %(sites)s."
 
 #: apps/reporting/invariants.py
 #, python-format

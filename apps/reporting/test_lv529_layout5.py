@@ -17,6 +17,7 @@ from apps.operations.models import FlightPermission
 from apps.registry.models import Aircraft, CostCenter
 from apps.reporting import invariants, v5, v5_case
 from apps.reporting.builder import LAYOUT, build
+from apps.reporting.fleet_sheet import habilitation_rows
 from apps.reporting.models import ReportRun
 from apps.reporting.test_lv378_summary_coverage_v2 import _edge
 from apps.reporting.test_lv464_fleet_templates import login
@@ -124,6 +125,37 @@ def test_build_freezes_the_new_keys_and_december_has_a_query_ceiling(
     assert "commitments" in payload
     assert payload["year_close"]["from"] == "2026-08-01"
     assert "year_close" not in build(date(2026, 11, 1))[0]
+
+
+@pytest.mark.parametrize("heavy", [False, True])
+def test_both_tables_of_section_two_count_the_same_drones(heavy):
+    data = v5_case.payload(heavy=heavy)
+    sites = data["site_drones"]
+
+    for row in habilitation_rows(data):
+        listed = [d["registration"] for d in row["drones"] if d["registration"]]
+        assert sorted(listed) == sites[row["code"]]["drones"], row["code"]
+        assert data["linked_drones"].get(row["code"], 0) == row["drones_total"]
+    # El estado de la flota y los permisos listados dicen lo mismo de cada dron.
+    states = {"in_force": ("in_force",), "pending": ("requested", "upcoming")}
+    for drone in data["fleet_status"]["rows"]:
+        entries = sites[drone["cost_centre"]]["permits"]
+        for permit, listed_as in states.items():
+            named = any(
+                drone["registration"] in e["aircraft"]
+                for e in entries
+                if e["state"] in listed_as
+            )
+            if drone["permit"] == permit:
+                assert named, (drone["registration"], permit)
+
+
+def test_the_invariant_flags_an_operating_site_whose_two_counts_differ():
+    data = v5_case.payload()
+    data["linked_drones"]["CC-T2"] += 1
+    data["site_drones"]["CC-T2"]["drones"].append("RPA-T91")
+
+    assert [code for code, _data in invariants.violations(data)] == ["I16"]
 
 
 def test_the_invariants_compare_linked_drones_and_the_year_column():

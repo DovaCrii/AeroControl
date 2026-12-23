@@ -60,15 +60,22 @@ def payload(*, heavy=False):
     linked = {}
     for row in data["fleet_status"]["rows"]:
         linked[row["cost_centre"]] = linked.get(row["cost_centre"], 0) + 1
-    linked["CC-T2"] = linked.get("CC-T2", 0) + 1
     linked["CC-T90"] = 2
     data["linked_drones"] = linked
     registrations = {}
     for row in data["fleet_status"]["rows"]:
         registrations.setdefault(row["cost_centre"], []).append(row["registration"])
-    # Dos vinculados que la flota de este informe no evalúa.
-    registrations.setdefault("CC-T2", []).append("RPA-T91")
+    # CC-T90 no tiene operación: sus drones no entran en la flota que evalúa el informe.
     registrations["CC-T90"] = ["RPA-T92", "RPA-T93"]
+    # Una solicitud en trámite nombra los drones que la flota da por «en trámite».
+    for permit in data["permits"]:
+        if permit.get("status") == "requested":
+            permit["aircraft"] = sorted(
+                row["registration"]
+                for row in data["fleet_status"]["rows"]
+                if row["permit"] == "pending"
+                and row["cost_centre"] == permit["cost_centre"]
+            )
     data["site_drones"] = named_drones.collect(data, registrations)
 
     previous = copy.deepcopy(data)

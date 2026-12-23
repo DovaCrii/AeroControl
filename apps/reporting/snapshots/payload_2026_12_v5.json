@@ -733,7 +733,9 @@
       "status": "requested",
       "cost_centre": "CC-T8",
       "operators": [],
-      "aircraft": [],
+      "aircraft": [
+        "RPA-T10"
+      ],
       "valid_from": null,
       "valid_until": null,
       "days_remaining": null,
@@ -1067,7 +1069,7 @@
     ]
   },
   "linked_drones": {
-    "CC-T2": 2,
+    "CC-T2": 1,
     "CC-T3": 1,
     "CC-T4": 3,
     "CC-T5": 2,
@@ -1118,8 +1120,7 @@
     },
     "CC-T2": {
       "drones": [
-        "RPA-T1",
-        "RPA-T91"
+        "RPA-T1"
       ],
       "permits": [
         {
@@ -1253,7 +1254,9 @@
           "folio": "JEJ-T-915",
           "state": "requested",
           "until": null,
-          "aircraft": []
+          "aircraft": [
+            "RPA-T10"
+          ]
         }
       ]
     },
