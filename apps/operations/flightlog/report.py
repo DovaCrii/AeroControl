@@ -10,6 +10,7 @@ import csv
 from datetime import datetime
 
 from django.http import Http404, HttpResponse
+from django.utils.formats import number_format
 from django.utils.html import escape
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
@@ -112,17 +113,19 @@ def _kpis(track: FlightTrack):
         },
         {
             "label": _("Distance flown"),
-            "value": None if s.distance_m is None else f"{s.distance_m:,.0f}",
+            "value": None if s.distance_m is None else number_format(s.distance_m, 0),
             "unit": "m",
         },
         {
             "label": _("Maximum height"),
-            "value": None if s.max_height_m is None else f"{s.max_height_m:.0f}",
+            "value": None
+            if s.max_height_m is None
+            else number_format(s.max_height_m, 0),
             "unit": "m",
         },
         {
             "label": _("Final battery"),
-            "value": None if battery is None else f"{battery:.0f}",
+            "value": None if battery is None else number_format(battery, 0),
             "unit": "%",
         },
     ]
@@ -140,30 +143,30 @@ def _readings(track: FlightTrack) -> dict:
     if top:
         out["height"] = _(
             "Maximum height: %(max)s m above takeoff, reached at %(time)s."
-        ) % {"max": f"{top[1]:.0f}", "time": _clock(top[0])}
+        ) % {"max": number_format(top[1], 0), "time": _clock(top[0])}
     fast = _peak(track.points, "speed_ms")
     if fast:
         speeds = [p.speed_ms for p in track.points if p.speed_ms is not None]
         out["speed"] = _(
             "Top speed: %(ms)s m/s (%(kmh)s km/h) at %(time)s; average %(avg)s m/s."
         ) % {
-            "ms": f"{fast[1]:.1f}",
-            "kmh": f"{fast[1] * 3.6:.0f}",
+            "ms": number_format(fast[1], 1),
+            "kmh": number_format(fast[1] * 3.6, 0),
             "time": _clock(fast[0]),
-            "avg": f"{sum(speeds) / len(speeds):.1f}",
+            "avg": number_format(sum(speeds) / len(speeds), 1),
         }
     levels = [p for p in track.points if p.battery_pct is not None]
     if levels:
         text = _("The battery went from %(start)s%% to %(end)s%%.") % {
-            "start": f"{levels[0].battery_pct:.0f}",
-            "end": f"{levels[-1].battery_pct:.0f}",
+            "start": number_format(levels[0].battery_pct, 0),
+            "end": number_format(levels[-1].battery_pct, 0),
         }
         warned = next((e for e in track.events if e.code in LOW_BATTERY_CODES), None)
         if warned is not None:
             near = min(levels, key=lambda p: abs(p.t - warned.t))
             text += " " + _("The aircraft warned at %(time)s, with %(pct)s%% left.") % {
                 "time": _clock(warned.t),
-                "pct": f"{near.battery_pct:.0f}",
+                "pct": number_format(near.battery_pct, 0),
             }
         out["battery"] = text
     return out

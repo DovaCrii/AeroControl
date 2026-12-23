@@ -52,7 +52,7 @@
 .fr-table th, .fr-table td { padding: .12cm .2cm; border-bottom: 1px solid #B3B3B3; vertical-align: top; }
 .fr-table tr { break-inside: avoid; }
 .fr-raw { color: #4D4D4D; overflow-wrap: anywhere; }
-.fr-page .fr-facts { grid-template-columns: repeat(2, 1fr); gap: .2cm; }
+.fr-page .fr-facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: .2cm; }
 .fr-page .fr-facts > div { border-color: #B3B3B3; border-radius: 0; padding: .15cm .25cm; }
 .fr-page .fr-facts dt { color: #4D4D4D; }
 .fr-page .fr-facts dd { color: #1E418C; }

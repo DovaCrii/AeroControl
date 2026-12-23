@@ -19,6 +19,8 @@ Hay **dos** clases de pendiente y conviene no confundirlas al leer una página:
 from datetime import date
 
 from django import template
+from django.utils import translation
+from django.utils.translation import ngettext
 
 register = template.Library()
 
@@ -60,6 +62,30 @@ def leaf(node, suffix=""):
     if isinstance(node, dict) and "value" in node and "source" in node:
         return {"value": node["value"], "source": node["source"], "suffix": suffix}
     return {"value": None, "source": "", "suffix": suffix}
+
+
+@register.simple_tag
+def manual_word(word, node):
+    """LV-526: la palabra que concuerda con la cifra de una hoja del Manual.
+
+    El documento va en español sea cual sea el idioma de quien lo mira. Sin dato
+    (`None`, se dibuja «Pendiente») queda el plural.
+    """
+    value = node.get("value") if isinstance(node, dict) else None
+    number = value if isinstance(value, int) else 0
+    with translation.override("es"):
+        forms = {
+            "in_force": ngettext("in force (one)", "in force (many)", number),
+            "lapsed": ngettext("lapsed (one)", "lapsed (many)", number),
+            "failed_only": ngettext("only failed (one)", "only failed (many)", number),
+            "closed": ngettext("closed (one)", "closed (many)", number),
+            "open": ngettext("open (one)", "open (many)", number),
+            "soon": ngettext("due soon (one)", "due soon (many)", number),
+            "aircraft": ngettext("aircraft (one)", "aircraft (many)", number),
+            "flown": ngettext("flown mission", "flown missions", number),
+            "reviewed": ngettext("reviewed (one)", "reviewed (many)", number),
+        }
+    return forms[word]
 
 
 @register.inclusion_tag("reporting/_pending.html")

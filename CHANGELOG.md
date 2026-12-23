@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-526 (2026-12-23)
+- Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
+
 ### LV-525 (2026-12-22)
 - Informe mensual, diseño 3: «por vencer» y «renovar ya» ya no tocan los drones, «Pendiente» queda dentro de la tabla, los rótulos de la tira de vencimientos no quedan atravesados por las guías y no se imprime «(LV-227)». Sólo CSS (`report-a4-v3.css`): el HTML de lo congelado no cambia, pero **al volver a imprimir un informe de diseño 3 se ve con estas correcciones**.
 - Informe mensual, diseño 4 (el de los informes nuevos): las secciones siguen una a otra cuando eso ahorra una hoja (con 20 centros de costo, 10 en vez de 11) y el resumen lista hasta 10 acciones si caben. Los diseños anteriores se dibujan como se emitieron. Sin migración; **lleva estáticos** (`report-a4-v3.css`, `report-a4-v4.css`).

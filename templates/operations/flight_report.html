@@ -27,7 +27,7 @@
     <div class="fr-head-text">
       {% translate "Flight report" as page_title %}
       {% include "generic/_page_header.html" %}
-      <p class="fr-meta"><strong>{% translate "Aircraft" %}:</strong> {{ header_aircraft }}</p>
+      <p class="fr-meta"><strong>{% translate "Aircraft" context "one aircraft" %}:</strong> {{ header_aircraft }}</p>
       <p class="fr-meta"><strong>{% translate "Date" %}:</strong> {{ start_text }}</p>
       <p class="fr-meta"><strong>{% translate "Permit" %}:</strong> {{ permission.permission_number|default:permission }}</p>
     </div>
