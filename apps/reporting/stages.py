@@ -39,7 +39,8 @@ def report_stages(run, grouped, no_data=0):
         _step("frozen", _("Frozen draft"), TODO if run is None else DONE),
         _step("writing", _("Writing"), TODO),
         _step("review", _("Pre-issue review"), TODO),
-        _step("approved", _("Approved"), DONE if approved else TODO),
+        # Un borrador reemplazado tampoco se edita, pero nunca se aprobó.
+        _step("approved", _("Approved"), DONE if run and run.approved_at else TODO),
     ]
     if run is not None:
         frozen = steps[1]
@@ -59,7 +60,7 @@ def report_stages(run, grouped, no_data=0):
         writing["state"] = DONE if approved or written else CURRENT
         review = steps[3]
         review["state"] = DONE if approved else (CURRENT if written else TODO)
-    if approved and run.approved_at:
+    if run is not None and run.approved_at:
         steps[4]["details"] = [
             f"{localtime(run.approved_at):%d-%m-%Y}",
             run.approved_by,
@@ -120,6 +121,8 @@ def _step(key, label, state):
 
 def _next_step(run, approved):
     """Quién sigue: el rol, nunca personas."""
+    if run is not None and run.status == run.STATUS_SUPERSEDED:
+        return _("A later revision replaced this one: it is read only.")
     if approved:
         return _(
             "Nothing is pending: the report is an issued document and is not edited."

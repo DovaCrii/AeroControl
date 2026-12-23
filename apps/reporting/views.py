@@ -21,6 +21,7 @@ from datetime import date, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
@@ -100,9 +101,17 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         today = timezone.localdate()
         period = parse_period(self.request.GET.get("period"), today)
-        # La última revisión del período, que es la que vale: una corrección
-        # nace como revisión siguiente y deja la anterior como `superseded`.
-        run = ReportRun.objects.filter(period=period).order_by("-revision").first()
+        # Sin `?revision=`, la última del período. LV-531: las anteriores se abren con
+        # su número, de sólo lectura, dibujadas desde su payload (sin recalcular).
+        runs = list(ReportRun.objects.filter(period=period).order_by("-revision"))
+        requested = self.request.GET.get("revision")
+        if requested is None:
+            run = runs[0] if runs else None
+        else:
+            run = next((r for r in runs if str(r.revision) == requested), None)
+            if run is None:
+                raise Http404(_("This period has no such revision."))
+        is_latest = bool(run) and run.pk == runs[0].pk
         if run:
             payload, missing = run.payload, run.missing_fields
         else:
@@ -111,6 +120,17 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         context.update(
             {
                 "run": run,
+                "revisions": runs,
+                "revision_query": "" if requested is None else f"&revision={requested}",
+                # La emitida que vale: la aprobada (no hay más de una sin reemplazar).
+                "in_force_run": next(
+                    (r for r in runs if r.status == ReportRun.STATUS_APPROVED), None
+                ),
+                # LV-531: nunca se aprobó y el período ya tiene algo emitido: en el
+                # papel sería idéntico al emitido, así que se marca «BORRADOR».
+                "unissued": bool(run)
+                and run.approved_at is None
+                and any(r.approved_at for r in runs),
                 "payload": payload,
                 "missing_fields": missing,
                 "period_date": period,
@@ -169,7 +189,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
         context["can_issue_early"] = self._can_issue_early(period, run, today)
         # LV-531: la corrección, sólo sobre la última revisión aprobada de un mes cerrado.
         context["can_correct"] = (
-            run is not None
+            is_latest
             and run.status == ReportRun.STATUS_APPROVED
             and end <= today
             and self.request.user.has_perms(ReportRevisionCreate.PERMISSIONS)

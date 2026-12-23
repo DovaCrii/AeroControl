@@ -187,7 +187,7 @@ def test_the_screen_shows_the_button_then_the_reason_and_never_prints_it(approve
     client.post(_url(approved), {"reason": REASON})
     html = _page(client)
 
-    screen, printed = html.split('<div class="rpt-doc">')
+    screen, printed = html.split('<div class="rpt-doc is-unissued">')
     assert REASON in screen and "Cifras recalculadas el " in screen
     assert f"{timezone.localdate():%d-%m-%Y}" in screen
     assert REASON not in printed
@@ -210,3 +210,87 @@ def test_only_compliance_and_administrator_get_it(db):
     holders = Permission.objects.get(codename="change_reportrun").group_set.all()
 
     assert sorted(group.name for group in holders) == ["Administrator", "Compliance"]
+
+
+def _sheets(html):
+    # Sólo el documento: el sello de impresión de la app lleva la URL y la hora.
+    doc = html.split('<div class="rpt-doc')[1].split("</main>")[0]
+    return doc.split('<div class="print-stamp">')[0]
+
+
+def _get(client, revision=None, name="monthly-report"):
+    query = {"period": "2026-08"}
+    if revision is not None:
+        query["revision"] = revision
+    return client.get(reverse(name), query, **ES)
+
+
+@pytest.mark.django_db
+def test_an_earlier_revision_prints_exactly_as_it_was_issued(approved):
+    client = _client()
+    issued = _sheets(_get(client).content.decode())
+    CostCenter.objects.create(code="CC901", name="Otra", operates_flights=True)
+    client.post(_url(approved), {"reason": REASON})
+
+    with_draft = _get(client, 0).content.decode()
+    draft = ReportRun.objects.get(revision=1)
+    client.post(reverse("monthly-report-approve", args=[draft.pk]))
+    replaced = _get(client, 0).content.decode()
+
+    assert _sheets(with_draft) == issued
+    assert _sheets(replaced) == issued
+    assert "report-draft.css" not in with_draft + replaced
+    assert "Emitido, luego reemplazado" in replaced
+    assert reverse("monthly-report-approve", args=[approved.pk]) not in replaced
+    assert _url(approved) not in replaced
+
+
+@pytest.mark.django_db
+def test_the_correction_draft_is_marked_and_the_issued_one_is_named(approved):
+    client = _client()
+    client.post(_url(approved), {"reason": REASON})
+
+    latest = _get(client).content.decode()
+    issued = _get(client, 0).content.decode()
+
+    assert '<div class="rpt-doc is-unissued">' in latest
+    assert "report-draft.css" in latest and "(BORRADOR)" in latest
+    assert "La emisión vigente es la revisión 0." in latest
+    assert "Emitido · vigente" in latest and "Borrador · no emitido" in latest
+    assert "is-unissued" not in issued and "(BORRADOR)" not in issued
+    # Sobre la emitida que ya tiene una corrección abierta no se ofrece otra.
+    assert _url(approved) not in issued
+
+
+@pytest.mark.django_db
+def test_the_brief_follows_the_revision_and_marks_the_draft(approved):
+    client = _client()
+    client.post(_url(approved), {"reason": REASON})
+
+    latest = _get(client, name="monthly-report-brief").content.decode()
+    issued = _get(client, 0, name="monthly-report-brief").content.decode()
+
+    assert "rpt-brief-sheet is-unissued" in latest and "Revisión 1" in latest
+    assert "is-unissued" not in issued and "Revisión 0" in issued
+
+
+@pytest.mark.django_db
+def test_a_first_draft_is_not_marked(site):
+    ReportRun.freeze(PERIOD, "redactora")
+
+    html = _get(_client()).content.decode()
+
+    assert "is-unissued" not in html and "rpt-revisions" not in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("revision", ["7", "abc", "-1", ""])
+def test_a_revision_that_does_not_exist_is_a_404(approved, revision):
+    assert _get(_client(), revision).status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("name", ["monthly-report", "monthly-report-brief"])
+def test_reading_a_revision_needs_view(approved, name):
+    assert _get(login_as(), 0, name=name).status_code == 403
+    assert _get(login_as("view_reportrun"), 0, name=name).status_code == 200

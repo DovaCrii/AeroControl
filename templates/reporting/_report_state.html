@@ -27,6 +27,31 @@
     </div>
     {% endif %}
 
+    {% comment %}LV-531: las revisiones del período. La emitida vigente se distingue del borrador.{% endcomment %}
+    {% if revisions|length > 1 %}
+    <nav class="rpt-revisions mb-3" aria-labelledby="rpt-revisions-title">
+      <h3 class="rpt-checks-title" id="rpt-revisions-title">{% translate "Revisions of this period" %}</h3>
+      <ul class="list-unstyled mb-1">
+        {% for item in revisions %}
+        <li class="mb-1">
+          <a href="?period={{ period_date|date:'Y-m' }}&revision={{ item.revision }}"{% if item.pk == run.pk %} aria-current="page" class="fw-bold"{% endif %}>{% blocktranslate with number=item.revision %}Revision {{ number }}{% endblocktranslate %}</a>
+          {% if item.status == "approved" %}<span class="badge text-bg-success">{% translate "Issued · in force" %}</span>
+          {% elif item.status == "draft" %}<span class="badge text-bg-warning">{% translate "Draft · not issued" %}</span>
+          {% elif item.approved_at %}<span class="badge text-bg-secondary">{% translate "Issued, later replaced" %}</span>
+          {% else %}<span class="badge text-bg-secondary">{% translate "Replaced draft · never issued" %}</span>{% endif %}
+          {% if item.approved_at %}<span class="rpt-stage-detail">{{ item.approved_at|date:"d-m-Y" }} · {{ item.approved_by }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if in_force_run and in_force_run.pk != run.pk %}
+      <p class="form-text mb-0">{% blocktranslate with number=in_force_run.revision %}The issued report in force is revision {{ number }}.{% endblocktranslate %}</p>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% if unissued %}
+    <div class="alert alert-warning py-2" role="status">{% translate "This revision is not an issued report: every printed sheet is marked as a draft." %}</div>
+    {% endif %}
+
     <ol class="rpt-stage-bar">
       {% for step in stages.steps %}
       <li class="rpt-stage-step is-{{ step.state }}" data-stage="{{ step.key }}"{% if step.state == "current" %} aria-current="step"{% endif %}>
@@ -64,10 +89,10 @@
       </form>
       {% endif %}
       {% if can_correct %}<a class="btn btn-outline-primary" href="{% url 'monthly-report-revision' run.pk %}">{% blocktranslate with next=run.revision|add:1 %}Issue revision {{ next }}{% endblocktranslate %}</a>{% endif %}
-      <button type="button" class="btn {% if stages.primary == 'print' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-print data-print-title="{{ payload.meta.code }}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
+      <button type="button" class="btn {% if stages.primary == 'print' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-print data-print-title="{{ payload.meta.code }}{% if unissued %} (BORRADOR){% endif %}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
               title="{% translate 'Opens the print dialog: choose “Save as PDF” as the destination.' %}">{% translate "Download PDF" %}</button>
       {% comment %}LV-235: la hoja de una página, del mismo payload.{% endcomment %}
-      <a class="btn btn-outline-secondary" href="{% url 'monthly-report-brief' %}?period={{ period_date|date:'Y-m' }}">{% translate "Executive brief" %}</a>
+      <a class="btn btn-outline-secondary" href="{% url 'monthly-report-brief' %}?period={{ period_date|date:'Y-m' }}{{ revision_query }}">{% translate "Executive brief" %}</a>
       {% comment %}LV-251: comparar no escribe nada, basta el permiso de lectura.{% endcomment %}
       {% if run %}<a class="btn btn-outline-secondary" href="{% url 'monthly-report-compare' run.pk %}">{% translate "See the changes" %}</a>{% endif %}
       {% comment %}LV-249: los textos fijos no son de un informe en particular.{% endcomment %}

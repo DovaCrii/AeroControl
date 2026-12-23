@@ -17350,3 +17350,31 @@ msgstr "Las cifras se recalculan hoy con corte al cierre del período: los datos
 
 msgid "Create the revision draft"
 msgstr "Crear el borrador de la revisión"
+
+msgid "This period has no such revision."
+msgstr "Este período no tiene esa revisión."
+
+msgid "A later revision replaced this one: it is read only."
+msgstr "Una revisión posterior reemplazó a ésta: es de sólo lectura."
+
+msgid "Revisions of this period"
+msgstr "Revisiones de este período"
+
+msgid "Issued · in force"
+msgstr "Emitido · vigente"
+
+msgid "Draft · not issued"
+msgstr "Borrador · no emitido"
+
+msgid "Issued, later replaced"
+msgstr "Emitido, luego reemplazado"
+
+msgid "Replaced draft · never issued"
+msgstr "Borrador reemplazado · nunca emitido"
+
+#, python-format
+msgid "The issued report in force is revision %(number)s."
+msgstr "La emisión vigente es la revisión %(number)s."
+
+msgid "This revision is not an issued report: every printed sheet is marked as a draft."
+msgstr "Esta revisión no es un informe emitido: cada hoja impresa lleva la marca de borrador."

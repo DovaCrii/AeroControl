@@ -5,7 +5,7 @@ cifras → qué hay que resolver → tabla por faena → detalle → fuente. Tod
 (`apps.reporting.brief`). Los informes congelados antes (sin `linked_drones`) usan
 `executive_brief.html`, que no se toca.{% endcomment %}
 {% block title %}{% translate "Executive brief" %} {{ payload.meta.code }} - AeroControl{% endblock %}
-{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}"><link rel="stylesheet" href="{% static 'css/report-brief.css' %}">{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}"><link rel="stylesheet" href="{% static 'css/report-brief.css' %}">{% if unissued %}<link rel="stylesheet" href="{% static 'css/report-draft.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="page-header no-print">
   {% translate "Reports" as page_eyebrow %}{% translate "Executive brief" as page_title %}
@@ -18,19 +18,19 @@ cifras → qué hay que resolver → tabla por faena → detalle → fuente. Tod
       </div>
       <button class="btn btn-primary">{% translate "Apply" %}</button>
     </form>
-    <button type="button" class="btn btn-primary" data-print data-print-title="{% translate 'Executive brief' %} {{ payload.meta.code }}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
+    <button type="button" class="btn btn-primary" data-print data-print-title="{% translate 'Executive brief' %} {{ payload.meta.code }}{% if unissued %} (BORRADOR){% endif %}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
             title="{% translate 'Opens the print dialog: choose “Save as PDF” as the destination.' %}">{% translate "Download PDF" %}</button>
-    <a class="btn btn-outline-secondary" href="{% url 'monthly-report' %}?period={{ period_date|date:'Y-m' }}">{% translate "Full report" %}</a>
+    <a class="btn btn-outline-secondary" href="{% url 'monthly-report' %}?period={{ period_date|date:'Y-m' }}{{ revision_query }}">{% translate "Full report" %}</a>
   </div>
 </div>
 
 {% comment %}El mismo aviso que las cinco páginas: en el papel el borrador y el
 emitido son idénticos, así que la pantalla tiene que decir cuál se mira.{% endcomment %}
 <div class="alert {% if run %}alert-secondary{% else %}alert-warning{% endif %} no-print">
-  {% if run %}{% blocktranslate with label=revision_label %}Frozen payload · {{ label }}{% endblocktranslate %}{% else %}{% translate "Live preview: nothing is frozen for this period yet." %}{% endif %}
+  {% if run %}{% blocktranslate with label=revision_label %}Frozen payload · {{ label }}{% endblocktranslate %} · {{ run.get_status_display }}{% else %}{% translate "Live preview: nothing is frozen for this period yet." %}{% endif %}
 </div>
 
-<div class="rpt-sheet rpt-brief rpt-brief-sheet">
+<div class="rpt-sheet rpt-brief rpt-brief-sheet{% if unissued %} is-unissued{% endif %}">
 {% language "es" %}
   <div class="rpt-brief-head">
     <img class="rpt-brief-logo" src="{% static 'reporting/jej-logo.png' %}" alt="J.E.J. Ingeniería">
