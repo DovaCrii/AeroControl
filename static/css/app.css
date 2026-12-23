@@ -1011,6 +1011,8 @@ main {
 @media (min-width: 769px) {
   .sidebar.is-collapsed {
     --ac-sidebar-width: 72px;
+    /* LV-535: `sticky` encierra el z-index de la burbuja; bajo la barra superior (1030). */
+    z-index: 1020;
     padding-inline: 0.75rem !important;
   }
 

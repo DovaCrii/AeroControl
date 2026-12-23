@@ -11,6 +11,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-536 (2026-12-23)
 - La línea sobre el título muestra el icono y el color de la sección, con una marca fina hasta el borde; los subtítulos de tarjetas llevan un cuadrado y una línea. Requiere JavaScript para la marca de sección y no cambia lo impreso.
 
+### LV-535 (2026-12-23)
+- Menú lateral en modo icono: el rótulo que aparece al apuntar o enfocar ya no queda tapado por el contenido de la página. Sin migración; lleva estáticos.
+
 ### LV-533 (2026-12-23)
 - Menú lateral: cada grupo es un bloque con fondo y línea propios; el color de su sección aparece en el borde izquierdo y en el icono del título (las filas siguen con un solo color), y el título va en mayúscula inicial.
 - Los rótulos largos («Evaluación de conocimientos») pasan a dos líneas en vez de cortarse.
