@@ -1,8 +1,8 @@
 # HANDOFF — AeroControl
 
-## ⏳ 2026-12-23 — producción en `3971deb`, pendiente de desplegar
+## ⏳ 2026-12-23 — producción en `62506d8`
 
-**Producción (`p340`) corre `3971deb`** (desplegado 2026-12-23). Pendiente de desplegar: **`LV-516` a `LV-521` y `LV-527` a `LV-530`** (`LV-527` a `LV-530` en la cadena `codex/panel-atencion` → `codex/informe-borradores` → `codex/identificadores` → `codex/informe-v5`; confirmar que ya están en `main`). **Sin migraciones ni cambios de dependencias; con estáticos y traducciones** (`collectstatic` y reinicio). **Tras desplegar:** `load_official_link_images --force`.
+**Producción (`p340`) corre `62506d8`** (desplegado 2026-12-23, verificado; `UV_NO_DEV=1` en el entorno). **Pendiente de desplegar:** `LV-532`, `LV-533` y `LV-535` (ya en `main`; confirmar qué más entró después) y `LV-531` (`codex/informe-revision`, revisión de un informe aprobado). De `LV-531`: **sin migraciones ni dependencias; con estáticos (`report-draft.css`), plantillas y `.mo`** (`collectstatic` y reinicio). `load_official_link_images --force` ya se ejecutó en `p340` (sigo: ok, sipa: ok). Las entradas de abajo que hablan de pendientes anteriores a `62506d8` quedan como historial.
 
 ## ⏳ 2026-12-23 — fusionado sin desplegar
 

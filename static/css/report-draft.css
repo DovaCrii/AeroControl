@@ -1,0 +1,23 @@
+/* LV-531: marca de un informe congelado que nunca se aprobó. Se carga sólo en ese caso,
+   así que ningún informe emitido cambia. Va en pantalla y en el papel. */
+.rpt-doc.is-unissued .rpt-page,
+.rpt-sheet.is-unissued {
+  position: relative;
+}
+
+.rpt-doc.is-unissued .rpt-page::after,
+.rpt-sheet.is-unissued::after {
+  content: "BORRADOR · NO EMITIDO";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
+  transform: translate(-50%, -50%) rotate(-40deg);
+  white-space: nowrap;
+  font-size: 58px;
+  font-weight: 700;
+  color: rgba(185, 28, 28, 0.22);
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}

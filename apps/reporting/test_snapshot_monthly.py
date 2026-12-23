@@ -53,6 +53,14 @@ PRINT_STAMP = re.compile(
 )
 STATIC_HASH = re.compile(r"(/static/[^\s\"'?]*?)\.[0-9a-f]{12}(\.[a-z0-9]+)")
 STATIC_QUERY = re.compile(r"(/static/[^\s\"']*?)\?v=[^\s\"']*")
+# LV-531: lo único que un informe **sin aprobar** agrega (la marca de borrador y el estado en
+# pantalla). Los casos congelados de acá son borradores, así que se quita exactamente eso y el
+# resto se compara igual; que un aprobado imprime la huella de siempre lo prueba `test_lv531`.
+DRAFT_MARK = re.compile(
+    r'<link rel="stylesheet" href="/static/css/report-draft\.css">'
+    r"| is-unissued| \(BORRADOR\)"
+    r"|<(\w+)[^<>]* data-lv531>[^<]*</\1>"
+)
 
 
 def normalize(html):
@@ -65,6 +73,7 @@ def normalize(html):
     html = PRINT_STAMP.sub(r"\1<now>\2", html)
     html = STATIC_HASH.sub(r"\1\2", html)
     html = STATIC_QUERY.sub(r"\1", html)
+    html = DRAFT_MARK.sub("", html)
     # Sin espacio en blanco al final de línea ni líneas vacías repetidas: la
     # plantilla las produce de `{% if %}` y no son contenido.
     lines = [line.rstrip() for line in html.splitlines()]

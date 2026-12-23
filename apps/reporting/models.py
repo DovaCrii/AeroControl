@@ -11,7 +11,7 @@ aeronaves ni operadores: recolecta lo que ya existe y lo congela.
 """
 
 from django.core.exceptions import ValidationError
-from django.db import models, transaction
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 
@@ -389,8 +389,84 @@ class ReportRun(BaseModel):
             period, generated_by, payload, missing, latest
         ), True
 
+    def correction_refusal(self):
+        """Por qué este informe no admite una revisión nueva, o `None` si la admite.
+
+        Lo leen `issue_correction` y el GET del formulario, para que no se pida un motivo
+        que después se va a rechazar.
+        """
+        from apps.reporting.builder import month_bounds
+
+        cls = type(self)
+        latest = cls.objects.filter(period=self.period).order_by("-revision").first()
+        if latest.pk != self.pk:
+            return _(
+                "There is already a later revision of this period: open it instead of "
+                "issuing another one."
+            )
+        if latest.status != cls.STATUS_APPROVED:
+            return _("Only an approved report can be corrected.")
+        if month_bounds(self.period)[1] > timezone.localdate():
+            return _(
+                "The period %(period)s has not finished yet: a monthly report "
+                "cannot be frozen before its month closes."
+            ) % {"period": f"{self.period:%Y-%m}"}
+        return None
+
+    def issue_correction(self, generated_by, reason):
+        """LV-531: el borrador de la revisión siguiente de un informe **aprobado**.
+
+        Es `freeze(force=True)` —que ya existía, sólo por comando— con lo que una
+        corrección pedida desde la pantalla necesita: sólo desde la última revisión y
+        si está aprobada (así nunca hay dos borradores del mismo período), con el mes
+        cerrado y con motivo, que queda en `meta.correction_reason` (no se imprime).
+
+        Las cifras **se recalculan hoy** con el corte al cierre del período. A
+        diferencia de `--force`, la aprobada **no se toca** al crear el borrador:
+        sigue siendo el documento emitido hasta que `approve` apruebe la nueva.
+        """
+        from apps.reporting.builder import build
+
+        cls = type(self)
+        reason = (reason or "").strip()
+        if not cls.EARLY_REASON_MIN <= len(reason) <= cls.EARLY_REASON_MAX:
+            raise ValidationError(
+                _("The reason must have between %(min)s and %(max)s characters.")
+                % {"min": cls.EARLY_REASON_MIN, "max": cls.EARLY_REASON_MAX}
+            )
+        refusal = self.correction_refusal()
+        if refusal:
+            raise ValidationError(refusal)
+        latest = cls.objects.get(pk=self.pk)
+
+        payload, missing = build(self.period)
+        payload["meta"]["correction_reason"] = reason
+        if latest.is_early_cutoff:
+            payload["meta"]["replaces_early_cutoff"] = latest.payload["meta"].get(
+                "cutoff"
+            )
+        try:
+            return cls._create_revision(
+                self.period,
+                generated_by,
+                payload,
+                missing,
+                latest,
+                supersede=False,
+            )
+        except IntegrityError as clash:
+            # Dos pedidos a la vez: el segundo choca con (período, revisión).
+            raise ValidationError(
+                _(
+                    "There is already a later revision of this period: open it instead "
+                    "of issuing another one."
+                )
+            ) from clash
+
     @classmethod
-    def _create_revision(cls, period, generated_by, payload, missing, latest):
+    def _create_revision(
+        cls, period, generated_by, payload, missing, latest, *, supersede=True
+    ):
         """La fila siguiente del período, con la narrativa copiada de la última."""
         with transaction.atomic():
             run = cls.objects.create(
@@ -416,7 +492,7 @@ class ReportRun(BaseModel):
                 # documento y menos lo va a notar.
                 actions=latest.actions if latest else [],
             )
-            if latest:
+            if latest and supersede:
                 cls.objects.filter(period=period).exclude(pk=run.pk).update(
                     status=cls.STATUS_SUPERSEDED
                 )
@@ -428,6 +504,9 @@ class ReportRun(BaseModel):
         Aprobar es lo que lo vuelve inmutable, así que **no se re-aprueba**: un
         segundo intento movería `approved_at` y `approved_by` de un documento
         que ya se envió, y con ellos la evidencia de quién y cuándo lo firmó.
+
+        Devuelve las revisiones anteriores que este acto dejó `superseded` (LV-531:
+        una corrección pedida desde la pantalla no las toca hasta acá).
         """
         from django.utils import timezone
 
@@ -435,15 +514,23 @@ class ReportRun(BaseModel):
             raise ValidationError(
                 _(
                     "Only a draft can be approved. To correct an issued report, a "
-                    "new revision is issued: today with the command "
-                    "generate_monthly_report --force, requested from the "
-                    "administration."
+                    "new revision is issued from the report screen."
                 )
             )
         self.status = self.STATUS_APPROVED
         self.approved_at = timezone.now()
         self.approved_by = approved_by
-        self.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
+        with transaction.atomic():
+            self.save(
+                update_fields=["status", "approved_at", "approved_by", "updated_at"]
+            )
+            older = type(self).objects.filter(
+                period=self.period, revision__lt=self.revision
+            )
+            older = older.exclude(status=self.STATUS_SUPERSEDED)
+            replaced = list(older)
+            older.update(status=self.STATUS_SUPERSEDED)
+        return replaced
 
     def clean(self):
         """`findings` tiene forma, y se comprueba también acá.
