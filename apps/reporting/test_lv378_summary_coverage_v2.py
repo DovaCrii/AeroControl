@@ -573,6 +573,30 @@ def _edge():
     return None
 
 
+#: LV-540: cuánto se espera a que Edge termine de escribir, y cada cuánto se mira.
+PDF_DEADLINE_SECONDS = 120
+PDF_POLL_SECONDS = 0.5
+
+
+def _wait_for_pdf(pdf):
+    """Hasta que el archivo termine en `%%EOF` y mida lo mismo en dos lecturas."""
+    deadline = time.monotonic() + PDF_DEADLINE_SECONDS
+    previous = None
+    while time.monotonic() < deadline:
+        try:
+            data = pdf.read_bytes()
+        except OSError:  # aún no existe, o Edge lo tiene tomado
+            data = b""
+        complete = b"%%EOF" in data[-1024:]
+        if complete and len(data) == previous:
+            return
+        previous = len(data) if complete else None
+        time.sleep(PDF_POLL_SECONDS)
+    pytest.fail(
+        f"Edge no terminó el PDF en {PDF_DEADLINE_SECONDS} s (sin %%EOF estable): {pdf}"
+    )
+
+
 def _pdf_of(html, directory):
     """El PDF que Edge sin cabeza imprime de `html` (con el CSS en línea): el método de
     `LV-263`, el mismo que usa quien descarga el informe."""
@@ -589,6 +613,7 @@ def _pdf_of(html, directory):
     source = Path(directory) / "report.html"
     source.write_text(page, encoding="utf-8")
     pdf = Path(directory) / "report.pdf"
+    pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
     subprocess.run(
         [
             _edge(),
@@ -603,11 +628,7 @@ def _pdf_of(html, directory):
         timeout=180,
     )
     # Edge devuelve antes de terminar de escribir: se espera al archivo.
-    for _attempt in range(80):
-        if pdf.exists() and pdf.stat().st_size > 0:
-            time.sleep(1)
-            break
-        time.sleep(0.5)
+    _wait_for_pdf(pdf)
     return pdf
 
 
