@@ -17043,13 +17043,6 @@ msgstr[1] "operadores listados"
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
-#: .\apps\core\list_summary.py:12
-#, python-format
-msgid "%(counter)s record"
-msgid_plural "%(counter)s records"
-msgstr[0] "%(counter)s registro"
-msgstr[1] "%(counter)s registros"
-
 #: .\apps\core\navigation.py .\templates\core\_sidebar.html
 msgid "Help and administration"
 msgstr "Ayuda y administración"
