@@ -73,12 +73,15 @@
 .pn-2--solo { grid-template-columns: minmax(0, 1fr); }
 .pn-clear { margin: 0 16px 16px; }
 
-/* LV-527: indicadores, «Requiere atención», accesos SIGO/SIPA y «Entorno hoy» comparten la rejilla. En
-   el HTML los accesos van primero, así que en una columna quedan arriba de todo. */
+/* LV-527: indicadores, columna principal, accesos SIGO/SIPA y «Entorno hoy» comparten la rejilla. En
+   el HTML los accesos van primero, así que en una columna quedan arriba de todo.
+   LV-532: «Requiere atención», el aviso y «Próximos 90 días» son un solo elemento (`.pn-main`), de modo que
+   el alto de la columna derecha no los separa. */
+.pn-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 1101px) {
   .pn-2:not(.pn-2--solo) { grid-template-rows: auto auto 1fr; }
   .pn-2:not(.pn-2--solo) > .pn-kpis { grid-column: 1 / -1; grid-row: 1; }
-  .pn-2:not(.pn-2--solo) > #panel-attention { grid-column: 1; grid-row: 2 / span 2; }
+  .pn-2:not(.pn-2--solo) > .pn-main { grid-column: 1; grid-row: 2 / span 2; }
   .pn-2:not(.pn-2--solo) > .ol-banners { grid-column: 2; grid-row: 2; }
   .pn-2:not(.pn-2--solo) > .pn-env { grid-column: 2; grid-row: 3; }
 }
@@ -160,12 +163,28 @@
 /* ── Entorno hoy, compacto al costado (el parcial llega por htmx y conserva carga, error y advertencia) ─ */
 .pn-env .env-strip { margin: 0; padding: 12px 16px; gap: 8px; }
 .pn-env .env-strip-cells { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.pn-env .env-strip-head { gap: 2px 10px; }
-.pn-env .env-title { font-size: 1rem; font-weight: 600; }
-.pn-env .env-cell { padding: 8px 10px; }
-.pn-env .env-cell-temp, .pn-env .env-cell-big { font-size: 1.5rem; }
+/* LV-532: escala 12/13/14/16/24 y pesos hasta 600, sólo en el panel (`identity.css` no cambia). */
+.pn-env .env-strip-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 10px; }
+.pn-env .env-title { grid-column: 1; grid-row: 1; margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.pn-env .env-strip-city { grid-column: 1 / -1; grid-row: 2; font-size: 0.8125rem; line-height: 1.125rem; font-weight: 400; color: var(--ac-text-secondary); }
+.pn-env .env-strip-link { font-size: 0.8125rem; font-weight: 500; color: var(--ac-primary); text-decoration: none; }
+.pn-env .env-strip-link:hover, .pn-env .env-strip-link:focus-visible { text-decoration: underline; }
+.pn-env .env-strip-head .env-strip-link { grid-column: 2; grid-row: 1; }
+.pn-env .env-cell { gap: 6px; padding: 10px 12px; }
+.pn-env .env-cell-title { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; color: var(--ac-text-secondary); }
+.pn-env .env-cell-temp, .pn-env .env-cell-big { font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; }
+.pn-env .env-cell-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; }
+.pn-env .env-cell-unit { font-size: 0.8125rem; line-height: 1.125rem; color: var(--ac-text-secondary); }
+.pn-env .env-cell-line, .pn-env .env-cell-cond, .pn-env .env-strip-note { font-size: 0.875rem; line-height: 1.25rem; }
+.pn-env .env-cell-line b, .pn-env .env-referential strong { font-weight: 600; }
+.pn-env .env-cell-when, .pn-env .env-cell-more, .pn-env .env-referential { font-size: 0.75rem; line-height: 1rem; }
+.pn-env .env-lvl { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+.pn-env .env-air-pairs { gap: 8px; font-size: 0.75rem; line-height: 1rem; }
+.pn-env .env-air-pairs li { display: block; padding-top: 8px; border-top: 1px solid var(--ac-border); overflow-wrap: anywhere; }
+.pn-env .env-air-pairs .env-air-zone { display: block; margin-bottom: 2px; font-size: 0.875rem; line-height: 1.25rem; }
+.pn-env .env-air-pairs .env-air-permit { margin-left: 0.375rem; font-size: 0.75rem; white-space: nowrap; }
 .pn-env .env-cell-ico .wx-ico { width: 2rem; height: 2rem; }
-.pn-env .env-gx-strip, .pn-env .env-cell--gnss .env-cell-more { display: none; }
+.pn-env .env-cell--gnss .env-cell-more { display: none; }
 
 /* ── Próximos 90 días: tipo x franja (la tabla es la línea y su alternativa textual) ──────────────── */
 .pn-tl-wrap { padding: 0 16px 14px; overflow-x: auto; }
