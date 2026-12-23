@@ -144,7 +144,7 @@ class TestOnTheScreen:
             body = client.get(
                 reverse("monthly-report"), {"period": f"{today:%Y-%m}"}
             ).content.decode()
-            heading = gettext("Review before issuing")
+            heading = gettext("What is missing to approve")
         assert heading in body
         warning = body.split(heading, 1)[1].split("</div>", 1)[0]
         assert "CC716" in warning and permit.internal_folio in warning

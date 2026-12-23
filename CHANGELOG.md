@@ -12,6 +12,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Etiquetas e identificadores: el número de permiso, el folio DGAC, el centro de costo, la aeronave, la persona y el documento se distinguen por icono y forma (hay nombre para lector de pantalla). Sólo el centro de costo y los estados llevan relleno; permiso, matrícula y documento van con borde e icono; folio DGAC y persona, con icono y texto. Todos los chips y los botones secundarios centran su texto y su borde llega a 3:1 en claro y oscuro. Los códigos no se cortan (se ensancharon columnas). Los estados de las listas llevan icono además de la palabra. Sólo pantalla.
 - Listas con filtros: campos, «Filtrar»/«Limpiar» y vistas van en una sola barra (bajan de línea sólo si no caben) y los dos botones quedan lado a lado. El conteo de Movimientos de recursos pasa arriba de la barra.
 
+### LV-528 (2026-12-23)
+- Informe mensual, borradores: un solo panel «Estado del informe» con etapas, acciones, lista de verificación compacta y qué rol sigue, en lugar de las cajas de aviso apiladas; mensajes de vista previa, congelar, aprobar y corregir reescritos; con el mes abierto «Congelar» aparece deshabilitado con la fecha; la pantalla de redacción dice dónde se imprime cada bloque. El documento impreso no cambia. Sin migración; **lleva estáticos** (`report-stages.css`, nueva) y `.mo`.
+
+### LV-527 (2026-12-23)
+- Panel: «Requiere atención» en columnas alineadas (la acción ya no se sale de la tarjeta); «Vence hoy»; las faenas sin permiso tienen pestaña propia y se nombran; la tarjeta de permisos dice cuántos vencieron este mes fuera del total. Vuelven los accesos SIGO y SIPA, sobre «Entorno hoy» (una consulta más). Sin migración; **lleva estáticos** (`dashboard.css`) y `.mo`.
+
 ### LV-526 (2026-12-23)
 - Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
 

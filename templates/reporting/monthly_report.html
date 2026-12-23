@@ -20,102 +20,21 @@ con siete páginas para un informe de cinco.{% endcomment %}
 <div class="page-header d-print-none">
   <div>
     <h1 class="h3 mb-0">{{ payload.meta.code }}</h1>
-    <p class="page-description mb-0">{% translate "Monthly RPA reportability report to the DGAC." %}</p>
+    <p class="page-description mb-0">{% translate "Monthly RPA reportability report." %}</p>
   </div>
-  <div class="d-flex gap-2 flex-wrap align-items-end">
-    <button type="button" class="btn btn-primary" data-print data-print-title="{{ payload.meta.code }}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
-            title="{% translate 'Opens the print dialog: choose “Save as PDF” as the destination.' %}">{% translate "Download PDF" %}</button>
-    <form method="get" class="d-flex gap-2 align-items-end">
-      <div>
-        <label class="form-label" for="period">{% translate "Period" %}</label>
-        <input class="form-control" type="month" id="period" name="period" value="{{ period_date|date:'Y-m' }}">
-      </div>
-      <button class="btn btn-primary">{% translate "Apply" %}</button>
-    </form>
-    {% comment %}LV-235: la hoja de una página, del mismo payload. El enlace va
-    acá y no en el menú porque es **otra salida del mismo informe**, no otro
-    informe: quien la busca ya está mirando el período.{% endcomment %}
-    <a class="btn btn-outline-secondary" href="{% url 'monthly-report-brief' %}?period={{ period_date|date:'Y-m' }}">{% translate "Executive brief" %}</a>
-    {% comment %}LV-249: la portada, las fases y la matriz, editables. Con el mismo
-    permiso que la narrativa y fuera del `{% if run %}`: los textos fijos no son de
-    un informe en particular, y se ajustan antes de congelar el próximo.{% endcomment %}
-    {% if perms.reporting.change_reportrun %}<a class="btn btn-outline-secondary" href="{% url 'monthly-report-template' %}">{% translate "Report texts" %}</a>{% endif %}
-    {% comment %}LV-375: congelar el mes en curso con corte anticipado. Va a una
-    pantalla con el motivo y la confirmación, no a un POST directo: es una
-    decisión que se justifica por escrito.{% endcomment %}
-    {% if can_issue_early %}<a class="btn btn-outline-warning" href="{% url 'monthly-report-early' %}?period={{ period_date|date:'Y-m' }}">{% translate "Issue with early cutoff" %}</a>{% endif %}
-    {% comment %}LV-227: escribir la narrativa necesita un informe donde
-    guardarla, y congelar el borrador es un acto explícito — no un efecto
-    secundario de teclear el primer hallazgo.{% endcomment %}
-    {% if run %}
-      {% comment %}LV-251: la vista prometía "comparar" y no había ninguna. Con
-      permiso de lectura: comparar no escribe nada.{% endcomment %}
-      <a class="btn btn-outline-secondary" href="{% url 'monthly-report-compare' run.pk %}">{% translate "See the changes" %}</a>
-      {% if run.is_editable and perms.reporting.change_reportrun %}
-      <a class="btn btn-outline-primary" href="{% url 'monthly-report-narrative' run.pk %}">{% translate "Write the narrative" %}</a>
-      {% comment %}R5. Aprobar cierra el informe: deja de ser editable y una
-      corrección nace como revisión siguiente. Por eso pide confirmación.
-
-      La pregunta la engancha `app.js` leyendo `data-confirm`, y **no** un
-      `onsubmit=` en el atributo: la política de seguridad de contenido de esta
-      aplicación no lleva `unsafe-inline` en `script-src`, así que un manejador
-      en línea no se ejecutaría en producción y el botón aprobaría sin
-      preguntar — peor que no tener la pregunta, porque parecería tenerla. Hay
-      un test que lo vigila (`test_base_template_has_no_inline_script_or_handlers`).
-
-      Y si el navegador no corre JS, el POST pasa igual: la confirmación es una
-      cortesía, el guard de verdad vive en el modelo.{% endcomment %}
-      <form method="post" action="{% url 'monthly-report-approve' run.pk %}"
-            data-confirm="{% translate 'Approving closes the report: it stops being editable and a correction has to be issued as a new revision. Continue?' %}">
-        {% csrf_token %}
-        <button class="btn btn-primary">{% translate "Approve" %}</button>
-      </form>
-      {% endif %}
-    {% elif perms.reporting.add_reportrun %}
-    <form method="post" action="{% url 'monthly-report-draft' %}">
-      {% csrf_token %}
-      <input type="hidden" name="period" value="{{ period_date|date:'Y-m' }}">
-      <button class="btn btn-outline-primary">{% translate "Freeze this period as a draft" %}</button>
-    </form>
-    {% endif %}
-  </div>
+  <form method="get" class="d-flex gap-2 align-items-end">
+    <div>
+      <label class="form-label" for="period">{% translate "Period" %}</label>
+      <input class="form-control" type="month" id="period" name="period" value="{{ period_date|date:'Y-m' }}">
+    </div>
+    <button class="btn btn-outline-primary">{% translate "Apply" %}</button>
+  </form>
 </div>
 
-{% comment %}El estado se dice arriba y sin rodeos: un borrador que alguien
-imprima y firme creyéndolo emitido es el peor resultado posible de esta
-pantalla. `missing_fields` se muestra tal como quedó guardado en el informe
-congelado -- es la evidencia de qué faltaba **al emitirse**, no de qué falta
-hoy.{% endcomment %}
-<div class="alert {% if run %}alert-info{% else %}alert-warning{% endif %} d-print-none" role="status">
-  {% if run %}
-  {% blocktranslate with status=run.get_status_display revision=run.revision %}Frozen report, revision {{ revision }} — {{ status }}.{% endblocktranslate %}
-  {% else %}
-  {% translate "Live preview: nothing is frozen yet for this period, so these figures move with the database. Freezing and approval come with the generation command." %}
-  {% endif %}
-  {% if missing_fields %}
-  <span class="ms-1">{% blocktranslate count counter=missing_fields|length %}{{ counter }} field had no data at the cutoff.{% plural %}{{ counter }} fields had no data at the cutoff.{% endblocktranslate %}</span>
-  {% endif %}
-</div>
-
-{% comment %}LV-375: el aviso de pantalla del corte anticipado, con su motivo. El
-motivo **no** va al papel: `d-print-none`, y el papel dice sólo «corte anticipado».{% endcomment %}
-{% if payload.meta.early_cutoff %}
-<div class="alert alert-warning d-print-none" role="status">
-  {% blocktranslate with cutoff=cutoff_date|date:"d-m" reason=payload.meta.early_reason %}Report with an early cutoff on {{ cutoff }} · reason: {{ reason }}{% endblocktranslate %}
-</div>
-{% endif %}
-
-{% comment %}LV-265: lo que conviene mirar antes de emitir. Sólo en pantalla
-(`d-print-none`): son avisos para quien emite, no parte del documento. No bloquean
-aprobar, porque el motivo puede ser legítimo.{% endcomment %}
-{% if warnings %}
-<div class="alert alert-warning d-print-none" role="alert">
-  <strong>{% translate "Review before issuing" %}</strong>
-  <ul class="mb-0 mt-1">
-    {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
-  </ul>
-</div>
-{% endif %}
+{% comment %}LV-528: un solo panel de pantalla (estado, etapas, acciones y lista de verificación) en
+lugar de la pila de cajas de aviso. Todo lo que va entre el encabezado y `.rpt-doc` es
+`d-print-none`, y por eso las huellas no lo comparan (`test_snapshot_monthly`).{% endcomment %}
+{% include "reporting/_report_state.html" %}
 
 {% comment %}⚠️ **Las hojas de permisos son tantas como hagan falta, y por eso el
 documento ya no es una lista de cinco `include`.**
