@@ -15,8 +15,10 @@ y no recordaba qué había cambiado desde septiembre. Esto vigila el rediseño:
 """
 
 import json
+import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 from datetime import date, datetime, timedelta, timezone as dt_timezone
@@ -597,6 +599,37 @@ def _wait_for_pdf(pdf):
     )
 
 
+# LV-543: Edge sin cabeza a veces no termina; se relanza una vez.
+PDF_LAUNCH_SECONDS = 180
+PDF_LAUNCH_ATTEMPTS = 2
+
+
+def _kill_tree(process):
+    """Mata `process`, que lanzó esta prueba, y sus descendientes; nada más."""
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            capture_output=True,
+            check=False,
+        )
+    else:
+        # `_launch_edge` le dio su propio grupo de procesos.
+        os.killpg(process.pid, signal.SIGKILL)
+    process.kill()
+    process.wait(timeout=30)
+
+
+def _launch_edge(command, *, timeout):
+    process = subprocess.Popen(command, start_new_session=os.name != "nt")
+    try:
+        code = process.wait(timeout=timeout)
+    except BaseException:  # también Ctrl+C: no dejar el navegador colgado
+        _kill_tree(process)
+        raise
+    if code:
+        raise subprocess.CalledProcessError(code, command)
+
+
 def _pdf_of(html, directory):
     """El PDF que Edge sin cabeza imprime de `html` (con el CSS en línea): el método de
     `LV-263`, el mismo que usa quien descarga el informe."""
@@ -613,20 +646,27 @@ def _pdf_of(html, directory):
     source = Path(directory) / "report.html"
     source.write_text(page, encoding="utf-8")
     pdf = Path(directory) / "report.pdf"
-    pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
-    subprocess.run(
-        [
+    for attempt in range(1, PDF_LAUNCH_ATTEMPTS + 1):
+        pdf.unlink(missing_ok=True)  # uno anterior parecería ya terminado
+        command = [
             _edge(),
             "--headless=new",
             "--disable-gpu",
-            f"--user-data-dir={Path(directory) / 'profile'}",
+            # Perfil nuevo en cada intento: el del colgado puede seguir bloqueado.
+            f"--user-data-dir={Path(directory) / f'profile-{attempt}'}",
             "--no-pdf-header-footer",
             f"--print-to-pdf={pdf}",
             source.as_uri(),
-        ],
-        check=True,
-        timeout=180,
-    )
+        ]
+        try:
+            _launch_edge(command, timeout=PDF_LAUNCH_SECONDS)
+            break
+        except subprocess.TimeoutExpired:
+            if attempt == PDF_LAUNCH_ATTEMPTS:
+                pytest.fail(
+                    f"Edge no terminó de imprimir en {PDF_LAUNCH_SECONDS} s, "
+                    f"{PDF_LAUNCH_ATTEMPTS} veces seguidas: {source}"
+                )
     # Edge devuelve antes de terminar de escribir: se espera al archivo.
     _wait_for_pdf(pdf)
     return pdf
