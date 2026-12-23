@@ -8,7 +8,7 @@
 /* ── Cabecera: la ortofoto atenuada bajo un velo del color de la superficie ─────────── */
 .st-hero {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.75rem 2rem;
@@ -26,24 +26,11 @@
 }
 
 .st-hero-text { max-width: 44rem; min-width: 0; }
-.st-brand { margin-bottom: 1rem; }
+.st-brand { margin-top: 1rem; }
 .st-brand img { width: 150px; height: auto; }
-
-.st-hero .page-eyebrow {
-  margin: 0 0 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ac-primary-hover); /* sobre el velo de la foto: 5,5:1 en el peor píxel */
-}
 
 .st-hero .page-title {
   margin: 0 0 0.75rem;
-  font-size: clamp(1.6rem, 2.6vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
   color: var(--ac-text);
 }
 

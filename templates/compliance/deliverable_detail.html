@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{{ deliverable.title }} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="page-header d-flex justify-content-between align-items-start">
   <div>
@@ -13,8 +14,8 @@
 </div>
 
 <div class="card mb-3 p-4">
-  <table class="table table-bordered mb-0"><tbody>
-    <tr><th scope="row" class="w-25">{% translate "Status" %}</th><td><span class="badge bg-{% if deliverable.status == 'released' %}success{% elif deliverable.status == 'rejected' %}danger{% elif deliverable.status == 'validated' %}info{% else %}secondary{% endif %}">{{ deliverable.get_status_display }}</span></td></tr>
+  <table class="table ac-facts mb-0"><tbody>
+    <tr><th scope="row">{% translate "Status" %}</th><td><span class="badge bg-{% if deliverable.status == 'released' %}success{% elif deliverable.status == 'rejected' %}danger{% elif deliverable.status == 'validated' %}info{% else %}secondary{% endif %}">{{ deliverable.get_status_display }}</span></td></tr>
     <tr><th scope="row">{% translate "Flight permissions" %}</th><td>{% for permission in deliverable.flight_permissions.all %}{{ permission }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted">—</span>{% endfor %}</td></tr>
     <tr><th scope="row">{% translate "Control points" %}</th><td>{{ deliverable.gcp_count|default:"—" }}</td></tr>
     {% comment %}Kept next to the control points on purpose: an RMSE computed

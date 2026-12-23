@@ -1,0 +1,23 @@
+{% load i18n static %}{% comment %}LV-519: la cáscara de las páginas de error (403, 404 y 500).
+
+**Sin `base.html` a propósito** (como `core/csrf_failure.html`): la base cuenta con el menú, los
+permisos y los contadores, y una página de error que falla al dibujarse deja otro error encima. La
+500 además se dibuja sin contexto. Cada una dice qué pasó y deja la siguiente acción a la vista.
+{% endcomment %}{% get_current_language as CURRENT_LANGUAGE %}<!doctype html>
+<html lang="{{ CURRENT_LANGUAGE|default:'es' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block heading_title %}{% endblock %} - AeroControl</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/theme-init.js' %}"></script>
+</head>
+<body class="d-flex align-items-center justify-content-center vh-100 p-3">
+  <main class="card p-4 p-md-5 col-12 col-md-8 col-lg-5">
+    <h1 class="h4 mb-3">{% block heading %}{% endblock %}</h1>
+    <p class="mb-4">{% block explanation %}{% endblock %}</p>
+    <div class="d-flex flex-wrap gap-2">{% block actions %}<a class="btn btn-primary" href="/">{% translate "Go to the dashboard" %}</a>{% endblock %}</div>
+  </main>
+</body>
+</html>

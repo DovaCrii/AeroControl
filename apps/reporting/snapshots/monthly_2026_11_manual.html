@@ -48,29 +48,36 @@
             aria-label="Buscar en AeroControl" title="Buscar en AeroControl">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
     </button>
-    <span class="text-white d-flex align-items-center gap-2 small">
-      <span class="opacity-75">reader</span>
-      <a class="btn btn-sm btn-outline-light" href="/accounts/password_change/">Cambiar contraseña</a>
-      <form method="post" action="/i18n/setlang/" class="d-inline" hx-boost="false">
-        <input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><input type="hidden" name="next" value="/reporting/monthly/?period=2026-11">
-        <select class="form-select form-select-sm language-switch" name="language" data-autosubmit aria-label="Idioma">
-          <option value="en" >EN</option>
-          <option value="es" selected>ES</option>
-        </select>
-      </form>
-      <form method="post" action="/accounts/logout/" class="d-inline"><input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><button class="btn btn-sm btn-outline-light" type="submit">Cerrar sesión</button></form>
-      <button class="btn btn-sm btn-outline-light" id="density-toggle" type="button" aria-pressed="false" aria-label="Cambiar la densidad de las filas" data-label-compact="Usar filas compactas" data-label-comfortable="Usar filas cómodas">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
+    <div class="navbar-account d-flex align-items-center gap-2">
       <button class="btn btn-sm btn-outline-light theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Cambiar tema" title="Cambiar tema" data-label-light="Usar tema claro" data-label-dark="Usar tema oscuro">
         <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 10.4A6.1 6.1 0 0 1 5.6 2.4a6.5 6.5 0 1 0 8 8z"/></svg>
         <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.5M8 13.3v1.5M1.2 8h1.5M13.3 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
       </button>
-    </span>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-light dropdown-toggle account-toggle" type="button" id="account-menu" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Cuenta y preferencias">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+          <span class="account-name">reader</span>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="account-menu">
+          <form method="post" action="/i18n/setlang/" class="px-3 py-1" hx-boost="false">
+            <input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><input type="hidden" name="next" value="/reporting/monthly/?period=2026-11">
+            <label class="form-label small mb-1" for="account-language">Idioma</label>
+            <select class="form-select form-select-sm" id="account-language" name="language" data-autosubmit>
+              <option value="en" >English</option>
+              <option value="es" selected>Español</option>
+            </select>
+          </form>
+          <button class="dropdown-item" id="density-toggle" type="button" aria-pressed="false" data-label-compact="Usar filas compactas" data-label-comfortable="Usar filas cómodas">Filas compactas</button>
+          <a class="dropdown-item" href="/accounts/password_change/">Cambiar contraseña</a>
+          <div class="dropdown-divider"></div>
+          <form method="post" action="/accounts/logout/"><input type="hidden" name="csrfmiddlewaretoken" value="<csrf>"><button class="dropdown-item" type="submit">Cerrar sesión</button></form>
+        </div>
+      </div>
+    </div>
   </nav>
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
   <div class="d-flex">
-    <aside class="sidebar p-3 d-flex flex-column" id="sidebar" aria-label="Navegación principal">
+    <aside class="sidebar px-3 py-2 d-flex flex-column" id="sidebar" aria-label="Navegación principal">
 <div class="sidebar-toolbar">
   <span class="sidebar-toolbar-title">Navegación</span>
   <button class="sidebar-collapse" type="button" id="sidebar-collapse" aria-controls="sidebar" aria-label="Contraer panel lateral" title="Contraer panel lateral" data-label-expand="Expandir panel lateral" data-label-collapse="Contraer panel lateral" data-label-close="Cerrar navegación">
@@ -82,7 +89,6 @@
     <div class="nav-top">
       <a href="/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-dashboard"/></svg><span class="nav-label">Panel</span></a>
       <a href="/bandeja/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-work-tray"/></svg><span class="nav-label">Bandeja de trabajo</span></a>
-      <a href="/inicio/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-start"/></svg><span class="nav-label">Cómo funciona</span></a>
     </div>
     <div class="nav-group">
       <button class="sidebar-label nav-group-toggle" type="button" data-nav-group="reports" aria-expanded="true" aria-controls="nav-group-reports">Informes<svg class="nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
@@ -97,6 +103,12 @@
         <a href="https://sipa.dgac.gob.cl/" class="nav-item nav-overview nav-external" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-operator-list"/></svg><span class="nav-label">SIPA</span><span class="nav-go" aria-hidden="true">&#8599;</span><span class="visually-hidden">(se abre en una pestaña nueva)</span></a>
       </div>
     </div>
+    <div class="nav-group nav-admin-zone">
+      <button class="sidebar-label nav-group-toggle nav-admin-label" type="button" data-nav-group="help" aria-expanded="true" aria-controls="nav-group-help">Ayuda y administración<svg class="nav-group-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></button>
+      <div class="nav-group-items" id="nav-group-help">
+        <a href="/inicio/" class="nav-item nav-overview"><svg class="nav-icon" aria-hidden="true"><use href="/static/img/icons.svg#icon-start"/></svg><span class="nav-label">Cómo funciona</span></a>
+      </div>
+    </div>
   </div>
 </nav>
 <button class="sidebar-resizer" type="button" role="separator"
@@ -105,13 +117,16 @@
         title="Arrastre para ajustar el ancho · doble clic para restablecer"></button>
     </aside>
     <div class="htmx-status d-print-none" id="htmx-status" role="alert"
-         data-error-label="No se pudo actualizar la lista. Vuelva a intentarlo."></div>
+         data-error-label="No se pudo actualizar la lista. Vuelva a intentarlo."
+         data-denied-label="No tiene permiso para hacer esto." data-retry-label="Reintentar" data-load-label="No se pudo cargar. Vuelva a intentarlo."></div>
     <main class="container-fluid p-4" id="main-content" tabindex="-1">
+<div class="ac-orientation d-print-none">
+<p class="ac-section">Informes</p>
+</div>
       <div id="page-messages" class="d-print-none" aria-live="polite" hx-swap-oob="true">
       </div>
 <div class="page-header d-print-none">
   <div>
-    <p class="page-eyebrow mb-1">Informes</p>
     <h1 class="h3 mb-0">JEJ-GTE-CT-INF-RPA-2026-11</h1>
     <p class="page-description mb-0">Informe mensual de reportabilidad RPA ante la DGAC.</p>
   </div>

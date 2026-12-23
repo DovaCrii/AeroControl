@@ -5,7 +5,8 @@ la hoja 2 con «Faenas que pueden volar hoy» y el reparto en hojas, sobre los c
 de `layout3_case.py` (CC-T*, RPA-T*, JEJ-T-*; corte 30-11-2026). Una prueba por pieza, y la
 que cuenta que ninguna cifra ni matrícula se repite fuera de la sección de habilitación, de
 la lista de acciones y del anexo. La identidad de los informes congelados se vigila por
-huella: ni un byte de las plantillas v2, el CSS v2 ni los snapshots.
+huella: ni un byte de las plantillas v2, el CSS v2 ni los snapshots JSON; de los snapshots HTML,
+ni un byte de lo que se imprime (`printed_sheets.py`; el menú y la barra no van al papel).
 """
 
 import hashlib
@@ -26,6 +27,7 @@ from apps.reporting.fleet_sheet import (
     matrix_blocks,
     short_folios,
 )
+from apps.reporting.printed_sheets import fingerprint, printed
 from apps.reporting.pagination import (
     FOOTER_TOP_PX,
     V2_SAFETY_PX,
@@ -86,11 +88,6 @@ def heavy():
 # -- Los informes congelados no cambian ni un byte --------------------------------------
 
 FROZEN = {
-    "apps/reporting/snapshots/brief_2026_08.html": "b5f9672a242c8f04",
-    "apps/reporting/snapshots/monthly_2026_08.html": "4bcd5ac23a48a329",
-    "apps/reporting/snapshots/monthly_2026_10_v2.html": "13fd320aa1a36a59",
-    "apps/reporting/snapshots/monthly_2026_11_fleet.html": "7f5b67aa5d6f8954",
-    "apps/reporting/snapshots/monthly_2026_11_manual.html": "f5ee24e332063caa",
     "apps/reporting/snapshots/payload_2026_08.json": "fef1697efd7c3f2b",
     "apps/reporting/snapshots/payload_2026_10_v2.json": "88518a526a7e69cc",
     "apps/reporting/snapshots/payload_2026_11_fleet.json": "9192b5cea3e91607",
@@ -113,6 +110,21 @@ FROZEN = {
 }
 
 
+#: De los snapshots HTML, sólo lo impreso: (hojas, huella). Calculadas sobre los de `main` de antes
+#: de LV-516.
+FROZEN_PRINTED = {
+    "brief_2026_08": (1, "e5a7af6ca728aa2d"),
+    "monthly_2026_08": (5, "e59ffe8cf74aa7c5"),
+    "monthly_2026_10_v2": (7, "279859d43c89520b"),
+    "monthly_2026_11_fleet": (9, "10fc25c7a3a4c8de"),
+    "monthly_2026_11_manual": (5, "8b069fe58f843a0f"),
+}
+
+
+def snapshot(name):
+    return (SNAPSHOTS / f"{name}.html").read_text("utf-8")
+
+
 class TestFrozenReportsAreByteIdentical:
     """⚠️ Si esto falla, alguien tocó lo que dibuja los informes ya emitidos. Si fue a propósito,
     se actualiza la huella **y** se regeneran los snapshots revisando el diff."""
@@ -122,6 +134,65 @@ class TestFrozenReportsAreByteIdentical:
         data = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
 
         assert hashlib.sha256(data).hexdigest()[:16] == FROZEN[name], name
+
+    @pytest.mark.parametrize("name", sorted(FROZEN_PRINTED))
+    def test_the_printed_sheets_match_their_fingerprint(self, name):
+        assert fingerprint(snapshot(name)) == FROZEN_PRINTED[name], name
+
+    def test_a_change_inside_a_sheet_changes_the_fingerprint(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace('<div class="rpt-page">', '<div class="rpt-page"> x', 1)
+
+        assert fingerprint(altered)[1] != FROZEN_PRINTED["monthly_2026_08"][1]
+
+    def test_a_print_style_in_the_head_changes_the_fingerprint(self):
+        html = snapshot("monthly_2026_08")
+        style = "<style>@media print { .rpt-page { zoom: 2 } }</style>"
+        altered = html.replace("</head>", f"{style}</head>")
+
+        assert altered != html
+        assert fingerprint(altered) != fingerprint(html)
+
+    def test_something_visible_before_main_fails(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace("<main ", "<div>Aviso</div><main ")
+
+        assert altered != html
+        with pytest.raises(AssertionError, match="fuera de <main>"):
+            printed(altered)
+
+    @pytest.mark.parametrize("tag", ["<html ", "<body ", "<main "])
+    def test_a_style_attribute_changes_the_fingerprint(self, tag):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace(tag, f'{tag}style="zoom:2" ', 1)
+
+        assert altered != html
+        assert fingerprint(altered) != fingerprint(html)
+
+    def test_the_application_chrome_does_not_count(self):
+        html = snapshot("monthly_2026_08")
+        altered = html.replace("<nav ", '<nav data-x="1" ').replace(
+            'class="page-header d-print-none"', 'class="page-header d-print-none x"'
+        )
+
+        assert altered != html
+        assert fingerprint(altered) == FROZEN_PRINTED["monthly_2026_08"]
+
+    @pytest.mark.parametrize(
+        ("old", "new"),
+        [
+            ('class="rpt-doc"', 'class="rpt-doc d-print-none"'),  # nada que imprimir
+            ('<div class="rpt-doc">', '<p>x</p><div class="rpt-doc">'),
+            ('<div class="rpt-doc">', 'x<div class="rpt-doc">'),
+            ("css/report-a4.css", "css/otra.css"),
+        ],
+    )
+    def test_the_extractor_fails_instead_of_looking_the_other_way(self, old, new):
+        html = snapshot("monthly_2026_08")
+        assert old in html
+
+        with pytest.raises(AssertionError):
+            printed(html.replace(old, new))
 
     def test_every_v2_template_is_fingerprinted(self):
         on_disk = {

@@ -165,7 +165,12 @@
     [].forEach.call(body.querySelectorAll("tr[data-pk]"), function (row) {
       if (row.querySelector("." + BULK_CLASS)) return;
       var cell = document.createElement("td");
-      cell.appendChild(box(false));
+      // LV-520: cada casilla dice qué fila marca.
+      var pick = box(false);
+      var primary = row.querySelector(".table-primary-value") || row.querySelector("a") || row.cells[0];
+      var named = primary ? primary.textContent.replace(/\s+/g, " ").trim() : "";
+      pick.setAttribute("aria-label", ((table.dataset.labelSelectRow || "Select row") + " " + named).trim());
+      cell.appendChild(pick);
       row.insertBefore(cell, row.firstChild);
     });
 

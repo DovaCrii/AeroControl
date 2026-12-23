@@ -43,10 +43,12 @@ class TestTheGroups:
     Esta clase afirmaba el **acordeon**: abrir un grupo cerraba los demas y se
     recordaba un solo grupo (`nav-group-open`). La decision D1 del diseno lo
     invierte (varios grupos abiertos a la vez, el de la pagina activa siempre
-    abierto, lista guardada en `nav-groups-open`), porque quien trabaja con Vuelo y
+    abierto), porque quien trabaja con Vuelo y
     Flota a la vez reabria uno cada vez. El comportamiento nuevo lo cubre
     `test_lv381_nav_orientation.py::TestTheGroupsAreIndependent`; aqui quedan las
     afirmaciones que siguen valiendo y la que prohibe volver al acordeon.
+
+    `LV-516`: la lista de abiertos ya no se guarda; sólo se abre el grupo en uso.
     """
 
     def test_opening_a_group_does_not_close_the_others(self):
@@ -55,14 +57,6 @@ class TestTheGroups:
         assert "other !== toggle" not in source
         assert "setGroup(other" not in source
 
-    def test_the_open_groups_are_remembered_under_a_new_key(self):
-        source = APP_JS.read_text(encoding="utf-8")
-
-        assert "'nav-groups-open'" in source
-        # Las claves antiguas ya no se leen: eran otro formato (un nombre, o los plegados).
-        assert "getItem('nav-group-open')" not in source
-        assert "getItem('nav-groups-collapsed')" not in source
-
     def test_the_group_of_the_current_page_always_stays_open(self):
         source = APP_JS.read_text(encoding="utf-8")
 
@@ -70,14 +64,6 @@ class TestTheGroups:
         assert re.search(
             r"activeName = activeOwner \? activeOwner\.dataset\.navGroup", source
         )
-
-    def test_every_storage_access_is_guarded(self):
-        source = APP_JS.read_text(encoding="utf-8")
-        start = source.index("function readOpenGroups")
-        end = source.index("function mayAnimate")
-
-        block = source[start:end]
-        assert block.count("localStorage.") == block.count("try {") == 2
 
     def test_the_height_is_only_animated_without_reduced_motion(self):
         source = APP_JS.read_text(encoding="utf-8")
@@ -88,7 +74,7 @@ class TestTheGroups:
     def test_the_html_still_degrades_to_everything_open(self):
         toggles = re.findall(r"<button[^>]*nav-group-toggle[^>]*>", _sidebar_markup())
 
-        assert len(toggles) == 5  # LV-381 F2: cinco grupos
+        assert len(toggles) == 6  # cinco grupos y, desde LV-516, ayuda y administración
         assert all('aria-expanded="true"' in toggle for toggle in toggles)
 
 
@@ -149,7 +135,7 @@ class TestTheLabelsAndTheTooltip:
     def test_the_administration_zone_is_separate_and_labelled(self):
         markup = _sidebar_markup()
 
-        assert 'class="nav-admin-zone"' in markup
-        assert 'msgid "Administration"' in Path(
+        assert 'class="nav-group nav-admin-zone"' in markup
+        assert 'msgid "Help and administration"' in Path(
             "locale/es/LC_MESSAGES/django.po"
         ).read_text(encoding="utf-8")

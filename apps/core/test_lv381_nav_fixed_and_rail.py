@@ -72,16 +72,15 @@ def test_only_the_group_zone_scrolls():
     assert "min-height: 0" in body
 
 
-def test_the_admin_footer_is_outside_the_scroll_zone():
-    """El pie de administracion no se desplaza: va despues de cerrar el scroll."""
+def test_help_and_administration_close_the_scroll_zone():
+    """`LV-516` (D8): sin pie fijo que corte la última entrada; va al final del scroll."""
     scroll_open = MARKUP.index('<div class="sidebar-scroll">')
-    admin = MARKUP.index('<div class="nav-admin-zone">')
+    admin = MARKUP.index('<div class="nav-group nav-admin-zone">')
     between = MARKUP[scroll_open:admin]
 
-    assert re.sub(r"\{%.*?%\}", "", between).rstrip().endswith("</div>")
-    assert between.count("<div") == between.count("</div>")
-    # Y el tirador del ancho, tambien fuera: dentro se iria con el contenido.
-    assert MARKUP.index('class="sidebar-resizer"') > admin
+    assert between.count("<div") > between.count("</div>")
+    # Y el tirador del ancho, fuera: dentro se iria con el contenido.
+    assert MARKUP.index('class="sidebar-resizer"') > MARKUP.index("</nav>")
 
 
 def test_the_top_bar_is_fixed_too():

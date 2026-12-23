@@ -39,6 +39,7 @@ que la norma pide.{% endcomment %}
   <div class="card-body">
     <form method="post">
       {% csrf_token %}
+      {% include "generic/_form_errors.html" %}
       {{ form|crispy }}
       <div class="d-flex gap-2">
         <button class="btn btn-primary">{% translate "Record it" %}</button>

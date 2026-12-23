@@ -12,7 +12,7 @@ Tres cosas que antes fallaban:
   comportamiento es de JavaScript y el repo no tiene infraestructura para
   ejecutarlo, así que acá se afirma lo que Python puede ver; se verificó en el
   navegador demo.
-- La clave de `localStorage` pasa a ser `nav-groups-open` (lista de abiertos).
+- `LV-516`: ya no se recuerda nada: sólo se abre el grupo en uso.
 """
 
 import re
@@ -135,30 +135,13 @@ class TestTheGroupsAreIndependent:
         assert "other !== toggle" not in source
         assert "setGroup(other" not in source
 
-    def test_the_list_of_open_groups_is_remembered_under_a_new_key(self):
-        source = APP_JS.read_text(encoding="utf-8")
-
-        assert "'nav-groups-open'" in source
-        # Las claves anteriores no se leen: eran otro formato (un nombre, o los plegados).
-        assert "getItem('nav-group-open')" not in source
-        assert "getItem('nav-groups-collapsed')" not in source
-
     def test_the_group_of_the_current_page_is_always_open_and_locked(self):
         source = APP_JS.read_text(encoding="utf-8")
 
         assert ".nav-group-items .nav-item.active" in source
-        assert "openNames.indexOf(activeName) === -1" in source
+        assert "setGroup(toggle, locked, false);" in source
         assert "aria-disabled" in source
         assert "if (locked) return;" in source
-
-    def test_every_storage_access_is_guarded_reading_included(self):
-        source = APP_JS.read_text(encoding="utf-8")
-        start = source.index("function readOpenGroups")
-        end = source.index("function mayAnimate")
-
-        block = source[start:end]
-        assert block.count("localStorage.") == block.count("try {") == 2
-        assert block.count("catch (error)") == 2
 
     def test_the_html_still_degrades_to_everything_open(self):
         markup = build_sidebar(AllowEverything(), "")
@@ -166,5 +149,5 @@ class TestTheGroupsAreIndependent:
 
         toggles = re.findall(r"<button[^>]*nav-group-toggle[^>]*>", full_sidebar_html())
 
-        assert len(toggles) == len(markup.groups)
+        assert len(toggles) == len(markup.groups) + 1  # LV-516: ayuda y administración
         assert all('aria-expanded="true"' in toggle for toggle in toggles)
