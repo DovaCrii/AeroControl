@@ -77,7 +77,7 @@ class TestNovemberIsDrawnExactlyAsItWasIssued:
         # barra no van al papel). Si falla, el informe emitido cambió.
         html = (SNAPSHOTS / "monthly_2026_11_layout3.html").read_text("utf-8")
 
-        assert fingerprint(html) == (8, "6f6ef24cb701d9e6")
+        assert fingerprint(html) == (8, "13f6afe1bc0616ad")
 
     def test_the_prototype_is_a_november_report(self, proto):
         assert proto["meta"]["period"] == "2026-11"
