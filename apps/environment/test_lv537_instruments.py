@@ -16,6 +16,7 @@ from django.conf import settings
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import translation
 
 from apps.core.test_lv367_visual_base import _contrast, _resolve, _theme_tokens
 from apps.core.testing import login_as
@@ -92,6 +93,38 @@ class TestGeometry:
         assert 'transform="rotate(90 28 28)"' in svg
         assert 'role="img"' in svg and "style=" not in svg
         assert "Wind 12 km/h. Gusts 25 km/h." in svg
+
+    @pytest.mark.parametrize(
+        "degrees, point",
+        [
+            (0, "north"),
+            (22, "north"),
+            (23, "northeast"),
+            (90, "east"),
+            (135, "southeast"),
+            (180, "south"),
+            (225, "southwest"),
+            (270, "west"),
+            (315, "northwest"),
+            (338, "north"),
+            (360, "north"),
+        ],
+    )
+    def test_the_description_says_where_the_wind_comes_from(self, degrees, point):
+        svg = gnss_charts.render_anemometer(
+            {"wind": 12, "gust": None, "wind_dir": degrees}, "w"
+        )
+        desc = re.search(r"<desc[^>]*>(.*?)</desc>", svg).group(1)
+        assert f"The wind comes from the {point}." in desc
+        # Sólo para quien no ve el dibujo: ningún texto visible nuevo.
+        assert "wind comes" not in re.sub(r"<desc[^>]*>.*?</desc>", "", svg)
+
+    def test_the_wind_origin_is_translated(self):
+        with translation.override("es"):
+            svg = gnss_charts.render_anemometer(
+                {"wind": 12, "gust": None, "wind_dir": 225}, "w"
+            )
+        assert "El viento viene del suroeste." in svg
 
     def test_without_a_direction_there_is_no_arrow(self):
         svg = gnss_charts.render_anemometer(

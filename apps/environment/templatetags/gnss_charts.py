@@ -21,6 +21,7 @@ from django.template.defaultfilters import floatformat
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.utils.translation import ngettext, pgettext
 
 register = template.Library()
@@ -194,6 +195,19 @@ RULER_W, RULER_H = 120, 20
 RULER_X0, RULER_X1, RULER_Y = 6, 114, 5
 
 
+# De dónde viene el viento, en sectores de 45° desde el norte. Sólo lo lee el `<desc>`.
+WIND_ORIGINS = (
+    gettext_lazy("The wind comes from the north."),
+    gettext_lazy("The wind comes from the northeast."),
+    gettext_lazy("The wind comes from the east."),
+    gettext_lazy("The wind comes from the southeast."),
+    gettext_lazy("The wind comes from the south."),
+    gettext_lazy("The wind comes from the southwest."),
+    gettext_lazy("The wind comes from the west."),
+    gettext_lazy("The wind comes from the northwest."),
+)
+
+
 def _svg(css_class, width, height, uid, title, desc, body):
     return (
         f'<svg class="{css_class}" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
@@ -213,7 +227,7 @@ def render_anemometer(weather, uid):
     if direction is None:
         desc += " " + _("No wind direction.")
     else:
-        desc += " " + _("The arrow comes from where the wind blows.")
+        desc += " " + str(WIND_ORIGINS[int((direction % 360 + 22.5) // 45) % 8])
     body = f'<circle class="env-ring" cx="{_n(MID)}" cy="{_n(MID)}" r="16"/>'
     for x, y, letter in (
         (MID, 10, pgettext("compass point", "N")),

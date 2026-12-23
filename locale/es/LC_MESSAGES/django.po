@@ -17336,8 +17336,29 @@ msgstr "Ráfagas de %(gust)s km/h."
 msgid "No wind direction."
 msgstr "Sin dirección del viento."
 
-msgid "The arrow comes from where the wind blows."
-msgstr "La flecha entra desde donde viene el viento."
+msgid "The wind comes from the north."
+msgstr "El viento viene del norte."
+
+msgid "The wind comes from the northeast."
+msgstr "El viento viene del noreste."
+
+msgid "The wind comes from the east."
+msgstr "El viento viene del este."
+
+msgid "The wind comes from the southeast."
+msgstr "El viento viene del sureste."
+
+msgid "The wind comes from the south."
+msgstr "El viento viene del sur."
+
+msgid "The wind comes from the southwest."
+msgstr "El viento viene del suroeste."
+
+msgid "The wind comes from the west."
+msgstr "El viento viene del oeste."
+
+msgid "The wind comes from the northwest."
+msgstr "El viento viene del noroeste."
 
 msgid "Wind now"
 msgstr "Viento ahora"
