@@ -7993,6 +7993,9 @@ msgstr "informe emitido"
 msgid "report runs"
 msgstr "informes emitidos"
 
+msgid "Frozen payload · %(label)s"
+msgstr "Informe congelado · %(label)s"
+
 #: apps/reporting/views.py
 #, python-format
 msgid "Revision %(number)s"
