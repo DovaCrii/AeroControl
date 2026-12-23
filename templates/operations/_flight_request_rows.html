@@ -8,7 +8,7 @@ solicitud presentada en SIGO que nadie contestó.{% endcomment %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
   <td><a href="{% url 'flight-request-detail' object.pk %}" class="table-primary-value"><strong>{{ object.title }}</strong></a></td>
-  <td>{{ object.cost_center.code }}</td>
+  <td>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
   <td class="text-nowrap">{{ object.radius_m|default:"—" }}{% if object.radius_m %} m{% endif %}</td>
   <td>{% if object.amc %}<span class="text-nowrap">{{ object.amc.code }}</span> <span class="text-body-secondary">{{ object.amc_distance_km }} km</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
   <td>

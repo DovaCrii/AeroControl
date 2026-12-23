@@ -17233,8 +17233,8 @@ msgid "Who goes next"
 msgstr "Quién sigue"
 
 #, python-format
-msgid "Approving closes the report: it stops being editable. To correct it, revision %(next)s is issued, today with the command generate_monthly_report --force, requested from the administration. Continue?"
-msgstr "Aprobar cierra el informe: deja de ser editable. Para corregirlo se emite la revisión %(next)s, hoy con el comando generate_monthly_report --force, solicitándolo a la administración. ¿Continuar?"
+msgid "Approving closes the report: it stops being editable. To correct it, revision %(next)s is issued from this screen. Continue?"
+msgstr "Aprobar cierra el informe: deja de ser editable. Para corregirlo se emite la revisión %(next)s desde esta pantalla. ¿Continuar?"
 
 #, python-format
 msgid "Available from %(date)s"
@@ -17270,8 +17270,8 @@ msgid "Draft frozen (revision %(revision)s). The figures no longer change; you c
 msgstr "Borrador congelado (revisión %(revision)s). Las cifras ya no cambian; puede redactar hallazgos y observación."
 
 #, python-format
-msgid "An approved report is not edited. To correct it, revision %(next)s is issued; today this is done with the command generate_monthly_report --force: request it from the administration."
-msgstr "Un informe aprobado no se edita. Para corregirlo se emite la revisión %(next)s; hoy se hace con el comando generate_monthly_report --force: solicítelo a la administración."
+msgid "An approved report is not edited. To correct it, revision %(next)s is issued from the report screen, with a reason."
+msgstr "Un informe aprobado no se edita. Para corregirlo se emite la revisión %(next)s desde la pantalla del informe, indicando el motivo."
 
 #, python-format
 msgid "Report approved (revision %(revision)s). It is now an issued document: it is no longer edited."
@@ -17281,8 +17281,8 @@ msgstr "Informe aprobado (revisión %(revision)s). Queda como documento emitido:
 msgid "The period observation (section %(section)d) is still not written."
 msgstr "La observación del período (sección %(section)d) todavía no está redactada."
 
-msgid "Only a draft can be approved. To correct an issued report, a new revision is issued: today with the command generate_monthly_report --force, requested from the administration."
-msgstr "Solo se puede aprobar un borrador. Para corregir un informe emitido se emite una nueva revisión: hoy con el comando generate_monthly_report --force, solicitándolo a la administración."
+msgid "Only a draft can be approved. To correct an issued report, a new revision is issued from the report screen."
+msgstr "Solo se puede aprobar un borrador. Para corregir un informe emitido se emite una nueva revisión desde la pantalla del informe."
 
 #, python-format
 msgid "%(count)s action"
@@ -17324,3 +17324,63 @@ msgid "%(counter)s lapsed this month (outside the total)"
 msgid_plural "%(counter)s lapsed this month (outside the total)"
 msgstr[0] "%(counter)s venció este mes (fuera del total)"
 msgstr[1] "%(counter)s vencieron este mes (fuera del total)"
+
+msgid "There is already a later revision of this period: open it instead of issuing another one."
+msgstr "Ya existe una revisión posterior de este período: ábrala en lugar de emitir otra."
+
+msgid "Only an approved report can be corrected."
+msgstr "Sólo se puede corregir un informe aprobado."
+
+#, python-format
+msgid "Draft of revision %(revision)s created with the figures recalculated today. Review the narrative and approve it."
+msgstr "Se creó el borrador de la revisión %(revision)s con las cifras recalculadas hoy. Revise la redacción y apruébelo."
+
+#, python-format
+msgid "A draft of revision %(next)s will be created with the figures recalculated today. Revision %(current)s is not modified. Continue?"
+msgstr "Se creará un borrador de la revisión %(next)s con las cifras recalculadas hoy. La revisión %(current)s no se modifica. ¿Continuar?"
+
+#, python-format
+msgid "Correction · reason: %(reason)s"
+msgstr "Corrección · motivo: %(reason)s"
+
+#, python-format
+msgid "Figures recalculated on %(built)s with the cutoff at %(cutoff)s: data as of the issue date may have changed since the previous revision."
+msgstr "Cifras recalculadas el %(built)s con corte al %(cutoff)s: los datos a la fecha de emisión pueden haber cambiado desde la revisión anterior."
+
+#, python-format
+msgid "Issue revision %(next)s"
+msgstr "Emitir revisión %(next)s"
+
+msgid "The figures are recalculated today with the cutoff at the end of the period: data recorded or changed since the previous issue may differ. The written text is copied for you to review."
+msgstr "Las cifras se recalculan hoy con corte al cierre del período: los datos registrados o modificados desde la emisión anterior pueden diferir. El texto redactado se copia para que lo revise."
+
+msgid "Create the revision draft"
+msgstr "Crear el borrador de la revisión"
+
+msgid "This period has no such revision."
+msgstr "Este período no tiene esa revisión."
+
+msgid "A later revision replaced this one: it is read only."
+msgstr "Una revisión posterior reemplazó a ésta: es de sólo lectura."
+
+msgid "Revisions of this period"
+msgstr "Revisiones de este período"
+
+msgid "Issued · in force"
+msgstr "Emitido · vigente"
+
+msgid "Draft · not issued"
+msgstr "Borrador · no emitido"
+
+msgid "Issued, later replaced"
+msgstr "Emitido, luego reemplazado"
+
+msgid "Replaced draft · never issued"
+msgstr "Borrador reemplazado · nunca emitido"
+
+#, python-format
+msgid "The issued report in force is revision %(number)s."
+msgstr "La emisión vigente es la revisión %(number)s."
+
+msgid "This revision is not an issued report: every printed sheet is marked as a draft."
+msgstr "Esta revisión no es un informe emitido: cada hoja impresa lleva la marca de borrador."

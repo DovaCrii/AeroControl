@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static report_leaf %}
 <section class="rpt-state card d-print-none" aria-labelledby="rpt-state-title">
   <link rel="stylesheet" href="{% static 'css/report-stages.css' %}" media="screen">
   <div class="card-body">
@@ -17,6 +17,39 @@
     {% comment %}LV-375: el motivo del corte anticipado **no** va al papel.{% endcomment %}
     {% if payload.meta.early_cutoff %}
     <div class="rpt-state-line is-preview d-print-none" role="status"><span aria-hidden="true">✂</span> {% blocktranslate with cutoff=cutoff_date|date:"d-m" reason=payload.meta.early_reason %}Report with an early cutoff on {{ cutoff }} · reason: {{ reason }}{% endblocktranslate %}</div>
+    {% endif %}
+
+    {% comment %}LV-531: el motivo de la corrección es de pantalla, no va al papel.{% endcomment %}
+    {% if payload.meta.correction_reason %}
+    <div class="rpt-state-line is-preview d-print-none" role="status">
+      <span aria-hidden="true">✎</span> {% blocktranslate with reason=payload.meta.correction_reason %}Correction · reason: {{ reason }}{% endblocktranslate %}
+      <br>{% blocktranslate with built=payload.meta.built_on|as_date|date:"d-m-Y" cutoff=cutoff_date|date:"d-m-Y" %}Figures recalculated on {{ built }} with the cutoff at {{ cutoff }}: data as of the issue date may have changed since the previous revision.{% endblocktranslate %}
+    </div>
+    {% endif %}
+
+    {% comment %}LV-531: las revisiones del período. La emitida vigente se distingue del borrador.{% endcomment %}
+    {% if revisions|length > 1 %}
+    <nav class="rpt-revisions mb-3" aria-labelledby="rpt-revisions-title">
+      <h3 class="rpt-checks-title" id="rpt-revisions-title">{% translate "Revisions of this period" %}</h3>
+      <ul class="list-unstyled mb-1">
+        {% for item in revisions %}
+        <li class="mb-1">
+          <a href="?period={{ period_date|date:'Y-m' }}&revision={{ item.revision }}"{% if item.pk == run.pk %} aria-current="page" class="fw-bold"{% endif %}>{% blocktranslate with number=item.revision %}Revision {{ number }}{% endblocktranslate %}</a>
+          {% if item.status == "approved" %}<span class="badge text-bg-success">{% translate "Issued · in force" %}</span>
+          {% elif item.status == "draft" %}<span class="badge text-bg-warning">{% translate "Draft · not issued" %}</span>
+          {% elif item.approved_at %}<span class="badge text-bg-secondary">{% translate "Issued, later replaced" %}</span>
+          {% else %}<span class="badge text-bg-secondary">{% translate "Replaced draft · never issued" %}</span>{% endif %}
+          {% if item.approved_at %}<span class="rpt-stage-detail">{{ item.approved_at|date:"d-m-Y" }} · {{ item.approved_by }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if in_force_run and in_force_run.pk != run.pk %}
+      <p class="form-text mb-0">{% blocktranslate with number=in_force_run.revision %}The issued report in force is revision {{ number }}.{% endblocktranslate %}</p>
+      {% endif %}
+    </nav>
+    {% endif %}
+    {% if unissued %}
+    <div class="alert alert-warning py-2" role="status" data-lv531>{% translate "This revision is not an issued report: every printed sheet is marked as a draft." %}</div>
     {% endif %}
 
     <ol class="rpt-stage-bar">
@@ -49,16 +82,17 @@
       {% comment %}R5. Aprobar cierra el informe. La pregunta la engancha `app.js` leyendo
       `data-confirm` y **no** un `onsubmit=`: la política de seguridad de contenido no lleva
       `unsafe-inline` en `script-src`. El guard de verdad vive en el modelo.{% endcomment %}
-      {% blocktranslate with next=run.revision|add:1 asvar approve_confirm %}Approving closes the report: it stops being editable. To correct it, revision {{ next }} is issued, today with the command generate_monthly_report --force, requested from the administration. Continue?{% endblocktranslate %}
+      {% blocktranslate with next=run.revision|add:1 asvar approve_confirm %}Approving closes the report: it stops being editable. To correct it, revision {{ next }} is issued from this screen. Continue?{% endblocktranslate %}
       <form method="post" action="{% url 'monthly-report-approve' run.pk %}" data-confirm="{{ approve_confirm }}">
         {% csrf_token %}
         <button class="btn {% if stages.primary == 'approve' %}btn-primary{% else %}btn-outline-primary{% endif %}">{% translate "Approve" %}</button>
       </form>
       {% endif %}
-      <button type="button" class="btn {% if stages.primary == 'print' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-print data-print-title="{{ payload.meta.code }}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
+      {% if can_correct %}<a class="btn btn-outline-primary" href="{% url 'monthly-report-revision' run.pk %}">{% blocktranslate with next=run.revision|add:1 %}Issue revision {{ next }}{% endblocktranslate %}</a>{% endif %}
+      <button type="button" class="btn {% if stages.primary == 'print' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-print data-print-title="{{ payload.meta.code }}{% if unissued %} (BORRADOR){% endif %}{% if payload.meta.early_cutoff %} (corte {{ cutoff_date|date:'d-m' }}){% endif %}"
               title="{% translate 'Opens the print dialog: choose “Save as PDF” as the destination.' %}">{% translate "Download PDF" %}</button>
       {% comment %}LV-235: la hoja de una página, del mismo payload.{% endcomment %}
-      <a class="btn btn-outline-secondary" href="{% url 'monthly-report-brief' %}?period={{ period_date|date:'Y-m' }}">{% translate "Executive brief" %}</a>
+      <a class="btn btn-outline-secondary" href="{% url 'monthly-report-brief' %}?period={{ period_date|date:'Y-m' }}{{ revision_query }}">{% translate "Executive brief" %}</a>
       {% comment %}LV-251: comparar no escribe nada, basta el permiso de lectura.{% endcomment %}
       {% if run %}<a class="btn btn-outline-secondary" href="{% url 'monthly-report-compare' run.pk %}">{% translate "See the changes" %}</a>{% endif %}
       {% comment %}LV-249: los textos fijos no son de un informe en particular.{% endcomment %}

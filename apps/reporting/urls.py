@@ -8,6 +8,7 @@ from apps.reporting.views import (
     ReportDraftCreate,
     ReportEarlyFreeze,
     ReportNarrativeUpdate,
+    ReportRevisionCreate,
     ReportTemplateUpdate,
 )
 
@@ -43,6 +44,12 @@ urlpatterns = [
         "monthly/<uuid:pk>/compare/",
         ReportCompareView.as_view(),
         name="monthly-report-compare",
+    ),
+    # LV-531: la revisión siguiente de un informe aprobado.
+    path(
+        "monthly/<uuid:pk>/revision/",
+        ReportRevisionCreate.as_view(),
+        name="monthly-report-revision",
     ),
     path(
         "monthly/<uuid:pk>/approve/",

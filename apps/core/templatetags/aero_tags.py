@@ -12,7 +12,9 @@ register = template.Library()
 # Bookkeeping columns that mean nothing to an operator reading a record: the
 # UUID, the audit timestamps, the archive flag and the tenancy key. They stay
 # available in the Django admin.
-TECHNICAL_FIELDS = frozenset({"id", "created_at", "updated_at", "is_active", "tenant"})
+TECHNICAL_FIELDS = frozenset(
+    {"id", "created_at", "updated_at", "is_active", "tenant", "color_slot"}
+)
 
 
 @register.filter

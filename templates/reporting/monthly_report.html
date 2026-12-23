@@ -11,7 +11,7 @@ la barra y los botones, y quedan las cinco hojas A4 solas.{% endcomment %}
 
 {% comment %}LV-378: `report-a4-v2.css` se carga SOLO con diseño 2. `report-a4.css` no se toca:
 los informes ya emitidos se vuelven a dibujar desde su payload con estos estilos.{% endcomment %}
-{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% if payload.meta.layout >= 4 %}<link rel="stylesheet" href="{% static 'css/report-a4-v4.css' %}">{% endif %}{% if payload.meta.layout >= 5 %}<link rel="stylesheet" href="{% static 'css/report-a4-v5.css' %}">{% endif %}{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/report-a4.css' %}">{% if payload.meta.layout >= 2 %}<link rel="stylesheet" href="{% static 'css/report-a4-v2.css' %}">{% endif %}{% if payload.meta.layout >= 3 %}<link rel="stylesheet" href="{% static 'css/report-a4-v3.css' %}">{% endif %}{% if payload.meta.layout >= 4 %}<link rel="stylesheet" href="{% static 'css/report-a4-v4.css' %}">{% endif %}{% if payload.meta.layout >= 5 %}<link rel="stylesheet" href="{% static 'css/report-a4-v5.css' %}">{% endif %}{% if unissued %}<link rel="stylesheet" href="{% static 'css/report-draft.css' %}">{% endif %}{% endblock %}
 
 {% block content %}
 {% comment %}LV-263: `d-print-none` porque el encabezado de la pantalla, impreso,
@@ -45,7 +45,7 @@ permisos vigentes el cuerpo de la hoja 3 terminaba en 1487 px de una hoja de
 la DGAC diciendo «detalle permiso a permiso». La numeración la asigna
 `MonthlyReportView._sheets`, en un solo lugar: dos sitios decidiéndola es cómo un
 documento termina con dos hojas numeradas igual.{% endcomment %}
-<div class="rpt-doc">
+<div class="rpt-doc{% if unissued %} is-unissued{% endif %}">
   {% if payload.meta.layout >= 5 %}{% include "reporting/v5/_page1_cover.html" with page=1 pages=total_pages %}{% elif payload.meta.layout >= 3 %}{% include "reporting/v3/_page1_cover.html" with page=1 pages=total_pages %}{% else %}{% include "reporting/_page1_cover.html" with page=1 pages=total_pages %}{% endif %}
   {% if payload.meta.layout >= 5 %}{% include "reporting/v5/_document.html" %}
   {% elif payload.meta.layout >= 4 %}

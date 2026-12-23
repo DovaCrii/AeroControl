@@ -99,7 +99,7 @@ def test_the_bar_is_screen_only_and_separates_figures_from_wording(site):
     # Entre el encabezado y la primera hoja (lo que las huellas no comparan) no puede
     # haber nada imprimible.
     screen = html[html.index('<div class="page-header d-print-none">') :]
-    screen = screen[: screen.index('<div class="rpt-doc">')]
+    screen = screen[: screen.index('<div class="rpt-doc is-unissued">')]
     assert _top_level_classes(screen) and all(
         "d-print-none" in classes for classes in _top_level_classes(screen)
     )
@@ -112,7 +112,7 @@ def test_the_bar_is_screen_only_and_separates_figures_from_wording(site):
     assert "redactora" in block
     assert "Quién sigue" in block
     confirm = re.search(r'data-confirm="([^"]+)"', html).group(1)
-    assert "se emite la revisión 1" in confirm and "generate_monthly_report" in confirm
+    assert "se emite la revisión 1 desde esta pantalla" in confirm
 
 
 @pytest.mark.django_db
@@ -177,7 +177,7 @@ def test_an_approved_report_does_not_open_the_writing_screen(site):
 
     assert response.status_code == 302
     assert "revisión 1" in _messages(response)[-1]
-    assert "generate_monthly_report --force" in _messages(response)[-1]
+    assert "desde la pantalla del informe" in _messages(response)[-1]
 
 
 @pytest.mark.django_db
@@ -188,7 +188,7 @@ def test_approving_again_says_how_a_correction_is_issued(site):
     with pytest.raises(ValidationError) as refused:
         run.approve("otra")
 
-    assert "generate_monthly_report --force" in refused.value.messages[0]
+    assert "desde la pantalla del informe" in refused.value.messages[0]
 
 
 @pytest.mark.django_db

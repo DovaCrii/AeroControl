@@ -17,9 +17,9 @@ en todo movimiento inicial. El recurso ahora enlaza a su ficha: leer que
   trayecto real es el detalle ("Casa matriz → En faena"), que va debajo.
   {% endcomment %}
   <td class="movement-route">
-    {% if entry.from_cost_center and entry.to_cost_center %}{{ entry.from_cost_center.code }} <span class="movement-arrow" aria-hidden="true">→</span> {{ entry.to_cost_center.code }}
-    {% elif entry.to_cost_center %}{{ entry.to_cost_center.code }}
-    {% elif entry.from_cost_center %}{{ entry.from_cost_center.code }}
+    {% if entry.from_cost_center and entry.to_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.from_cost_center.code tone=entry.from_cost_center.color_tone title=entry.from_cost_center extra="cc-chip" only %} <span class="movement-arrow" aria-hidden="true">→</span> {% include "generic/_id_ref.html" with kind="cc" value=entry.to_cost_center.code tone=entry.to_cost_center.color_tone title=entry.to_cost_center extra="cc-chip" only %}
+    {% elif entry.to_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.to_cost_center.code tone=entry.to_cost_center.color_tone title=entry.to_cost_center extra="cc-chip" only %}
+    {% elif entry.from_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.from_cost_center.code tone=entry.from_cost_center.color_tone title=entry.from_cost_center extra="cc-chip" only %}
     {% elif not entry.detail %}<span class="text-muted">—</span>{% endif %}
     {% if entry.detail %}<span class="table-primary-sub">{{ entry.detail }}</span>{% endif %}
   </td>

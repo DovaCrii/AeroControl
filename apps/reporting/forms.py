@@ -230,6 +230,21 @@ class EarlyFreezeForm(forms.Form):
     )
 
 
+class CorrectionForm(forms.Form):
+    """LV-531: el motivo de emitir la revisión siguiente de un informe aprobado."""
+
+    reason = forms.CharField(
+        label=_("Reason for the correction"),
+        min_length=ReportRun.EARLY_REASON_MIN,
+        max_length=ReportRun.EARLY_REASON_MAX,
+        widget=forms.Textarea(attrs={"rows": 3, "class": "form-control"}),
+        help_text=_(
+            "It is kept in the audit log and shown on screen. It is not printed in "
+            "the report."
+        ),
+    )
+
+
 class ActionForm(forms.Form):
     """Una fila de "Acciones requeridas este mes", del Dato Ejecutivo.
 

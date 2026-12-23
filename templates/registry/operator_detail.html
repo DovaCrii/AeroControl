@@ -202,8 +202,8 @@ con los dos permisos: subir un documento y cambiar al operador.{% endcomment %}
       {% for entry in movements %}
       <tr>
         <td>{{ entry.get_movement_display }}</td>
-        <td>{{ entry.from_cost_center|default:"—" }}</td>
-        <td>{{ entry.to_cost_center|default:"—" }}</td>
+        <td>{% if entry.from_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.from_cost_center.code tone=entry.from_cost_center.color_tone title=entry.from_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
+        <td>{% if entry.to_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.to_cost_center.code tone=entry.to_cost_center.color_tone title=entry.to_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
         <td><span class="text-nowrap">{{ entry.created_at|date:'d-m-Y H:i' }}</span></td>
       </tr>
       {% endfor %}
