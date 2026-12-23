@@ -281,7 +281,9 @@ def test_each_logo_exists_is_light_and_sharp_enough(name):
 @pytest.mark.django_db
 def test_the_start_page_uses_the_pair_one_per_theme():
     html = _page(login_as())
-    hero = html.split('<header class="st-hero">', 1)[1].split("</header>", 1)[0]
+    hero = html.split('<header class="st-hero head-box">', 1)[1].split("</header>", 1)[
+        0
+    ]
 
     assert re.search(
         r'<img class="brand-logo brand-logo--on-light" src="/static/img/jej-logo-blue.webp" alt="J\.E\.J\. [^"]+"',

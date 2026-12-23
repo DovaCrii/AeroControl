@@ -1,0 +1,6 @@
+{% extends "generic/_error_shell.html" %}
+{% load i18n %}
+{% block heading_title %}{% translate "Something went wrong" %}{% endblock %}
+{% block heading %}{% translate "Something went wrong" %}{% endblock %}
+{% block explanation %}{% translate "The server could not complete the request. Try again in a moment; if it keeps happening, tell an administrator." %}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="">{% translate "Try again" %}</a><a class="btn btn-outline-secondary" href="/">{% translate "Go to the dashboard" %}</a>{% endblock %}

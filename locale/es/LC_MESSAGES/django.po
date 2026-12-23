@@ -17043,6 +17043,62 @@ msgstr[1] "operadores listados"
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
+#: .\apps\core\navigation.py .\templates\core\_sidebar.html
+msgid "Help and administration"
+msgstr "Ayuda y administración"
+
+#: .\templates\base.html
+msgid "Account and preferences"
+msgstr "Cuenta y preferencias"
+
+#: .\templates\base.html
+msgid "Compact rows"
+msgstr "Filas compactas"
+
+#: .\templates\403.html
+msgid "You do not have access to this page"
+msgstr "No tiene acceso a esta página"
+
+#: .\templates\403.html
+msgid "Your account does not have permission to see it. If you need it, ask an administrator."
+msgstr "Su cuenta no tiene permiso para verla. Si la necesita, pídala a un administrador."
+
+#: .\templates\404.html
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+#: .\templates\404.html
+msgid "The address may be mistyped, or the record may no longer be available."
+msgstr "La dirección puede estar mal escrita, o el registro ya no está disponible."
+
+#: .\templates\500.html
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
+#: .\templates\500.html
+msgid "The server could not complete the request. Try again in a moment; if it keeps happening, tell an administrator."
+msgstr "El servidor no pudo completar la solicitud. Vuelva a intentarlo en un momento; si se repite, avise a un administrador."
+
+#: .\templates\generic\_error_shell.html
+msgid "Go to the dashboard"
+msgstr "Ir al panel"
+
+#: .\templates\base.html
+msgid "You do not have permission to do this."
+msgstr "No tiene permiso para hacer esto."
+
+#: .\templates\base.html
+msgid "This could not be loaded. Please try again."
+msgstr "No se pudo cargar. Vuelva a intentarlo."
+
+#: templates/generic/worktable.html
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+#: templates/generic/worktable.html
+msgid "Select row"
+msgstr "Seleccionar fila"
+
 msgctxt "one aircraft"
 msgid "Aircraft"
 msgstr "Aeronave"
@@ -17230,3 +17286,11 @@ msgstr "Recordatorio"
 
 msgid "Fix"
 msgstr "Corregir"
+
+msgid "Due today"
+msgstr "Vence hoy"
+
+msgid "%(counter)s lapsed this month (outside the total)"
+msgid_plural "%(counter)s lapsed this month (outside the total)"
+msgstr[0] "%(counter)s venció este mes (fuera del total)"
+msgstr[1] "%(counter)s vencieron este mes (fuera del total)"

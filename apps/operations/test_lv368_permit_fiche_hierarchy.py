@@ -258,7 +258,7 @@ class TestTheFicheHeader:
         assert len(chips) == 1
         assert f'<th scope="row">{es("Status")}</th>' not in body
         # Acotado a la ficha: el contador de la barra lateral también es `bg-danger`.
-        fiche = body.split('class="card permit-journey"')[1]
+        fiche = body.split('class="card p-4 permit-head')[1]
         assert "bg-danger" not in fiche
 
     def test_it_says_who_the_permit_waits_on(self, center):
@@ -365,9 +365,7 @@ class TestTheDerivedLocationNotice:
 
 class TestTheMoreMenu:
     def _menu(self, body):
-        return body.split('class="dropdown-menu dropdown-menu-end"')[1].split("</ul>")[
-            0
-        ]
+        return body.split('class="dropdown permit-more"')[1].split("</ul>")[0]
 
     def test_a_reader_only_gets_back(self, center):
         permit = _permit(center)

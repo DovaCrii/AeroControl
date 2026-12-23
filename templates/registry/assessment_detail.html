@@ -4,8 +4,8 @@
 {% block content %}
 <div class="page-header">
   <div>
-    <p class="eyebrow mb-1">{{ assessment.operator }} · {{ assessment.taken_at|date:"d-m-Y H:i" }}</p>
     <h1 class="h3 mb-0">{{ assessment.get_kind_display }}{% if assessment.aircraft_family %} · {{ assessment.aircraft_family }}{% endif %}</h1>
+    <p class="eyebrow mb-1">{{ assessment.operator }} · {{ assessment.taken_at|date:"d-m-Y H:i" }}</p>
   </div>
   <a class="btn btn-outline-secondary" href="{% url 'operator-detail' assessment.operator.pk %}">{% translate "Open the operator" %}</a>
 </div>

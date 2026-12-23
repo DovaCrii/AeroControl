@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
 {% block title %}{{ object }} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
-<div class="card p-4">
+<div class="card p-4 head-box">
   {% aircraft_art object as art %}
   {% comment %}LV-423: la cabecera va **sin** `art`: la imagen sale una vez, en el héroe de abajo.{% endcomment %}
   {% include "generic/_entity_head.html" with art="" chip_label=object.get_status_display chip_tone=object.status|status_tone %}
@@ -14,12 +15,36 @@
   {% elif workshop_hold %}
   <p class="mb-3" data-workshop-hold><a class="btn btn-outline-secondary" href="{% url 'maintenance-detail' workshop_hold.pk %}">{% translate "View open maintenance" %}</a></p>
   {% endif %}
+  <div class="ac-record">
+  <aside class="ac-record-aside">
+{% comment %}LV-423: lo que, según los registros, impide volar con esta aeronave. Es la regla de
+«¿Puedo volar?» (`aircraft_check`), no una copia. No se dibuja de baja ni archivada.{% endcomment %}
+{% if readiness %}
+<section class="card p-3" data-aircraft-readiness aria-labelledby="aircraft-readiness-title">
+  <h2 class="h6 mb-2" id="aircraft-readiness-title">{% translate "Availability" %}</h2>
+  {% if readiness.blockers or readiness.warnings %}
+  <ul class="list-unstyled mb-2">
+    {% for item in readiness.blockers %}
+    <li class="can-fly-item can-fly-item-blocker"><a href="{{ item.url }}">{{ item.label }}</a> — {{ item.detail }}</li>
+    {% endfor %}
+    {% for item in readiness.warnings %}
+    <li class="can-fly-item can-fly-item-warning"><a href="{{ item.url }}">{{ item.label }}</a> — {{ item.detail }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="mb-2"><span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {% translate "Nothing blocks this aircraft according to the records" %}</span></p>
+  {% endif %}
+  <a href="{% url 'can-i-fly' %}?aircraft={{ object.pk }}" class="small">{% translate "Check with operator and site" %} →</a>
+</section>
+{% endif %}
   <nav class="entity-nav" aria-label="{% translate 'Sections' %}">
     <a href="#section-insurance">{% translate "JAC insurance" %}</a>
     <a href="#section-documents">{% translate "Documents" %}</a>
     {% if open_maintenance is not None %}<a href="#section-maintenance">{% translate "Maintenance & status" %}</a>{% endif %}
     {% if movements is not None %}<a href="#section-movements">{% translate "Movement history" %}</a>{% endif %}
   </nav>
+  </aside>
+  <div class="ac-record-main">
   {% comment %}LV-303: la aeronave a lo grande, con sus datos clave al lado. Una miniatura junto
   al título se leía como un adorno (y el dibujo genérico se veía mal a ese tamaño). La imagen es
   el dibujo de su serie, o una foto con derecho de uso si se dejó en `static/img/equipment/`.{% endcomment %}
@@ -50,28 +75,9 @@
   </div>
 
   {% include "generic/_fields_detail_table.html" with exclude="registration,model,manufacturer,serial_number,status,current_location,current_site,cost_center,insurance_status,insurance_expiry" %}
+  </div>
+  </div>
 </div>
-
-{% comment %}LV-423: lo que, según los registros, impide volar con esta aeronave. Es la regla de
-«¿Puedo volar?» (`aircraft_check`), no una copia. No se dibuja de baja ni archivada.{% endcomment %}
-{% if readiness %}
-<section class="card mt-3 p-3" data-aircraft-readiness aria-labelledby="aircraft-readiness-title">
-  <h2 class="h6 mb-2" id="aircraft-readiness-title">{% translate "Availability" %}</h2>
-  {% if readiness.blockers or readiness.warnings %}
-  <ul class="list-unstyled mb-2">
-    {% for item in readiness.blockers %}
-    <li class="can-fly-item can-fly-item-blocker"><a href="{{ item.url }}">{{ item.label }}</a> — {{ item.detail }}</li>
-    {% endfor %}
-    {% for item in readiness.warnings %}
-    <li class="can-fly-item can-fly-item-warning"><a href="{{ item.url }}">{{ item.label }}</a> — {{ item.detail }}</li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="mb-2"><span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {% translate "Nothing blocks this aircraft according to the records" %}</span></p>
-  {% endif %}
-  <a href="{% url 'can-i-fly' %}?aircraft={{ object.pk }}" class="small">{% translate "Check with operator and site" %} →</a>
-</section>
-{% endif %}
 
 {% comment %}LV-81: el seguro JAC con su ciclo real y su trazabilidad, con la
 misma forma que el permiso -- que es la pantalla que el usuario ya lee todos los

@@ -21,7 +21,6 @@
 
 /* La cabecera topográfica queda de fondo: entre el título y los controles, sin cruzar ninguno. */
 .pn-head .hero-sky { right: 27rem; width: min(520px, 100% - 46rem); opacity: 0.7; }
-.pn-head h1 { font-size: 1.375rem; line-height: 1.27; }
 .pn-head .hero-greeting { font-size: 0.8125rem; font-weight: 500; line-height: 1.25; margin-bottom: 0.15rem !important; }
 .pn-head .page-description { font-size: 0.8125rem; line-height: 1.25rem; }
 .pn-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
@@ -74,6 +73,22 @@
 .pn-2--solo { grid-template-columns: minmax(0, 1fr); }
 .pn-clear { margin: 0 16px 16px; }
 
+/* LV-527: indicadores, «Requiere atención», accesos SIGO/SIPA y «Entorno hoy» comparten la rejilla. En
+   el HTML los accesos van primero, así que en una columna quedan arriba de todo. */
+@media (min-width: 1101px) {
+  .pn-2:not(.pn-2--solo) { grid-template-rows: auto auto 1fr; }
+  .pn-2:not(.pn-2--solo) > .pn-kpis { grid-column: 1 / -1; grid-row: 1; }
+  .pn-2:not(.pn-2--solo) > #panel-attention { grid-column: 1; grid-row: 2 / span 2; }
+  .pn-2:not(.pn-2--solo) > .ol-banners { grid-column: 2; grid-row: 2; }
+  .pn-2:not(.pn-2--solo) > .pn-env { grid-column: 2; grid-row: 3; }
+}
+.pn .ol-banners { margin: 0 !important; min-width: 0; }
+.pn .ol-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 8px; }
+.pn .ol-card { padding: 8px 12px; gap: 6px 10px; min-width: 0; }
+.pn .ol-banner { height: 2.75rem; }
+.pn .ol-name { font-size: 0.8125rem; line-height: 1.125rem; font-weight: 600; }
+.pn .ol-purpose { display: none; }
+
 /* ── Requiere atención ───────────────────────────────────────────────────────────────────────────── */
 .pn-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
 .pn-tabs[hidden] { display: none; }
@@ -81,12 +96,17 @@
 .pn-tab:hover { border-color: var(--ac-control-border); color: var(--ac-text); }
 .pn-tab[aria-pressed="true"] { border-color: var(--ac-primary); background: var(--ac-primary-soft); color: var(--ac-text); }
 .pn-tab-n { font-variant-numeric: tabular-nums; }
-.pn-rows { border-top: 1px solid var(--ac-border); }
+/* LV-527: las filas comparten columnas (`subgrid`), así el nombre empieza en la misma x en todas. La
+   disposición depende del ancho de la tarjeta y no del de la ventana. */
+#panel-attention { container: attention / inline-size; }
+.pn-rows { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; column-gap: 12px; border-top: 1px solid var(--ac-border); }
 .pn-row[hidden] { display: none; }
 .pn-row {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) 8rem 5.5rem;
-  gap: 4px 12px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  row-gap: 2px;
+  align-content: center;
   align-items: center;
   min-height: 48px;
   padding: 6px 16px;
@@ -105,11 +125,37 @@
 .pn-st.sev-advisory { background: var(--sev-advisory-bg); border-color: var(--sev-advisory-border); color: var(--sev-advisory-text); }
 .pn-st.sev-nominal { background: var(--sev-nominal-bg); border-color: var(--sev-nominal-border); color: var(--sev-nominal-text); }
 .pn-st.sev-warning { background: var(--sev-warning-bg); border-color: var(--sev-warning-border); color: var(--sev-warning-text); }
-.pn-what { min-width: 0; overflow-wrap: anywhere; }
-.pn-when { display: block; text-align: right; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ac-text-secondary); }
+.pn-st { grid-column: 1; grid-row: 1 / span 2; }
+.pn-id { display: contents; }
+.pn-cc { grid-column: 2; grid-row: 1 / span 2; }
+.pn-kind { grid-column: 3; grid-row: 1 / span 2; }
+.pn-name { grid-column: 4; grid-row: 1; min-width: 0; overflow-wrap: anywhere; }
+.pn-detail { grid-column: 4; grid-row: 2; min-width: 0; overflow-wrap: anywhere; }
+.pn-row:not(:has(.pn-detail)) .pn-name { grid-row: 1 / span 2; }
+.pn-when { grid-column: 5; grid-row: 1; display: block; text-align: right; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--ac-text-secondary); }
 .pn-date { display: block; font-weight: 600; }
-.pn-go { text-align: right; font-size: 0.8125rem; font-weight: 500; color: var(--ac-primary); white-space: nowrap; }
+.pn-go { grid-column: 5; grid-row: 2; text-align: right; font-size: 0.8125rem; font-weight: 500; color: var(--ac-primary); }
 .pn-more { margin: 0; padding: 8px 16px 12px; font-size: 0.8125rem; color: var(--ac-text-secondary); }
+
+/* Tarjeta ancha: siete columnas, con el detalle en la suya. */
+@container attention (min-width: 62rem) {
+  .pn-rows { grid-template-columns: auto auto auto minmax(0, 1.2fr) minmax(0, 1fr) auto auto; }
+  .pn-row > .pn-st, .pn-row .pn-cc, .pn-row .pn-kind, .pn-row .pn-name, .pn-row > .pn-detail, .pn-row > .pn-when, .pn-row > .pn-go { grid-row: 1; }
+  .pn-row > .pn-detail { grid-column: 5; }
+  .pn-row > .pn-when { grid-column: 6; }
+  .pn-row > .pn-go { grid-column: 7; white-space: nowrap; }
+}
+
+/* Tarjeta angosta: apilada (estado y cuándo arriba, después qué, detalle y acción). */
+@container attention (max-width: 37.99rem) {
+  .pn-rows { grid-template-columns: minmax(0, 1fr) auto; }
+  .pn-row > .pn-st { grid-column: 1; grid-row: 1; }
+  .pn-row > .pn-when { grid-column: 2; grid-row: 1; }
+  .pn-row > .pn-id { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0.5rem; grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+  .pn-row .pn-name { flex: 1 1 100%; }
+  .pn-row > .pn-detail { grid-column: 1; grid-row: 3; }
+  .pn-row > .pn-go { grid-column: 2; grid-row: 3; }
+}
 
 /* ── Entorno hoy, compacto al costado (el parcial llega por htmx y conserva carga, error y advertencia) ─ */
 .pn-env .env-strip { margin: 0; padding: 12px 16px; gap: 8px; }
@@ -166,10 +212,9 @@
   .pn-kpis { gap: 12px; }
   .pn-kpis .summary-card--kpi { padding: 10px 12px 10px 16px; }
   .pn-kpis strong { font-size: 1.5rem; line-height: 1.75rem; }
-  .pn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 14px; }
-  .pn-what { grid-column: 1 / -1; grid-row: 2; }
-  .pn-when { grid-row: 1; grid-column: 2; }
-  .pn-go { display: none; }
+  .pn-row { padding: 8px 14px; }
+  .pn-row > .pn-detail { grid-column: 1 / -1; }
+  .pn-row > .pn-go { display: none; }
   .pn-tl-first { width: 6.25rem; }
   .pn-tl-t { font-size: 0.8125rem; padding-right: 2px; }
   .pn-tl td, .pn-tl thead th { padding-left: 2px; padding-right: 2px; }

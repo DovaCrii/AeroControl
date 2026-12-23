@@ -2,8 +2,8 @@
 {% load i18n %}
 {% block title %}{% translate "Global search" %}{% endblock %}
 {% block content %}
-<main class="container-fluid py-4">
-  <div class="mb-4"><p class="eyebrow">{% translate "AeroControl" %}</p><h1 class="h3">{% translate "Global search" %}</h1></div>
+<div>
+  <div class="mb-4"><h1 class="h3">{% translate "Global search" %}</h1></div>
   <form method="get" role="search" class="input-group mb-4">
     <label class="visually-hidden" for="global-query">{% translate "Search" %}</label>
     <input id="global-query" class="form-control" name="q" value="{{ query }}" placeholder="{% translate 'Search across operations' %}" autofocus>
@@ -19,5 +19,5 @@
     {% empty %}<div class="card p-4 text-center text-muted">{% translate "No results found." %}</div>{% endfor %}
     </div>
   {% else %}<div class="card p-4 text-center text-muted">{% translate "Enter a term to search operational records." %}</div>{% endif %}
-</main>
+</div>
 {% endblock %}

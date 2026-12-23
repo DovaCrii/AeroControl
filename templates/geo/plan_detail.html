@@ -19,7 +19,6 @@
     {% comment %}LV-138: el folio encabeza y el título va debajo, igual que en la
     ficha del permiso: lo que se cita arriba, lo que explica de qué es abajo.
     {% endcomment %}
-    <p class="eyebrow mb-1">{% translate "Geospatial planning" %}{% if plan.folio %} · {{ plan.folio }}{% endif %}</p>
     {% comment %}LV-149: el h1 baja de `.h3` a `.h4` y dice código de faena +
     nombre del KMZ, que es lo que el usuario pidió. `display_title` es un
     **cálculo**: el título guardado no se reescribe, así que un plan cuyo título
@@ -30,6 +29,7 @@
     nombre de la faena en palabras. El permiso pasa a ser enlace -- desde el plan
     a su papel había que volver al listado.{% endcomment %}
     <h1 class="h4">{{ plan.display_title }}</h1>
+    <p class="eyebrow mb-1">{% translate "Geospatial planning" %}{% if plan.folio %} · {{ plan.folio }}{% endif %}</p>
     {% comment %}LV-183: el tamaño del área, acá arriba. El radio vivía sólo al
     final de la hoja de campo —bajo "Circunferencia y aeródromo"—, porque esa
     hoja sigue el orden del formulario de SIGO: correcto para transcribir, malo

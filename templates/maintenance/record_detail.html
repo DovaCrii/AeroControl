@@ -1,10 +1,11 @@
 {% extends "base.html" %}
-{% load aero_tags crispy_forms_tags i18n %}
+{% load aero_tags crispy_forms_tags i18n static %}
 {% block title %}{{ record }} - {% translate "Maintenance" %} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 {% blocktranslate asvar head_title with registration=record.aircraft.registration kind=record.get_maintenance_type_display %}{{ registration }} · {{ kind }}{% endblocktranslate %}
 {% url 'maintenance-list' as maintenance_list_url %}
-<div class="card p-4">
+<div class="card p-4 head-box">
   {% comment %}LV-426: la misma cabecera que las demás fichas (`_entity_head`): el título nombra
   la aeronave y el chip dice el estado. Las transiciones y «Anular» no son acciones de la
   cabecera genérica (dependen del estado del registro), así que van en su propia fila, y el
@@ -13,7 +14,17 @@
   {% comment %}R2.5: «Volver» es el enlace de la cabecera, con un destino fijo (la lista), no
   `history.back()`: las acciones de estado redirigen a esta misma URL y empujan una entrada nueva
   cada vez, así que volver atrás aterrizaba en una versión anterior de esta página.{% endcomment %}
-  <div class="d-flex flex-wrap gap-2 mt-3">
+</div>
+<div class="ac-record mt-3">
+<aside class="ac-record-aside">
+{% comment %}LV-82: la escalera sale del modelo (`record.status_steps`), no de una lista escrita
+acá (la trampa R1.1); los pasos son los del camino que este registro tomó: en casa o por taller.
+LV-426: sube bajo la cabecera; el historial queda abajo con `hide_steps`.{% endcomment %}
+<div class="card p-3" id="status-steps">
+  <h2 class="h5 mb-3">{% translate "Status" %}</h2>
+  {% include "generic/_status_steps.html" with steps=record.status_steps %}
+</div>
+  <div class="d-flex flex-wrap gap-2">
     {% for action, label, css_class in status_actions %}{% if action != "complete" %}<form method="post" action="{{ action }}/" class="d-inline">{% csrf_token %}<button class="btn {% if forloop.first %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</button></form>{% endif %}{% endfor %}
     {% if can_void %}
     {% if void_is_intake %}{% translate "Void this workshop intake? The record is archived (nothing is deleted) and its documents stay on the aircraft." as void_confirm %}{% else %}{% translate "Void this maintenance? It was never started or sent: it is archived and nothing is deleted." as void_confirm %}{% endif %}
@@ -23,16 +34,10 @@
     </form>
     {% endif %}
   </div>
-</div>
-{% comment %}LV-82: la escalera sale del modelo (`record.status_steps`), no de una lista escrita
-acá (la trampa R1.1); los pasos son los del camino que este registro tomó: en casa o por taller.
-LV-426: sube bajo la cabecera; el historial queda abajo con `hide_steps`.{% endcomment %}
-<div class="card mt-3 p-4" id="status-steps">
-  <h2 class="h5 mb-3">{% translate "Status" %}</h2>
-  {% include "generic/_status_steps.html" with steps=record.status_steps %}
-</div>
-<div class="card mt-3 p-4">  <table class="table table-bordered"><tbody>
-    <tr><th scope="row" class="w-25">{% translate "Aircraft" %}</th><td>{{ record.aircraft }}</td></tr>
+</aside>
+<div class="ac-record-main">
+<div class="card px-3 py-2">  <table class="table ac-facts"><tbody>
+    <tr><th scope="row">{% translate "Aircraft" %}</th><td>{{ record.aircraft }}</td></tr>
     <tr><th scope="row">{% translate "Type" %}</th><td>{{ record.get_maintenance_type_display }}</td></tr>
     <tr><th scope="row">{% translate "Status" %}</th><td>
       <span class="id-chip id-chip--{{ record.status|status_tone }}">{{ record.get_status_display }}</span>
@@ -68,6 +73,8 @@ en qué rol actuó cada persona. Ahora usa el mismo bloque que el permiso, el pl
 geoespacial y el seguro, así que la escalera sale del modelo y no de una lista
 escrita en la plantilla (la trampa R1.1). Los pasos son los del **camino que este
 registro tomó**: en casa o por taller.{% endcomment %}
+</div>
+</div>
 {% include "compliance/_documents_section.html" %}
 {% translate "Status history" as maintenance_history_title %}
 {% include "generic/_traceability.html" with steps=record.status_steps history_title=maintenance_history_title hide_steps=True %}

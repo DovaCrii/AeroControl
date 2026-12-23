@@ -7,6 +7,7 @@
 // attribute, so no token is needed here.
 (function () {
   var modalTrigger = null;
+  var MODAL_FIELDS = 'input:not([type="hidden"]), select, textarea';
 
   // LV-208: `localStorage` **lanza** —no devuelve null— en una ventana privada o
   // con el almacenamiento de sitio bloqueado. Encontrado escribiendo el tirador
@@ -156,38 +157,10 @@
     }
   }
 
-  // LV-170 / LV-309 / LV-381 F3 (D1): los grupos del menu se pliegan **de forma
-  // independiente** y recuerdan cuales quedaron abiertos. Antes eran un acordeon
-  // (abrir uno cerraba los demas, V9): quien trabaja con Vuelo y Flota a la vez
-  // tenia que reabrir uno cada vez. Va en `localStorage` y no en la sesion del
-  // servidor a proposito: es una preferencia de esta persona en este navegador,
-  // no un dato de la cuenta, y guardarla en el servidor costaria una peticion por
-  // click.
-  //
-  // Se guarda **la lista de grupos abiertos** (clave `nav-groups-open`, JSON). Las
-  // claves antiguas (`nav-group-open`, `nav-groups-collapsed`) se ignoran. Sin JS
-  // todos los grupos quedan abiertos, que es el estado correcto para degradar: el
-  // HTML ya trae `aria-expanded="true"`.
-  //
-  // Todo acceso va dentro de `try`, **la lectura incluida**: `localStorage`
-  // lanza en una ventana privada y una excepcion aqui cortaria la funcion entera.
-  var NAV_OPEN_KEY = 'nav-groups-open';
-  function readOpenGroups() {
-    try {
-      var raw = localStorage.getItem(NAV_OPEN_KEY);
-      var list = raw === null ? null : JSON.parse(raw);
-      return Array.isArray(list) ? list : null;
-    } catch (error) {
-      return null;  // bloqueado o JSON invalido: como si no hubiera preferencia.
-    }
-  }
-  function writeOpenGroups(list) {
-    try {
-      localStorage.setItem(NAV_OPEN_KEY, JSON.stringify(list));
-    } catch (error) {
-      /* Sin poder guardar, los grupos siguen andando en esta pagina. */
-    }
-  }
+  // `LV-516`: sólo se abre el grupo en uso, y no se recuerda entre páginas: el
+  // menú dice siempre dónde se está y cabe entero. Los demás se abren a mano y
+  // duran lo que dura la página. Sin JS todos quedan abiertos, que es el estado
+  // correcto para degradar: el HTML ya trae `aria-expanded="true"`.
   // La altura solo se anima si la persona no pidio reducir el movimiento; con
   // `reduce` el grupo se abre y se cierra de golpe.
   function mayAnimate() {
@@ -233,7 +206,7 @@
   // congelados. Es decorativo (sin JS no hay icono y nada se pierde) y va como
   // hermano del boton para seguir visible en modo icono, donde el rotulo no se
   // dibuja. «Enlaces oficiales» no tiene simbolo.
-  var NAV_GROUP_ICONS = ['flight', 'compliance', 'reports', 'fleet', 'sites'];
+  var NAV_GROUP_ICONS = ['flight', 'compliance', 'fleet', 'sites', 'reports'];
   var spriteUse = document.querySelector('.sidebar .nav-icon use');
   if (spriteUse) {
     var spriteUrl = spriteUse.getAttribute('href').split('#')[0];
@@ -261,29 +234,13 @@
     var active = document.querySelector('.nav-group-items .nav-item.active');
     var activeOwner = active ? active.closest('.nav-group').querySelector('.nav-group-toggle') : null;
     var activeName = activeOwner ? activeOwner.dataset.navGroup : null;
-    var names = Array.prototype.map.call(navToggles, function (toggle) {
-      return toggle.dataset.navGroup;
-    });
-    var remembered = readOpenGroups();
-    // Sin preferencia valida: el de la pagina actual, o el primero si la pagina
-    // no esta en ningun grupo. Una preferencia guardada (aunque sea `[]`) se respeta.
-    var openNames = remembered
-      ? remembered.filter(function (name) { return names.indexOf(name) !== -1; })
-      : [activeName || names[0]];
-    if (activeName && openNames.indexOf(activeName) === -1) openNames.push(activeName);
-    var currentOpen = function () {
-      return Array.prototype.filter.call(navToggles, function (toggle) {
-        return toggle.getAttribute('aria-expanded') === 'true';
-      }).map(function (toggle) { return toggle.dataset.navGroup; });
-    };
     navToggles.forEach(function (toggle) {
       var locked = toggle.dataset.navGroup === activeName;
-      setGroup(toggle, openNames.indexOf(toggle.dataset.navGroup) !== -1, false);
+      setGroup(toggle, locked, false);
       if (locked) toggle.setAttribute('aria-disabled', 'true');
       toggle.addEventListener('click', function () {
         if (locked) return;
         setGroup(toggle, toggle.getAttribute('aria-expanded') !== 'true', true);
-        writeOpenGroups(currentOpen());
       });
     });
   }
@@ -434,13 +391,18 @@
     // no announcement. Focus the first invalid field when there is one.
     window.setTimeout(function () {
       var invalid = modal.querySelector('.is-invalid, [aria-invalid="true"]');
-      if (invalid) invalid.focus();
+      if (invalid) { invalid.focus(); return; }
+      // LV-518: el contenido puede llegar después de `shown.bs.modal`, con el foco en el cuadro.
+      var content = modal.querySelector('#modal-content');
+      var field = content.querySelector(MODAL_FIELDS);
+      if (field && !content.contains(document.activeElement)) field.focus();
     }, 50);
   });
   document.getElementById('generic-modal').addEventListener('shown.bs.modal', function () {
     var modal = this;
     window.setTimeout(function () {
-      var first = modal.querySelector('input, select, textarea, button:not(.btn-close)');
+      // LV-518: sin los ocultos; el primer `input` de un formulario es el token CSRF.
+      var first = modal.querySelector(MODAL_FIELDS + ', button:not(.btn-close)');
       if (first) first.focus();
     }, 50);
   });
@@ -694,5 +656,31 @@
       window.removeEventListener('afterprint', restore);
     });
     window.print();
+  });
+})();
+
+/* LV-318 y LV-518: errores de formulario con teclado. Al volver con errores el foco va al
+ * resumen (en el modal ya lo lleva al primer campo el `htmx:afterSwap` de arriba). Cada enlace
+ * del resumen enfoca su campo: un grupo de casillas no tiene `id` propio y un campo puede estar
+ * dentro de un `<details>` cerrado, y ahí el ancla del navegador no mueve el foco. */
+(function () {
+  'use strict';
+  var CONTROLS = 'input:not([type="hidden"]), select, textarea, button';
+  var summary = document.getElementById('form-error-summary');
+  if (summary && !summary.closest('.modal')) summary.focus();
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('#form-error-summary a');
+    if (!link) return;
+    var scope = link.closest('form') || document;
+    var target = document.getElementById(link.hash.slice(1)) ||
+      scope.querySelector('[name="' + link.hash.slice('#id_'.length) + '"]');
+    if (target && !target.matches(CONTROLS)) target = target.querySelector(CONTROLS);
+    if (!target) return;
+    event.preventDefault();
+    for (var box = target.closest('details'); box; box = box.parentElement.closest('details')) {
+      box.open = true;
+    }
+    target.focus();
   });
 })();

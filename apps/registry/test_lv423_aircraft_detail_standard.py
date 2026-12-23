@@ -120,7 +120,11 @@ class TestHeroAndTable:
         aircraft = _aircraft(today)
         content = _detail(aircraft).content.decode()
         hero = _between(content, 'class="fleet-hero-facts"', "</dl>")
-        table = _between(content, '<table class="table table-bordered">', "</table>")
+        table = _between(
+            content,
+            '<table class="table ac-facts ac-facts--2" role="table">',
+            "</table>",
+        )
         assert f"<dt>{gettext('Status')}</dt>" not in hero
         assert f">{gettext('Status')}</th>" not in table
         # La tabla ya no repite lo que dice el héroe.
