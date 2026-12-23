@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-537 ajuste (2026-12-23)
+- Panel: el recuadro de centelleo GNSS ya no repite la franja de 24 horas bajo el reloj; la ventana típica sigue escrita. Sin migración; solo plantillas y código.
+
 ### LV-537 (2026-12-23)
 - «Entorno hoy»: Clima, Centelleo GNSS y Espacio aéreo llevan su símbolo en una chapa (también las pestañas de Entorno) y un instrumento: anemómetro con viento y ráfagas, reloj de 24 horas con la noche y la ventana típica, y regla de distancia a las zonas cercanas. Son hechos, sin veredicto de vuelo. Sin migraciones; con estáticos y traducciones.
 ### LV-536 (2026-12-23)
