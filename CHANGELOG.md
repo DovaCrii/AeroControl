@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-519 (2026-12-23)
+- Páginas propias para «sin acceso» (403), «no encontrada» (404) y error del servidor (500), cada una con una salida. Si una lista o un cuadro emergente no carga, el aviso ofrece «Reintentar»; sin permiso se dice tal cual. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
 ### LV-518 (2026-12-23)
 - Formularios: al guardar con errores, el resumen de arriba recibe el foco y cada enlace lleva a su campo, también en las casillas de operadores y aeronaves; el cuadro emergente abre con el foco en el primer campo. Ancho de lectura limitado. Sin cambios de rutas ni permisos. Sin migración; lleva estáticos.
 ### LV-517 (2026-12-23)

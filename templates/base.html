@@ -117,7 +117,8 @@
 
     {% comment %}LV-419: región viva de errores de htmx; la escribe htmx-state.js con el texto de data-error-label.{% endcomment %}
     <div class="htmx-status d-print-none" id="htmx-status" role="alert"
-         data-error-label="{% translate 'The list could not be updated. Please try again.' %}"></div>
+         data-error-label="{% translate 'The list could not be updated. Please try again.' %}"
+         data-denied-label="{% translate 'You do not have permission to do this.' %}" data-retry-label="{% translate 'Retry' %}" data-load-label="{% translate 'This could not be loaded. Please try again.' %}"></div>
 
     <main class="container-fluid p-4" id="main-content" tabindex="-1">
       {% include "core/_breadcrumbs.html" %}
