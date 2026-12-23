@@ -184,7 +184,7 @@
 .pn-env .env-air-pairs .env-air-zone { display: block; margin-bottom: 2px; font-size: 0.875rem; line-height: 1.25rem; }
 .pn-env .env-air-pairs .env-air-permit { margin-left: 0.375rem; font-size: 0.75rem; white-space: nowrap; }
 .pn-env .env-cell-ico .wx-ico { width: 2rem; height: 2rem; }
-.pn-env .env-gx-strip, .pn-env .env-cell--gnss .env-cell-more { display: none; }
+.pn-env .env-cell--gnss .env-cell-more { display: none; }
 
 /* ── Próximos 90 días: tipo x franja (la tabla es la línea y su alternativa textual) ──────────────── */
 .pn-tl-wrap { padding: 0 16px 14px; overflow-x: auto; }
