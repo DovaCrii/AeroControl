@@ -32,11 +32,13 @@ imagen característica (`SIGO_IMAGE_URL`: logo DGAC del portal; `SIPA_IMAGE_URL`
 SIPA). Un comando las descarga con las reglas de abajo, las guarda en el almacenamiento privado y las
 tarjetas del panel las muestran arriba, a todo su ancho. Sin imagen, la tarjeta conserva su icono.
 
-- **Tras desplegar**, una vez: `uv run python manage.py load_official_link_images`. Es idempotente:
+- **Tras desplegar**, una vez, en la VM: `bash scripts/deploy.sh --manage load_official_link_images`
+  (`uv run python manage.py load_official_link_images` es sólo para desarrollo). Es idempotente:
   sólo toca los enlaces sin imagen activa. Informa `ok` o `ERROR` por enlace, un fallo no impide el
   otro, y si alguno falló termina con error al final.
 - **Si la DGAC cambia la imagen**: actualizar la constante en `official_links.py` y correr el
-  comando con `--force` (reemplaza y borra el archivo anterior).
+  comando con `--force` (reemplaza y borra el archivo anterior): en la VM,
+  `bash scripts/deploy.sh --manage load_official_link_images --force`.
 - La lista de servidores permitidos es `OFFICIAL_LINK_IMAGE_ALLOWED_HOSTS` (abajo).
 
 ## Reglas de la descarga desde una dirección

@@ -75,7 +75,9 @@ class NavItem:
 
 @dataclass(frozen=True)
 class NavGroup:
-    key: str  # `data-nav-group`: también lo lee `nav_module` para la cabecera
+    # `data-nav-group` de la barra. La cabecera no lo lee: `nav_module` resuelve el módulo
+    # por la URL con `context_processors.NAV_MODULE_STEMS`.
+    key: str
     label: object
     items: tuple[NavItem, ...] = field(default_factory=tuple)
 
