@@ -10,6 +10,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-530 (2026-12-23)
 - Etiquetas e identificadores: el número de permiso, el folio DGAC, el centro de costo, la aeronave, la persona y el documento se distinguen por icono y forma (hay nombre para lector de pantalla). Sólo el centro de costo y los estados llevan relleno; permiso, matrícula y documento van con borde e icono; folio DGAC y persona, con icono y texto. Todos los chips y los botones secundarios centran su texto y su borde llega a 3:1 en claro y oscuro. Los códigos no se cortan (se ensancharon columnas). Los estados de las listas llevan icono además de la palabra. Sólo pantalla.
+- Listas con filtros: campos, «Filtrar»/«Limpiar» y vistas van en una sola barra (bajan de línea sólo si no caben) y los dos botones quedan lado a lado. El conteo de Movimientos de recursos pasa arriba de la barra.
 
 ### LV-526 (2026-12-23)
 - Hojas impresas: la tabla del Manual por centro de costo ya no pierde filas con nombres de faena largos; la ficha de mantención no se corta con textos sin espacios; el reporte de vuelo ordena sus datos en dos columnas, no repite rótulos en el eje, usa la coma decimal y dice «Aeronave» para una sola; la hoja del Manual (diseño 3 y 4) concuerda en número y no escribe «Pendiente de Pendiente». No cambian las plantillas congeladas del diseño 2.
