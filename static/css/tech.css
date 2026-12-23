@@ -86,6 +86,13 @@
   /* Barra de filtros: todo mide lo que los campos; el `gap` del `<details>` subía «Más filtros» 4 px. */
   .wt-controls :is(.btn, .worktable-view) { min-height: 2.25rem; }
   .wt-controls details.wt-more { gap: 0; }
+  /* Una sola barra en TODAS las listas (work-table.css sólo la daba a algunas) y «Filtrar/Limpiar» en fila. */
+  .wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.75rem; }
+  /* Base `auto`: si no caben juntos, baja la barra de vistas y no «Filtrar». */
+  .wt-controls > .id-filters { flex: 1 1 auto; min-width: 0; }
+  .wt-controls > .worktable-toolbar { flex: 0 0 auto; margin: 0 0 var(--id-sp-2); }
+  .wt-controls > .bulk-bar { order: 3; flex: 1 0 100%; }
+  .id-filter.id-filter--action { flex-direction: row; align-items: center; gap: var(--id-sp-1); }
   :is(main, .modal) .badge.badge, .id-chip, .cc-chip, .op-qual { border-color: var(--ac-control-border) !important; }
   [data-theme] .btn-outline-secondary:not(:hover):not(:focus-visible) { border-color: var(--ac-control-border); }
   .table-normalized col[data-col-cc] { width: 12%; }

@@ -171,3 +171,16 @@ def test_every_button_centres_its_text_and_the_filter_bar_has_one_height():
     assert centred, "la regla debe cubrir `.btn` a secas, no una sola variante"
     assert ".wt-controls :is(.btn, .worktable-view) { min-height: 2.25rem; }" in screen
     assert ".wt-controls details.wt-more { gap: 0; }" in screen
+
+
+def test_every_list_has_one_filter_bar_with_its_buttons_in_a_row():
+    """`.id-filter` es una columna: «Filtrar» y «Limpiar» quedaban uno encima del otro."""
+    _, screen = _screen_block()
+
+    assert ".id-filter.id-filter--action { flex-direction: row;" in screen
+    assert (
+        ".wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end;"
+        in screen
+    )
+    assert ".wt-controls > .id-filters { flex: 1 1 auto;" in screen
+    assert ".wt-controls > .worktable-toolbar { flex: 0 0 auto;" in screen
