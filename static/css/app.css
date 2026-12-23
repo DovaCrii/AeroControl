@@ -3641,6 +3641,9 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     overflow-wrap: break-word;
   }
   .table-responsive tbody td[data-label]::before { content: none; }
+  /* LV-526: un texto sin espacios (certificado, notas, título) no ensancha la tabla. */
+  #tab-documents tbody td,
+  .card > .table-bordered tbody td { overflow-wrap: anywhere; }
   /* Sin `nowrap`: nueve columnas no caben en un A4. */
   .table th:not(.text-nowrap),
   .table td:not(.text-nowrap) { white-space: normal !important; }

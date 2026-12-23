@@ -17042,3 +17042,52 @@ msgstr[1] "operadores listados"
 #~ msgstr ""
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
+
+msgctxt "one aircraft"
+msgid "Aircraft"
+msgstr "Aeronave"
+
+msgid "in force (one)"
+msgid_plural "in force (many)"
+msgstr[0] "vigente"
+msgstr[1] "vigentes"
+
+msgid "lapsed (one)"
+msgid_plural "lapsed (many)"
+msgstr[0] "vencida"
+msgstr[1] "vencidas"
+
+msgid "only failed (one)"
+msgid_plural "only failed (many)"
+msgstr[0] "sólo reprobada"
+msgstr[1] "sólo reprobadas"
+
+msgid "closed (one)"
+msgid_plural "closed (many)"
+msgstr[0] "cerrada"
+msgstr[1] "cerradas"
+
+msgid "open (one)"
+msgid_plural "open (many)"
+msgstr[0] "abierta"
+msgstr[1] "abiertas"
+
+msgid "due soon (one)"
+msgid_plural "due soon (many)"
+msgstr[0] "próxima"
+msgstr[1] "próximas"
+
+msgid "aircraft (one)"
+msgid_plural "aircraft (many)"
+msgstr[0] "aeronave"
+msgstr[1] "aeronaves"
+
+msgid "flown mission"
+msgid_plural "flown missions"
+msgstr[0] "misión volada"
+msgstr[1] "misiones voladas"
+
+msgid "reviewed (one)"
+msgid_plural "reviewed (many)"
+msgstr[0] "revisado"
+msgstr[1] "revisados"

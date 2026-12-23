@@ -49,6 +49,8 @@ con el total escrito, quien revisa cuenta y nota que falta algo. Un recorte
 silencioso pasa inadvertido; uno contra un total declarado, no.
 """
 
+import textwrap
+
 #: Todo en píxeles de la hoja de 1123, tal como se midió. Se dejan como números
 #: y no como fracciones porque son medidas de un diseño concreto: expresarlas en
 #: porcentajes sugeriría que el diseño escala, y no lo hace.
@@ -550,6 +552,20 @@ V2_MANUAL_ROW_PX = 26
 V2_MANUAL_BLOCK_PX = 445
 V2_MANUAL_GAP_LINE_PX = 16
 V2_MANUAL_GAPS_PER_LINE = 9
+
+
+#: LV-526: el nombre de la faena envuelve en su columna y cada renglón de más suma a la
+#: fila. Los caracteres por renglón van por debajo de lo que cabe (equivocarse por exceso
+#: deja un hueco; por defecto, `overflow: hidden` recorta filas sin avisar).
+V2_MANUAL_LINE_PX = 15
+V2_MANUAL_NAME_CHARS_PER_LINE = 36
+
+
+def manual_row_px(row):
+    """El alto estimado de una fila del REG-016 por faena, según el largo del nombre."""
+    name = str(row.get("name") or "")
+    lines = len(textwrap.wrap(name, width=V2_MANUAL_NAME_CHARS_PER_LINE))
+    return V2_MANUAL_ROW_PX + V2_MANUAL_LINE_PX * (max(lines, 1) - 1)
 
 
 def manual_closing_px(note="", gaps=0):

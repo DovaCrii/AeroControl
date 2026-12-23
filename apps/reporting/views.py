@@ -399,8 +399,8 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 FOOTER_TOP_PX,
                 V2_CONTINUATION_TOP_PX,
                 V2_MANUAL_FIRST_TOP_PX,
-                V2_MANUAL_ROW_PX,
                 manual_closing_px,
+                manual_row_px,
             )
 
             manual_rows = (payload["manual"].get("missions") or {}).get("rows") or []
@@ -411,7 +411,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             manual_sheets = sheets_for(
                 manual_rows,
                 closing_px=0,
-                estimate=lambda _row: V2_MANUAL_ROW_PX,
+                estimate=manual_row_px,
                 first_top=V2_MANUAL_FIRST_TOP_PX,
                 continuation_top=V2_CONTINUATION_TOP_PX,
                 safety=V2_SAFETY_PX,
@@ -422,7 +422,7 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 V2_MANUAL_FIRST_TOP_PX
                 if len(manual_sheets) == 1
                 else V2_CONTINUATION_TOP_PX
-            ) + V2_MANUAL_ROW_PX * len(tail["rows"])
+            ) + sum(manual_row_px(row) for row in tail["rows"])
             if (
                 used + manual_closing_px(manual_note, gaps) + V2_SAFETY_PX
                 > FOOTER_TOP_PX

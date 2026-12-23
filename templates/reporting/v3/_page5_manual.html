@@ -103,34 +103,34 @@ es el documento.{% endcomment %}
       <div class="rpt2-man-lines">
         <div class="rpt2-man-line">
           <div class="rpt2-man-line-name">LVE-002 por aeronave</div>
-          <div>{% leaf payload.manual.inspections.kpis.in_force %} de {% leaf payload.manual.inspections.kpis.fleet %} vigentes · {% leaf payload.manual.inspections.kpis.lapsed %} vencidas · {% leaf payload.manual.inspections.kpis.undated %} sin vencimiento · {% leaf payload.manual.inspections.kpis.missing %} sin inspección.{% if payload.manual.inspections.gaps %} Sin inspección vigente: {{ payload.manual.inspections.gaps|join:", " }}.{% endif %}</div>
+          <div>{% leaf payload.manual.inspections.kpis.in_force %} de {% leaf payload.manual.inspections.kpis.fleet %} {% manual_word "in_force" payload.manual.inspections.kpis.in_force %} · {% leaf payload.manual.inspections.kpis.lapsed %} {% manual_word "lapsed" payload.manual.inspections.kpis.lapsed %} · {% leaf payload.manual.inspections.kpis.undated %} sin vencimiento · {% leaf payload.manual.inspections.kpis.missing %} sin inspección.{% if payload.manual.inspections.gaps %} Sin inspección vigente: {{ payload.manual.inspections.gaps|join:", " }}.{% endif %}</div>
         </div>
         <div class="rpt2-man-line">
           <div class="rpt2-man-line-name">Evaluaciones teóricas</div>
           {% if payload.manual.evaluations.format == "act19" %}
           <div>
             {% for row in payload.manual.evaluations.by_kind %}
-            <div>{{ row.label }}: {% leaf row.in_force %} de {% leaf payload.manual.evaluations.kpis.roster %} vigentes · {% leaf row.lapsed %} vencidas · {% leaf row.failed_only %} sólo reprobadas · {% leaf row.never %} sin rendir.</div>
+            <div>{{ row.label }}: {% leaf row.in_force %} de {% leaf payload.manual.evaluations.kpis.roster %} {% manual_word "in_force" row.in_force %} · {% leaf row.lapsed %} {% manual_word "lapsed" row.lapsed %} · {% leaf row.failed_only %} {% manual_word "failed_only" row.failed_only %} · {% leaf row.never %} sin rendir.</div>
             {% endfor %}
             <div>Último intento aprobado al corte; limitaciones y cuestionario anual son por modelo de RPA (vigente si lo está en alguno).</div>
           </div>
           {% else %}
-          <div>{% leaf payload.manual.evaluations.kpis.in_force %} de {% leaf payload.manual.evaluations.kpis.roster %} vigentes · {% leaf payload.manual.evaluations.kpis.lapsed %} vencidas · {% leaf payload.manual.evaluations.kpis.failed_only %} sólo reprobadas · {% leaf payload.manual.evaluations.kpis.never %} sin rendir. Prueba interna de conocimientos (formato previo a la Act. 19).</div>
+          <div>{% leaf payload.manual.evaluations.kpis.in_force %} de {% leaf payload.manual.evaluations.kpis.roster %} {% manual_word "in_force" payload.manual.evaluations.kpis.in_force %} · {% leaf payload.manual.evaluations.kpis.lapsed %} {% manual_word "lapsed" payload.manual.evaluations.kpis.lapsed %} · {% leaf payload.manual.evaluations.kpis.failed_only %} {% manual_word "failed_only" payload.manual.evaluations.kpis.failed_only %} · {% leaf payload.manual.evaluations.kpis.never %} sin rendir. Prueba interna de conocimientos (formato previo a la Act. 19).</div>
           {% endif %}
         </div>
         <div class="rpt2-man-line">
           <div class="rpt2-man-line-name">REG-018 · REG-019 · REG-020</div>
-          <div>REG-018: {% leaf payload.manual.evaluations.kpis.reg018_operators %} de {% leaf payload.manual.evaluations.kpis.roster %} operadores · REG-019: {% leaf payload.manual.evaluations.kpis.reg019_operators %} de {% leaf payload.manual.evaluations.kpis.roster %} · REG-020: {% leaf payload.manual.inspections.kpis.reg020_aircraft %} de {% leaf payload.manual.inspections.kpis.fleet %} aeronaves.</div>
+          <div>REG-018: {% leaf payload.manual.evaluations.kpis.reg018_operators %} de {% leaf payload.manual.evaluations.kpis.roster %} operadores · REG-019: {% leaf payload.manual.evaluations.kpis.reg019_operators %} de {% leaf payload.manual.evaluations.kpis.roster %} · REG-020: {% leaf payload.manual.inspections.kpis.reg020_aircraft %} de {% leaf payload.manual.inspections.kpis.fleet %} {% manual_word "aircraft" payload.manual.inspections.kpis.fleet %}.</div>
         </div>
         <div class="rpt2-man-line">
           <div class="rpt2-man-line-name">Misiones</div>
-          <div>{% leaf payload.manual.missions.kpis.missions_without_record %} de {% leaf payload.manual.missions.kpis.missions_flown %} misiones voladas sin REG-016 · {% leaf payload.manual.missions.kpis.reviewed_within_24h %}{% if "reviews_total" in payload.manual.missions.kpis %} de {% leaf payload.manual.missions.kpis.reviews_total %}{% endif %} revisados en 24 h.</div>
+          <div>{% if payload.manual.missions.kpis.missions_flown.value is None %}Misiones voladas sin REG-016: {% leaf payload.manual.missions.kpis.missions_without_record %}{% else %}{% leaf payload.manual.missions.kpis.missions_without_record %} de {% leaf payload.manual.missions.kpis.missions_flown %} {% manual_word "flown" payload.manual.missions.kpis.missions_flown %} sin REG-016{% endif %} · {% if payload.manual.missions.kpis.reviewed_within_24h.value is None %}Revisados en 24 h: {% leaf payload.manual.missions.kpis.reviewed_within_24h %}{% else %}{% leaf payload.manual.missions.kpis.reviewed_within_24h %}{% if "reviews_total" in payload.manual.missions.kpis %} de {% leaf payload.manual.missions.kpis.reviews_total %}{% endif %} {% manual_word "reviewed" payload.manual.missions.kpis.reviewed_within_24h %} en 24 h{% endif %}.</div>
         </div>
         <div class="rpt2-man-line">
           <div class="rpt2-man-line-name">Mantenciones</div>
           <div>
-            <div>{% leaf payload.manual.maintenance.kpis.completed_in_window %} cerradas · {% leaf payload.manual.maintenance.kpis.open_at_cutoff %} abiertas al corte · {% leaf payload.manual.maintenance.kpis.due_by_level %} aeronaves con algún nivel vencido · {% leaf payload.manual.maintenance.kpis.due_soon_by_level %} próximas a vencer · {% leaf payload.manual.maintenance.kpis.level_without_data %} sin ningún nivel con dato.</div>
-            {% if payload.manual.maintenance.levels %}<div>{% for row in payload.manual.maintenance.levels %}{{ row.label }}: {% leaf row.overdue %} vencidas · {% leaf row.soon %} próximas{% if not forloop.last %}; {% endif %}{% endfor %} (niveles 200 h/6 m · 400 h/12 m · 600 h/18 m, según el programa de cada modelo).</div>{% endif %}
+            <div>{% leaf payload.manual.maintenance.kpis.completed_in_window %} {% manual_word "closed" payload.manual.maintenance.kpis.completed_in_window %} · {% leaf payload.manual.maintenance.kpis.open_at_cutoff %} {% manual_word "open" payload.manual.maintenance.kpis.open_at_cutoff %} al corte · {% leaf payload.manual.maintenance.kpis.due_by_level %} {% manual_word "aircraft" payload.manual.maintenance.kpis.due_by_level %} con algún nivel vencido · {% leaf payload.manual.maintenance.kpis.due_soon_by_level %} {% manual_word "soon" payload.manual.maintenance.kpis.due_soon_by_level %} a vencer · {% leaf payload.manual.maintenance.kpis.level_without_data %} sin ningún nivel con dato.</div>
+            {% if payload.manual.maintenance.levels %}<div>{% for row in payload.manual.maintenance.levels %}{{ row.label }}: {% leaf row.overdue %} {% manual_word "lapsed" row.overdue %} · {% leaf row.soon %} {% manual_word "soon" row.soon %}{% if not forloop.last %}; {% endif %}{% endfor %} (niveles 200 h/6 m · 400 h/12 m · 600 h/18 m, según el programa de cada modelo).</div>{% endif %}
             <div>Los plazos en fechas son los del corte; las horas son las registradas al construir el informe.</div>
           </div>
         </div>
