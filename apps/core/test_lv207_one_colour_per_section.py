@@ -1,19 +1,28 @@
-"""El color de los iconos del menú.
+"""Los colores del menú lateral.
 
-`LV-207` daba un color a cada sección. `LV-516` lo reemplaza por un solo color de
-acento (`docs/rediseno/sistema-visual.md` §3): la sección la dicen el título del
-grupo y la línea de orientación. Queda la regla de que el contraste se **calcula**
-(WCAG 1.4.11, 3:1 para un icono), no se lee de un navegador.
+`LV-207` daba un color a cada sección y `LV-516` lo redujo a un solo acento.
+`LV-533` (pedido aprobado por el usuario) revierte en parte lo segundo: cada grupo
+es un bloque y el color de sección vuelve **sólo** en el filo izquierdo del bloque
+y en el icono del título. Las filas siguen con el acento único, y el color no
+puede confundirse con la escala de severidad (`--sev-*`). El contraste se
+**calcula** (WCAG 1.4.11, 3:1), no se lee de un navegador.
 """
 
+import colorsys
 import re
 from pathlib import Path
 
 import pytest
 
 CSS = Path("static/css/app.css").read_text(encoding="utf-8")
-# Superficie de la barra en cada tema.
-SURFACES = {"light": "#ffffff", "dark": "#172231"}
+IDENTITY = Path("static/css/identity.css").read_text(encoding="utf-8")
+
+SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
+DARK = '[data-theme="dark"] '
+# Fondo del bloque en cada tema: `--ac-bg` en claro, `--ac-surface-raised` en oscuro.
+BLOCK_SURFACES = {"light": "#eef2f7", "dark": "#223147"}
+# Borde neutro de los grupos sin sección: `--ac-control-border`.
+NEUTRAL = {"light": "#7d8aa0", "dark": "#7389ab"}
 
 
 def _luminance(colour):
@@ -31,16 +40,110 @@ def contrast(one, other):
     return (high + 0.05) / (low + 0.05)
 
 
-def test_every_menu_icon_takes_the_one_accent():
-    assert ".sidebar .nav-group-icon { color: var(--ac-primary); }" in CSS
-    assert not re.findall(r"\.nav-[a-z]+ \.nav-icon \{ color:", CSS)
+def _hue(colour):
+    r, g, b = (int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    return colorsys.rgb_to_hls(r, g, b)[0] * 360
+
+
+def _section_colours(theme):
+    prefix = DARK if theme == "dark" else ""
+    pattern = (
+        rf"(?m)^{re.escape(prefix)}\.nav-group\.nav-([a-z]+) "
+        r"\{ --nav-section: (#[0-9a-f]{6}); \}"
+    )
+    return dict(re.findall(pattern, IDENTITY))
+
+
+def _rule(css, selector):
+    match = re.search(rf"(?m)^\s*{re.escape(selector)} \{{([^}}]*)\}}", css)
+    assert match, selector
+    return match.group(1)
+
+
+def test_every_group_is_a_block_with_its_own_surface_and_line():
+    block = _rule(IDENTITY, ".sidebar .nav-group")
+
+    assert "margin-top: 6px" in block and "padding: 4px" in block
+    assert "border: 1px solid var(--ac-border)" in block
+    assert "background: var(--ac-bg)" in block
+    assert "var(--ac-surface-raised)" in _rule(IDENTITY, DARK + ".sidebar .nav-group")
+
+
+def test_the_section_colour_is_only_on_the_edge_and_the_title_icon():
+    block = _rule(IDENTITY, ".sidebar .nav-group")
+    assert (
+        "border-left: 3px solid var(--nav-section, var(--ac-control-border))" in block
+    )
+    assert "border-radius: 0 10px 10px 0" in block
+    icon = _rule(IDENTITY, ".sidebar .nav-group > .nav-group-icon")
+    assert "color: var(--nav-section)" in icon
+    css = re.sub(r"/\*.*?\*/", "", CSS + IDENTITY, flags=re.S)
+    assert css.count("var(--nav-section") == 2
+
+
+def test_the_rows_keep_the_one_accent():
+    assert ".sidebar .nav-icon { color: var(--ac-primary); }" in CSS
+    assert not re.findall(r"\.nav-[a-z]+ \.nav-icon \{ color:", CSS + IDENTITY)
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_accent_clears_three_to_one_on_the_bar(theme):
-    # El claro se declara en `:root` y el oscuro en el bloque que sigue; el
-    # tercero (papel) no cuenta acá.
+def test_each_section_has_its_own_colour_and_the_others_none(theme):
+    colours = _section_colours(theme)
+
+    assert tuple(sorted(colours)) == tuple(sorted(SECTIONS))
+    assert len(set(colours.values())) == len(SECTIONS)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_edge_and_icon_clear_three_to_one_on_the_block(theme):
+    surface = BLOCK_SURFACES[theme]
+    colours = {**_section_colours(theme), "neutral": NEUTRAL[theme]}
+
+    assert len(colours) == len(SECTIONS) + 1
+    for name, colour in colours.items():
+        ratio = contrast(colour, surface)
+        assert ratio >= 3, f"{theme} {name}: {colour} da {ratio:.2f}"
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_the_accent_clears_three_to_one_on_the_block(theme):
     light, dark = re.findall(r"--ac-primary:\s*(#[0-9a-fA-F]{6});", CSS)[:2]
     accent = {"light": light, "dark": dark}[theme]
 
-    assert contrast(accent, SURFACES[theme]) >= 3
+    assert contrast(accent, BLOCK_SURFACES[theme]) >= 3
+
+
+def test_no_section_colour_passes_for_a_severity():
+    """Rojo, ámbar y celeste de aviso son de la escala `--sev-*`."""
+    severity = re.findall(
+        r"--sev-(?:critical|warning|caution|advisory)-text: (#[0-9a-f]{6});", CSS
+    )
+    assert severity
+    every_sev = re.findall(r"--sev-[a-z]+-[a-z]+: (#[0-9a-f]{6});", CSS)
+    for theme in ("light", "dark"):
+        for name, colour in _section_colours(theme).items():
+            assert colour not in every_sev, name
+            for other in severity:
+                distance = abs(_hue(colour) - _hue(other))
+                assert min(distance, 360 - distance) >= 20, f"{name} ~ {other}"
+
+
+def test_long_labels_wrap_and_only_the_rail_bubble_keeps_one_line():
+    assert "nowrap" not in _rule(IDENTITY, ".sidebar a")
+    links = re.findall(r"(?m)^\.sidebar a \{([^}]*)\}", CSS)
+    assert links and not any("nowrap" in body for body in links)
+    assert not any("overflow: hidden" in body for body in links)
+    assert "white-space: nowrap" in _rule(IDENTITY, ".sidebar.is-collapsed .nav-label")
+
+
+def test_the_group_title_is_not_in_capitals():
+    title = _rule(IDENTITY, ".sidebar .sidebar-label")
+
+    assert "color: var(--ac-text)" in title and "font-weight: 600" in title
+    assert "font-size: var(--id-fs-sm)" in title
+    assert not re.search(r"\.sidebar-label[^{}]*\{[^}]*uppercase", CSS + IDENTITY)
+
+
+def test_the_rail_drops_the_external_arrow_and_neutral_titles_have_no_indent():
+    assert ".sidebar.is-collapsed .nav-go { display: none; }" in IDENTITY
+    assert ".sidebar .nav-group-icon + .nav-group-toggle {" in IDENTITY

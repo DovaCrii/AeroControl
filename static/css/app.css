@@ -151,9 +151,8 @@ body.is-resizing-sidebar {
   stroke-width: 1.8;
 }
 
-/* `LV-516`: un solo color de acento en el menú (antes uno por sección, `LV-207`). */
-.sidebar .nav-icon,
-.sidebar .nav-group-icon { color: var(--ac-primary); }
+/* `LV-516`: las filas usan el único acento; el color de sección va en el bloque (`LV-533`). */
+.sidebar .nav-icon { color: var(--ac-primary); }
 
 .sidebar a .badge {
   margin-left: auto;
@@ -185,15 +184,6 @@ body.is-resizing-sidebar {
 }
 .sidebar-toolbar { flex: 0 0 auto; }
 
-.sidebar-label {
-  color: #8892a4;
-  font-size: var(--id-fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.8rem 0.8rem 0.2rem;
-  font-weight: 600;
-}
-
 /* LV-170: el rótulo de grupo ahora es un `<button>`, así que hay que devolverle
    la apariencia de rótulo que el navegador le quita -- sin esto llega con fondo,
    borde, texto centrado y la tipografía del sistema. Ancho completo y `text-align`
@@ -209,8 +199,6 @@ body.is-resizing-sidebar {
   font-family: inherit;
   text-align: left;
 }
-
-.nav-group-toggle:hover { color: var(--ac-text-secondary); }
 
 .nav-group-toggle:focus-visible {
   outline: 2px solid var(--ac-focus-ring);
@@ -674,19 +662,6 @@ body.palette-open { overflow: hidden; }
   box-shadow: 0 1px 4px rgba(0,0,0,0.3);
 }
 
-/* The link, hover and active colours that used to sit here were overridden by
-   the same selectors at the end of the file, so editing them changed nothing. */
-[data-theme="dark"] .sidebar-label {
-  /* #6b7a8f measured 3.79:1 against the dark sidebar at 10.9px, under the
-     4.5:1 AA floor; this brighter grey clears it. */
-  color: #a9b6c9;
-}
-
-/* LV-207: los mismos ocho, en su variante para fondo oscuro. Ratios calculados
-   contra `--ac-surface` del tema oscuro (`#161f2d`): entre 7.6 y 11.8, todos
-   holgados. El orden repite el de arriba a propósito, para que se lea de un
-   golpe que las dos listas cubren las mismas ocho secciones. */
-
 [data-theme="dark"] .card {
   --bs-card-bg: var(--ac-surface);
   --bs-card-color: var(--ac-text);
@@ -1008,8 +983,6 @@ main {
   color: var(--ac-text-secondary);
   font-size: 0.92rem;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
 }
 
 .sidebar a:hover { background: var(--ac-primary-soft); color: var(--ac-text); }
@@ -1018,27 +991,12 @@ main {
 .sidebar-toolbar-title { color: var(--ac-text-secondary); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .sidebar-collapse { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--ac-border); border-radius: 8px; background: var(--ac-surface-raised); color: var(--ac-text-secondary); }
 .sidebar-collapse:hover, .sidebar-collapse:focus-visible { color: var(--ac-text); border-color: var(--ac-primary); background: var(--ac-primary-soft); }
-/* Group headings: --ac-text-secondary only reached 3.79:1 at this size,
-   below the 4.5:1 AA floor. A brighter token plus a hairline rule above each
-   group makes the sections readable and visually separated. */
-.sidebar-label {
-  color: var(--ac-text);
-  margin-top: 0.2rem;
-  padding-block: 0.4rem;
-  padding-inline: 0.45rem;
-  border-top: 1px solid var(--ac-border);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
 /* LV-381 F0 (V4): `.sidebar-label:first-of-type` calzaba con **cada** titulo de
    grupo (cada uno es el primer `<button>` de su `div`) y borraba la linea que
    separa los grupos. Solo pierden la linea los rotulos que abren su propio
    bloque: los atajos del rol y el pie de administracion (que ya lleva la suya). */
 .nav-shortcuts-label,
-.nav-admin-label { border-top: 0; margin-top: var(--sp-2); }
+.nav-admin-label { border-top: 0; }
 .sidebar hr { border-color: var(--ac-border); opacity: 1; }
 
 /* LV-63: the collapsed rail is a desktop-only mode -- app.js only ever
@@ -1073,11 +1031,10 @@ main {
   /* LV-381 F0 (V2): sin el `!important` esta regla **perdia** contra
      `[hidden] { display: none !important }` de bootstrap.min.css (el mismo choque
      de LV-209): en modo icono faltaban 17 de 24 destinos. Es el unico `!important`
-     de la barra y es necesario por ese motivo. Sin titulos de grupo en la barra
-     estrecha, una linea fina separa un grupo del siguiente. */
+     de la barra y es necesario por ese motivo. Sin titulos en la barra
+     estrecha, el bloque (`LV-533`) y su filo separan un grupo del siguiente. */
   .sidebar.is-collapsed .nav-group {
-    margin-top: var(--sp-2);
-    padding-top: var(--sp-2);
+    padding-inline: 0;
     border-top: 1px solid var(--ac-border);
   }
 
