@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-550 (2026-12-24)
+- «Entorno hoy» y la sección Entorno: cada fuente (Clima, Centelleo GNSS, Espacio aéreo) tiene su matiz en pantalla; el nivel se sigue leyendo en el borde izquierdo y la etiqueta. Sin migración ni `.mo`; lleva estáticos.
+
 ### LV-546 django-axes (2026-12-24)
 - django-axes 8.3.1 a 9.1.1. Sin migraciones nuevas; los usuarios más largos que el campo se truncan igual para el bloqueo.
 ### LV-546 pytest (2026-12-24)

@@ -220,8 +220,12 @@ class TestTheStylesheet:
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(", css)
         assert "--sev-" not in css and "--id-env-" not in css
         assert re.search(r"\.env-ring \{[^}]*stroke: var\(--id-edge\)", css)
-        assert re.search(r"\.env-needle line \{[^}]*stroke: var\(--ac-text\)", css)
-        assert re.search(r"\.env-arrow[^{]*\{[^}]*var\(--ac-text-secondary\)", css)
+        assert re.search(
+            r"\.env-needle line \{[^}]*stroke: var\(--env-ink, var\(--ac-text\)\)", css
+        )
+        assert re.search(
+            r"\.env-arrow \{ stroke: var\(--env-ink, var\(--ac-text-secondary\)\)", css
+        )
 
     def test_it_only_moves_without_reduced_motion(self):
         css = _css()
@@ -245,3 +249,38 @@ class TestTheStylesheet:
             for name in ("--ac-text-secondary", "--id-edge", "--ac-text"):
                 ratio = _contrast(_resolve(tokens[name], tokens), back)
                 assert ratio >= 3, (theme, name, surface, ratio)
+
+
+class TestSourceHues:
+    """LV-550: un matiz por fuente. El nivel (filete y chip) sigue mandando aparte."""
+
+    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("source", ["wx", "gnss", "air"])
+    def test_the_ink_and_the_borders_read_on_its_tint(self, theme, source):
+        tokens = _theme_tokens(theme)
+        ink = _resolve(tokens[f"--id-inst-{source}"], tokens)
+        tint = _resolve(tokens[f"--id-inst-{source}-bg"], tokens)
+        surface = _resolve(tokens["--ac-surface"], tokens)
+        for back in (tint, surface):
+            assert _contrast(ink, back) >= 4.5, (theme, source, back)
+        for name in ("--ac-text", "--ac-text-secondary"):
+            assert _contrast(_resolve(tokens[name], tokens), tint) >= 4.5, name
+        assert _contrast(_resolve(tokens["--id-edge"], tokens), tint) >= 3
+        # Los filetes de nivel (`--id-env-*-fg`) sobre el fondo teñido.
+        strong = {"light": "#9a3412", "dark": "#fdba74"}[theme]
+        for rail in ("var(--sev-advisory-text)", "var(--sev-warning-text)", strong):
+            assert _contrast(_resolve(rail, tokens), tint) >= 3, (theme, source, rail)
+
+    def test_each_source_takes_its_hue_on_screen_only(self):
+        css = _css()
+        screen = css.split("@media screen {")[1].split("@media ")[0]
+        for key, source in (("weather", "wx"), ("gnss", "gnss"), ("airspace", "air")):
+            assert (
+                f".env-cell--{key}, .env-badge--{key} {{ "
+                f"--env-ink: var(--id-inst-{source}); "
+                f"--env-tint: var(--id-inst-{source}-bg); }}"
+            ) in screen
+        assert ".env-cell { background: var(--env-tint, var(--id-tile)); }" in screen
+        # El borde izquierdo es del nivel: la hoja no lo toca.
+        assert "border-left" not in css
+        assert "--env-" not in css.split("@media print")[1]
