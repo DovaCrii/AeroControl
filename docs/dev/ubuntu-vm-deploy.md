@@ -465,7 +465,7 @@ cd /opt/aerocontrol && bash scripts/deploy.sh
 Pasos: rama `main...origin/main` y árbol limpio → qué falta (migraciones, `static/`, dependencias) →
 `sudo -v` (una contraseña) → `deploy_status` con el entorno cargado **por systemd**
 (`systemd-run -p EnvironmentFile=/etc/aerocontrol.env`, como los timers; el entorno no pasa por la
-shell ni por la pantalla) → respaldo **antes** de actualizar el código si hay migraciones → `merge --ff-only` del hash planificado →
+shell ni por la pantalla) → respaldo **antes** de actualizar el código si hay migraciones o cambian las dependencias → `merge --ff-only` del hash planificado →
 `uv sync --no-dev --locked` → `migrate` → `bootstrap_roles --add-only` → `collectstatic` → reinicio → health 200 → hash final.
 Cada comprobación aborta con `DEPLOY FALLÓ en paso N` e imprime el rollback sugerido. Sin migraciones:
 `git checkout <hash viejo> && sudo systemctl restart aerocontrol`. Si corrió `migrate`, en este orden:

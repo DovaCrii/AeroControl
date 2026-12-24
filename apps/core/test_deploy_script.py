@@ -361,6 +361,30 @@ def test_happy_path_with_migrations_static_and_deps(world):
     assert "uv sync --no-dev --locked" in world.calls()
 
 
+@pytest.mark.parametrize("changed", ["pyproject.toml", "uv.lock"])
+def test_dependency_change_backs_up_even_without_migrations_in_the_diff(world, changed):
+    """LV-554: una dependencia puede traer migraciones que el diff del repo no muestra."""
+    world.push({changed: "x"})
+    (world.stub / "ds.1").write_text(DS_OK)
+    (world.stub / "ds.2").write_text(ds_pending(1))
+    (world.stub / "ds.3").write_text(DS_OK)
+    rc, out = world.run()
+    assert rc == 0, out
+    calls = world.calls()
+    # respaldo verificado ANTES de instalar la dependencia y de migrar
+    assert calls.index("manage backup") < calls.index("manage verify_backup")
+    assert calls.index("manage verify_backup") < calls.index("uv sync")
+    assert calls.index("uv sync") < calls.index("manage migrate")
+    assert "respaldo restorable (verify_backup)" in summary(world.stdout)
+
+
+def test_code_only_change_does_not_back_up(world):
+    world.push({"b.txt": "b"})
+    rc, out = world.run()
+    assert rc == 0, out
+    assert "manage backup" not in world.calls()
+
+
 def test_leftover_pending_migration_is_applied_even_if_diff_has_none(world):
     world.push({"b.txt": "b"})
     (world.stub / "ds.1").write_text(ds_pending(1))
