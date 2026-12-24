@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-546 pytest (2026-12-24)
+- pytest 9.1.1 a 9.2.0 (solo desarrollo).
 ### LV-546 ruff (2026-12-24)
 - Dependencias de desarrollo: ruff 0.17.0 a 0.17.5, sin reformateo.
 
