@@ -1,6 +1,7 @@
 from contextlib import contextmanager, suppress
 from uuid import UUID
 from datetime import timedelta
+from urllib.parse import urlsplit
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -31,6 +32,7 @@ from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
 from apps.workboard.models import KanbanTask
 from apps.core.views import (
+    modal_template,
     CsvColumn,
     CsvExportMixin,
     HtmxFormMixin,
@@ -1423,7 +1425,7 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
         # LV-100: `replacing` is what tells the shared field layout to show the
         # record as a fact instead of as two pickers this view ignores.
         context.update(
-            title=f"Replace {self.document.title}",
+            title=_("Replace %(title)s") % {"title": self.document.title},
             document=self.document,
             replacing=self.document,
         )
@@ -1925,10 +1927,15 @@ def _redirect_back(request, fallback="alert-list"):
     Undo dumped them on page one with the filters gone.
     """
     referer = request.META.get("HTTP_REFERER", "")
-    if referer and url_has_allowed_host_and_scheme(
-        referer,
-        allowed_hosts={request.get_host()},
-        require_https=request.is_secure(),
+    # LV-580: con la acción abierta como página propia, el referer es ella misma.
+    if (
+        referer
+        and urlsplit(referer).path != request.path
+        and url_has_allowed_host_and_scheme(
+            referer,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        )
     ):
         return redirect(referer)
     return redirect(fallback)
@@ -1969,7 +1976,7 @@ class AssignOwner(ModelPermissionRequiredMixin, View):
         target = self._target(pk)
         return render(
             request,
-            "generic/_form_content.html",
+            modal_template(request),
             {
                 "form": OwnerForm(initial={"assigned_to": target.assigned_to_id}),
                 "title": _("Assign an owner"),
@@ -1982,8 +1989,9 @@ class AssignOwner(ModelPermissionRequiredMixin, View):
         if not form.is_valid():
             return render(
                 request,
-                "generic/_form_content.html",
+                modal_template(request),
                 {"form": form, "title": _("Assign an owner")},
+                status=422,
             )
         target.assigned_to = form.cleaned_data["assigned_to"]
         target.save(update_fields=["assigned_to", "updated_at"])
@@ -1994,17 +2002,16 @@ class AssignOwner(ModelPermissionRequiredMixin, View):
             if target.assigned_to
             else _("Left without an owner."),
         )
-        # Vuelve a la lista de donde vino, **comprobando que sea de esta app**.
-        # Un `Referer` a secas es un valor que llega del navegador y que una
-        # página externa puede fijar: sin la comprobación, "asignar" sería un
-        # redirector abierto, y `url_has_allowed_host_and_scheme` es la misma
-        # que Django usa en su propio `LoginView`.
-        back = request.META.get("HTTP_REFERER") or ""
-        if not url_has_allowed_host_and_scheme(
-            back, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-        ):
-            back = "/"
-        return redirect(back)
+        # LV-571: en el cuadro, un redirect metía la lista entera dentro del modal.
+        if request.headers.get("HX-Request") == "true":
+            return HttpResponse(
+                status=204, headers={"HX-Trigger": "modal-form-success"}
+            )
+        # Vuelve a la lista de donde vino, comprobando que sea de esta app.
+        return _redirect_back(
+            request,
+            "alert-list" if self.model is Alert else "nonconformity-list",
+        )
 
 
 class AlertResolve(ModelPermissionRequiredMixin, View):
@@ -2027,7 +2034,7 @@ class AlertResolve(ModelPermissionRequiredMixin, View):
         get_object_or_404(_tenant_alerts(request.user), pk=pk, is_active=True)
         return render(
             request,
-            "generic/_form_content.html",
+            modal_template(request),
             {"form": AlertResolveForm(), "title": _("Resolve alert")},
         )
 
@@ -2037,7 +2044,7 @@ class AlertResolve(ModelPermissionRequiredMixin, View):
         if not form.is_valid():
             return render(
                 request,
-                "generic/_form_content.html",
+                modal_template(request),
                 {"form": form, "title": _("Resolve alert")},
                 status=422,
             )

@@ -19,10 +19,17 @@
 (function () {
   "use strict";
 
+  // LV-579: el `<th>` que ordena lleva además la flecha (⇵ ▲ ▼), que no es
+  // parte del nombre de la columna.
+  function headerText(th) {
+    var mark = th.querySelector(".worktable-sort-mark");
+    var text = th.textContent;
+    if (mark) text = text.replace(mark.textContent, "");
+    return text.trim();
+  }
+
   function label(table) {
-    var headers = [].map.call(table.querySelectorAll("thead th"), function (th) {
-      return th.textContent.trim();
-    });
+    var headers = [].map.call(table.querySelectorAll("thead th"), headerText);
     if (!headers.length) return;
 
     [].forEach.call(table.querySelectorAll("tbody tr"), function (row) {
@@ -177,6 +184,10 @@
     body.addEventListener("change", function (event) {
       if (event.target.classList.contains(BULK_CLASS)) refresh(body);
     });
+    // LV-573: tras paginar o filtrar las filas llegan sin marcar; la casilla del
+    // encabezado no puede seguir diciendo lo contrario.
+    var master = table.querySelector("thead ." + BULK_CLASS);
+    if (master) master.checked = false;
     refresh(body);
   }
 
@@ -305,9 +316,8 @@
       });
       row.appendChild(input);
       // El rótulo sale del propio encabezado, así que no puede discrepar con lo
-      // que la columna dice. `textContent` y no `innerHTML`: el `<th>` lleva la
-      // flechita de orden, y copiarla acá pondría una flecha en cada casilla.
-      row.appendChild(document.createTextNode(" " + th.textContent.trim()));
+      // que la columna dice; `headerText` deja fuera la flecha de orden.
+      row.appendChild(document.createTextNode(" " + headerText(th)));
       menu.appendChild(row);
       any = true;
     });

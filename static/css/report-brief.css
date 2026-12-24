@@ -20,3 +20,8 @@
 .rpt-brief-sheet .rpt-brief-num { text-align: right; white-space: nowrap; }
 .rpt-brief-sheet thead { display: table-header-group; }
 .rpt-brief-sheet tr { break-inside: avoid; }
+
+/* LV-576: la hoja mide 794 px (A4); en pantalla angosta se desplaza dentro de su caja. */
+@media screen and (max-width: 53rem) {
+  :has(> .rpt-brief-sheet) { overflow-x: auto; }
+}
