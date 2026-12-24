@@ -40,6 +40,11 @@ def _add(groups, key, seconds, metres, **identity):
     group["metres"] += metres
 
 
+def _number(value):
+    """La duración o distancia leída con `KT`; en SQLite un `null` de JSON llega como "null"."""
+    return None if value is None or value == "null" else float(value)
+
+
 def _rows(groups):
     """Horas y km con un decimal, redondeados sobre la suma; la fila sin dato va al final."""
     return [
@@ -59,6 +64,8 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
     sola consulta, sin cargar `result`. El mismo archivo subido dos veces
     (`document.content_sha256`) cuenta una vez: la primera subida. Una duración ausente no suma y
     se informa en `without_duration`. `errors` cuenta los archivos que el lector no pudo leer.
+    LV-591: `deviations` son los vuelos con veredicto guardado `warning` o `critical`, y
+    `without_verdict`, los que no se pudieron comparar o aún no se calculan.
     """
     queryset = scope_queryset_to_visible_tenants(
         FlightLogAnalysis.objects.filter(
@@ -89,11 +96,12 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
             "cost_center_id",
             "cost_center__code",
             "cost_center__color_slot",
+            "compliance_level",
         )
     )
     seen = set()
     total, by_aircraft, by_cost_center = {}, {}, {}
-    without_duration = errors = 0
+    without_duration = errors = deviations = without_verdict = 0
     for (
         status,
         document_id,
@@ -105,6 +113,7 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         centre_id,
         code,
         color_slot,
+        level,
     ) in rows:
         key = (status, sha256 or document_id)  # sin huella no hay con qué comparar
         if key in seen:
@@ -113,9 +122,14 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         if status == FlightLogAnalysis.STATUS_ERROR:
             errors += 1
             continue
-        if duration is None:
+        seconds, metres = _number(duration), _number(distance)
+        if seconds is None:
             without_duration += 1
-        seconds, metres = float(duration or 0), float(distance or 0)
+        if level in FlightLogAnalysis.COMPLIANCE_DEVIATIONS:
+            deviations += 1
+        elif level != FlightLogAnalysis.COMPLIANCE_OK:
+            without_verdict += 1
+        seconds, metres = seconds or 0.0, metres or 0.0
         _add(total, None, seconds, metres, label="")
         _add(by_aircraft, aircraft_id, seconds, metres, label=registration or "")
         _add(
@@ -132,4 +146,6 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         "by_cost_center": _rows(by_cost_center),
         "without_duration": without_duration,
         "errors": errors,
+        "deviations": deviations,
+        "without_verdict": without_verdict,
     }

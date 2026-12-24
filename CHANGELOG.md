@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-591 (2026-12-24)
+- Logs de vuelo: filtro por veredicto en la lista y conteo de vuelos con desviación en la tarjeta del panel, sólo con `geo.view_geoplan`. Una duración o distancia nula ya no rompe el panel. Lleva `.mo`.
+
 ### LV-548 (2026-12-24)
 - Logs de vuelo: el veredicto de área y altura se guarda con el análisis. Lleva migración; después de desplegar, `analyze_flight_logs --recheck-compliance` completa los anteriores.
 ### LV-590 (2026-12-24)

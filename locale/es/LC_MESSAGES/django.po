@@ -17608,6 +17608,30 @@ msgstr "Sin desviación"
 msgid "Not comparable"
 msgstr "Sin comparación"
 
+msgid "With deviation"
+msgstr "Con desviación"
+
+msgid "Verdict"
+msgstr "Veredicto"
+
+msgid "All verdicts"
+msgstr "Todos los veredictos"
+
+msgid "No deviation among the compared flights."
+msgstr "Sin desviaciones entre los vuelos comparados."
+
+#, python-format
+msgid "%(counter)s flight with deviation, according to the log."
+msgid_plural "%(counter)s flights with deviation, according to the log."
+msgstr[0] "%(counter)s vuelo con desviación, según el log."
+msgstr[1] "%(counter)s vuelos con desviación, según el log."
+
+#, python-format
+msgid "%(counter)s flight has no verdict."
+msgid_plural "%(counter)s flights have no verdict."
+msgstr[0] "%(counter)s vuelo no tiene veredicto."
+msgstr[1] "%(counter)s vuelos no tienen veredicto."
+
 msgid "Boards"
 msgstr "Tableros"
 
