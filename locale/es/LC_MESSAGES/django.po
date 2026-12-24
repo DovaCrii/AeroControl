@@ -17497,6 +17497,50 @@ msgstr ""
 "Esta revisión no es un informe emitido: cada hoja impresa lleva la marca de "
 "borrador."
 
+msgid "Flight time from uploaded logs"
+msgstr "Tiempo de vuelo según logs subidos"
+
+msgid "Open flight logs"
+msgstr "Abrir los logs de vuelo"
+
+msgid "hours"
+msgstr "horas"
+
+msgid "Hours"
+msgstr "Horas"
+
+msgid "Totals by aircraft"
+msgstr "Totales por aeronave"
+
+msgid "Totals by cost center"
+msgstr "Totales por centro de costo"
+
+msgid "No aircraft on file"
+msgstr "Sin aeronave registrada"
+
+msgid "No analysed logs dated this month."
+msgstr "No hay logs analizados con fecha de este mes."
+
+msgid "Only uploaded and analysed logs; it is not the aircraft logbook. A repeated file counts once."
+msgstr "Sólo logs subidos y analizados; no es la bitácora de la aeronave. Un archivo repetido cuenta una vez."
+
+msgid "flight"
+msgid_plural "flights"
+msgstr[0] "vuelo"
+msgstr[1] "vuelos"
+
+#, python-format
+msgid "%(counter)s log has no duration: it counts as a flight but adds no hours."
+msgid_plural "%(counter)s logs have no duration: they count as flights but add no hours."
+msgstr[0] "%(counter)s log no trae duración: cuenta como vuelo, pero no suma horas."
+msgstr[1] "%(counter)s logs no traen duración: cuentan como vuelos, pero no suman horas."
+
+#, python-format
+msgid "%(counter)s log could not be read and is not included."
+msgid_plural "%(counter)s logs could not be read and are not included."
+msgstr[0] "%(counter)s log no se pudo leer y no está incluido."
+msgstr[1] "%(counter)s logs no se pudieron leer y no están incluidos."
+
 #~ msgid "Credential file"
 #~ msgstr "Credencial adjunta"
 

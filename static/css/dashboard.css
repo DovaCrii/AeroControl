@@ -207,6 +207,18 @@
 .pn-mark--ok { background: var(--id-ok-bg); border-color: var(--id-ok-text); color: var(--id-ok-text); }
 .pn-mark:hover { text-decoration: underline; }
 
+/* LV-547: tiempo de vuelo según los logs subidos. */
+.pn-logs-body { display: grid; gap: 10px; padding: 0 16px 14px; }
+.pn-logs-body p { margin: 0; }
+.pn-logs-total { display: flex; flex-wrap: wrap; gap: 4px 1.5rem; font-size: 0.875rem; color: var(--ac-text-secondary); }
+.pn-logs-total b { margin-right: 0.3rem; font-size: 1.25rem; font-weight: 600; color: var(--ac-text); font-variant-numeric: tabular-nums; }
+.pn-logs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 12px 24px; align-items: start; }
+.pn-logs-grid table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.pn-logs-grid th, .pn-logs-grid td { padding: 6px 0 6px 12px; text-align: right; border-bottom: 1px solid var(--ac-border); white-space: nowrap; }
+.pn-logs-grid tr > :first-child { padding-left: 0; text-align: left; overflow-wrap: anywhere; white-space: normal; }
+.pn-logs-grid thead th { font-size: 0.75rem; font-weight: 600; color: var(--ac-text-secondary); }
+.pn-logs-grid tbody th { font-weight: 500; }
+
 .pn-chart { padding: 12px 16px 16px; }
 .pn-chart canvas { max-height: 180px; }
 
