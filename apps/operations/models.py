@@ -1987,6 +1987,26 @@ class FlightLogAnalysis(BaseModel):
     result = models.JSONField(default=dict, blank=True)
     parser_version = models.CharField(max_length=40, blank=True)
     analyzed_at = models.DateTimeField(null=True, blank=True)
+    # LV-548: el veredicto de área y altura guardado, para contar y filtrar desviaciones. Es una
+    # foto del cálculo (`check_flight` con planes) al analizar, al vincular el permiso o con
+    # `analyze_flight_logs --recheck-compliance`; si después cambian el plan o el permiso, queda
+    # viejo. La ficha sigue calculando en vivo. Vacío = no calculado.
+    COMPLIANCE_OK = "ok"
+    COMPLIANCE_WARNING = "warning"
+    COMPLIANCE_CRITICAL = "critical"
+    COMPLIANCE_UNAVAILABLE = "unavailable"
+    COMPLIANCE_DEVIATIONS = (COMPLIANCE_WARNING, COMPLIANCE_CRITICAL)
+    COMPLIANCE_CHOICES = [
+        (COMPLIANCE_OK, _("No deviation")),
+        (COMPLIANCE_WARNING, _("Warning")),
+        (COMPLIANCE_CRITICAL, _("Critical")),
+        (COMPLIANCE_UNAVAILABLE, _("Not comparable")),
+    ]
+    compliance_level = models.CharField(
+        max_length=12, choices=COMPLIANCE_CHOICES, blank=True, editable=False
+    )
+    compliance_summary = models.JSONField(default=dict, blank=True, editable=False)
+    compliance_checked_at = models.DateTimeField(null=True, blank=True, editable=False)
     # LV-437: un log subido mal o que falló se archiva (nunca se borra) con un motivo escrito.
     # Condición de cierre de este retiro: no hay paso 2; el archivo es el estado final y el
     # log sigue como evidencia (detalle y descargas siguen abriendo).
@@ -2011,6 +2031,18 @@ class FlightLogAnalysis(BaseModel):
             models.CheckConstraint(
                 condition=Q(status__in=["pending", "ok", "error"]),
                 name="ops_flightlog_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    compliance_level__in=[
+                        "",
+                        "ok",
+                        "warning",
+                        "critical",
+                        "unavailable",
+                    ]
+                ),
+                name="ops_flightlog_compliance_valid",
             ),
             # LV-431: sin permiso, el centro de costo es lo que ubica al log (y a su tenant).
             models.CheckConstraint(

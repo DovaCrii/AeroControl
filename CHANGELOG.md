@@ -11,6 +11,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-592 (2026-12-24)
 - Baterías: fecha de la última sincronización y aviso si falló o si AeroLink devolvió una lista vacía; el resumen del trabajo incluye «feed: N». Lleva `.mo`.
 
+### LV-591 (2026-12-24)
+- Logs de vuelo: filtro por veredicto en la lista y conteo de vuelos con desviación en la tarjeta del panel, sólo con `geo.view_geoplan`. Una duración o distancia nula ya no rompe el panel. Lleva `.mo`.
+
+### LV-548 (2026-12-24)
+- Logs de vuelo: el veredicto de área y altura se guarda con el análisis. Lleva migración; después de desplegar, `analyze_flight_logs --recheck-compliance` completa los anteriores.
+### LV-590 (2026-12-24)
+- Logs de vuelo: el día del vuelo es el de la hora local del log, no el UTC (tarjeta del panel y filtro de fechas de la lista). Sin migración.
 ### LV-570 a LV-581 (2026-12-24)
 Hallazgos 2 a 13 de la auditoría en navegador. Sin migración; lleva estáticos y `.mo`.
 - LV-570: «Atrás» tras filtrar o paginar vuelve a pedir la página (sin caché de historial de htmx): se acababan duplicando listeners y menús.
