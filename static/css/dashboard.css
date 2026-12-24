@@ -23,6 +23,62 @@
 .pn-head .hero-sky { right: 27rem; width: min(520px, 100% - 46rem); opacity: 0.7; }
 .pn-head .hero-greeting { font-size: 0.8125rem; font-weight: 500; line-height: 1.25; margin-bottom: 0.15rem !important; }
 .pn-head .page-description { font-size: 0.8125rem; line-height: 1.25rem; }
+
+/* LV-552: título con filete corto y línea de estado en estilo telemetría. El tamaño del título no se toca
+   (LV-516). El punto es fijo y neutro: no afirma que todo esté bien. */
+.pn-head .pn-title h1 {
+  font-family: var(--id-sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.3rem !important;
+  background: linear-gradient(var(--ac-primary), var(--ac-primary)) left bottom / 2.25rem 2px no-repeat;
+}
+.pn-head .page-description { font-family: var(--id-sans); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.pn-head .page-description::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.45rem; border-radius: 50%; background: var(--ac-text-secondary); vertical-align: 0.1em; }
+
+/* LV-552: cuadricóptero y anillos de la ruta. Estas reglas son el estado final (sin movimiento, o al
+   filtrar); las animaciones sólo corren al entrar y sin movimiento reducido. */
+.pn-head .hero-wp { fill: none; stroke: var(--ac-primary); stroke-width: 1.25; opacity: 0.45; }
+.pn-head .hero-drone { fill: var(--ac-surface); stroke: var(--ac-primary); stroke-width: 1.4; stroke-linecap: round; transform: translate(667px, 43px); }
+.pn-head .route-target { transform-box: fill-box; transform-origin: center; }
+
+/* Los puntos del recorrido van por longitud de la ruta, con la aceleración ya incluida (por eso
+   `linear`). Los anillos acompañan el trazo de la ruta (950 ms, `identity.css`). */
+@media (prefers-reduced-motion: no-preference) {
+  .pn-head .hero-sky--enter .hero-drone { animation: pn-fly 1400ms linear both; }
+  .pn-head .hero-sky--enter .hero-wp { animation: pn-wp 350ms ease-out both; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(1) { animation-delay: 300ms; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(2) { animation-delay: 550ms; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(3) { animation-delay: 800ms; }
+  .pn-head .hero-sky--enter path.route-target { animation: pn-lock 400ms ease-out 1400ms both; }
+
+  @keyframes pn-wp { from { r: 3px; opacity: 0; } 35% { opacity: 1; } to { r: 9px; opacity: 0.45; } }
+  @keyframes pn-lock { from { rotate: 0deg; } to { rotate: 90deg; } }
+  @keyframes pn-fly {
+    0% { transform: translate(82.0px, 116.0px); }
+    5% { transform: translate(85.7px, 114.9px); }
+    10% { transform: translate(96.6px, 112.3px); }
+    15% { transform: translate(114.8px, 110.1px); }
+    20% { transform: translate(139.9px, 110.9px); }
+    25% { transform: translate(170.7px, 116.2px); }
+    30% { transform: translate(206.7px, 122.2px); }
+    35% { transform: translate(247.6px, 120.4px); }
+    40% { transform: translate(289.4px, 106.1px); }
+    45% { transform: translate(332.3px, 87.5px); }
+    50% { transform: translate(377.2px, 70.8px); }
+    55% { transform: translate(424.3px, 62.5px); }
+    60% { transform: translate(470.8px, 66.0px); }
+    65% { transform: translate(513.8px, 76.7px); }
+    70% { transform: translate(553.5px, 87.1px); }
+    75% { transform: translate(589.8px, 87.5px); }
+    80% { transform: translate(618.7px, 75.8px); }
+    85% { transform: translate(639.9px, 62.5px); }
+    90% { transform: translate(655.0px, 51.9px); }
+    95% { transform: translate(664.1px, 45.2px); }
+    100% { transform: translate(667.0px, 43.0px); }
+  }
+}
 .pn-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .pn-actions .dash-filter { flex: 0 0 auto; width: 15rem; max-width: 100%; }
 .pn-actions .form-select { height: 40px; min-height: 40px; font-size: 0.875rem; }

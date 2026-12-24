@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-552 (2026-12-24)
+- Panel (prototipo de cabecera): al entrar, un cuadricóptero recorre la ruta y se encienden tres puntos; el título lleva un filete y la línea de operaciones un punto y cifras tabulares. Una sola vez y nada con movimiento reducido. Sin migración ni `.mo`; con estáticos.
+
 ### LV-547 (2026-12-24)
 - Panel: tarjeta nueva «Tiempo de vuelo según logs subidos» (mes en curso; vuelos, horas y km por aeronave y Centro de Costo), solo con permiso de lectura de logs. No cambia informes. Sin migración; lleva estáticos y `.mo`.
 
