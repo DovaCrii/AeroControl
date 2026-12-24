@@ -402,7 +402,7 @@ En `p340`, restaurar a una ruta de ensayo — **nunca** sobre
 ```bash
 cd /opt/aerocontrol
 ls -la /srv/aerocontrol-data/backups   # elegir el snapshot más reciente
-uv run python manage.py restore_backup \
+bash scripts/deploy.sh --manage restore_backup \
   /srv/aerocontrol-data/backups/aero_ops_<YYYYMMDD_HHMMSS>.sqlite3 \
   /srv/aerocontrol-data/restore-drill/aero_ops_drill.sqlite3
 ```
@@ -465,10 +465,12 @@ cd /opt/aerocontrol && bash scripts/deploy.sh
 Pasos: rama `main...origin/main` y árbol limpio → qué falta (migraciones, `static/`, dependencias) →
 `sudo -v` (una contraseña) → `deploy_status` con el entorno cargado **por systemd**
 (`systemd-run -p EnvironmentFile=/etc/aerocontrol.env`, como los timers; el entorno no pasa por la
-shell ni por la pantalla) → respaldo **antes** del `pull` si hay migraciones → `pull --ff-only` →
+shell ni por la pantalla) → respaldo **antes** de actualizar el código si hay migraciones → `merge --ff-only` del hash planificado →
 `uv sync --no-dev --locked` → `migrate` → `bootstrap_roles --add-only` → `collectstatic` → reinicio → health 200 → hash final.
-Cada comprobación aborta con `DEPLOY FALLÓ en paso N` e imprime el rollback sugerido (`git checkout
-<hash viejo> && sudo systemctl restart aerocontrol`, más `sudo systemctl stop aerocontrol`, `restore_backup` y `sudo systemctl start aerocontrol` si hubo migraciones); **nunca lo
+Cada comprobación aborta con `DEPLOY FALLÓ en paso N` e imprime el rollback sugerido. Sin migraciones:
+`git checkout <hash viejo> && sudo systemctl restart aerocontrol`. Si corrió `migrate`, en este orden:
+`sudo systemctl stop aerocontrol`, `deploy.sh --manage restore_backup <respaldo> <DB_PATH> --force`,
+`git checkout <hash viejo>`, `uv sync` y `collectstatic` si cambiaron, `sudo systemctl start aerocontrol`; **nunca lo
 ejecuta**. Opciones: `--status`, `--backup`, `--allow-noop-sync`. No instala timers (Parte G).
 Los permisos de los roles se sincronizan solos tras `migrate` (LV-438), **sólo agregando**: no quita un
 permiso dado a mano ni toca grupos propios de producción como «Dirección».

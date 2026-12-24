@@ -14,6 +14,18 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-550 (2026-12-24)
 - «Entorno hoy» y la sección Entorno: cada fuente (Clima, Centelleo GNSS, Espacio aéreo) tiene su matiz en pantalla; el nivel se sigue leyendo en el borde izquierdo y la etiqueta. Sin migración ni `.mo`; lleva estáticos.
 
+### LV-546 django-axes (2026-12-24)
+- django-axes 8.3.1 a 9.1.1. Sin migraciones nuevas; los usuarios más largos que el campo se truncan igual para el bloqueo.
+### LV-546 pytest (2026-12-24)
+- pytest 9.1.1 a 9.2.0 (solo desarrollo).
+### LV-546 ruff (2026-12-24)
+- Dependencias de desarrollo: ruff 0.17.0 a 0.17.5, sin reformateo.
+
+### LV-546 (2026-12-24)
+- Dependabot: ecosistema `uv` en vez de `pip`, para que actualice `uv.lock`. Sin cambios en la aplicación.
+
+### LV-545 (2026-12-24)
+- Despliegue: el rollback sugerido tras una migración trae los comandos completos y en orden (con la ruta del respaldo); el paso 7 despliega el hash planificado aunque `origin/main` haya avanzado. Sin migración ni estáticos.
 ### LV-547 (2026-12-24)
 - Panel: tarjeta nueva «Tiempo de vuelo según logs subidos» (mes en curso; vuelos, horas y km por aeronave y Centro de Costo), solo con permiso de lectura de logs. No cambia informes. Sin migración; lleva estáticos y `.mo`.
 
