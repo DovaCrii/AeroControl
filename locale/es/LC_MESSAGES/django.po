@@ -17602,6 +17602,12 @@ msgstr[1] "%(counter)s logs no se pudieron leer y no están incluidos."
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
+msgid "No deviation"
+msgstr "Sin desviación"
+
+msgid "Not comparable"
+msgstr "Sin comparación"
+
 msgid "Boards"
 msgstr "Tableros"
 

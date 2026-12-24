@@ -30,6 +30,7 @@ from .explanations import explain
 from .independent import DJI_SERIAL_FIELD, back_link, serial_mismatch_warning
 from .location import flight_place, place_note, place_sentence
 from .narrative import build_narrative
+from .service import COMPLIANCE_FIELDS, set_compliance
 from .types import FlightTrack, haversine_m
 
 # Despegue y aterrizaje a menos de esta distancia se dibujan con un solo marcador.
@@ -487,7 +488,8 @@ class FlightAnalysisView(
         if permit is None:
             raise Http404
         analysis.permission = permit
-        analysis.save(update_fields=["permission", "updated_at"])
+        set_compliance(analysis)
+        analysis.save(update_fields=["permission", *COMPLIANCE_FIELDS, "updated_at"])
         set_audit_context(request, analysis, action="update")
         messages.success(request, _("Permit linked to the flight log."))
         return redirect("flight-analysis", pk=analysis.pk)

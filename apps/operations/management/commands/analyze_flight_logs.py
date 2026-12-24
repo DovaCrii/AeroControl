@@ -6,8 +6,10 @@ from django.core.management.base import BaseCommand, CommandError
 from apps.compliance.models import Document
 from apps.operations.flightlog.service import (
     FLIGHT_LOG_TYPE,
+    COMPLIANCE_FIELDS,
     PARSER_VERSION,
     analyze_document,
+    set_compliance,
 )
 from apps.operations.models import FlightLogAnalysis, FlightPermission, FlightRecord
 from apps.registry.models import Aircraft
@@ -17,7 +19,8 @@ class Command(BaseCommand):
     help = (
         "Analyse flight log attachments that have no analysis yet (or are pending). "
         "--retry-errors also re-runs the ones that failed; --record limits the run to the "
-        "analyses linked to one operation."
+        "analyses linked to one operation; --recheck-compliance recalculates the stored "
+        "area and height verdict of the analysed logs."
     )
 
     def add_arguments(self, parser):
@@ -29,6 +32,11 @@ class Command(BaseCommand):
             "--outdated",
             action="store_true",
             help="Also re-run finished analyses made with an older parser version.",
+        )
+        parser.add_argument(
+            "--recheck-compliance",
+            action="store_true",
+            help="Recalculate the area and height verdict of the analysed logs.",
         )
 
     def handle(self, *args, **options):
@@ -54,6 +62,20 @@ class Command(BaseCommand):
         if options["record"]:
             if not FlightRecord.objects.filter(pk=options["record"]).exists():
                 raise CommandError(f"No flight record {options['record']}.")
+        if options["recheck_compliance"]:
+            # LV-548: después de cambiar un plan o un permiso, o para las filas anteriores.
+            analysed_ok = FlightLogAnalysis.objects.filter(
+                status=FlightLogAnalysis.STATUS_OK, is_active=True
+            ).select_related("permission")
+            if options["record"]:
+                analysed_ok = analysed_ok.filter(flight_record_id=options["record"])
+            checked = 0
+            for analysis in analysed_ok.iterator():
+                set_compliance(analysis)
+                analysis.save(update_fields=[*COMPLIANCE_FIELDS, "updated_at"])
+                checked += 1
+            self.stdout.write(f"Compliance rechecked: {checked}.")
+        if options["record"]:
             targets = list(
                 FlightLogAnalysis.objects.filter(
                     flight_record_id=options["record"],
