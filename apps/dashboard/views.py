@@ -1,3 +1,4 @@
+from calendar import monthrange
 from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
@@ -20,6 +21,7 @@ from apps.compliance.models import Alert, AlertRule, Document, DocumentType
 from apps.compliance.expirations import upcoming_expirations
 from apps.core.tenancy import scope_queryset_to_visible_tenants
 from apps.maintenance.models import MaintenanceRecord
+from apps.operations.flightlog.totals import flight_log_totals
 from apps.operations.models import FlightRecord, FlightRequest
 from apps.registry.models import Aircraft, CostCenter, Operator
 from apps.registry.selectors import operational_fleet, operational_roster
@@ -1034,7 +1036,19 @@ def dashboard(request):
         today,
     )
 
+    # LV-547: horas del mes en curso según los logs subidos. Cifra aparte: no se suma ni se
+    # compara con la bitácora ni con `FlightRecord`, y no entra en ningún informe.
+    log_totals = log_month = log_url = None
+    if not show_onboarding and user.has_perm("operations.view_flightloganalysis"):
+        log_month = today.replace(day=1)
+        month_end = today.replace(day=monthrange(today.year, today.month)[1])
+        log_totals = flight_log_totals(user, log_month, month_end, selected_cost_center)
+        log_url = list_url("flight-log-list", date_from=log_month, date_to=month_end)
+
     context = {
+        "log_totals": log_totals,
+        "log_month": log_month,
+        "log_url": log_url,
         "attention": attention,
         "attention_rows": shown_rows,
         # Incluye los vencimientos que no llegaron a ser fila (`expirations` corta en 10).
