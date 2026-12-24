@@ -12,7 +12,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Cabeceras de sección (pendiente de visto bueno): las pantallas de Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos, Informes, Bandeja/Alertas y Administración llevan la superficie del panel con el color de la sección y un dibujo propio, animado una sola vez al cambiar de sección y quieto con movimiento reducido. No van en fichas, formularios ni «Cómo funciona». Solo pantalla; se ocultan sin hueco libre y en el teléfono queda la superficie. Sin migración ni `.mo`; con estáticos.
 
 ### LV-552 (2026-12-24)
-- Panel (prototipo de cabecera): superficie topográfica en claro y oscuro (solo pantalla; sin dibujo bajo 1280 px), ruta con tres puntos y retícula, y al entrar un cuadricóptero con estela que enciende cada punto al llegar y se posa en el blanco. Una sola vez, no al filtrar, y quieto con movimiento reducido. Sin migración ni `.mo`; con estáticos.
+- Panel, cabecera (aprobada por el usuario): superficie topográfica en claro y oscuro (solo pantalla; sin dibujo bajo 1280 px), ruta con tres puntos y retícula, y al entrar un cuadricóptero con estela que enciende cada punto al llegar y se posa en el blanco. Una sola vez, no al filtrar, y quieto con movimiento reducido. Sin migración ni `.mo`; con estáticos.
 
 ### LV-547 (2026-12-24)
 - Panel: tarjeta nueva «Tiempo de vuelo según logs subidos» (mes en curso; vuelos, horas y km por aeronave y Centro de Costo), solo con permiso de lectura de logs. No cambia informes. Sin migración; lleva estáticos y `.mo`.
