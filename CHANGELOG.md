@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-546 ruff (2026-12-24)
+- Dependencias de desarrollo: ruff 0.17.0 a 0.17.5, sin reformateo.
+
 ### LV-546 (2026-12-24)
 - Dependabot: ecosistema `uv` en vez de `pip`, para que actualice `uv.lock`. Sin cambios en la aplicación.
 
