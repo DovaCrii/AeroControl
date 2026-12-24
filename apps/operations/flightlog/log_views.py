@@ -9,9 +9,6 @@ from django.contrib import messages
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import CharField
-from django.db.models.fields.json import KT
-from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -35,6 +32,7 @@ from apps.registry.models import Aircraft, CostCenter
 from ..models import FlightLogAnalysis
 from .forms import FlightLogUploadForm
 from .service import FLIGHT_LOG_TYPE
+from .totals import flight_day_expression
 
 STATUS_FILTERS = (
     (FlightLogAnalysis.STATUS_OK, gettext_lazy("Analysed")),
@@ -134,7 +132,6 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
         return lookup_by_pk(self._tenant_scoped(model.objects.all()), raw)
 
     def get_queryset(self):
-        started = KT("result__summary__started_at_utc")
         queryset = super().get_queryset()
         # LV-437: por defecto sólo los vigentes; `?is_active=archived` (que el padre ya aplica)
         # muestra los archivados.
@@ -142,13 +139,7 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
             queryset = queryset.filter(is_active=True)
         queryset = queryset.select_related(
             "cost_center", "aircraft", "document", "permission"
-        ).annotate(
-            flight_day=Coalesce(
-                Substr(started, 1, 10),
-                Cast(TruncDate("created_at"), CharField()),
-                output_field=CharField(),
-            )
-        )
+        ).annotate(flight_day=flight_day_expression())
         params = self._params()
         centre = params["cost_center"]
         if centre:
