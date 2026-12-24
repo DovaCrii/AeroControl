@@ -17607,3 +17607,31 @@ msgstr "Sin desviación"
 
 msgid "Not comparable"
 msgstr "Sin comparación"
+
+msgid "Boards"
+msgstr "Tableros"
+
+msgid "Stages"
+msgstr "Etapas"
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "New label"
+msgstr "Nueva etiqueta"
+
+#, python-format
+msgid "Replace %(title)s"
+msgstr "Reemplazar %(title)s"
+
+msgid "Purpose legacy"
+msgstr "Propósito (texto anterior)"
+
+msgid "+{n} more"
+msgstr "+{n} más"
+
+msgid "All day"
+msgstr "Todo el día"
+
+msgid "No events to display"
+msgstr "No hay eventos que mostrar"

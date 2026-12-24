@@ -62,6 +62,9 @@
        data-text-month="{% translate 'Month' %}"
        data-text-week="{% translate 'Week' %}"
        data-text-list="{% translate 'Agenda' %}"
+       data-text-more="{% translate '+{n} more' %}"
+       data-text-all-day="{% translate 'All day' %}"
+       data-text-no-events="{% translate 'No events to display' %}"
        aria-live="polite"></div>
 </section>
 {% comment %}
@@ -86,7 +89,8 @@
 </div>
 {% endblock %}
 
-{% block extrahead %}<script src="{% static 'vendor/fullcalendar/index.global.min.js' %}"
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+<script src="{% static 'vendor/fullcalendar/index.global.min.js' %}"
         integrity="sha384-B1OFx8Gy9GjPu8UbUyXbGQpzll9ubAUQ9agInFJ8NnD7nYG1u/CLR+Sqr5yifl4q"
         crossorigin="anonymous"></script>{% endblock %}
 

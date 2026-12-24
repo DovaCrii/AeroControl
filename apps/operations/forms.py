@@ -856,6 +856,12 @@ class FlightRequestWorkItemForm(AeroModelForm):
             "work_area": _("Work area"),
             "objective": _("Objective"),
         }
+        # LV-575: sin la clase, el `<select>` toma el ancho de su opción más larga y
+        # pisa el campo de al lado.
+        widgets = {
+            "work_area": forms.Select(attrs={"class": "form-select"}),
+            "objective": forms.Select(attrs={"class": "form-select"}),
+        }
 
 
 class FlightRequestNoteForm(AeroModelForm):
