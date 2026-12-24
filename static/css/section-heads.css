@@ -1,0 +1,103 @@
+/* LV-553: la superficie de la cabecera del panel (LV-552) en las demás secciones, con su color y un dibujo
+   que pone `section-heads.js`. Sólo pantalla. La superficie va en `::before`: no mueve título ni contenido. */
+@media screen {
+  .sh-head[data-sh="flight"] { --id-sh-c: var(--id-sec-flight); }
+  .sh-head[data-sh="compliance"] { --id-sh-c: var(--id-sec-compliance); }
+  .sh-head[data-sh="fleet"] { --id-sh-c: var(--id-sec-fleet); }
+  .sh-head[data-sh="sites"] { --id-sh-c: var(--id-sec-sites); }
+  .sh-head[data-sh="reports"] { --id-sh-c: var(--id-sec-reports); }
+  .sh-head[data-sh="inbox"] { --id-sh-c: var(--ac-primary); }
+  .sh-head[data-sh="admin"] { --id-sh-c: var(--ac-text-secondary); }
+
+  #main-content .page-header.sh-head {
+    --id-sh-from: color-mix(in srgb, var(--id-sh-c) 5%, var(--ac-surface));
+    --id-sh-to: color-mix(in srgb, var(--id-sh-c) 13%, var(--ac-surface));
+    --id-sh-edge: color-mix(in srgb, var(--id-sh-c) 40%, var(--ac-surface));
+    position: relative;
+    z-index: 3;
+    min-height: 3.5rem;
+    margin-bottom: 1rem;
+    container: sh / inline-size;
+  }
+  #main-content .page-header.sh-head::before {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: -8px -13px;
+    z-index: -1;
+    border: 1px solid var(--id-sh-edge);
+    border-radius: 15px;
+    background: linear-gradient(112deg, var(--id-sh-from), var(--id-sh-to));
+    box-shadow: inset 4px 0 0 var(--id-sh-c), 0 5px 16px #0d304012;
+    opacity: 1;
+    pointer-events: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Con movimiento reducido `app.css` da transición a todo: la medición tras cambiar la clase leería lo anterior. */
+  #main-content .page-header.sh-head > div:first-child { transition: none !important; }
+  #main-content .page-header.sh-head.sh-head--room > div:first-child { margin-right: 14rem; }
+
+  .sh-head .sh-art {
+    position: absolute;
+    top: -8px;
+    color: var(--id-sh-c);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .sh-head .sh-art--nofit { display: none; }
+  .sh-head .sh-art .sh-fill { fill: color-mix(in srgb, var(--id-sh-c) 22%, var(--ac-surface)); }
+  .sh-head .sh-art .sh-solid { fill: currentColor; stroke: none; }
+  .sh-head .sh-art .sh-soft { stroke-width: 1.6; opacity: 0.45; }
+  .sh-head .sh-art .sh-dash { stroke-width: 2; stroke-dasharray: 5 7; }
+  .sh-head .sh-art .sh-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .sh-head .sh-art :is(.sh-pop, .sh-stamp) { transform-box: fill-box; transform-origin: center; }
+  .sh-head .sh-art .sh-rise { transform-box: fill-box; transform-origin: bottom; }
+  .sh-head .sh-art .sh-gear { transform-box: fill-box; transform-origin: center; }
+  .sh-head .sh-art .sh-sweep { transform-origin: 70px 56px; }
+
+  @container sh (max-width: 55.99rem) {
+    .sh-head .sh-art { display: none; }
+  }
+  @media (max-width: 767.98px) {
+    .sh-head .sh-art { display: none; }
+  }
+
+  /* Una vez, sólo al cambiar de sección. El estado base es el final. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sh-head .sh-art--enter .sh-draw { animation: sh-draw 900ms ease-out both; }
+    .sh-head .sh-art--enter .sh-pop { animation: sh-pop 350ms ease-out both; }
+    .sh-head .sh-art--enter .sh-rise { animation: sh-rise 600ms ease-out both; }
+    .sh-head .sh-art--enter .sh-stamp { animation: sh-stamp 400ms cubic-bezier(0.3, 1.4, 0.5, 1) 800ms both; }
+    .sh-head .sh-art--enter .sh-fly { animation: sh-fly 1300ms ease-in-out both; }
+    .sh-head .sh-art--enter .sh-carry { animation: sh-carry 1300ms ease-in-out 200ms both; }
+    .sh-head .sh-art--enter .sh-sweep { animation: sh-sweep 1400ms linear both; }
+    .sh-head .sh-art--enter .sh-gear { animation: sh-gear 800ms ease-out both; }
+    .sh-head .sh-art--enter .sh-drop { animation: sh-drop 450ms ease-out both; }
+    .sh-head .sh-art--enter .sh-d1 { animation-delay: 200ms; }
+    .sh-head .sh-art--enter .sh-d2 { animation-delay: 400ms; }
+    .sh-head .sh-art--enter .sh-d3 { animation-delay: 600ms; }
+    .sh-head .sh-art--enter .sh-d4 { animation-delay: 800ms; }
+    .sh-head .sh-art--enter .sh-d5 { animation-delay: 1000ms; }
+
+    @keyframes sh-draw { from { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes sh-pop { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.15); } to { transform: scale(1); opacity: 1; } }
+    @keyframes sh-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes sh-stamp { from { transform: scale(1.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes sh-fly {
+      from { transform: translate(-264px, 30px); }
+      33% { transform: translate(-172px, -12px); }
+      66% { transform: translate(-92px, 34px); }
+      to { transform: translate(0, 0); }
+    }
+    @keyframes sh-carry { from { transform: translate(-130px, 26px); } 50% { transform: translate(-65px, -18px); } to { transform: translate(0, 0); } }
+    @keyframes sh-sweep { from { transform: rotate(-360deg); } to { transform: rotate(0deg); } }
+    @keyframes sh-gear { from { transform: rotate(-30deg); } to { transform: rotate(0deg); } }
+    @keyframes sh-drop { from { transform: translateY(-26px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  }
+}
