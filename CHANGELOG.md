@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-547 (2026-12-24)
+- Panel: tarjeta nueva «Tiempo de vuelo según logs subidos» (mes en curso; vuelos, horas y km por aeronave y Centro de Costo), solo con permiso de lectura de logs. No cambia informes. Sin migración; lleva estáticos y `.mo`.
+
 ### LV-543 (2026-12-23)
 - Pruebas: la impresión a PDF y las sondas de maquetación relanzan una vez un Edge que no termina y lo avisan en el resumen. Sin cambios en la aplicación.
 
