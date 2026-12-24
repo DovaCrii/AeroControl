@@ -79,7 +79,7 @@
 /* La estela sólo existe mientras vuela: un tramo corto del trazo, detrás del cuadricóptero. */
 .pn-head .hero-trail { fill: none; stroke: var(--pn-sky-track); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.14 2; opacity: 0; }
 .pn-head .hero-drone { fill: var(--pn-sky-to); stroke: var(--pn-sky-drone); stroke-width: 1.2; stroke-linecap: round; transform: translate(667px, 43px); }
-.pn-head .hero-drone > * { transform: scale(2.2); }
+.pn-head .hero-drone > * { transform: scale(2.9); }
 .pn-head .route-target { transform-box: fill-box; transform-origin: center; }
 
 /* Los puntos del recorrido van por longitud de la ruta, con la aceleración ya incluida (por eso

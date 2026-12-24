@@ -80,7 +80,7 @@ def test_title_rule_and_telemetry_line():
 
 
 def test_the_drone_is_drawn_large_enough_to_read():
-    assert ".pn-head .hero-drone > * { transform: scale(2.2); }" in CSS
+    assert ".pn-head .hero-drone > * { transform: scale(2.9); }" in CSS
 
 
 def test_each_ring_lights_when_the_drone_gets_there():
