@@ -41,7 +41,7 @@ from apps.registry.models import Aircraft, CostCenter, Operator
 # nueva sobre un estado que el resto de sus agregados no mira. Se sube a propósito y
 # queda dicho — que es exactamente la diferencia entre una consulta que se agrega
 # sabiendo y una que se agrega sin que nadie se entere, que es la razón del archivo.
-PANEL_QUERY_BUDGET = 50
+PANEL_QUERY_BUDGET = 51
 #
 # **+1 el 2026-11-03 (`LV-399`), a propósito**: las tarjetas de SIGO y SIPA miran si quien
 # administra cargó su banner oficial (`official_link_cards`, una sola consulta a
@@ -68,15 +68,20 @@ PANEL_QUERY_BUDGET = 50
 #
 # **+1 el 2026-12-23 (`LV-527`), a propósito**: el usuario pidió de vuelta los accesos SIGO y SIPA con su
 # imagen; vuelve la consulta única de `official_link_cards` (`LV-399`), perezosa y sólo en el panel.
-PANEL_FILTERED_QUERY_BUDGET = 51
+#
+# **+1 el 2026-12-24 (`LV-547`), a propósito**: la tarjeta «según logs subidos» hace **una** consulta
+# (`flight_log_totals`: valores sueltos, sin cargar `result`, sin costo por fila), sólo con
+# `view_flightloganalysis` — por eso el usuario del fixture lo tiene. Medido: 51 y 52.
+PANEL_FILTERED_QUERY_BUDGET = 52
 
 
 @pytest.fixture
 def auth_client(db):
     user = User.objects.create_user("budget-user", password="pw")
+    # LV-547: con el permiso de los logs, para que el techo mida la tarjeta y no la salte.
     user.user_permissions.add(
-        Permission.objects.get(
-            content_type__app_label="maintenance", codename="view_maintenancerecord"
+        *Permission.objects.filter(
+            codename__in=["view_maintenancerecord", "view_flightloganalysis"]
         )
     )
     client = Client()
