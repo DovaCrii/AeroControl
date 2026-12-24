@@ -41,6 +41,7 @@ from apps.core.views import (
     CsvExportMixin,
     HtmxFormMixin,
     ModelPermissionRequiredMixin,
+    modal_template,
     ModelViewPermissionRequiredMixin,
     SaveAndAddAnotherMixin,
     SearchMixin,
@@ -1493,7 +1494,7 @@ class FlightPermissionCorrectStatus(ModelPermissionRequiredMixin, View):
     def _render(self, request, form, status=200):
         return render(
             request,
-            "generic/_form_content.html",
+            modal_template(request),
             {"form": form, "title": self.title},
             status=status,
         )

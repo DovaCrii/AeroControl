@@ -1444,9 +1444,8 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   color: var(--sev-warning-text);
   border: 1px dashed var(--sev-warning-border);
 }
-/* Las acciones en **una** línea: medido en el navegador, con `flex-wrap`
-   «Cargar» quedaba arriba y la nota con los botones abajo, y cada fila medía el
-   doble. Lo que envuelve es la columna de registros, no la de acciones. */
+/* Las acciones en una línea (con `flex-wrap` cada fila medía el doble); envuelve
+   la columna de registros, no la de acciones. */
 .monthly-close .close-actions {
   display: flex;
   flex-wrap: nowrap;
@@ -1454,11 +1453,11 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   justify-content: flex-end;
   align-items: center;
 }
-/* Y el texto de cada botón tampoco se parte: sin esto, al no poder envolver la
-   fila, el navegador partía «No cumple» y «+ Cargar» en dos renglones — visto en
-   la captura, no en la medición, que daba la fila en una línea. */
+/* Ni se parte el texto de cada botón («No cumple» salía en dos renglones). */
 .monthly-close .close-actions .btn { white-space: nowrap; }
 .monthly-close .close-note { width: 9rem; }
+/* LV-574: en el teléfono sí envuelve; si no, «Cargar» quedaba fuera. */
+@media (max-width: 767.98px) { .monthly-close .close-actions { flex-wrap: wrap; } }
 
 /* == LV-259 · Contraste de los colores de Bootstrap que la app usa sueltos ====
  *
@@ -1862,7 +1861,7 @@ time,
 .calendar-dot-permission { background: #f59e0b; }
 .calendar-dot-assignment { background: #2563eb; }
 .calendar-dot-flight { background: #0ea5e9; }
-.calendar-dot-maintenance { background: #8b5cf6; }
+.calendar-dot-maintenance { background: #7c3aed; }
 .calendar-dot-compliance { background: #ef4444; }
 /* LV-78: el punto del carril "Acciones" se fue con la leyenda. */
 .calendar-filter-label { display: flex; align-items: center; gap: 0.5rem; color: var(--ac-text-secondary); font-size: 0.78rem; font-weight: 700; }
@@ -3237,7 +3236,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
 }
 .worktable-view-delete:hover { color: var(--sev-critical-text); }
 
-.worktable-toolbar-actions { display: flex; gap: var(--sp-2); }
+.worktable-toolbar-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 /* `<details>` como menú: sin JS para abrirlo y cerrarlo, y con el foco que el
  * navegador ya gestiona. El marcador propio se saca porque el resumen es un
  * botón, y un triangulito dentro de un botón se lee como dos controles. */

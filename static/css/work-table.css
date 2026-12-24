@@ -14,7 +14,7 @@
 /* Filtros, vistas y columnas en una fila. */
 .wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.75rem; }
 .wt-controls > .id-filters { flex: 1 1 36rem; min-width: 0; }
-.wt-controls > .worktable-toolbar { flex: 0 0 auto; margin: 0 0 var(--id-sp-2); }
+.wt-controls > .worktable-toolbar { flex: 0 0 auto; margin: 0 0 var(--id-sp-2); max-width: 100%; }
 .wt-controls > .bulk-bar { order: 3; flex: 1 0 100%; }
 .wt-controls .id-filter { min-width: 8rem; }
 .wt-controls .id-filter--grow { flex: 1 1 10rem; min-width: 10rem; }
