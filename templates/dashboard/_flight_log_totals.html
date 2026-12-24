@@ -11,7 +11,7 @@
       <span><b>{{ log_totals.total.hours|floatformat:1 }}</b>{% translate "hours" %}</span>
       <span><b>{{ log_totals.total.km|floatformat:1 }}</b>km</span>
     </p>
-    <p class="pn-sub" data-log-deviations="{{ log_totals.deviations }}">{% if log_totals.deviations %}<a class="pn-lk" href="{{ log_deviation_url }}">{% blocktranslate count counter=log_totals.deviations %}{{ counter }} flight with deviation, according to the log.{% plural %}{{ counter }} flights with deviation, according to the log.{% endblocktranslate %}</a>{% else %}{% translate "No deviation among the compared flights." %}{% endif %}{% if log_totals.without_verdict %} {% blocktranslate count counter=log_totals.without_verdict %}{{ counter }} flight has no verdict.{% plural %}{{ counter }} flights have no verdict.{% endblocktranslate %}{% endif %}</p>
+    {% if log_verdicts %}<p class="pn-sub" data-log-deviations="{{ log_totals.deviations }}">{% if log_totals.deviations %}<a class="pn-lk" href="{{ log_deviation_url }}">{% blocktranslate count counter=log_totals.deviations %}{{ counter }} flight with deviation, according to the log.{% plural %}{{ counter }} flights with deviation, according to the log.{% endblocktranslate %}</a>{% else %}{% translate "No deviation among the compared flights." %}{% endif %}{% if log_totals.without_verdict %} {% blocktranslate count counter=log_totals.without_verdict %}{{ counter }} flight has no verdict.{% plural %}{{ counter }} flights have no verdict.{% endblocktranslate %}{% endif %}</p>{% endif %}
     <div class="pn-logs-grid">
       <table data-log-table="aircraft">
         <caption class="visually-hidden">{% translate "Totals by aircraft" %}</caption>

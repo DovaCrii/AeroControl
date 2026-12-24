@@ -47,6 +47,12 @@ VERDICT_FILTERS = (
 )
 
 
+def can_see_verdicts(user) -> bool:
+    """LV-591: el veredicto se calcula con los planes KMZ, así que verlo, filtrarlo o contarlo
+    pide `geo.view_geoplan`, como la geometría en la ficha."""
+    return user.has_perm("geo.view_geoplan")
+
+
 def _clock(seconds):
     if seconds is None:
         return None
@@ -128,7 +134,10 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
 
     def _params(self):
         get = self.request.GET
-        return {key: get.get(key, "").strip() for key in self.FILTER_KEYS}
+        params = {key: get.get(key, "").strip() for key in self.FILTER_KEYS}
+        if not can_see_verdicts(self.request.user):
+            params["compliance"] = ""  # ni por URL
+        return params
 
     def _tenant_scoped(self, queryset, path="tenant_id"):
         return scope_queryset_to_tenant(queryset, self.request.user, path)
@@ -206,7 +215,9 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
                 "title": _("Flight logs"),
                 "filters": params,
                 "status_choices": STATUS_FILTERS,
-                "verdict_choices": VERDICT_FILTERS,
+                "verdict_choices": VERDICT_FILTERS
+                if can_see_verdicts(self.request.user)
+                else (),
                 "cost_center_options": self._cost_center_options(),
                 "aircraft_options": self._aircraft_options(centre),
                 "is_filtered": bool(context.get("is_filtered") or any(params.values())),
@@ -235,7 +246,11 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
                     ],
                 ),
                 ("status", _("Status"), context["status_choices"]),
-                ("compliance", _("Verdict"), context["verdict_choices"]),
+                *(
+                    [("compliance", _("Verdict"), context["verdict_choices"])]
+                    if context["verdict_choices"]
+                    else []
+                ),
                 ("is_active", _("Show"), (("archived", _("Archived")),)),
                 ("date_from", _("From"), DATE),
                 ("date_to", _("To"), DATE),

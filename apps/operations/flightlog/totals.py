@@ -33,6 +33,11 @@ def _add(groups, key, seconds, metres, **identity):
     group["metres"] += metres
 
 
+def _number(value):
+    """La duración o distancia leída con `KT`; en SQLite un `null` de JSON llega como "null"."""
+    return None if value is None or value == "null" else float(value)
+
+
 def _rows(groups):
     """Horas y km con un decimal, redondeados sobre la suma; la fila sin dato va al final."""
     return [
@@ -110,13 +115,14 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         if status == FlightLogAnalysis.STATUS_ERROR:
             errors += 1
             continue
-        if duration is None:
+        seconds, metres = _number(duration), _number(distance)
+        if seconds is None:
             without_duration += 1
         if level in FlightLogAnalysis.COMPLIANCE_DEVIATIONS:
             deviations += 1
         elif level != FlightLogAnalysis.COMPLIANCE_OK:
             without_verdict += 1
-        seconds, metres = float(duration or 0), float(distance or 0)
+        seconds, metres = seconds or 0.0, metres or 0.0
         _add(total, None, seconds, metres, label="")
         _add(by_aircraft, aircraft_id, seconds, metres, label=registration or "")
         _add(
