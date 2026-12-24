@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-546 pytest (2026-12-24)
+- pytest 9.1.1 a 9.2.0 (solo desarrollo).
+
 ### LV-546 (2026-12-24)
 - Dependabot: ecosistema `uv` en vez de `pip`, para que actualice `uv.lock`. Sin cambios en la aplicación.
 
