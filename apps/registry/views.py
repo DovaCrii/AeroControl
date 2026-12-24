@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import transaction
 from django.db.models import Case, CharField, Count, F, IntegerField, Prefetch, Q, When
 from django.db.models.functions import Cast, Length, Substr
@@ -2456,6 +2456,19 @@ def import_target_tenant(user):
     return tenant_ids[0], None
 
 
+def checked_row(model, tenant_id, row):
+    """`row` when the model accepts it, or the reasons it does not."""
+    try:
+        model(tenant_id=getattr(tenant_id, "pk", tenant_id), **row).full_clean()
+    except ValidationError as error:
+        return "; ".join(
+            message if name == NON_FIELD_ERRORS else f"{name}: {message}"
+            for name, messages_ in error.message_dict.items()
+            for message in messages_
+        )
+    return row
+
+
 class CostCenterImportView(ModelPermissionRequiredMixin, View):
     model = CostCenter
     permission_action = "add"
@@ -2523,10 +2536,11 @@ class CostCenterImportView(ModelPermissionRequiredMixin, View):
             upload,
             existing,
             lambda raw, _line: (
-                {
-                    "code": raw["code"].strip(),
-                    "name": raw["name"].strip(),
-                }
+                checked_row(
+                    CostCenter,
+                    tenant_id,
+                    {"code": raw["code"].strip(), "name": raw["name"].strip()},
+                )
                 if raw["name"].strip()
                 else "code y name son obligatorios."
             ),
@@ -2648,15 +2662,22 @@ class AircraftImportView(CostCenterImportView):
             center = centers.get(raw["cost_center"].strip())
             if not center:
                 return "centro de costo inexistente."
-            return {
-                "registration": raw["registration"].strip(),
-                "type": raw["type"].strip(),
-                "model": raw["model"].strip(),
-                "manufacturer": raw["manufacturer"].strip(),
-                "year": int(raw["year"]) if raw["year"].strip().isdigit() else None,
-                "cost_center_id": str(center),
-                "status": raw["status"].strip() or "active",
-            }
+            year = raw["year"].strip()
+            if year and not year.isdecimal():
+                return _("year: enter a whole number.")
+            return checked_row(
+                Aircraft,
+                tenant_id,
+                {
+                    "registration": raw["registration"].strip(),
+                    "type": raw["type"].strip(),
+                    "model": raw["model"].strip(),
+                    "manufacturer": raw["manufacturer"].strip(),
+                    "year": int(year) if year else None,
+                    "cost_center_id": str(center),
+                    "status": raw["status"].strip() or "active",
+                },
+            )
 
         return spec.parse(upload, existing, build)
 
@@ -2733,13 +2754,17 @@ class OperatorImportView(CostCenterImportView):
             center = centers.get(raw["cost_center"].strip())
             if not center:
                 return "centro de costo inexistente."
-            return {
-                "employee_id": raw["employee_id"].strip(),
-                "full_name": raw["full_name"].strip(),
-                "email": raw["email"].strip(),
-                "phone": raw["phone"].strip(),
-                "cost_center_id": str(center),
-            }
+            return checked_row(
+                Operator,
+                tenant_id,
+                {
+                    "employee_id": raw["employee_id"].strip(),
+                    "full_name": raw["full_name"].strip(),
+                    "email": raw["email"].strip(),
+                    "phone": raw["phone"].strip(),
+                    "cost_center_id": str(center),
+                },
+            )
 
         return spec.parse(upload, existing, build)
 

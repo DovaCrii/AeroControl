@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-560 (2026-12-24)
+- - **LV-560:** la importación CSV de centros de costo, aeronaves y operadores señala la línea con problemas y no crea nada del lote.
+
 ### LV-559 (2026-12-24)
 - - **LV-559:** se rechazan datos que no pudieron ocurrir (vuelos sin permiso aprobado, fechas futuras, cifras negativas, habilitaciones repetidas, contratos cerrados) y se bloquea la edición de entregables firmados y solicitudes ya presentadas. Los registros antiguos siguen editables mientras no se toque el valor observado.
 

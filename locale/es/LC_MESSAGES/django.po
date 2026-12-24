@@ -17662,3 +17662,10 @@ msgstr "Una solicitud ya presentada o cerrada no se puede editar."
 
 msgid "That is not a valid period."
 msgstr "Ese período no es válido."
+
+#, python-format
+msgid "Line %(line)s: missing or extra columns."
+msgstr "Línea %(line)s: faltan o sobran columnas."
+
+msgid "year: enter a whole number."
+msgstr "year: ingrese un número entero."
