@@ -1,0 +1,16 @@
+/* Calendario (FullCalendar). Aparte de `app.css` para no sumar peso a las hojas globales. */
+
+/* LV-576: en una pantalla angosta la barra de FullCalendar se parte en filas. */
+.fc .fc-header-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+
+/* LV-577: el botón activo usaba blanco sobre el primario (1,83:1 en oscuro). */
+.fc .fc-button:hover,
+.fc .fc-button-primary:not(:disabled).fc-button-active { color: var(--ac-surface); }
+
+/* LV-578: los iconos del paquete son una fuente `data:` que la CSP (`font-src 'self'`)
+   bloquea. Se dibujan con texto y la política no se relaja. `!important` porque el
+   paquete lo usa en la misma propiedad. */
+.fc .fc-icon { font-family: system-ui, sans-serif !important; font-size: 1.25em; }
+.fc .fc-icon-chevron-left::before { content: "\2039"; }
+.fc .fc-icon-chevron-right::before { content: "\203A"; }
+.fc .fc-icon-x::before { content: "\00D7"; }

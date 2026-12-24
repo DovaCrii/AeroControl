@@ -28,6 +28,10 @@
     var calendar = new FullCalendar.Calendar(root, {
       locale: root.dataset.locale || 'es', firstDay: 1, initialView: 'dayGridMonth',
       height: 'auto', expandRows: true, dayMaxEvents: 3,
+      // LV-581: el paquete no trae idiomas, así que estos textos salían en inglés.
+      moreLinkContent: function (arg) { return root.dataset.textMore.replace('{n}', arg.num); },
+      allDayText: root.dataset.textAllDay,
+      noEventsText: root.dataset.textNoEvents,
       headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,listMonth' },
       buttonText: {
         today: root.dataset.textToday,
