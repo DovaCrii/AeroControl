@@ -1733,6 +1733,13 @@ class AlertList(ComplianceList):
             )
             for row in rows:
                 row.cost_center = mapping.get((row.content_type_id, row.object_id))
+                # LV-558: the link to the record only for who may open it.
+                record = row.content_object
+                url = getattr(record, "get_absolute_url", None)
+                allowed = self.request.user.has_perm(
+                    f"{row.content_type.app_label}.view_{row.content_type.model}"
+                )
+                row.record_url = url() if url and allowed else ""
             context["objects"] = rows
         # LV-69b: this used to resolve each alert's linked KanbanTask in one
         # query, so the row could offer "Create task" vs "View task". Those

@@ -1,7 +1,7 @@
 {% extends "generic/list.html" %}
 {% load aero_tags i18n %}
 
-{% block list_actions %}<a class="btn btn-outline-secondary" href="{% url 'costcenter-import' %}">{% translate "Import" %}</a>{% endblock %}
+{% block list_actions %}{% if perms.registry.add_costcenter %}<a class="btn btn-outline-secondary" href="{% url 'costcenter-import' %}">{% translate "Import" %}</a>{% endif %}{% endblock %}
 
 {% block list_table_class %}table-normalized{% endblock %}
 

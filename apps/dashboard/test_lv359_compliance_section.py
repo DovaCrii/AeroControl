@@ -121,12 +121,13 @@ def test_the_slot_costs_the_panel_no_queries(operation, django_assert_num_querie
     la tarjeta de logs, con `view_flightloganalysis`: 51/52.)
     """
     from apps.dashboard.test_lv237_panel_query_budget import (
+        BUDGET_PERMISSIONS,
         PANEL_FILTERED_QUERY_BUDGET,
         PANEL_QUERY_BUDGET,
     )
 
-    assert (PANEL_QUERY_BUDGET, PANEL_FILTERED_QUERY_BUDGET) == (51, 52)
-    client = login_as("view_maintenancerecord", "view_flightloganalysis")
+    assert (PANEL_QUERY_BUDGET, PANEL_FILTERED_QUERY_BUDGET) == (52, 53)
+    client = login_as(*BUDGET_PERMISSIONS)
     client.get(reverse("dashboard"))
     with django_assert_num_queries(PANEL_QUERY_BUDGET):
         response = client.get(reverse("dashboard"))

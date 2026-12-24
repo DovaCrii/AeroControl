@@ -257,7 +257,9 @@ class SearchMixin(ListPreferenceMixin, SortableColumnsMixin):
         context = super().get_context_data(**kwargs)
         meta = self.model._meta
         context["has_detail_url"] = self._row_action_exists()
-        context["has_update_url"] = self._row_action_exists("edit/")
+        context["has_update_url"] = self._row_action_exists(
+            "edit/"
+        ) and self.request.user.has_perm(f"{meta.app_label}.change_{meta.model_name}")
         # Restore shows only on archived rows, for models that support it and
         # users allowed to change them.
         context["has_restore_url"] = self._row_action_exists(

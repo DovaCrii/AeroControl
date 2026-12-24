@@ -8,7 +8,7 @@ aircraft belong in the denominator at all.
 from datetime import timedelta
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import Client
 from django.urls import reverse
 from django.utils import timezone
@@ -154,7 +154,13 @@ class TestTheCostCenterFilter:
 class TestOnThePage:
     def test_the_panel_renders_the_strip_and_not_the_retired_charts(self):
         _aircraft("CC-OK", status="active")
-        User.objects.create_user("panel", password="pw")
+        user = User.objects.create_user("panel", password="pw")
+        # LV-558: each indicator asks for the read permission of its source.
+        user.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=("view_aircraft", "view_operator", "view_flightpermission")
+            )
+        )
         client = Client()
         assert client.login(username="panel", password="pw")
 

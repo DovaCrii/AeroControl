@@ -14,7 +14,7 @@ Django no dice nada—. Acá se mapean uno a uno a los `worktable_*`.{% endcomme
     {% block list_actions %}{% endblock %}
     {% block list_primary_actions %}
     <a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>
-    <a class="btn btn-primary" href="new/" hx-get="new/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal">+ {% translate "New" %}</a>
+    {% if has_create_url %}<a class="btn btn-primary" href="new/" hx-get="new/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal">+ {% translate "New" %}</a>{% endif %}
     {% endblock %}
 {% endblock %}
 {% comment %}LV-131: una línea para decir de qué es esta pantalla, cuando el

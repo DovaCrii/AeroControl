@@ -7,7 +7,7 @@ template's default opens a modal, but a permit's create form (status,
 number, operator/aircraft roster grid, cost center, dates, location) is
 sized for its own page, and that hasn't changed here.{% endcomment %}
 <a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>
-<a class="btn btn-primary" href="new/">+ {% translate "New" %}</a>
+{% if has_create_url %}<a class="btn btn-primary" href="new/">+ {% translate "New" %}</a>{% endif %}
 {% endblock %}
 
 {% block list_filters %}
@@ -85,7 +85,7 @@ es el orden correcto: sin JS —o antes de que cargue— no se promete nada.{% e
      data-one-label="{{ draft_index_labels.one }}"
      data-many-label="{{ draft_index_labels.many }}">
   <span data-draft-index-count></span>
-  <a class="btn btn-sm btn-outline-primary" href="new/">{% translate "Pick it up" %}</a>
+  {% if has_create_url %}<a class="btn btn-sm btn-outline-primary" href="new/">{% translate "Pick it up" %}</a>{% endif %}
 </div>
 {% endblock %}
 

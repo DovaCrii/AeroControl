@@ -3,7 +3,7 @@
 import uuid
 
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.test import Client
 from django.urls import reverse
 
@@ -61,6 +61,10 @@ def test_filter_narrows_aircraft_and_permission_counts(auth_client):
     )
     permission.operators.add(operator)
     permission.aircraft_fleet.add(aircraft2)
+    # LV-558: the permits row only shows to who can read permits.
+    User.objects.get(username="dash-user").user_permissions.add(
+        Permission.objects.get(codename="view_flightpermission")
+    )
 
     response = auth_client.get(reverse("dashboard"), {"cost_center": cc2.pk})
 

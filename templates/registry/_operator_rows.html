@@ -76,7 +76,7 @@
     ejecuta nada por sí sola. `data-bs-strategy="fixed"` para que la tabla no
     recorte el menú.{% endcomment %}
     <span class="d-inline-flex gap-1 align-items-center">
-    <a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>
+    {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>{% endif %}
     {% if can_depart %}
     <span class="dropdown">
       <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" aria-expanded="false" aria-label="{% translate 'More actions' %}" title="{% translate 'More actions' %}"><span aria-hidden="true">⋯</span></button>

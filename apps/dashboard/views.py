@@ -105,6 +105,15 @@ def add_bars(readiness):
     return readiness
 
 
+# LV-558: the read permission behind each indicator of the strip.
+READINESS_PERMISSIONS = {
+    "fleet": "registry.view_aircraft",
+    "insurance": "registry.view_aircraft",
+    "credentials": "registry.view_operator",
+    "permits": "operations.view_flightpermission",
+}
+
+
 def panel_readiness(today, cost_center=None, user=None):
     """LV-89: can we operate today? -- as three counts, not two pie charts.
 
@@ -898,7 +907,12 @@ def dashboard(request):
         .order_by("month")
     )
 
-    chart_data = {"monthly_flights": monthly_flights}
+    # LV-558: each block shows only to who can read its source.
+    chart_data = {
+        "monthly_flights": monthly_flights
+        if user.has_perm("operations.view_flightrecord")
+        else []
+    }
 
     # `UX-15`: **qué está pasando hoy**, no sólo qué vence.
     #
@@ -924,6 +938,11 @@ def dashboard(request):
     permits_in_force = next(
         row["count"] for row in readiness["readiness"] if row["key"] == "permits"
     )
+    readiness["readiness"] = [
+        row
+        for row in readiness["readiness"]
+        if user.has_perm(READINESS_PERMISSIONS[row["key"]])
+    ]
 
     flights_today = scoped(
         FlightRecord.objects.filter(is_active=True, actual_date=today),
@@ -966,7 +985,9 @@ def dashboard(request):
                 "severity": "critical",
             }
         )
-    if cost_centres_without_permit:
+    if cost_centres_without_permit and user.has_perm(
+        "operations.view_flightpermission"
+    ):
         attention.append(
             {
                 "key": "sites_without_permit",
@@ -989,7 +1010,7 @@ def dashboard(request):
                 "severity": "critical",
             }
         )
-    if incomplete_maintenance_count:
+    if incomplete_maintenance_count and can_view_maintenance:
         attention.append(
             {
                 "key": "maintenance_to_define",
@@ -1003,7 +1024,7 @@ def dashboard(request):
                 "severity": "warning",
             }
         )
-    if awaiting_count:
+    if awaiting_count and user.has_perm("operations.view_flightrequest"):
         attention.append(
             {
                 "key": "awaiting_sigo",
@@ -1018,7 +1039,11 @@ def dashboard(request):
                 "longest_wait": longest_wait,
             }
         )
-    if monthly_records and monthly_records["pending"]:
+    if (
+        monthly_records
+        and monthly_records["pending"]
+        and user.has_perm("compliance.view_monthlycompliancereview")
+    ):
         attention.append(
             {
                 "key": "monthly_close",

@@ -8,7 +8,7 @@ principal por la que alguien abre esta lista.{% endcomment %}
 {% block worktable_heading %}{% translate "Documents" %}{% endblock %}
 {% block worktable_actions %}
     <a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>
-    <a class="btn btn-primary" href="{% url 'document-create' %}" hx-get="{% url 'document-create' %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal">+ {% translate "New" %}</a>
+    {% if perms.compliance.add_document %}<a class="btn btn-primary" href="{% url 'document-create' %}" hx-get="{% url 'document-create' %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal">+ {% translate "New" %}</a>{% endif %}
 {% endblock %}
 {% block worktable_filters %}
 {% translate "Search title..." as document_search_placeholder %}

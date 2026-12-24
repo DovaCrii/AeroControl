@@ -57,7 +57,7 @@ def test_sites_without_a_permit_have_their_own_tab_and_name_the_sites():
     for code in ("CC900", "CC901"):
         CostCenter.objects.create(code=code, name=code, operates_flights=True)
 
-    response = login_as("view_aircraft").get(
+    response = login_as("view_aircraft", "view_flightpermission").get(
         reverse("dashboard"), HTTP_ACCEPT_LANGUAGE="es"
     )
 
@@ -88,7 +88,7 @@ def test_the_permits_card_says_what_is_outside_the_total(monkeypatch):
         registration="RPA-1", type="RPA", model="M", manufacturer="D"
     )
 
-    response = login_as("view_aircraft").get(
+    response = login_as("view_aircraft", "view_flightpermission").get(
         reverse("dashboard"), HTTP_ACCEPT_LANGUAGE="es"
     )
 

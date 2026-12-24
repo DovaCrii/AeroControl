@@ -3,7 +3,7 @@
 
 {% block extrahead %}<link rel="stylesheet" href="{% static 'css/operators.css' %}"><link rel="stylesheet" href="{% static 'css/expiry-band.css' %}"><link rel="stylesheet" href="{% static 'css/work-table.css' %}">{% endblock %}
 
-{% block list_actions %}<a class="btn btn-outline-secondary" href="{% url 'operator-import' %}">{% translate "Import" %}</a>{% endblock %}
+{% block list_actions %}{% if perms.registry.add_operator %}<a class="btn btn-outline-secondary" href="{% url 'operator-import' %}">{% translate "Import" %}</a>{% endif %}{% endblock %}
 
 {% block list_table_class %}table-normalized wt-operators{% endblock %}
 

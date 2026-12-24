@@ -380,7 +380,7 @@ class TestTheCostCentreIsAColumnNow:
             Path(settings.BASE_DIR) / "templates" / "compliance" / "_alert_rows.html"
         ).read_text(encoding="utf-8")
 
-        entity_cell = rows.split("content_object.get_absolute_url")[1].split("</td>")[0]
+        entity_cell = rows.split("object.record_url")[1].split("</td>")[0]
         assert "cc-chip" not in entity_cell
 
 

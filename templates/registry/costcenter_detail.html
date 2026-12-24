@@ -29,7 +29,7 @@
         <tbody>
           {% for a in operator_assignments %}
           <tr>
-            <td><a href="{% url 'operator-detail' a.operator.pk %}">{{ a.operator.full_name }}</a></td>
+            <td>{% if perms.registry.view_operator %}<a href="{% url 'operator-detail' a.operator.pk %}">{{ a.operator.full_name }}</a>{% else %}{{ a.operator.full_name }}{% endif %}</td>
             <td>{{ a.start_date|date:'d-m-Y' }}</td>
             <td>{{ a.get_status_display }}</td>
             <td>
@@ -62,7 +62,7 @@
         <tbody>
           {% for a in aircraft_assignments %}
           <tr>
-            <td><a href="{% url 'aircraft-detail' a.aircraft.pk %}">{{ a.aircraft.registration }}</a></td>
+            <td>{% if perms.registry.view_aircraft %}<a href="{% url 'aircraft-detail' a.aircraft.pk %}">{{ a.aircraft.registration }}</a>{% else %}{{ a.aircraft.registration }}{% endif %}</td>
             <td>{{ a.aircraft.manufacturer }} {{ a.aircraft.model }}</td>
             <td><span class="font-monospace small">{{ a.aircraft.serial_number|default:"—" }}</span></td>
             <td>{{ a.start_date|date:'d-m-Y' }}</td>
@@ -93,7 +93,7 @@
         <tbody>
           {% for permission in flight_permissions %}
           <tr>
-            <td><a href="{% url 'permission-detail' permission.pk %}">{{ permission }}</a></td>
+            <td>{% if perms.operations.view_flightpermission %}<a href="{% url 'permission-detail' permission.pk %}">{{ permission }}</a>{% else %}{{ permission }}{% endif %}</td>
             <td>{{ permission.valid_from|date:'d-m-Y' }} – {{ permission.valid_until|date:'d-m-Y' }}</td>
             <td>{{ permission.get_status_display }}</td>
           </tr>

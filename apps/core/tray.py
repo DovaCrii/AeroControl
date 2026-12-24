@@ -123,7 +123,10 @@ def _alerts(user):
                 # lo que uno viene a hacer. Responde a un `GET` con la página
                 # completa, así que sirve igual como destino de un enlace que como
                 # modal desde el listado.
-                url=reverse("alert-resolve", args=[alert.pk]),
+                # LV-558: resolving needs `change_alert`; without it, the list.
+                url=reverse("alert-resolve", args=[alert.pk])
+                if user.has_perm("compliance.change_alert")
+                else reverse("alert-list"),
             )
         )
     return rows

@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-558 (2026-12-24)
+- - **LV-558:** el panel, los listados y las fichas ya no muestran botones, enlaces ni cifras que el usuario no puede abrir (terminaban en 403).
+
 ### LV-557 (2026-12-24)
 - Corregidos errores 500 (editar tarea del Kanban, parámetros mal formados, API de tareas, reemplazo de documento sin sesión, borrar registro por GET) y las columnas de varios valores del CSV ahora se neutralizan contra fórmulas. Un filtro de fecha inválido o fuera de 1900-2999 se ignora. Sin migraciones ni estáticos.
 

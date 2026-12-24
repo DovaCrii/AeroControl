@@ -9,7 +9,7 @@ dónde recibirlo.{% endcomment %}
 {% block worktable_heading %}{% translate "Geospatial planning" %}{% endblock %}
 {% block worktable_actions %}
     <a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>
-    <a class="btn btn-primary" href="{% url 'geo-plan-import' %}">+ {% translate "Import KMZ/KML" %}</a>
+    {% if perms.geo.add_geoplan %}<a class="btn btn-primary" href="{% url 'geo-plan-import' %}">+ {% translate "Import KMZ/KML" %}</a>{% endif %}
 {% endblock %}
 {% comment %}LV-135: esta era la única lista de la app sin un solo filtro, y con
 siete planes de una misma faena ya cuesta encontrar uno. El selector de estado
