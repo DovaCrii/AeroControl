@@ -66,6 +66,7 @@ NEW=""
 KEEP_PID=""
 PULLED=0
 BACKED_UP=0
+BACKUP_PATH=""
 MIGRATE_STARTED=0
 FAILED=0
 
@@ -91,12 +92,18 @@ fail() {
   echo "DEPLOY FALLÓ en paso ${STEP}: ${reason}"
   if [[ "${PULLED}" == "1" && -n "${OLD}" ]]; then
     echo "Rollback sugerido (NO se ejecuta; revisar antes):"
-    echo "  cd ${ROOT} && git checkout ${OLD} && sudo systemctl restart ${SERVICE}"
     if [[ "${MIGRATE_STARTED}" == "1" ]]; then
-      echo "  y, como se corrio migrate, restaurar el respaldo previo con el servicio detenido:"
+      # LV-545: se corrio migrate, asi que el orden importa: la base se restaura con el servicio
+      # detenido y ANTES de volver al codigo viejo.
+      local backup="${BACKUP_PATH:-<respaldo: este despliegue no hizo uno; elegir en BACKUPS_DIR>}"
       echo "  sudo systemctl stop ${SERVICE}"
-      echo "  manage.py restore_backup <respaldo> <destino>  (con --force solo si se decide)"
+      echo "  cd ${ROOT} && bash scripts/deploy.sh --manage restore_backup ${backup} <DB_PATH: ver con sudo grep ^DB_PATH ${ENV_FILE}> --force"
+      echo "  git checkout ${OLD}"
+      [[ "${N_DEPS}" -gt 0 ]] && echo "  uv sync --no-dev --locked"
+      [[ "${N_STATIC}" -gt 0 ]] && echo "  bash scripts/deploy.sh --manage collectstatic --no-input"
       echo "  sudo systemctl start ${SERVICE}"
+    else
+      echo "  cd ${ROOT} && git checkout ${OLD} && sudo systemctl restart ${SERVICE}"
     fi
     echo "Volver a main el MISMO dia: git checkout main && git pull --ff-only"
   else
@@ -251,8 +258,11 @@ fi
 BACKUP_NOTE="sin respaldo (sin migraciones)"
 if [[ "${NEED_BACKUP}" == "1" ]]; then
   paso 6 "Respaldo ANTES del pull (con el codigo viejo)"
-  manage backup
+  bk="$(manage backup)"
+  printf '%s\n' "${bk}"
   BACKED_UP=1
+  BACKUP_PATH="$(printf '%s\n' "${bk}" | sed -nE 's/^Backup created: (.+) \(manifest: .*$/\1/p' | head -n 1)"
+  [[ -n "${BACKUP_PATH}" ]] || fail "backup no informo la ruta del respaldo ('Backup created:')"
   vb="$(manage verify_backup)"
   printf '%s\n' "${vb}"
   printf '%s\n' "${vb}" | grep -q 'restorable\.' || fail "verify_backup no dijo 'restorable.'"
@@ -262,10 +272,11 @@ else
 fi
 
 # ---------------------------------------------------------------- 7
-paso 7 "git pull --ff-only"
+paso 7 "git merge --ff-only ${NEW:0:7}"
 PULLED=1
-git pull --ff-only
-[[ "$(git rev-parse HEAD)" == "${NEW}" ]] || fail "tras el pull HEAD no es ${NEW:0:7}"
+# LV-545: sin fetch. Se despliega el hash planificado aunque origin/main haya avanzado.
+git merge --ff-only "${NEW}"
+[[ "$(git rev-parse HEAD)" == "${NEW}" ]] || fail "tras el merge HEAD no es ${NEW:0:7}"
 echo "    HEAD = ${NEW:0:7}"
 
 # ---------------------------------------------------------------- 8

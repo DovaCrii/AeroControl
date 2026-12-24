@@ -126,24 +126,27 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
 </section>
 {% endif %}
 
-{% comment %}LV-522: «Próximos 90 días». Una tabla tipo x franja: es la línea y, a la vez, su alternativa textual (lector de pantalla). Cada número es un enlace a la lista de ese tipo; los ceros no son enlace. Las franjas son excluyentes y suman el total de la fila. Rojo = vencido, ámbar = dentro de 30 días; lo posterior va neutro (el color nunca es lo único: el encabezado de columna lo dice).{% endcomment %}
+{% comment %}LV-522: «Próximos 90 días». Una tabla tipo x franja: es la línea y, a la vez, su alternativa textual (lector de pantalla). Cada número es un enlace a la lista de ese tipo; los ceros no son enlace. Las franjas son excluyentes y suman el total de la fila. Rojo = vencido, ámbar = dentro de 30 días, verde = posterior (el color nunca es lo único: el encabezado de columna lo dice). LV-551: la columna de vencidos se tiñe sólo si hay alguno; el pie suma cada franja.{% endcomment %}
 <section id="panel-horizon" class="pn-card" aria-labelledby="panel-horizon-title">
   <div class="pn-ch">
     <h2 id="panel-horizon-title" class="pn-h2">{% translate "Next 90 days" %}</h2>
   </div>
   {% if timeline.total %}
   <div class="pn-tl-wrap">
-  <table class="pn-tl">
+  <table class="pn-tl{% if timeline.has_overdue %} pn-tl--late{% endif %}">
     <caption class="pn-sub">{% blocktranslate count counter=timeline.total %}{{ counter }} expiry in total. Each number opens the matching list.{% plural %}{{ counter }} expiries in total. Each number opens the matching list.{% endblocktranslate %}</caption>
     <colgroup><col class="pn-tl-first"></colgroup>
     <thead><tr><td></td>{% for key, label in timeline.periods %}<th scope="col" class="pn-tl-p pn-tl-p--{{ key }}">{{ label }}</th>{% endfor %}</tr></thead>
     <tbody>
       {% for row in timeline.rows %}
-      <tr><th scope="row" class="pn-tl-t">{{ row.label }}</th>
+      <tr><th scope="row" class="pn-tl-t"><svg class="nav-icon pn-tl-ico" aria-hidden="true">{% if row.key == "insurance" %}<use href="{% static 'img/icons.svg' %}#icon-compliance-report"/>{% elif row.key == "permits" %}<use href="{% static 'img/icons.svg' %}#icon-permission-list"/>{% elif row.key == "credentials" %}<use href="{% static 'img/icons.svg' %}#icon-operator-list"/>{% elif row.key == "documents" %}<use href="{% static 'img/icons.svg' %}#icon-document-list"/>{% else %}<use href="{% static 'img/icons.svg' %}#icon-maintenance-list"/>{% endif %}</svg>{{ row.label }}</th>
         {% for cell in row.cells %}<td class="pn-tl-c pn-tl-c--{{ cell.period }}">{% if cell.count %}<a class="pn-mark pn-mark--{{ cell.tone }}" href="{{ cell.url }}" aria-label="{{ cell.label }}">{{ cell.count }}</a>{% else %}<span class="pn-none" aria-hidden="true">—</span><span class="visually-hidden">{{ cell.label }}</span>{% endif %}</td>{% endfor %}
       </tr>
       {% endfor %}
     </tbody>
+    <tfoot>
+      <tr><th scope="row" class="pn-tl-t">{% translate "Total" %}</th>{% for cell in timeline.totals %}<td class="pn-tl-c pn-tl-c--{{ cell.period }}">{{ cell.count }}</td>{% endfor %}</tr>
+    </tfoot>
   </table>
   </div>
   {% else %}

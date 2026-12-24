@@ -108,9 +108,11 @@ echo "uvargs$uvargs" >> "$STUB_LOG"
 echo "manage $sub ${args[*]: -1}" >> "$STUB_LOG"
 case "$sub" in
   deploy_status)
+    # Algo que ocurre ya planificado el despliegue y antes del pull/merge (una sola vez).
+    [ -e "$STUB_DIR/at_status" ] && { . "$STUB_DIR/at_status"; rm "$STUB_DIR/at_status"; }
     n=$(( $(cat "$STUB_DIR/ds.count" 2>/dev/null || echo 0) + 1 )); echo $n > "$STUB_DIR/ds.count"
     if [ -f "$STUB_DIR/ds.$n" ]; then cat "$STUB_DIR/ds.$n"; else cat "$STUB_DIR/ds.default"; fi ;;
-  backup) echo "Backup created" ;;
+  backup) echo "Backup created: /srv/b/aero_ops_1.sqlite3 (manifest: /srv/b/aero_ops_1.json)" ;;
   verify_backup) cat "$STUB_DIR/verify" 2>/dev/null || echo "backup: restorable." ;;
   migrate) echo "  Applying x.0001... OK" ;;
   collectstatic) cat "$STUB_DIR/cs" 2>/dev/null || echo "5 static files copied to 'x', 0 unmodified." ;;
@@ -161,6 +163,11 @@ class World:
             " && git push -q origin main"
         )
         self.git(f"git clone -q {self.q(self.bare)} {self.q(self.vm)}")
+
+    @property
+    def envfile_posix(self):
+        """La ruta del EnvironmentFile tal como la ve el script."""
+        return self.q(self.envfile).strip("'")
 
     def q(self, p):
         rel = Path(p).relative_to(self.root).as_posix()
@@ -468,3 +475,66 @@ def test_origin_moving_after_the_pull_does_not_fail_the_deploy(world):
     assert lines[0].startswith("DEPLOY OK") and head in lines[0]
     assert "HEAD == origin/main: sí" not in lines
     assert f"{head[:7]} change" in world.stdout.split("=== RESUMEN")[0]
+
+
+def rollback(out):
+    """Las líneas del rollback sugerido, sin sangría."""
+    block = out.split("Rollback sugerido", 1)[1].split("Volver a main", 1)[0]
+    return [line.strip() for line in block.splitlines()[1:]]
+
+
+def test_rollback_after_migrate_is_printed_in_order_with_the_backup_path(world):
+    """LV-545: parar, restaurar (con la ruta real), checkout, deps, estáticos, arrancar."""
+    old = world.vm_git("rev-parse HEAD")
+    world.push(
+        {
+            "apps/registry/migrations/0099_x.py": "m",
+            "static/a.css": "x",
+            "uv.lock": "lock",
+        }
+    )
+    (world.stub / "ds.1").write_text(DS_OK)
+    (world.stub / "ds.2").write_text(ds_pending(1))
+    (world.stub / "ds.3").write_text(DS_OK)
+    (world.stub / "health").write_text("503")
+    rc, out = world.run()
+    assert rc != 0 and "FALLÓ en paso 12" in out
+    steps = rollback(out)
+    assert steps[0] == "sudo systemctl stop aerocontrol"
+    assert steps[1].endswith(
+        "bash scripts/deploy.sh --manage restore_backup /srv/b/aero_ops_1.sqlite3 "
+        "<DB_PATH: ver con sudo grep ^DB_PATH "
+        f"{world.envfile_posix}> --force"
+    )
+    assert steps[2:] == [
+        f"git checkout {old}",
+        "uv sync --no-dev --locked",
+        "bash scripts/deploy.sh --manage collectstatic --no-input",
+        "sudo systemctl start aerocontrol",
+    ]
+
+
+def test_rollback_after_migrate_omits_what_did_not_change(world):
+    world.push({"apps/registry/migrations/0099_x.py": "m"})
+    (world.stub / "ds.default").write_text(ds_pending(1))
+    rc, out = world.run()
+    assert rc != 0
+    steps = rollback(out)
+    assert len(steps) == 4, steps
+    assert not [s for s in steps if "uv sync" in s or "collectstatic" in s]
+
+
+def test_origin_moving_before_the_merge_still_deploys_the_planned_hash(world):
+    """LV-545: el paso 7 no vuelve a traer origin; se despliega lo que se planificó."""
+    world.push({"b.txt": "b"})
+    planned = world.git(f"git -C {world.q(world.dev)} rev-parse HEAD")
+    (world.stub / "at_status").write_text(
+        f"git -C {world.q(world.dev)} -c user.name=t -c user.email=t@t "
+        "commit -q --allow-empty -m later && "
+        f"git -C {world.q(world.dev)} push -q origin main\n",
+        newline="\n",
+    )
+    rc, out = world.run()
+    assert rc == 0, out
+    assert world.git(f"git -C {world.q(world.bare)} rev-parse main") != planned
+    assert world.vm_git("rev-parse HEAD") == planned
