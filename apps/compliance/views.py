@@ -29,6 +29,7 @@ from django.utils.text import capfirst
 
 from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
+from apps.core.dates import parse_safe_month
 from apps.workboard.models import KanbanTask
 from apps.core.views import (
     CsvColumn,
@@ -795,14 +796,7 @@ class OperationalRecordsView(
     @staticmethod
     def _parse_month(value):
         """A 'YYYY-MM' filter value as a date (day 1), or None when absent/bad."""
-        from datetime import datetime
-
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%Y-%m").date()
-        except ValueError:
-            return None
+        return parse_safe_month(value)
 
     def get_queryset(self):
         from apps.core.tenancy import visible_tenant_ids
@@ -1354,6 +1348,10 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
     template_name = "compliance/document_replace.html"
 
     def dispatch(self, request, *args, **kwargs):
+        # The lookup below is scoped by the user's tenants, which an anonymous
+        # user does not have: ask for the login first.
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         self.document = get_object_or_404(
             scope_queryset_to_tenant(Document.objects.all(), request.user),
             pk=kwargs["pk"],
@@ -2176,14 +2174,7 @@ class MonthlyReviewView(ModelViewPermissionRequiredMixin, TemplateView):
 
     @staticmethod
     def _parse_month(value):
-        from datetime import datetime
-
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%Y-%m").date()
-        except ValueError:
-            return None
+        return parse_safe_month(value)
 
     def _period(self):
         """El mes pedido, o **el mes cerrado anterior**: un cierre describe un mes
@@ -2319,21 +2310,20 @@ class MonthlyCloseMark(ModelPermissionRequiredMixin, View):
     permission_action = "change"
 
     def post(self, request):
-        from datetime import datetime
-
         status = request.POST.get("status")
         if status not in MonthlyComplianceReview.RESOLVED_STATUSES:
             return HttpResponseBadRequest("invalid status")
-        try:
-            period = datetime.strptime(request.POST.get("period", ""), "%Y-%m").date()
-        except ValueError:
+        period = parse_safe_month(request.POST.get("period"))
+        if period is None:
             return HttpResponseBadRequest("invalid period")
-        cost_center = get_object_or_404(
+        cost_center = lookup_by_pk(
             scope_queryset_to_tenant(
                 CostCenter.objects.filter(is_active=True), request.user
             ),
-            pk=request.POST.get("cost_center"),
+            request.POST.get("cost_center"),
         )
+        if cost_center is None:
+            raise Http404
         with transaction.atomic():
             review = MonthlyComplianceReview.for_month(cost_center, period)
             review.mark(

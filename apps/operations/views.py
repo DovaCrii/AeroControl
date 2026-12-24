@@ -1,7 +1,7 @@
 import calendar
 import logging
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from urllib.parse import quote
 
@@ -31,6 +31,7 @@ from django.utils.text import capfirst, slugify
 from apps.compliance.alerts import resolve_expiry_alerts_for
 from apps.core.list_summary import DATE, list_summary
 from apps.core.audit import add_audit_sibling, set_audit_context
+from apps.core.dates import parse_safe_date, parse_safe_month
 from apps.core.tenancy import (
     scope_queryset_to_tenant,
     scope_queryset_to_visible_tenants,
@@ -233,10 +234,12 @@ class FlightPermissionList(
         # OPS-4: a permission now covers a range, so "on or after date_from" /
         # "on or before date_to" become an overlap test against that range,
         # not an equality test against a single flight_date.
-        if self.request.GET.get("date_from"):
-            queryset = queryset.filter(valid_until__gte=self.request.GET["date_from"])
-        if self.request.GET.get("date_to"):
-            queryset = queryset.filter(valid_from__lte=self.request.GET["date_to"])
+        date_from = parse_safe_date(self.request.GET.get("date_from"))
+        if date_from:
+            queryset = queryset.filter(valid_until__gte=date_from)
+        date_to = parse_safe_date(self.request.GET.get("date_to"))
+        if date_to:
+            queryset = queryset.filter(valid_from__lte=date_to)
         # LV-135: **el defecto es lo vigente.** `SearchMixin` sin el parámetro no
         # filtra nada, y desde que un permiso se puede archivar eso mostraría lo
         # archivado mezclado con lo activo -- justo lo que archivar viene a
@@ -1899,6 +1902,9 @@ class FlightRecordDetail(
 class FlightRecordDelete(
     TenantScopedQuerysetMixin, ModelPermissionRequiredMixin, DetailView
 ):
+    # Archiving only: a GET fell through to the detail template, which does not
+    # exist for this action (500).
+    http_method_names = ["post"]
     model = FlightRecord
     permission_action = "delete"
     context_object_name = "object"
@@ -1939,12 +1945,9 @@ class CalendarView(CalendarAccessMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         today = timezone.localdate()
-        try:
-            selected = datetime.strptime(
-                self.request.GET.get("month", ""), "%Y-%m"
-            ).date()
-        except ValueError:
-            selected = today.replace(day=1)
+        selected = parse_safe_month(self.request.GET.get("month")) or today.replace(
+            day=1
+        )
         year, month = selected.year, selected.month
         # __range instead of __year/__month: SQLite cannot use an index for the
         # extracted-part lookups, so each one was a full table scan.
@@ -2335,11 +2338,12 @@ class FlightRequestLink(ModelPermissionRequiredMixin, View):
 
     def post(self, request, pk):
         obj = scoped_request_or_404(request, pk)
-        permission = FlightPermission.objects.filter(
-            pk=request.POST.get("permission"),
-            cost_center=obj.cost_center,
-            is_active=True,
-        ).first()
+        permission = lookup_by_pk(
+            FlightPermission.objects.filter(
+                cost_center=obj.cost_center, is_active=True
+            ),
+            request.POST.get("permission"),
+        )
         if permission is None:
             messages.error(request, _("Choose a permit from this cost center."))
             return redirect(obj)
@@ -2528,11 +2532,10 @@ class GeoPlanLinkToPermission(ModelPermissionRequiredMixin, View):
             pk=pk,
             is_active=True,
         )
-        plan = GeoPlan.objects.filter(
-            pk=request.POST.get("plan"),
-            cost_center=permission.cost_center,
-            is_active=True,
-        ).first()
+        plan = lookup_by_pk(
+            GeoPlan.objects.filter(cost_center=permission.cost_center, is_active=True),
+            request.POST.get("plan"),
+        )
         if plan is None:
             messages.error(request, _("Choose a plan from this cost center."))
             return redirect(permission)
@@ -2578,11 +2581,10 @@ class GeoPlanUnlinkFromPermission(ModelPermissionRequiredMixin, View):
             pk=pk,
             is_active=True,
         )
-        plan = GeoPlan.objects.filter(
-            pk=request.POST.get("plan"),
-            flight_permission=permission,
-            is_active=True,
-        ).first()
+        plan = lookup_by_pk(
+            GeoPlan.objects.filter(flight_permission=permission, is_active=True),
+            request.POST.get("plan"),
+        )
         if plan is None:
             # Mismo criterio que al vincular: un plan que no es de este permiso
             # no es un error del sistema sino un formulario viejo o una URL
@@ -2831,10 +2833,12 @@ class PreflightStartView(ModelPermissionRequiredMixin, View):
         )
         # La aeronave sale **de la flota del permiso**: un chequeo de una aeronave que
         # el permiso no cubre no serviría de evidencia de ese permiso.
-        aircraft = get_object_or_404(
+        aircraft = lookup_by_pk(
             permission.aircraft_fleet.filter(is_active=True),
-            pk=request.POST.get("aircraft") or None,
+            request.POST.get("aircraft") or None,
         )
+        if aircraft is None:
+            raise Http404
         try:
             planned = date.fromisoformat(request.POST.get("planned_date") or "")
         except ValueError:

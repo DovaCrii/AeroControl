@@ -5,7 +5,7 @@ controlled-template DOCX), and reads its numbers from apps.compliance.reports
 so the screen, the spreadsheet and the executive email cannot disagree.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from django.utils import timezone
 from django.utils.html import escape
@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from django.views.generic import TemplateView, View
 
 from apps.core.exports import display_value
+from apps.core.dates import parse_safe_date
 from apps.core.tenancy import scope_queryset_to_visible_tenants
 from apps.core.views import ModelViewPermissionRequiredMixin, lookup_by_pk
 from apps.registry.models import CostCenter
@@ -52,10 +53,7 @@ FILENAME_STEM = "aerocontrol-cumplimiento"
 
 
 def _parse_date(value):
-    try:
-        return datetime.strptime(value, "%Y-%m-%d").date()
-    except (TypeError, ValueError):
-        return None
+    return parse_safe_date(value)
 
 
 class ComplianceReportMixin(ModelViewPermissionRequiredMixin):

@@ -30,6 +30,7 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.generic import TemplateView, View
 
 from apps.core.audit import add_audit_sibling, set_audit_context
+from apps.core.dates import parse_safe_month
 from apps.core.views import (
     ModelPermissionRequiredMixin,
     ModelViewPermissionRequiredMixin,
@@ -78,10 +79,8 @@ def parse_period(raw, today):
     match = PERIOD.match(raw or "")
     if not match:
         return previous_month(today)
-    try:
-        return date(int(match[1]), int(match[2]), 1)
-    except ValueError:  # mes 00 o 13
-        return previous_month(today)
+    # Mes 00 o 13, o un año que desborda la aritmética de meses (0001, 9999).
+    return parse_safe_month(raw) or previous_month(today)
 
 
 class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):

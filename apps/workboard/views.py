@@ -389,8 +389,8 @@ class TaskEditView(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Updat
         for board in {self.object.board, form.instance.board}:
             if not user_can_edit_board(self.request.user, board):
                 return HttpResponse(status=403)
+        # `UpdateView` saves with `commit=True`, which already writes the labels.
         response = super().form_valid(form)
-        form.save_m2m()
         set_audit_context(self.request, self.object)
         if self.request.headers.get("HX-Request") == "true":
             return HttpResponse(

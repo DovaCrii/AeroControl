@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-557 (2026-12-24)
+- Corregidos errores 500 (editar tarea del Kanban, parámetros mal formados, API de tareas, reemplazo de documento sin sesión, borrar registro por GET) y las columnas de varios valores del CSV ahora se neutralizan contra fórmulas. Un filtro de fecha inválido o fuera de 1900-2999 se ignora. Sin migraciones ni estáticos.
+
 ### LV-553 (2026-12-24)
 - Cabeceras de sección (pendiente de visto bueno): las pantallas de Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos, Informes, Bandeja/Alertas y Administración llevan la superficie del panel con el color de la sección y un dibujo propio, animado una sola vez al cambiar de sección y quieto con movimiento reducido. No van en fichas, formularios ni «Cómo funciona». Solo pantalla; se ocultan sin hueco libre y en el teléfono queda la superficie. Sin migración ni `.mo`; con estáticos.
 

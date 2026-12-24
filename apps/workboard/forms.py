@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import OperationalTenant
 from apps.core.forms import AeroModelForm
+from apps.core.views import filter_or_none
 
 from .models import (
     KanbanBoard,
@@ -86,11 +87,12 @@ class KanbanTaskForm(AeroModelForm):
         super().__init__(*args, **kwargs)
         board_id = self.data.get("board") or getattr(self.instance, "board_id", None)
         if board_id:
-            self.fields["stage"].queryset = KanbanStage.objects.filter(
-                board_id=board_id, is_active=True
+            # `board` comes raw from the post: a malformed one matches nothing.
+            self.fields["stage"].queryset = filter_or_none(
+                KanbanStage.objects.all(), board_id=board_id, is_active=True
             )
-            self.fields["labels"].queryset = KanbanLabel.objects.filter(
-                board_id=board_id, is_active=True
+            self.fields["labels"].queryset = filter_or_none(
+                KanbanLabel.objects.all(), board_id=board_id, is_active=True
             )
         # Every active board used to be offered here, so a crafted POST could
         # move a task onto another tenant's board. When the view passes the

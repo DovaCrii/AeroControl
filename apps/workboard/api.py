@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_datetime
 
 from apps.core.api import ViewModelPermissions
+from apps.core.views import lookup_by_pk
 
 from .models import KanbanTask
 from .selectors import user_can_edit_board, visible_tasks_for_user
@@ -113,7 +114,8 @@ class KanbanTaskViewSet(ViewSet):
         except ValueError:
             return JsonResponse({"detail": "Invalid pagination."}, status=400)
         total = queryset.count()
-        start = (page - 1) * page_size
+        # A huge page would overflow the database offset; past the end is empty.
+        start = min((page - 1) * page_size, total)
         items = [
             self._legacy_item(task) for task in queryset[start : start + page_size]
         ]
@@ -147,20 +149,29 @@ class KanbanTaskViewSet(ViewSet):
             )
         except (json.JSONDecodeError, ValueError):
             return JsonResponse({"detail": "Invalid JSON."}, status=400)
+        if not isinstance(payload, dict):
+            return JsonResponse({"detail": "Invalid JSON."}, status=400)
         allowed = {"title", "description", "priority", "stage_id", "due_date"}
         unknown = sorted(set(payload) - allowed)
         if unknown:
             return JsonResponse(
                 {"detail": "Unsupported fields.", "fields": unknown}, status=400
             )
+        # Every writable field is text (due_date may be cleared with null).
+        if any(
+            not (isinstance(value, str) or (name == "due_date" and value is None))
+            for name, value in payload.items()
+        ):
+            return JsonResponse({"detail": "Invalid value type."}, status=400)
         if "priority" in payload and payload["priority"] not in dict(
             KanbanTask.PRIORITIES
         ):
             return JsonResponse({"detail": "Invalid priority."}, status=400)
         if "stage_id" in payload:
-            stage = KanbanStage.objects.filter(
-                pk=payload["stage_id"], board=task.board, is_active=True
-            ).first()
+            stage = lookup_by_pk(
+                KanbanStage.objects.filter(board=task.board, is_active=True),
+                payload["stage_id"],
+            )
             if not stage:
                 return JsonResponse(
                     {"detail": "Stage does not belong to this board."}, status=400
