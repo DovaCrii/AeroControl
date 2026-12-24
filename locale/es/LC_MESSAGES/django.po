@@ -17669,6 +17669,7 @@ msgstr "Línea %(line)s: faltan o sobran columnas."
 
 msgid "year: enter a whole number."
 msgstr "year: ingrese un número entero."
+
 msgid "No deviation"
 msgstr "Sin desviación"
 
