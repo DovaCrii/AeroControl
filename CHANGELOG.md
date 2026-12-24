@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-546 django-axes (2026-12-24)
+- django-axes 8.3.1 a 9.1.1. Sin migraciones nuevas; los usuarios más largos que el campo se truncan igual para el bloqueo.
+
 ### LV-546 (2026-12-24)
 - Dependabot: ecosistema `uv` en vez de `pip`, para que actualice `uv.lock`. Sin cambios en la aplicación.
 
