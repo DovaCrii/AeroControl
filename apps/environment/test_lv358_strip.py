@@ -394,8 +394,9 @@ class TestThePanel:
         # +1 en LV-399 (banner oficial de SIGO/SIPA), no por esta franja; -1 en LV-522, cuando el panel
         # dejó de dibujar esas tarjetas; +1 en LV-527, que las repone. La franja sigue sin costar consultas.
         # +1 en LV-547, por la tarjeta «según logs subidos».
-        assert budget.PANEL_QUERY_BUDGET == 51
-        assert budget.PANEL_FILTERED_QUERY_BUDGET == 52
+        # LV-558: el techo se mide ahora con todos los permisos de lectura, no hay consultas nuevas.
+        assert budget.PANEL_QUERY_BUDGET == 52
+        assert budget.PANEL_FILTERED_QUERY_BUDGET == 53
 
     def test_the_hole_costs_the_panel_no_query(self, on, settings):
         client = login_as(VIEW)
