@@ -530,6 +530,12 @@ class DocumentBulkUploadForm(DocTypeHintMixin, EntityScopeMixin, forms.Form):
                         "error": error,
                     },
                 )
+        issued, expires = cleaned.get("issue_date"), cleaned.get("expiry_date")
+        if issued and expires and expires < issued:
+            self.add_error(
+                "expiry_date",
+                _("The expiry date cannot be before the issue date."),
+            )
         return cleaned
 
     def titles_for(self, record):

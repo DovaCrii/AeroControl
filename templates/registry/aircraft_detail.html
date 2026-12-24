@@ -117,7 +117,7 @@ ahí abajo: primero en qué estado está el trámite, después el papel.{% endco
     {% if perms.registry.view_aircraft %}<a href="{% url 'aircraft-service-life' object.pk %}" class="btn btn-sm btn-outline-secondary">{% translate "Service life (REG-020)" %}</a>{% endif %}
     {% if perms.maintenance.add_maintenancerecord and object.is_active %}
     <div class="d-flex gap-2">
-      {% if object.status != "damaged" %}
+      {% if object.status != "damaged" and object.status != "retired" %}
       {% comment %}LV-46: one click, no form -- an accident report shouldn't
       wait on picking a scheduled date or assignee first.{% endcomment %}
       <form method="post" action="{% url 'aircraft-report-incident' object.pk %}" data-confirm="{% translate 'Mark this aircraft as damaged and open an emergency maintenance record?' %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-danger">{% translate "Report accident / damage" %}</button></form>

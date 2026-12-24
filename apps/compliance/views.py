@@ -29,6 +29,7 @@ from django.utils.text import capfirst
 
 from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
+from apps.core.changes import EARLIEST_OPERATION_DATE
 from apps.core.dates import parse_safe_month
 from apps.workboard.models import KanbanTask
 from apps.core.views import (
@@ -322,6 +323,22 @@ class DeliverableUpdate(
     permission_action = "change"
     template_name = "generic/form.html"
 
+    def get(self, request, *args, **kwargs):
+        return self._locked() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._locked() or super().post(request, *args, **kwargs)
+
+    def _locked(self):
+        deliverable = self.get_object()
+        if deliverable.is_editable:
+            return None
+        messages.error(
+            self.request,
+            _("A validated or released deliverable cannot be edited."),
+        )
+        return redirect(deliverable)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = _("Edit deliverable")
@@ -438,6 +455,10 @@ class DeliverableReject(ModelPermissionRequiredMixin, View):
         )
         if deliverable.status == Deliverable.STATUS_RELEASED:
             messages.error(request, _("A released deliverable cannot be rejected."))
+            return redirect(deliverable)
+        if deliverable.status == Deliverable.STATUS_REJECTED:
+            # A second rejection would open a second finding for the same work.
+            messages.error(request, _("This deliverable was already rejected."))
             return redirect(deliverable)
         deliverable.status = Deliverable.STATUS_REJECTED
         deliverable.save(update_fields=["status", "updated_at"])
@@ -1482,6 +1503,8 @@ class DocumentDelete(
     def form_valid(self, form):
         self.object.is_active = False
         self.object.save(update_fields=["is_active", "updated_at"])
+        # An archived document no longer needs renewing.
+        self.object.resolve_related_alerts()
         set_audit_context(self.request, self.object, action="archived")
         messages.success(self.request, _("Document archived."))
         return redirect(self.success_url)
@@ -2321,7 +2344,11 @@ class MonthlyCloseMark(ModelPermissionRequiredMixin, View):
         if status not in MonthlyComplianceReview.RESOLVED_STATUSES:
             return HttpResponseBadRequest("invalid status")
         period = parse_safe_month(request.POST.get("period"))
-        if period is None:
+        if (
+            period is None
+            or period < EARLIEST_OPERATION_DATE
+            or period > timezone.localdate()
+        ):
             return HttpResponseBadRequest("invalid period")
         cost_center = lookup_by_pk(
             scope_queryset_to_tenant(

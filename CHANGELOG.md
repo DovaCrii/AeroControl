@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-559 (2026-12-24)
+- - **LV-559:** se rechazan datos que no pudieron ocurrir (vuelos sin permiso aprobado, fechas futuras, cifras negativas, habilitaciones repetidas, contratos cerrados) y se bloquea la edición de entregables firmados y solicitudes ya presentadas. Los registros antiguos siguen editables mientras no se toque el valor observado.
+
 ### LV-558 (2026-12-24)
 - - **LV-558:** el panel, los listados y las fichas ya no muestran botones, enlaces ni cifras que el usuario no puede abrir (terminaban en 403).
 

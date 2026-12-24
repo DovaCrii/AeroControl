@@ -671,7 +671,12 @@ class ReportDraftCreate(ModelPermissionRequiredMixin, View):
     permission_action = "add"
 
     def post(self, request):
-        period = parse_period(request.POST.get("period"), timezone.localdate())
+        raw = request.POST.get("period")
+        if raw and parse_safe_month(raw) is None:
+            # Falling back to the previous month would freeze a report nobody asked for.
+            messages.error(request, _("That is not a valid period."))
+            return redirect("monthly-report")
+        period = parse_period(raw, timezone.localdate())
         # **El mismo `freeze` que usa el trabajo programado** (`R5`), no una
         # copia: dos caminos que congelan por separado es cómo el informe que
         # genera el timer y el que genera una persona empiezan a diferir.

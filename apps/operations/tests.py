@@ -724,6 +724,7 @@ def test_flight_record_form_allows_any_roster_operator_and_fleet_aircraft():
         aircraft,
         valid_from=date(2026, 7, 20),
         valid_until=date(2026, 7, 25),
+        status="approved",  # LV-559: flights need an approved permit
     )
     permission.operators.add(operator_two)
 

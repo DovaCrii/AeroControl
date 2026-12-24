@@ -2201,6 +2201,22 @@ class FlightRequestUpdate(
     permission_action = "change"
     tenant_path = REQUEST_TENANT_PATH
 
+    def get(self, request, *args, **kwargs):
+        return self._locked() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._locked() or super().post(request, *args, **kwargs)
+
+    def _locked(self):
+        request_obj = self.get_object()
+        if request_obj.is_editable:
+            return None
+        messages.error(
+            self.request,
+            _("A request that was already filed or closed cannot be edited."),
+        )
+        return redirect(request_obj)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = _("Edit flight request")

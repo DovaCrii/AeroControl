@@ -849,7 +849,9 @@ class AircraftBulkAssignForm(forms.Form):
         label=_("Cost center"),
     )
     aircraft = forms.ModelMultipleChoiceField(
-        queryset=Aircraft.objects.filter(is_active=True).order_by("registration"),
+        queryset=Aircraft.objects.filter(is_active=True)
+        .exclude(status="retired")
+        .order_by("registration"),
         label=_("Aircraft"),
         widget=forms.SelectMultiple(attrs={"size": 12}),
         help_text=_(
@@ -884,6 +886,15 @@ class AircraftBulkAssignForm(forms.Form):
         if cleaned.get("purpose") == "other" and not cleaned.get("purpose_detail"):
             self.add_error(
                 "purpose_detail", _("Describe the purpose when 'Other' is selected.")
+            )
+        center = cleaned.get("cost_center")
+        if (
+            center
+            and center.contract_status == CostCenter.CONTRACT_CLOSED
+            and cleaned.get("status") in AircraftAssignment.ACTIVE_STATUSES
+        ):
+            self.add_error(
+                "cost_center", _("The contract of this cost center is closed.")
             )
         return cleaned
 

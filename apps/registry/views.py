@@ -266,6 +266,9 @@ class RegistryArchive(ModelPermissionRequiredMixin, View):
         obj.is_active = False
         obj.save(update_fields=["is_active", "updated_at"])
         set_audit_context(request, obj, action="archived", metadata=movement or None)
+        warning = self.archive_warning(obj)
+        if warning:
+            messages.warning(request, warning)
         messages.success(
             request,
             self.archived_message(obj, movement),
@@ -276,6 +279,19 @@ class RegistryArchive(ModelPermissionRequiredMixin, View):
         return _("%(name)s archived. It can be restored from the archived filter.") % {
             "name": self.model._meta.verbose_name.capitalize()
         }
+
+    def archive_warning(self, obj):
+        """What the archived record leaves pending, to say so out loud."""
+        if not isinstance(obj, Aircraft):
+            return None
+        pending = obj.maintenance_records.filter(is_active=True).exclude(
+            status="completed"
+        )
+        if not pending.exists():
+            return None
+        return _(
+            "This aircraft still has open maintenance records. Close or archive them."
+        )
 
     def before_archive(self, request, obj):
         """Gancho para lo que hay que cerrar **antes** de que la fila se apague.

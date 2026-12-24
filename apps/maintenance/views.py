@@ -681,6 +681,9 @@ class AircraftReportIncident(ModelPermissionRequiredMixin, View):
             pk=pk,
             is_active=True,
         )
+        if aircraft.status == "retired":
+            messages.error(request, _("The aircraft is retired."))
+            return redirect(reverse("aircraft-detail", kwargs={"pk": aircraft.pk}))
         aircraft.status = "damaged"
         aircraft.save(update_fields=["status", "updated_at"])
         MaintenanceRecord.objects.create(
