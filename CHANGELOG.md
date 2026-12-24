@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-551 (2026-12-24)
+- Panel, «Próximos 90 días»: fila de totales, icono por tipo y vencidos destacados solo cuando los hay. Sin migración ni `.mo`; lleva estáticos.
+
 ### LV-550 (2026-12-24)
 - «Entorno hoy» y la sección Entorno: cada fuente (Clima, Centelleo GNSS, Espacio aéreo) tiene su matiz en pantalla; el nivel se sigue leyendo en el borde izquierdo y la etiqueta. Sin migración ni `.mo`; lleva estáticos.
 
