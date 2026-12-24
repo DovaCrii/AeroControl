@@ -1995,6 +1995,7 @@ class FlightLogAnalysis(BaseModel):
     COMPLIANCE_WARNING = "warning"
     COMPLIANCE_CRITICAL = "critical"
     COMPLIANCE_UNAVAILABLE = "unavailable"
+    COMPLIANCE_DEVIATIONS = (COMPLIANCE_WARNING, COMPLIANCE_CRITICAL)
     COMPLIANCE_CHOICES = [
         (COMPLIANCE_OK, _("No deviation")),
         (COMPLIANCE_WARNING, _("Warning")),

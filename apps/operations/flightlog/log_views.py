@@ -39,6 +39,12 @@ STATUS_FILTERS = (
     (FlightLogAnalysis.STATUS_ERROR, gettext_lazy("Error")),
     (FlightLogAnalysis.STATUS_PENDING, gettext_lazy("Pending")),
 )
+# LV-591: «con desviación» junta aviso y crítico; el resto son los niveles guardados.
+DEVIATION_FILTER = "deviation"
+VERDICT_FILTERS = (
+    (DEVIATION_FILTER, gettext_lazy("With deviation")),
+    *FlightLogAnalysis.COMPLIANCE_CHOICES,
+)
 
 
 def _clock(seconds):
@@ -114,6 +120,7 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
         "cost_center",
         "aircraft",
         "status",
+        "compliance",
         "date_from",
         "date_to",
         "is_active",
@@ -153,6 +160,13 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
             queryset = queryset.filter(aircraft=chosen) if chosen else queryset.none()
         if params["status"] in {value for value, _label in STATUS_FILTERS}:
             queryset = queryset.filter(status=params["status"])
+        verdict = params["compliance"]
+        if verdict == DEVIATION_FILTER:
+            queryset = queryset.filter(
+                compliance_level__in=FlightLogAnalysis.COMPLIANCE_DEVIATIONS
+            )
+        elif verdict in dict(FlightLogAnalysis.COMPLIANCE_CHOICES):
+            queryset = queryset.filter(compliance_level=verdict)
         # Fechas ISO (AAAA-MM-DD): comparar texto contra texto ordena igual que las fechas.
         # Un valor mal escrito no filtra (convención del repo), no falla.
         for key, lookup in (("date_from", "gte"), ("date_to", "lte")):
@@ -192,6 +206,7 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
                 "title": _("Flight logs"),
                 "filters": params,
                 "status_choices": STATUS_FILTERS,
+                "verdict_choices": VERDICT_FILTERS,
                 "cost_center_options": self._cost_center_options(),
                 "aircraft_options": self._aircraft_options(centre),
                 "is_filtered": bool(context.get("is_filtered") or any(params.values())),
@@ -220,11 +235,12 @@ class FlightLogList(SearchMixin, ModelViewPermissionRequiredMixin, ListView):
                     ],
                 ),
                 ("status", _("Status"), context["status_choices"]),
+                ("compliance", _("Verdict"), context["verdict_choices"]),
                 ("is_active", _("Show"), (("archived", _("Archived")),)),
                 ("date_from", _("From"), DATE),
                 ("date_to", _("To"), DATE),
             ),
-            more=("status", "is_active", "date_from", "date_to"),
+            more=("status", "compliance", "is_active", "date_from", "date_to"),
         )
         return context
 

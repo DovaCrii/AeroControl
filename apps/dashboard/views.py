@@ -1045,17 +1045,24 @@ def dashboard(request):
 
     # LV-547: horas del mes en curso según los logs subidos. Cifra aparte: no se suma ni se
     # compara con la bitácora ni con `FlightRecord`, y no entra en ningún informe.
-    log_totals = log_month = log_url = None
+    log_totals = log_month = log_url = log_deviation_url = None
     if not show_onboarding and user.has_perm("operations.view_flightloganalysis"):
         log_month = today.replace(day=1)
         month_end = today.replace(day=monthrange(today.year, today.month)[1])
         log_totals = flight_log_totals(user, log_month, month_end, selected_cost_center)
         log_url = list_url("flight-log-list", date_from=log_month, date_to=month_end)
+        log_deviation_url = list_url(
+            "flight-log-list",
+            date_from=log_month,
+            date_to=month_end,
+            compliance="deviation",
+        )
 
     context = {
         "log_totals": log_totals,
         "log_month": log_month,
         "log_url": log_url,
+        "log_deviation_url": log_deviation_url,
         "attention": attention,
         "attention_rows": shown_rows,
         # Incluye los vencimientos que no llegaron a ser fila (`expirations` corta en 10).
