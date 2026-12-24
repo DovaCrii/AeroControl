@@ -17669,3 +17669,72 @@ msgstr "Línea %(line)s: faltan o sobran columnas."
 
 msgid "year: enter a whole number."
 msgstr "year: ingrese un número entero."
+msgid "No deviation"
+msgstr "Sin desviación"
+
+msgid "Not comparable"
+msgstr "Sin comparación"
+
+msgid "With deviation"
+msgstr "Con desviación"
+
+msgid "Verdict"
+msgstr "Veredicto"
+
+msgid "All verdicts"
+msgstr "Todos los veredictos"
+
+msgid "No deviation among the compared flights."
+msgstr "Sin desviaciones entre los vuelos comparados."
+
+#, python-format
+msgid "%(counter)s flight with deviation, according to the log."
+msgid_plural "%(counter)s flights with deviation, according to the log."
+msgstr[0] "%(counter)s vuelo con desviación, según el log."
+msgstr[1] "%(counter)s vuelos con desviación, según el log."
+
+#, python-format
+msgid "%(counter)s flight has no verdict."
+msgid_plural "%(counter)s flights have no verdict."
+msgstr[0] "%(counter)s vuelo no tiene veredicto."
+msgstr[1] "%(counter)s vuelos no tienen veredicto."
+
+msgid "Boards"
+msgstr "Tableros"
+
+msgid "Stages"
+msgstr "Etapas"
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "New label"
+msgstr "Nueva etiqueta"
+
+#, python-format
+msgid "Replace %(title)s"
+msgstr "Reemplazar %(title)s"
+
+msgid "Purpose legacy"
+msgstr "Propósito (texto anterior)"
+
+msgid "+{n} more"
+msgstr "+{n} más"
+
+msgid "All day"
+msgstr "Todo el día"
+
+msgid "No events to display"
+msgstr "No hay eventos que mostrar"
+
+msgid "No synchronization with AeroLink has been recorded yet."
+msgstr "Todavía no hay ninguna sincronización registrada con AeroLink."
+
+msgid "Last synchronization"
+msgstr "Última sincronización"
+
+msgid "The last synchronization with AeroLink failed: this list may be out of date."
+msgstr "La última sincronización con AeroLink falló: esta lista puede estar desactualizada."
+
+msgid "The last synchronization received an empty feed from AeroLink: no battery was updated."
+msgstr "La última sincronización recibió una lista vacía desde AeroLink: no se actualizó ninguna batería."

@@ -66,8 +66,8 @@ class Command(BaseCommand):
             payload = self._load(options)
             created, updated, skipped, missing = self._sync(payload, dry_run)
             run["summary"] = (
-                f"{'[dry-run] ' if dry_run else ''}{created} created, "
-                f"{updated} updated, {skipped} skipped, "
+                f"{'[dry-run] ' if dry_run else ''}feed: {len(payload)}, "
+                f"{created} created, {updated} updated, {skipped} skipped, "
                 f"{len(missing)} not in the feed"
             )
         self.stdout.write(

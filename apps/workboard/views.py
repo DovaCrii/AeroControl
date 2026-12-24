@@ -4,7 +4,7 @@ from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 from django.utils import timezone
 from django.views import View
 from django.views.generic import ListView, CreateView, TemplateView, UpdateView
@@ -60,6 +60,22 @@ from .selectors import (
 )
 
 
+# LV-581: estos modelos no traen `verbose_name` propio (cambiarlo pide migración) y los
+# títulos salían con el nombre técnico en inglés.
+LIST_TITLES = {
+    KanbanBoard: gettext_lazy("Boards"),
+    KanbanLabel: gettext_lazy("Labels"),
+    KanbanStage: gettext_lazy("Stages"),
+    KanbanTask: gettext_lazy("Tasks"),
+}
+CREATE_TITLES = {
+    KanbanBoard: gettext_lazy("New board"),
+    KanbanLabel: gettext_lazy("New label"),
+    KanbanStage: gettext_lazy("New stage"),
+    KanbanTask: gettext_lazy("New task"),
+}
+
+
 class WList(CsvExportMixin, SearchMixin, ModelViewPermissionRequiredMixin, ListView):
     template_name = "generic/list.html"
     context_object_name = "objects"
@@ -87,7 +103,9 @@ class WList(CsvExportMixin, SearchMixin, ModelViewPermissionRequiredMixin, ListV
 
     def get_context_data(self, **kwargs):
         c = super().get_context_data(**kwargs)
-        c["title"] = capfirst(self.model._meta.verbose_name_plural)
+        c["title"] = LIST_TITLES.get(self.model) or capfirst(
+            self.model._meta.verbose_name_plural
+        )
         return c
 
 
@@ -130,7 +148,9 @@ class WCreate(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, CreateView
 
     def get_context_data(self, **kwargs):
         c = super().get_context_data(**kwargs)
-        c["title"] = _("New %(record)s") % {"record": self.model._meta.verbose_name}
+        c["title"] = CREATE_TITLES.get(self.model) or _("New %(record)s") % {
+            "record": self.model._meta.verbose_name
+        }
         return c
 
 
@@ -598,6 +618,11 @@ class StageCreate(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Create
         response = super().form_valid(form)
         set_audit_context(self.request, self.object)
         return response
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = CREATE_TITLES[self.model]
+        return context
 
     def get_success_url(self):
         board_id = self.object.board_id

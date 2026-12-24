@@ -2,12 +2,16 @@ import re
 
 from django import template
 from django.db import models
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_noop
 
 from apps.core.detail_layout import ALWAYS_SHOWN, CODE_FIELDS, LAYOUTS, OTHER_GROUP
 from apps.core.forms import translate_field_label
 
 register = template.Library()
+
+# LV-581: rótulos que la ficha arma del nombre del campo (sin `verbose_name`) y que
+# por eso no los ve el extractor.
+_FIELD_LABELS = (gettext_noop("Purpose legacy"),)
 
 # Bookkeeping columns that mean nothing to an operator reading a record: the
 # UUID, the audit timestamps, the archive flag and the tenancy key. They stay

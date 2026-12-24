@@ -44,7 +44,7 @@ from .models import (
     ResourceMovementLog,
 )
 from apps.core.audit import set_audit_context
-from apps.core.models import ImportBatch
+from apps.core.models import ImportBatch, JobRun
 from apps.core.imports import CsvImportSpec
 from .forms import (
     CostCenterForm,
@@ -2386,6 +2386,33 @@ class BatteryList(RegistryList):
 
     def get_queryset(self):
         return self.scope_by_tenant(super().get_queryset().select_related("aircraft"))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["last_sync"] = self._last_sync()
+        return context
+
+    @staticmethod
+    def _last_sync():
+        """LV-592: la última corrida terminada de `sync_batteries` (las de prueba no cuentan).
+
+        Sólo fecha, fallo y «feed vacío»: el resumen del trabajo es global y puede llevar
+        el texto de un error, así que no se muestra.
+        """
+        run = (
+            JobRun.objects.filter(command="sync_batteries")
+            .exclude(result=JobRun.RESULT_RUNNING)
+            .exclude(summary__startswith="[dry-run]")
+            .order_by("-started_at")
+            .first()
+        )
+        if run is None:
+            return None
+        return {
+            "when": run.started_at,
+            "failed": run.result == JobRun.RESULT_ERROR,
+            "empty_feed": run.summary.startswith("feed: 0,"),
+        }
 
 
 # B4.3: the qualification-type catalog. Config model like compliance's

@@ -595,6 +595,13 @@ class TenantScopedChoicesMixin:
         return scope_form_choices(super().get_form(form_class), self.request.user)
 
 
+def modal_template(request):
+    """LV-580: el fragmento para el cuadro, o la página entera si se abrió directo."""
+    if request.headers.get("HX-Request") == "true":
+        return "generic/_form_content.html"
+    return "generic/form.html"
+
+
 class HtmxFormMixin(TenantScopedChoicesMixin):
     """Return form fragments for HTMX while preserving normal form behavior."""
 
@@ -1197,6 +1204,33 @@ class CspReportView(View):
         return HttpResponse(status=204)
 
 
+# LV-577: tinta del evento del calendario según su fondo (WCAG 4,5:1).
+EVENT_INK_LIGHT = "#ffffff"
+EVENT_INK_DARK = "#0b1220"
+
+
+def contrast_ratio(first, second):
+    """Contraste WCAG entre dos colores `#rrggbb`."""
+
+    def luminance(color):
+        channels = (int(color[i : i + 2], 16) / 255 for i in (1, 3, 5))
+        linear = [
+            c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+            for c in channels
+        ]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def readable_text(background):
+    return max(
+        (EVENT_INK_LIGHT, EVENT_INK_DARK),
+        key=lambda ink: contrast_ratio(ink, background),
+    )
+
+
 class UnifiedCalendarEventsView(CalendarAccessMixin, View):
     """Return calendar events from the operational modules in one scoped feed."""
 
@@ -1204,7 +1238,7 @@ class UnifiedCalendarEventsView(CalendarAccessMixin, View):
         "permission": "#f59e0b",
         "flight": "#0ea5e9",
         "assignment": "#2563eb",
-        "maintenance": "#8b5cf6",
+        "maintenance": "#7c3aed",
         "document": "#ef4444",
         "qualification": "#e11d48",
         # LV-29: same red "Expirations" family as document/qualification.
@@ -1548,6 +1582,8 @@ class UnifiedCalendarEventsView(CalendarAccessMixin, View):
         # is no longer in the menu. Removed rather than disabled -- a branch
         # nobody can reach is the same dead weight, only harder to notice.
 
+        for event in events:
+            event["textColor"] = readable_text(event["color"])
         return JsonResponse(events, safe=False)
 
 

@@ -6,9 +6,9 @@ sólo dicen lo que traen los archivos que alguien subió y el lector pudo analiz
 
 from __future__ import annotations
 
-from django.db.models import CharField
+from django.db.models import CharField, Value
 from django.db.models.fields.json import KT
-from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
+from django.db.models.functions import Cast, Coalesce, NullIf, Substr, TruncDate
 
 from apps.core.tenancy import scope_queryset_to_visible_tenants
 
@@ -16,9 +16,16 @@ from ..models import FlightLogAnalysis
 
 
 def flight_day_expression():
-    """El día del vuelo como texto ISO: el del log (UTC) o, sin él, el de la subida."""
+    """El día del vuelo como texto ISO: el de la hora local del log (con su zona); sin ella, el
+    UTC, y sin ninguna, el de la subida (LV-590)."""
+
+    def day(key):
+        # En SQLite, `KT` devuelve el texto "null" para un `null` de JSON.
+        return NullIf(Substr(KT(f"result__summary__{key}"), 1, 10), Value("null"))
+
     return Coalesce(
-        Substr(KT("result__summary__started_at_utc"), 1, 10),
+        day("started_at"),
+        day("started_at_utc"),
         Cast(TruncDate("created_at"), CharField()),
         output_field=CharField(),
     )
@@ -31,6 +38,11 @@ def _add(groups, key, seconds, metres, **identity):
     group["flights"] += 1
     group["seconds"] += seconds
     group["metres"] += metres
+
+
+def _number(value):
+    """La duración o distancia leída con `KT`; en SQLite un `null` de JSON llega como "null"."""
+    return None if value is None or value == "null" else float(value)
 
 
 def _rows(groups):
@@ -52,6 +64,8 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
     sola consulta, sin cargar `result`. El mismo archivo subido dos veces
     (`document.content_sha256`) cuenta una vez: la primera subida. Una duración ausente no suma y
     se informa en `without_duration`. `errors` cuenta los archivos que el lector no pudo leer.
+    LV-591: `deviations` son los vuelos con veredicto guardado `warning` o `critical`, y
+    `without_verdict`, los que no se pudieron comparar o aún no se calculan.
     """
     queryset = scope_queryset_to_visible_tenants(
         FlightLogAnalysis.objects.filter(
@@ -82,11 +96,12 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
             "cost_center_id",
             "cost_center__code",
             "cost_center__color_slot",
+            "compliance_level",
         )
     )
     seen = set()
     total, by_aircraft, by_cost_center = {}, {}, {}
-    without_duration = errors = 0
+    without_duration = errors = deviations = without_verdict = 0
     for (
         status,
         document_id,
@@ -98,6 +113,7 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         centre_id,
         code,
         color_slot,
+        level,
     ) in rows:
         key = (status, sha256 or document_id)  # sin huella no hay con qué comparar
         if key in seen:
@@ -106,9 +122,14 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         if status == FlightLogAnalysis.STATUS_ERROR:
             errors += 1
             continue
-        if duration is None:
+        seconds, metres = _number(duration), _number(distance)
+        if seconds is None:
             without_duration += 1
-        seconds, metres = float(duration or 0), float(distance or 0)
+        if level in FlightLogAnalysis.COMPLIANCE_DEVIATIONS:
+            deviations += 1
+        elif level != FlightLogAnalysis.COMPLIANCE_OK:
+            without_verdict += 1
+        seconds, metres = seconds or 0.0, metres or 0.0
         _add(total, None, seconds, metres, label="")
         _add(by_aircraft, aircraft_id, seconds, metres, label=registration or "")
         _add(
@@ -125,4 +146,6 @@ def flight_log_totals(user, start, end, cost_center=None) -> dict:
         "by_cost_center": _rows(by_cost_center),
         "without_duration": without_duration,
         "errors": errors,
+        "deviations": deviations,
+        "without_verdict": without_verdict,
     }
