@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-592 (2026-12-24)
+- Baterías: fecha de la última sincronización y aviso si falló o si AeroLink devolvió una lista vacía; el resumen del trabajo incluye «feed: N». Lleva `.mo`.
+
 ### LV-570 a LV-581 (2026-12-24)
 Hallazgos 2 a 13 de la auditoría en navegador. Sin migración; lleva estáticos y `.mo`.
 - LV-570: «Atrás» tras filtrar o paginar vuelve a pedir la página (sin caché de historial de htmx): se acababan duplicando listeners y menús.

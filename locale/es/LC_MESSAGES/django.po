@@ -17629,3 +17629,15 @@ msgstr "Todo el día"
 
 msgid "No events to display"
 msgstr "No hay eventos que mostrar"
+
+msgid "No synchronization with AeroLink has been recorded yet."
+msgstr "Todavía no hay ninguna sincronización registrada con AeroLink."
+
+msgid "Last synchronization"
+msgstr "Última sincronización"
+
+msgid "The last synchronization with AeroLink failed: this list may be out of date."
+msgstr "La última sincronización con AeroLink falló: esta lista puede estar desactualizada."
+
+msgid "The last synchronization received an empty feed from AeroLink: no battery was updated."
+msgstr "La última sincronización recibió una lista vacía desde AeroLink: no se actualizó ninguna batería."

@@ -11,6 +11,7 @@ la tabla, no la barra de acciones.{% endcomment %}
 {% block worktable_heading %}{{ title }}{% endblock %}
 {% block worktable_description %}<p class="page-description mb-0">{% translate "LiPo cycle count and health for ISO 7.1.3, synced from AeroLink." %}</p>{% endblock %}
 {% block worktable_actions %}<a class="btn btn-outline-secondary" href="?{% if request.GET %}{{ request.GET.urlencode }}&amp;{% endif %}export=csv" hx-boost="false">{% translate "Export CSV" %}</a>{% endblock %}
+{% block worktable_intro %}{% if not last_sync %}<p class="text-muted small" data-last-sync="never">{% translate "No synchronization with AeroLink has been recorded yet." %}</p>{% else %}<p class="text-muted small" data-last-sync="{{ last_sync.when|date:'c' }}">{% translate "Last synchronization" %}: {{ last_sync.when|date:"d-m-Y H:i" }}</p>{% if last_sync.failed %}<div class="alert alert-warning" role="status" data-sync-warning="failed">{% translate "The last synchronization with AeroLink failed: this list may be out of date." %}</div>{% elif last_sync.empty_feed %}<div class="alert alert-warning" role="status" data-sync-warning="empty">{% translate "The last synchronization received an empty feed from AeroLink: no battery was updated." %}</div>{% endif %}{% endif %}{% endblock %}
 {% block worktable_filters %}
 <form method="get" class="id-filterbar">
   {% include "generic/_sort_state.html" %}
