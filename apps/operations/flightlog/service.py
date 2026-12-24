@@ -11,7 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from . import parse_flight_log
-from .types import FlightLogError
+from .types import FlightLogError, FlightTrack
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +94,50 @@ def _parse_document(document):
         return track
 
 
+COMPLIANCE_FIELDS = ["compliance_level", "compliance_summary", "compliance_checked_at"]
+
+
+def set_compliance(analysis) -> None:
+    """LV-548: deja en `analysis` el veredicto de área y altura (no guarda la fila).
+
+    Siempre con planes: el dato guardado no depende de quién mire, y sólo lleva el nivel y
+    cifras, nunca geometría ni texto traducido. Un fallo del cálculo lo deja vacío.
+    """
+    from .compliance import check_flight
+
+    analysis.compliance_level = ""
+    analysis.compliance_summary = {}
+    analysis.compliance_checked_at = None
+    if analysis.status != analysis.STATUS_OK:
+        return
+    try:
+        result = check_flight(
+            FlightTrack.from_dict(analysis.result),
+            analysis.permission,
+            with_plans=True,
+        )
+    except Exception:  # noqa: BLE001 - el veredicto es accesorio del análisis
+        logger.exception("flight log compliance failed for analysis %s", analysis.pk)
+        return
+    analysis.compliance_checked_at = timezone.now()
+    if not result["available"]:
+        analysis.compliance_level = analysis.COMPLIANCE_UNAVAILABLE
+        return
+    area, height = result["area"], result["height"]
+    analysis.compliance_level = result["level"]
+    analysis.compliance_summary = {
+        "area_checked": area["checked"],
+        "area_kind": area["kind"],
+        "outside_s": area["outside_s"],
+        "max_outside_m": area["max_outside_m"],
+        "height_checked": height["checked"],
+        "limit_m": height["limit_m"],
+        "over_s": height["over_s"],
+        "max_over_height_m": height["max_over_height_m"],
+        "tolerance_m": result["tolerance_m"],
+    }
+
+
 def analyze_document(document, analysis=None):
     """Crea o actualiza el análisis de `document`. Nunca lanza por un fallo del lector."""
     from ..models import FlightLogAnalysis
@@ -116,6 +160,7 @@ def analyze_document(document, analysis=None):
         analysis.result = track.to_dict()
     analysis.parser_version = PARSER_VERSION
     analysis.analyzed_at = timezone.now()
+    set_compliance(analysis)
     analysis.save()
     return analysis
 
