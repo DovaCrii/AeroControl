@@ -8,6 +8,17 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-560 (2026-12-24)
+- - **LV-560:** la importación CSV de centros de costo, aeronaves y operadores señala la línea con problemas y no crea nada del lote.
+
+### LV-559 (2026-12-24)
+- - **LV-559:** se rechazan datos que no pudieron ocurrir (vuelos sin permiso aprobado, fechas futuras, cifras negativas, habilitaciones repetidas, contratos cerrados) y se bloquea la edición de entregables firmados y solicitudes ya presentadas. Los registros antiguos siguen editables mientras no se toque el valor observado.
+
+### LV-558 (2026-12-24)
+- - **LV-558:** el panel, los listados y las fichas ya no muestran botones, enlaces ni cifras que el usuario no puede abrir (terminaban en 403).
+
+### LV-557 (2026-12-24)
+- Corregidos errores 500 (editar tarea del Kanban, parámetros mal formados, API de tareas, reemplazo de documento sin sesión, borrar registro por GET) y las columnas de varios valores del CSV ahora se neutralizan contra fórmulas. Un filtro de fecha inválido o fuera de 1900-2999 se ignora. Sin migraciones ni estáticos.
 ### LV-592 (2026-12-24)
 - Baterías: fecha de la última sincronización y aviso si falló o si AeroLink devolvió una lista vacía; el resumen del trabajo incluye «feed: N». Lleva `.mo`.
 

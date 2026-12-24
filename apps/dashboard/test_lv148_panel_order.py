@@ -66,7 +66,11 @@ def _located_permission():
 def _panel(**params):
     return (
         login_as(
-            "view_aircraft", "view_costcenter", "view_alert", "view_flightpermission"
+            "view_aircraft",
+            "view_costcenter",
+            "view_alert",
+            "view_flightpermission",
+            "view_operator",
         )
         .get(reverse("dashboard"), params)
         .content.decode()

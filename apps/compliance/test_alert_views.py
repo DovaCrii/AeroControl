@@ -668,7 +668,7 @@ class TestLaEntidadLlevaASuFicha:
             object_id=aeronave.pk,
             message="Seguro por vencer",
         )
-        client = login_as("view_alert")
+        client = login_as("view_alert", "view_aircraft")
 
         cuerpo = client.get(reverse("alert-list")).content.decode()
 

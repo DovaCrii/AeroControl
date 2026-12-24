@@ -6,7 +6,7 @@
   <td>{{ object.content_object|default:object.object_id }}</td>
   <td><span class="text-nowrap">{{ object.expiry_date|date:'d-m-Y'|default:'—' }}</span>{% if object.is_expired %} <span class="badge sev-critical">⚠ {% translate "Expired" %}</span>{% endif %}</td>
   <td>{% if object.is_current_version %}<span class="badge bg-success">{% translate "Current" %}</span>{% else %}<span class="badge bg-secondary">{% translate "Previous" %}</span>{% endif %}</td>
-  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'document-detail' object.pk %}">{% translate "View" %}</a> <a class="btn btn-sm btn-outline-primary" href="{% url 'document-replace' object.pk %}">{% translate "Replace" %}</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'document-delete' object.pk %}">{% translate "Delete" %}</a></td>
+  <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'document-detail' object.pk %}">{% translate "View" %}</a> {% if perms.compliance.change_document %}<a class="btn btn-sm btn-outline-primary" href="{% url 'document-replace' object.pk %}">{% translate "Replace" %}</a>{% endif %} {% if perms.compliance.delete_document %}<a class="btn btn-sm btn-outline-danger" href="{% url 'document-delete' object.pk %}">{% translate "Delete" %}</a>{% endif %}</td>
 </tr>
 {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">
     {% static 'img/illustrations/documents.svg' as art_src %}{% include "generic/_empty_art.html" with src=art_src %}

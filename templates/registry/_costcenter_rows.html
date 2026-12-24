@@ -18,7 +18,7 @@
   <td class="cell-numeric">{% if object.operator_count %}{{ object.operator_count }}{% else %}<span class="text-muted">0</span>{% endif %}</td>
   <td class="cell-numeric">{% if object.aircraft_count %}{{ object.aircraft_count }}{% else %}<span class="text-muted">0</span>{% endif %}</td>
   <td class="text-end">
-    <a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>
+    {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>{% endif %}
   </td>
 </tr>
 {% empty %}

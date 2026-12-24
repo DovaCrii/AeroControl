@@ -7,8 +7,10 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from apps.core.choices import PURPOSE_CHOICES
+from apps.core.changes import EARLIEST_OPERATION_DATE, changed_fields
 from apps.core.models import BaseModel, OperationalTenant
 from apps.core.status_history import StatusHistoryMixin
 from apps.core.tenancy import get_default_tenant
@@ -569,6 +571,19 @@ class Aircraft(StatusHistoryMixin, BaseModel):
             errors["current_site"] = _(
                 "A site only applies when the aircraft is on site."
             )
+        changed = changed_fields(
+            self, "year", "max_takeoff_weight_kg", "basic_weight_kg"
+        )
+        for name in ("max_takeoff_weight_kg", "basic_weight_kg"):
+            value = getattr(self, name)
+            if name in changed and value is not None and value < 0:
+                errors[name] = _("This value cannot be negative.")
+        if "year" in changed and self.year is not None:
+            latest = timezone.localdate().year + 1
+            if not 1950 <= self.year <= latest:
+                errors["year"] = _("Enter a year between 1950 and %(year)s.") % {
+                    "year": latest
+                }
         if errors:
             raise ValidationError(errors)
         self._normalize_insurance_status()
@@ -1060,6 +1075,8 @@ class Operator(BaseModel):
             errors["left_company_on"] = _("Enter the date the person left.")
         elif left_on > timezone.localdate():
             errors["left_company_on"] = _("The departure date cannot be in the future.")
+        elif left_on < EARLIEST_OPERATION_DATE:
+            errors["left_company_on"] = _("Check the date: it is before the year 2000.")
         allowed = {value for value, _label in Operator.DEPARTURE_REASON_CHOICES}
         if reason and reason not in allowed:
             errors["departure_reason"] = _("Choose one of the listed reasons.")
@@ -1111,15 +1128,38 @@ class Operator(BaseModel):
             assignment.save(update_fields=["end_date", "status", "updated_at"])
             if assignment.cost_center.code not in codes:
                 codes.append(assignment.cost_center.code)
+        aircraft_closed = self._close_aircraft_assignments(on_date, user, codes)
         if self.cost_center and self.cost_center.code not in codes:
             codes.append(self.cost_center.code)
-        if not codes:
+        if not codes and not aircraft_closed:
             return None
-        return {
+        movement = {
             "cost_centers": codes,
             "assignments_closed": len(open_assignments),
             "left_on": on_date.isoformat(),
         }
+        if aircraft_closed:
+            movement["aircraft_assignments_closed"] = aircraft_closed
+        return movement
+
+    def _close_aircraft_assignments(self, on_date, user, codes):
+        """The person no longer flies the aircraft they were paired with."""
+        pairs = list(
+            self.assignments.filter(
+                is_active=True, status__in=("planned", "confirmed")
+            ).select_related("cost_center")
+        )
+        for pair in pairs:
+            started = pair.start_date <= on_date
+            end = min(pair.end_date or on_date, on_date)
+            pair.end_date = max(end, pair.start_date)
+            pair.status = "completed" if started else "cancelled"
+            if user is not None:
+                pair._changed_by_user = user
+            pair.save(update_fields=["end_date", "status", "updated_at"])
+            if pair.cost_center and pair.cost_center.code not in codes:
+                codes.append(pair.cost_center.code)
+        return len(pairs)
 
     def _alerts_of_this_person(self):
         """Alertas abiertas de la persona y de lo que cuelga de ella.
@@ -1669,6 +1709,13 @@ class Assignment(BaseModel):
             )
         if self.operator_id and not self.operator.is_active:
             errors["operator"] = _("The selected operator is inactive.")
+        if (
+            self.cost_center_id
+            and self.status in ("planned", "confirmed")
+            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
+            and changed_fields(self, "cost_center", "aircraft", "status")
+        ):
+            errors["cost_center"] = _("The contract of this cost center is closed.")
         if self.aircraft_id and (
             not self.aircraft.is_active or self.aircraft.status != "active"
         ):
@@ -1848,6 +1895,30 @@ class Qualification(BaseModel):
 
     def __str__(self):
         return f"{self.qualification_type} · {self.operator}"
+
+    def clean(self):
+        super().clean()
+        changed = changed_fields(
+            self, "operator", "qualification_type", "issue_date", "expiry_date"
+        )
+        if not changed or not (self.operator_id and self.qualification_type_id):
+            return
+        if self.issue_date and self.expiry_date and self.expiry_date < self.issue_date:
+            raise ValidationError(
+                {"expiry_date": _("The expiry date cannot be before the issue date.")}
+            )
+        if (
+            Qualification.objects.filter(
+                is_active=True,
+                operator_id=self.operator_id,
+                qualification_type_id=self.qualification_type_id,
+                issue_date=self.issue_date,
+                expiry_date=self.expiry_date,
+            )
+            .exclude(pk=self.pk)
+            .exists()
+        ):
+            raise ValidationError(_("This qualification is already recorded."))
 
 
 class KnowledgeAssessment(BaseModel):
@@ -2211,6 +2282,24 @@ class OperatorAssignment(ResourceAssignment):
 
 class AircraftAssignment(ResourceAssignment):
     resource_field = "aircraft"
+
+    def clean(self):
+        super().clean()
+        if self.status not in self.ACTIVE_STATUSES or not changed_fields(
+            self, "cost_center", "aircraft", "status"
+        ):
+            return
+        errors = {}
+        if (
+            self.cost_center_id
+            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
+        ):
+            errors["cost_center"] = _("The contract of this cost center is closed.")
+        if self.aircraft_id and self.aircraft.status == "retired":
+            errors["aircraft"] = _("The aircraft is retired.")
+        if errors:
+            raise ValidationError(errors)
+
     aircraft = models.ForeignKey(
         Aircraft, on_delete=models.PROTECT, related_name="cc_assignments"
     )

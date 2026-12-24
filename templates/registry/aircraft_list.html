@@ -1,7 +1,7 @@
 {% extends "generic/list.html" %}
 {% load aero_tags i18n static %}
 
-{% block list_actions %}<a class="btn btn-outline-secondary" href="{% url 'aircraft-import' %}">{% translate "Import" %}</a>{% endblock %}
+{% block list_actions %}{% if perms.registry.add_aircraft %}<a class="btn btn-outline-secondary" href="{% url 'aircraft-import' %}">{% translate "Import" %}</a>{% endif %}{% endblock %}
 
 {% comment %}LV-422: la lista de aeronaves al estándar del padrón de operadores (LV-413):
 `operators.css` trae los atajos (`op-quick`), y `row-menu.js` el menú «⋯» de cada fila.{% endcomment %}

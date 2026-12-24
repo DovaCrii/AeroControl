@@ -30,6 +30,8 @@ from django.utils.text import capfirst
 
 from apps.core.list_summary import cost_center_choices, list_summary
 from apps.core.audit import set_audit_context
+from apps.core.changes import EARLIEST_OPERATION_DATE
+from apps.core.dates import parse_safe_month
 from apps.workboard.models import KanbanTask
 from apps.core.views import (
     modal_template,
@@ -323,6 +325,22 @@ class DeliverableUpdate(
     permission_action = "change"
     template_name = "generic/form.html"
 
+    def get(self, request, *args, **kwargs):
+        return self._locked() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self._locked() or super().post(request, *args, **kwargs)
+
+    def _locked(self):
+        deliverable = self.get_object()
+        if deliverable.is_editable:
+            return None
+        messages.error(
+            self.request,
+            _("A validated or released deliverable cannot be edited."),
+        )
+        return redirect(deliverable)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = _("Edit deliverable")
@@ -439,6 +457,10 @@ class DeliverableReject(ModelPermissionRequiredMixin, View):
         )
         if deliverable.status == Deliverable.STATUS_RELEASED:
             messages.error(request, _("A released deliverable cannot be rejected."))
+            return redirect(deliverable)
+        if deliverable.status == Deliverable.STATUS_REJECTED:
+            # A second rejection would open a second finding for the same work.
+            messages.error(request, _("This deliverable was already rejected."))
             return redirect(deliverable)
         deliverable.status = Deliverable.STATUS_REJECTED
         deliverable.save(update_fields=["status", "updated_at"])
@@ -797,14 +819,7 @@ class OperationalRecordsView(
     @staticmethod
     def _parse_month(value):
         """A 'YYYY-MM' filter value as a date (day 1), or None when absent/bad."""
-        from datetime import datetime
-
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%Y-%m").date()
-        except ValueError:
-            return None
+        return parse_safe_month(value)
 
     def get_queryset(self):
         from apps.core.tenancy import visible_tenant_ids
@@ -1356,6 +1371,10 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
     template_name = "compliance/document_replace.html"
 
     def dispatch(self, request, *args, **kwargs):
+        # The lookup below is scoped by the user's tenants, which an anonymous
+        # user does not have: ask for the login first.
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
         self.document = get_object_or_404(
             scope_queryset_to_tenant(Document.objects.all(), request.user),
             pk=kwargs["pk"],
@@ -1486,6 +1505,8 @@ class DocumentDelete(
     def form_valid(self, form):
         self.object.is_active = False
         self.object.save(update_fields=["is_active", "updated_at"])
+        # An archived document no longer needs renewing.
+        self.object.resolve_related_alerts()
         set_audit_context(self.request, self.object, action="archived")
         messages.success(self.request, _("Document archived."))
         return redirect(self.success_url)
@@ -1737,6 +1758,13 @@ class AlertList(ComplianceList):
             )
             for row in rows:
                 row.cost_center = mapping.get((row.content_type_id, row.object_id))
+                # LV-558: the link to the record only for who may open it.
+                record = row.content_object
+                url = getattr(record, "get_absolute_url", None)
+                allowed = self.request.user.has_perm(
+                    f"{row.content_type.app_label}.view_{row.content_type.model}"
+                )
+                row.record_url = url() if url and allowed else ""
             context["objects"] = rows
         # LV-69b: this used to resolve each alert's linked KanbanTask in one
         # query, so the row could offer "Create task" vs "View task". Those
@@ -2183,14 +2211,7 @@ class MonthlyReviewView(ModelViewPermissionRequiredMixin, TemplateView):
 
     @staticmethod
     def _parse_month(value):
-        from datetime import datetime
-
-        if not value:
-            return None
-        try:
-            return datetime.strptime(value, "%Y-%m").date()
-        except ValueError:
-            return None
+        return parse_safe_month(value)
 
     def _period(self):
         """El mes pedido, o **el mes cerrado anterior**: un cierre describe un mes
@@ -2326,21 +2347,24 @@ class MonthlyCloseMark(ModelPermissionRequiredMixin, View):
     permission_action = "change"
 
     def post(self, request):
-        from datetime import datetime
-
         status = request.POST.get("status")
         if status not in MonthlyComplianceReview.RESOLVED_STATUSES:
             return HttpResponseBadRequest("invalid status")
-        try:
-            period = datetime.strptime(request.POST.get("period", ""), "%Y-%m").date()
-        except ValueError:
+        period = parse_safe_month(request.POST.get("period"))
+        if (
+            period is None
+            or period < EARLIEST_OPERATION_DATE
+            or period > timezone.localdate()
+        ):
             return HttpResponseBadRequest("invalid period")
-        cost_center = get_object_or_404(
+        cost_center = lookup_by_pk(
             scope_queryset_to_tenant(
                 CostCenter.objects.filter(is_active=True), request.user
             ),
-            pk=request.POST.get("cost_center"),
+            request.POST.get("cost_center"),
         )
+        if cost_center is None:
+            raise Http404
         with transaction.atomic():
             review = MonthlyComplianceReview.for_month(cost_center, period)
             review.mark(

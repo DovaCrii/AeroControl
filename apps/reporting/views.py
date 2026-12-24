@@ -30,6 +30,7 @@ from django.utils.translation import gettext as _, ngettext
 from django.views.generic import TemplateView, View
 
 from apps.core.audit import add_audit_sibling, set_audit_context
+from apps.core.dates import parse_safe_month
 from apps.core.views import (
     ModelPermissionRequiredMixin,
     ModelViewPermissionRequiredMixin,
@@ -78,10 +79,8 @@ def parse_period(raw, today):
     match = PERIOD.match(raw or "")
     if not match:
         return previous_month(today)
-    try:
-        return date(int(match[1]), int(match[2]), 1)
-    except ValueError:  # mes 00 o 13
-        return previous_month(today)
+    # Mes 00 o 13, o un año que desborda la aritmética de meses (0001, 9999).
+    return parse_safe_month(raw) or previous_month(today)
 
 
 class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
@@ -672,7 +671,12 @@ class ReportDraftCreate(ModelPermissionRequiredMixin, View):
     permission_action = "add"
 
     def post(self, request):
-        period = parse_period(request.POST.get("period"), timezone.localdate())
+        raw = request.POST.get("period")
+        if raw and parse_safe_month(raw) is None:
+            # Falling back to the previous month would freeze a report nobody asked for.
+            messages.error(request, _("That is not a valid period."))
+            return redirect("monthly-report")
+        period = parse_period(raw, timezone.localdate())
         # **El mismo `freeze` que usa el trabajo programado** (`R5`), no una
         # copia: dos caminos que congelan por separado es cómo el informe que
         # genera el timer y el que genera una persona empiezan a diferir.

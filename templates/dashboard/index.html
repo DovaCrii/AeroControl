@@ -24,9 +24,10 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
     <h1 class="mb-0">{% translate "Operations Dashboard" %}</h1>
     <p class="hero-greeting mb-1">{% blocktranslate with name=user.get_short_name|default:user.get_username %}Hello, {{ name }}{% endblocktranslate %}</p>
     {% comment %}`UX-15`: qué está pasando hoy. Los vuelos se cuentan por fecha real de vuelo y no por fecha de carga.{% endcomment %}
-    <p class="page-description mb-0">{% blocktranslate with flights=flights_today permits=permits_in_force %}{{ flights }} operations today · {{ permits }} permits in force{% endblocktranslate %}</p>
+    {% if perms.operations.view_flightrecord and perms.operations.view_flightpermission %}<p class="page-description mb-0">{% blocktranslate with flights=flights_today permits=permits_in_force %}{{ flights }} operations today · {{ permits }} permits in force{% endblocktranslate %}</p>{% endif %}
   </div>
   <div class="pn-actions">
+    {% if perms.registry.view_costcenter %}
     <form method="get" class="dash-filter">
       <label class="visually-hidden" for="id-filter-cost_center">{% translate "Cost center" %}</label>
       <select class="form-select" id="id-filter-cost_center" name="cost_center" data-autosubmit{% if selected_cost_center %} aria-describedby="dash-filter-full"{% endif %}>
@@ -39,7 +40,8 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
       {% if selected_cost_center %}<p class="dash-filter-full small mb-0 mt-1" id="dash-filter-full">{{ selected_cost_center }}</p>{% endif %}
       <noscript><div class="mt-2"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div></noscript>
     </form>
-    <a class="btn btn-primary text-nowrap" href="{% url 'permission-create' %}">+ {% translate "New permission" %}</a>
+    {% endif %}
+    {% if perms.operations.add_flightpermission %}<a class="btn btn-primary text-nowrap" href="{% url 'permission-create' %}">+ {% translate "New permission" %}</a>{% endif %}
   </div>
 </div>
 
@@ -118,9 +120,9 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
       <p class="text-muted small mb-0">{% translate "The registry is loaded, but nothing is being watched yet. Three steps in order:" %}</p>
     </div>
     <div class="d-flex gap-2 flex-wrap align-items-center">
-      {% if compliance_setup.doc_types %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Document types created" %}</span>{% else %}<a href="{% url 'documenttype-create' %}" class="badge sev-caution text-decoration-none">1 · {% translate "Create the document types" %}</a>{% endif %}
-      {% if compliance_setup.documents %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Documents loaded" %}</span>{% else %}<a href="{% url 'document-create' %}" class="badge sev-caution text-decoration-none">2 · {% translate "Load the documents with their expiry dates" %}</a>{% endif %}
-      {% if compliance_setup.rules %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Alert rules defined" %}</span>{% else %}<a href="{% url 'alertrule-create' %}" class="badge sev-caution text-decoration-none">3 · {% translate "Define an alert rule" %}</a>{% endif %}
+      {% if compliance_setup.doc_types %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Document types created" %}</span>{% else %}{% if perms.compliance.add_documenttype %}<a href="{% url 'documenttype-create' %}" class="badge sev-caution text-decoration-none">1 · {% translate "Create the document types" %}</a>{% else %}<span class="badge sev-caution">1 · {% translate "Create the document types" %}</span>{% endif %}{% endif %}
+      {% if compliance_setup.documents %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Documents loaded" %}</span>{% else %}{% if perms.compliance.add_document %}<a href="{% url 'document-create' %}" class="badge sev-caution text-decoration-none">2 · {% translate "Load the documents with their expiry dates" %}</a>{% else %}<span class="badge sev-caution">2 · {% translate "Load the documents with their expiry dates" %}</span>{% endif %}{% endif %}
+      {% if compliance_setup.rules %}<span class="badge bg-success-subtle text-success-emphasis">✓ {% translate "Alert rules defined" %}</span>{% else %}{% if perms.compliance.add_alertrule %}<a href="{% url 'alertrule-create' %}" class="badge sev-caution text-decoration-none">3 · {% translate "Define an alert rule" %}</a>{% else %}<span class="badge sev-caution">3 · {% translate "Define an alert rule" %}</span>{% endif %}{% endif %}
     </div>
   </div>
 </section>
@@ -162,7 +164,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
       <h2 id="onboarding-title" class="h4">{% translate "Start your operation" %}</h2>
       <p class="text-muted mb-0">{% translate "Load the operational records below to activate indicators, alerts and planning." %}</p>
     </div>
-    <a class="btn btn-primary" href="{% url 'costcenter-list' %}">1. {% translate "Create a cost center" %}</a>
+    {% if perms.registry.view_costcenter %}<a class="btn btn-primary" href="{% url 'costcenter-list' %}">1. {% translate "Create a cost center" %}</a>{% endif %}
   </div>
   <ol class="onboarding-steps mt-4 mb-0">
     <li>{% translate "Create a cost center" %}</li>

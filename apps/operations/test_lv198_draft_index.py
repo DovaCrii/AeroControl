@@ -35,7 +35,7 @@ from apps.core.testing import login_as
 class TestTheIndexIsWiredOnTheList:
     def _content(self):
         return (
-            login_as("view_flightpermission")
+            login_as("view_flightpermission", "add_flightpermission")
             .get(reverse("permission-list"))
             .content.decode()
         )

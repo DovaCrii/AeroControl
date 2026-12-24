@@ -41,7 +41,7 @@ from apps.registry.models import Aircraft, CostCenter, Operator
 # nueva sobre un estado que el resto de sus agregados no mira. Se sube a propósito y
 # queda dicho — que es exactamente la diferencia entre una consulta que se agrega
 # sabiendo y una que se agrega sin que nadie se entere, que es la razón del archivo.
-PANEL_QUERY_BUDGET = 51
+PANEL_QUERY_BUDGET = 52
 #
 # **+1 el 2026-11-03 (`LV-399`), a propósito**: las tarjetas de SIGO y SIPA miran si quien
 # administra cargó su banner oficial (`official_link_cards`, una sola consulta a
@@ -72,17 +72,31 @@ PANEL_QUERY_BUDGET = 51
 # **+1 el 2026-12-24 (`LV-547`), a propósito**: la tarjeta «según logs subidos» hace **una** consulta
 # (`flight_log_totals`: valores sueltos, sin cargar `result`, sin costo por fila), sólo con
 # `view_flightloganalysis` — por eso el usuario del fixture lo tiene. Medido: 51 y 52.
-PANEL_FILTERED_QUERY_BUDGET = 52
+PANEL_FILTERED_QUERY_BUDGET = 53
+#
+# **LV-558 (2026-12-24): 51/52 → 52/53 sin consultas nuevas.** Cada bloque del panel pide
+# ahora su `view_*`, así que el usuario que mide los tiene todos; con ellos el código
+# anterior ya hacía 52/53 (la fuente de vencimientos que antes se saltaba por permiso).
+BUDGET_PERMISSIONS = (
+    "view_maintenancerecord",
+    "view_flightloganalysis",
+    "view_aircraft",
+    "view_operator",
+    "view_flightpermission",
+    "view_flightrecord",
+    "view_flightrequest",
+    "view_monthlycompliancereview",
+    "view_costcenter",
+)
 
 
 @pytest.fixture
 def auth_client(db):
     user = User.objects.create_user("budget-user", password="pw")
     # LV-547: con el permiso de los logs, para que el techo mida la tarjeta y no la salte.
+    # LV-558: cada bloque pide su `view_*`; con todos, el techo mide el panel completo.
     user.user_permissions.add(
-        *Permission.objects.filter(
-            codename__in=["view_maintenancerecord", "view_flightloganalysis"]
-        )
+        *Permission.objects.filter(codename__in=BUDGET_PERMISSIONS)
     )
     client = Client()
     assert client.login(username=user.username, password="pw")

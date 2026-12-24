@@ -7,7 +7,7 @@
   <td>{% if object.purpose == "other" %}{{ object.purpose_detail|default:"—" }}{% else %}{{ object.get_purpose_display|default:"—" }}{% endif %}</td>
   <td>{{ object.start_date|date:"d-m-Y" }}</td>
   <td class="text-end">
-    <a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>
+    {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>{% endif %}
   </td>
 </tr>
 {% empty %}

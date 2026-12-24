@@ -43,6 +43,7 @@ def setup(db):
         valid_until=DAY + timedelta(days=5),
         location="Faena Norte",
         area_type="unpopulated",
+        status=FlightPermission.STATUS_APPROVED,
     )
     permission.operators.add(pilot)
     permission.aircraft_fleet.add(aircraft)

@@ -10,6 +10,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext
+from apps.core.changes import EARLIEST_OPERATION_DATE, changed_fields
 from apps.core.models import BaseModel
 from apps.core.status_history import StatusHistoryMixin
 from apps.registry.models import Aircraft
@@ -215,6 +216,20 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
                     existing.scheduled_date = due
                     existing.save(update_fields=["scheduled_date", "updated_at"])
         return created
+
+    def clean(self):
+        super().clean()
+        if "completed_date" not in changed_fields(self, "completed_date"):
+            return
+        done = self.completed_date
+        if done and not EARLIEST_OPERATION_DATE <= done <= timezone.localdate():
+            raise ValidationError(
+                {
+                    "completed_date": _(
+                        "The completion date must be between 2000 and today."
+                    )
+                }
+            )
 
     @classmethod
     def needing_planning(cls, queryset):

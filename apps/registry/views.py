@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import transaction
 from django.db.models import Case, CharField, Count, F, IntegerField, Prefetch, Q, When
 from django.db.models.functions import Cast, Length, Substr
@@ -266,6 +266,9 @@ class RegistryArchive(ModelPermissionRequiredMixin, View):
         obj.is_active = False
         obj.save(update_fields=["is_active", "updated_at"])
         set_audit_context(request, obj, action="archived", metadata=movement or None)
+        warning = self.archive_warning(obj)
+        if warning:
+            messages.warning(request, warning)
         messages.success(
             request,
             self.archived_message(obj, movement),
@@ -276,6 +279,19 @@ class RegistryArchive(ModelPermissionRequiredMixin, View):
         return _("%(name)s archived. It can be restored from the archived filter.") % {
             "name": self.model._meta.verbose_name.capitalize()
         }
+
+    def archive_warning(self, obj):
+        """What the archived record leaves pending, to say so out loud."""
+        if not isinstance(obj, Aircraft):
+            return None
+        pending = obj.maintenance_records.filter(is_active=True).exclude(
+            status="completed"
+        )
+        if not pending.exists():
+            return None
+        return _(
+            "This aircraft still has open maintenance records. Close or archive them."
+        )
 
     def before_archive(self, request, obj):
         """Gancho para lo que hay que cerrar **antes** de que la fila se apague.
@@ -2467,6 +2483,19 @@ def import_target_tenant(user):
     return tenant_ids[0], None
 
 
+def checked_row(model, tenant_id, row):
+    """`row` when the model accepts it, or the reasons it does not."""
+    try:
+        model(tenant_id=getattr(tenant_id, "pk", tenant_id), **row).full_clean()
+    except ValidationError as error:
+        return "; ".join(
+            message if name == NON_FIELD_ERRORS else f"{name}: {message}"
+            for name, messages_ in error.message_dict.items()
+            for message in messages_
+        )
+    return row
+
+
 class CostCenterImportView(ModelPermissionRequiredMixin, View):
     model = CostCenter
     permission_action = "add"
@@ -2534,10 +2563,11 @@ class CostCenterImportView(ModelPermissionRequiredMixin, View):
             upload,
             existing,
             lambda raw, _line: (
-                {
-                    "code": raw["code"].strip(),
-                    "name": raw["name"].strip(),
-                }
+                checked_row(
+                    CostCenter,
+                    tenant_id,
+                    {"code": raw["code"].strip(), "name": raw["name"].strip()},
+                )
                 if raw["name"].strip()
                 else "code y name son obligatorios."
             ),
@@ -2659,15 +2689,22 @@ class AircraftImportView(CostCenterImportView):
             center = centers.get(raw["cost_center"].strip())
             if not center:
                 return "centro de costo inexistente."
-            return {
-                "registration": raw["registration"].strip(),
-                "type": raw["type"].strip(),
-                "model": raw["model"].strip(),
-                "manufacturer": raw["manufacturer"].strip(),
-                "year": int(raw["year"]) if raw["year"].strip().isdigit() else None,
-                "cost_center_id": str(center),
-                "status": raw["status"].strip() or "active",
-            }
+            year = raw["year"].strip()
+            if year and not year.isdecimal():
+                return _("year: enter a whole number.")
+            return checked_row(
+                Aircraft,
+                tenant_id,
+                {
+                    "registration": raw["registration"].strip(),
+                    "type": raw["type"].strip(),
+                    "model": raw["model"].strip(),
+                    "manufacturer": raw["manufacturer"].strip(),
+                    "year": int(year) if year else None,
+                    "cost_center_id": str(center),
+                    "status": raw["status"].strip() or "active",
+                },
+            )
 
         return spec.parse(upload, existing, build)
 
@@ -2744,13 +2781,17 @@ class OperatorImportView(CostCenterImportView):
             center = centers.get(raw["cost_center"].strip())
             if not center:
                 return "centro de costo inexistente."
-            return {
-                "employee_id": raw["employee_id"].strip(),
-                "full_name": raw["full_name"].strip(),
-                "email": raw["email"].strip(),
-                "phone": raw["phone"].strip(),
-                "cost_center_id": str(center),
-            }
+            return checked_row(
+                Operator,
+                tenant_id,
+                {
+                    "employee_id": raw["employee_id"].strip(),
+                    "full_name": raw["full_name"].strip(),
+                    "email": raw["email"].strip(),
+                    "phone": raw["phone"].strip(),
+                    "cost_center_id": str(center),
+                },
+            )
 
         return spec.parse(upload, existing, build)
 

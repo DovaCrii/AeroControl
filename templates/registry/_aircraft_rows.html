@@ -36,7 +36,7 @@
   <td class="wt-c-actions text-end text-nowrap">
     {% include "generic/_card_more.html" %}
     <div class="id-rowactions">
-      <a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-secondary">{% translate "Edit" %}</a>
+      {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-secondary">{% translate "Edit" %}</a>{% endif %}
       {% translate "Can it fly?" as fly_label %}{% translate "Archive" as archive_label %}{% translate "Restore" as restore_label %}
       {% url 'can-i-fly' as fly_url %}{% url 'aircraft-archive' object.pk as archive_url %}{% url 'aircraft-restore' object.pk as restore_url %}
       {% comment %}LV-454: en mantenimiento, «Volver a servicio»; si una mantención activa en taller la retiene (anotado por la vista, una consulta por página), el enlace a esa mantención.{% endcomment %}

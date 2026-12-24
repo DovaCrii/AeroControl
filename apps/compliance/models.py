@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 from uuid import uuid4
 
+from apps.core.changes import changed_fields
 from apps.core.models import BaseModel, OperationalTenant
 from apps.core.tenancy import get_default_tenant
 from apps.workboard.models import KanbanBoard, KanbanStage, KanbanTask
@@ -224,6 +225,18 @@ class Document(BaseModel):
         from django.utils import timezone
 
         return self.expiry_date is not None and self.expiry_date < timezone.localdate()
+
+    def clean(self):
+        super().clean()
+        if (
+            changed_fields(self, "issue_date", "expiry_date")
+            and self.issue_date
+            and self.expiry_date
+            and self.expiry_date < self.issue_date
+        ):
+            raise ValidationError(
+                {"expiry_date": _("The expiry date cannot be before the issue date.")}
+            )
 
     def resolve_related_alerts(self):
         """Resolve open alerts pointing at this document (B1.7).
@@ -1551,6 +1564,8 @@ class NonConformity(EffectivenessVerificationMixin, BaseModel):
                 errors["pilot"] = _(
                     "The pilot belongs to another company than the cost center."
                 )
+        self._check_dates(errors)
+        self._check_closed_analysis(errors)
         if errors:
             raise ValidationError(errors)
 
@@ -1558,6 +1573,34 @@ class NonConformity(EffectivenessVerificationMixin, BaseModel):
         from django.urls import reverse
 
         return reverse("nonconformity-detail", kwargs={"pk": self.pk})
+
+    def _check_dates(self, errors):
+        changed = changed_fields(self, "detected_on", "reported_to_dgac_at")
+        if (
+            "detected_on" in changed
+            and self.detected_on
+            and self.detected_on > timezone.localdate()
+        ):
+            errors["detected_on"] = _("The detection date cannot be in the future.")
+        if (
+            changed
+            and self.detected_on
+            and self.reported_to_dgac_at
+            and self.reported_to_dgac_at < self.detected_on
+        ):
+            errors["reported_to_dgac_at"] = _(
+                "The report to the DGAC cannot be before the detection."
+            )
+
+    def _check_closed_analysis(self, errors):
+        """A closed finding keeps the cause and the action that closed it."""
+        if self._state.adding or self.status != self.STATUS_CLOSED:
+            return
+        for name in changed_fields(self, "root_cause", "corrective_action"):
+            if not getattr(self, name).strip():
+                errors[name] = _(
+                    "A closed finding cannot lose its root cause or corrective action."
+                )
 
     def effectiveness_subject_is_closed(self):
         return self.status == self.STATUS_CLOSED
@@ -1724,6 +1767,49 @@ class Deliverable(BaseModel):
         from django.urls import reverse
 
         return reverse("deliverable-detail", kwargs={"pk": self.pk})
+
+    #: Once validated or released, the signature covers what is written.
+    EDITABLE_STATUSES = frozenset({STATUS_DRAFT, STATUS_REJECTED})
+    SIGNED_FIELDS = (
+        "title",
+        "cost_center",
+        "gsd_achieved_cm",
+        "rmse_xy_cm",
+        "rmse_z_cm",
+        "gcp_count",
+        "checkpoint_count",
+        "coverage_pct",
+        "overlap_pct",
+        "notes",
+    )
+
+    @property
+    def is_editable(self):
+        return self.status in self.EDITABLE_STATUSES
+
+    def clean(self):
+        super().clean()
+        changed = changed_fields(self, *self.SIGNED_FIELDS, "status")
+        errors = {}
+        for name in ("gsd_achieved_cm", "rmse_xy_cm", "rmse_z_cm"):
+            value = getattr(self, name)
+            if name in changed and value is not None and value < 0:
+                errors[name] = _("This value cannot be negative.")
+        for name in ("coverage_pct", "overlap_pct"):
+            value = getattr(self, name)
+            if name in changed and value is not None and not 0 <= value <= 100:
+                errors[name] = _("Enter a percentage between 0 and 100.")
+        if (
+            not self._state.adding
+            and not self.is_editable
+            and "status" not in changed
+            and changed
+        ):
+            errors[NON_FIELD_ERRORS] = _(
+                "A validated or released deliverable cannot be edited."
+            )
+        if errors:
+            raise ValidationError(errors)
 
     def _thresholds(self):
         """The thresholds to judge against: the frozen ones once validated,

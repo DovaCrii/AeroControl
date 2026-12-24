@@ -482,9 +482,10 @@ class TestTheCostOfTheStrip:
         # +1 en LV-399 (banner oficial de SIGO/SIPA), no por esta celda; -1 en LV-522 (el panel ya no
         # dibuja esas tarjetas); +1 en LV-527 (vuelven, con su única consulta);
         # +1 en LV-547 (tarjeta «según logs subidos»).
+        # LV-558: el techo se mide ahora con todos los permisos de lectura, no hay consultas nuevas.
         assert (budget.PANEL_QUERY_BUDGET, budget.PANEL_FILTERED_QUERY_BUDGET) == (
-            51,
             52,
+            53,
         )
 
     def test_building_the_panel_does_not_run_the_airspace_queries(

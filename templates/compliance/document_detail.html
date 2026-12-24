@@ -10,7 +10,7 @@
     <h1 class="h3 mb-0">{{ object.title }}</h1>
     <div class="d-flex gap-2">
       <a class="btn btn-primary" href="{% url 'document-download' object.pk %}">{% translate "Download" %}</a>
-      <a class="btn btn-outline-primary" href="{% url 'document-replace' object.pk %}">{% translate "Replace" %}</a>
+      {% if perms.compliance.change_document %}<a class="btn btn-outline-primary" href="{% url 'document-replace' object.pk %}">{% translate "Replace" %}</a>{% endif %}
     </div>
   </div>
   <dl class="row mt-3 mb-0">

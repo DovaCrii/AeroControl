@@ -17602,6 +17602,74 @@ msgstr[1] "%(counter)s logs no se pudieron leer y no están incluidos."
 #~ "La fila ↳ aparece cuando el área dibujada no es una circunferencia: SIGO "
 #~ "acepta una por solicitud, y ésa es la más chica que cubre toda el área."
 
+msgid "The permit was not approved: a flight cannot be recorded against it."
+msgstr "El permiso no está aprobado: no se puede registrar un vuelo con él."
+
+msgid "The flight date cannot be in the future."
+msgstr "La fecha de vuelo no puede ser futura."
+
+msgid "The aircraft is retired."
+msgstr "La aeronave está retirada."
+
+msgid "This flight is already recorded."
+msgstr "Este vuelo ya está registrado."
+
+msgid "The expiry date cannot be before the issue date."
+msgstr "La fecha de vencimiento no puede ser anterior a la de emisión."
+
+msgid "The detection date cannot be in the future."
+msgstr "La fecha de detección no puede ser futura."
+
+msgid "The report to the DGAC cannot be before the detection."
+msgstr "El reporte a la DGAC no puede ser anterior a la detección."
+
+msgid "A closed finding cannot lose its root cause or corrective action."
+msgstr "Una no conformidad cerrada no puede quedar sin causa raíz ni acción correctiva."
+
+msgid "This value cannot be negative."
+msgstr "Este valor no puede ser negativo."
+
+msgid "Enter a percentage between 0 and 100."
+msgstr "Ingrese un porcentaje entre 0 y 100."
+
+msgid "A validated or released deliverable cannot be edited."
+msgstr "Un entregable validado o liberado no se puede editar."
+
+msgid "This deliverable was already rejected."
+msgstr "Este entregable ya fue rechazado."
+
+msgid "This qualification is already recorded."
+msgstr "Esta habilitación ya está registrada."
+
+#, python-format
+msgid "Enter a year between 1950 and %(year)s."
+msgstr "Ingrese un año entre 1950 y %(year)s."
+
+msgid "Check the date: it is before the year 2000."
+msgstr "Revise la fecha: es anterior al año 2000."
+
+msgid "The contract of this cost center is closed."
+msgstr "El contrato de este centro de costo está cerrado."
+
+msgid "This aircraft still has open maintenance records. Close or archive them."
+msgstr "Esta aeronave todavía tiene mantenciones abiertas. Ciérrelas o archívelas."
+
+msgid "The completion date must be between 2000 and today."
+msgstr "La fecha de término debe estar entre el año 2000 y hoy."
+
+msgid "A request that was already filed or closed cannot be edited."
+msgstr "Una solicitud ya presentada o cerrada no se puede editar."
+
+msgid "That is not a valid period."
+msgstr "Ese período no es válido."
+
+#, python-format
+msgid "Line %(line)s: missing or extra columns."
+msgstr "Línea %(line)s: faltan o sobran columnas."
+
+msgid "year: enter a whole number."
+msgstr "year: ingrese un número entero."
+
 msgid "No deviation"
 msgstr "Sin desviación"
 

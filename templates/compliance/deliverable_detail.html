@@ -9,7 +9,7 @@
     <p class="text-muted mb-0">{{ deliverable.cost_center }}</p>
   </div>
   {% if perms.compliance.change_deliverable and deliverable.status != 'released' %}
-  <a class="btn btn-outline-secondary" href="{% url 'deliverable-update' deliverable.pk %}">{% translate "Edit" %}</a>
+  {% if deliverable.is_editable and perms.compliance.change_deliverable %}<a class="btn btn-outline-secondary" href="{% url 'deliverable-update' deliverable.pk %}">{% translate "Edit" %}</a>{% endif %}
   {% endif %}
 </div>
 

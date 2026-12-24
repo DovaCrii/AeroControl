@@ -3,7 +3,7 @@ import json
 import logging
 import uuid
 from collections.abc import Callable
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -32,6 +32,7 @@ from django.utils.translation import gettext_lazy
 from django.views import View
 from django.views.generic import ListView, TemplateView
 from .audit import set_audit_context
+from .dates import parse_safe_date
 from .exports import neutralize
 
 
@@ -256,7 +257,9 @@ class SearchMixin(ListPreferenceMixin, SortableColumnsMixin):
         context = super().get_context_data(**kwargs)
         meta = self.model._meta
         context["has_detail_url"] = self._row_action_exists()
-        context["has_update_url"] = self._row_action_exists("edit/")
+        context["has_update_url"] = self._row_action_exists(
+            "edit/"
+        ) and self.request.user.has_perm(f"{meta.app_label}.change_{meta.model_name}")
         # Restore shows only on archived rows, for models that support it and
         # users allowed to change them.
         context["has_restore_url"] = self._row_action_exists(
@@ -343,6 +346,14 @@ def lookup_by_pk(queryset, raw_pk):
         return queryset.filter(pk=raw_pk).first()
     except (ValueError, ValidationError):
         return None
+
+
+def is_uuid(value):
+    try:
+        uuid.UUID(str(value))
+    except ValueError:
+        return False
+    return True
 
 
 def filter_or_none(queryset, **lookups):
@@ -507,7 +518,7 @@ class CsvExportMixin:
                         value = ", ".join(
                             str(item) for item in getattr(obj, field.name).all()
                         )
-                        row.append(value)
+                        row.append(neutralize(value))
                         continue
                     # LV-146: acá vivía una segunda copia de `neutralize` --
                     # misma lógica campo por campo (None → "", fecha → ISO,
@@ -1244,14 +1255,8 @@ class UnifiedCalendarEventsView(CalendarAccessMixin, View):
 
     def get_date_range(self, request):
         today = timezone.localdate()
-        try:
-            start = date.fromisoformat(request.GET.get("start", ""))
-        except ValueError:
-            start = today.replace(day=1)
-        try:
-            end = date.fromisoformat(request.GET.get("end", ""))
-        except ValueError:
-            end = start + timedelta(days=42)
+        start = parse_safe_date(request.GET.get("start")) or today.replace(day=1)
+        end = parse_safe_date(request.GET.get("end")) or start + timedelta(days=42)
         if end < start:
             end = start
         end = min(end, start + timedelta(days=self.MAX_RANGE_DAYS))
@@ -1284,6 +1289,10 @@ class UnifiedCalendarEventsView(CalendarAccessMixin, View):
         cost_center_id = request.GET.get("cost_center") or None
         aircraft_id = request.GET.get("aircraft") or None
         operator_id = request.GET.get("operator") or None
+        # A malformed id cannot match anything; filtering by it raises (a 500).
+        for raw_id in (cost_center_id, aircraft_id, operator_id):
+            if raw_id and not is_uuid(raw_id):
+                return JsonResponse([], safe=False)
 
         # T3.2 Fase 1: single source of truth for read scoping (was an inline
         # membership query here and in the assignment list). None = all tenants
@@ -2108,10 +2117,10 @@ class AuditEventListView(
         model_label = self.request.GET.get("model", "").strip()
         if model_label:
             queryset = queryset.filter(model_label__icontains=model_label)
-        since = self.request.GET.get("since", "").strip()
+        since = parse_safe_date(self.request.GET.get("since", "").strip())
         if since:
             queryset = queryset.filter(created_at__date__gte=since)
-        until = self.request.GET.get("until", "").strip()
+        until = parse_safe_date(self.request.GET.get("until", "").strip())
         if until:
             queryset = queryset.filter(created_at__date__lte=until)
         return queryset

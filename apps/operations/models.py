@@ -9,6 +9,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from apps.core.choices import PURPOSE_CHOICES
+from apps.core.changes import changed_fields
 from apps.core.models import BaseModel, StatusFlowMixin
 from apps.core.status_history import StatusHistoryMixin
 from apps.registry.models import Operator, Aircraft, CostCenter
@@ -999,6 +1000,65 @@ class FlightRecord(BaseModel):
 
     def __str__(self):
         return f"{self.aircraft} · {self.actual_date}"
+
+    def clean(self):
+        """A flight that could not have happened is not recorded."""
+        super().clean()
+        fields = (
+            "permission",
+            "actual_date",
+            "departure_time",
+            "arrival_time",
+            "pilot",
+            "aircraft",
+        )
+        changed = changed_fields(self, *fields)
+        errors = {}
+        if (
+            "permission" in changed
+            and self.permission_id
+            and self.permission.status
+            in (FlightPermission.STATUS_REQUESTED, FlightPermission.STATUS_DENIED)
+        ):
+            errors["permission"] = _(
+                "The permit was not approved: a flight cannot be recorded against it."
+            )
+        if (
+            "actual_date" in changed
+            and self.actual_date
+            and self.actual_date > timezone.localdate()
+        ):
+            errors["actual_date"] = _("The flight date cannot be in the future.")
+        if (
+            self._state.adding
+            and self.aircraft_id
+            and self.aircraft.status == "retired"
+        ):
+            errors["aircraft"] = _("The aircraft is retired.")
+        complete = (
+            self.actual_date
+            and self.departure_time
+            and self.arrival_time
+            and self.pilot_id
+            and self.aircraft_id
+        )
+        if (
+            changed - {"permission"}
+            and complete
+            and FlightRecord.objects.filter(
+                is_active=True,
+                actual_date=self.actual_date,
+                departure_time=self.departure_time,
+                arrival_time=self.arrival_time,
+                pilot_id=self.pilot_id,
+                aircraft_id=self.aircraft_id,
+            )
+            .exclude(pk=self.pk)
+            .exists()
+        ):
+            errors[NON_FIELD_ERRORS] = _("This flight is already recorded.")
+        if errors:
+            raise ValidationError(errors)
 
     def get_absolute_url(self):
         from django.urls import reverse

@@ -6,7 +6,7 @@
   <td>{% if object.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %} {{ object.cost_center.name }}{% else %}{% translate "Unassigned" %}{% endif %}</td>
   <td>{{ object.start_date|date:"d-m-Y" }}{% if object.end_date %} → {{ object.end_date|date:"d-m-Y" }}{% else %} → {% translate "Open" %}{% endif %}</td>
   <td>{% if object.status == "confirmed" %}<span class="badge bg-success">{% translate "Confirmed" %}</span>{% elif object.status == "planned" %}<span class="badge bg-info text-dark">{% translate "Planned" %}</span>{% elif object.status == "completed" %}<span class="badge bg-secondary">{% translate "Completed" %}</span>{% else %}<span class="badge bg-danger">{% translate "Cancelled" %}</span>{% endif %}{% if not object.cost_center %}<small class="d-block text-warning">{% translate "Needs review" %}</small>{% endif %}</td>
-  <td class="text-end"><a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a> <a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a></td>
+  <td class="text-end"><a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a> {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>{% endif %}</td>
 </tr>
 {% empty %}
 <tr><td colspan="99" class="text-center text-muted py-4">

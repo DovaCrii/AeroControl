@@ -4,6 +4,8 @@ import csv
 import io
 from dataclasses import dataclass
 
+from django.utils.translation import gettext as _
+
 
 @dataclass(frozen=True)
 class CsvImportSpec:
@@ -26,9 +28,17 @@ class CsvImportSpec:
             return [], [f"El máximo por lote es de {self.max_rows} filas."]
 
         rows, errors, seen = [], [], set()
+        # Keys are compared without case: "rpa-001" is the same aircraft as "RPA-001".
+        existing = {str(value).casefold() for value in existing_keys}
         for line, raw in enumerate(raw_rows, start=2):
-            key = str(raw.get(self.key_field, "")).strip()
-            if not key or key in seen or key in existing_keys:
+            # A short row leaves None values; a long one, extras under the None key.
+            if any(raw[name] is None for name in self.fields) or any(raw.get(None, [])):
+                errors.append(
+                    _("Line %(line)s: missing or extra columns.") % {"line": line}
+                )
+                continue
+            key = raw[self.key_field].strip().casefold()
+            if not key or key in seen or key in existing:
                 errors.append(f"Línea {line}: {self.key_field} vacío o duplicado.")
                 continue
             try:

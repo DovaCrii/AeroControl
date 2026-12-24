@@ -31,13 +31,29 @@ def sync_maintenance_status_transition(sender, instance, **kwargs):
     instance.status_changed_at = timezone.now()
 
     aircraft = instance.aircraft
+    # A retired aircraft can travel to the workshop but never comes back into
+    # the fleet through a maintenance record.
+    retired = aircraft.status == "retired"
     if instance.status == "sent":
         aircraft.current_location = "maintenance"
         aircraft.current_site = None
-        aircraft.status = "maintenance"
+        if not retired:
+            aircraft.status = "maintenance"
     elif instance.status == "completed" and old_status == "in_transit":
+        if (
+            MaintenanceRecord.objects.filter(
+                aircraft=aircraft,
+                is_active=True,
+                status__in=MaintenanceRecord.WORKSHOP_STATUSES,
+            )
+            .exclude(pk=instance.pk)
+            .exists()
+        ):
+            # Another job is still in the workshop: the aircraft stays there.
+            return
         aircraft.current_location = "headquarters"
-        aircraft.status = "active"
+        if not retired:
+            aircraft.status = "active"
     else:
         return
     # The view sets this on the record when it has a request (same idiom as
