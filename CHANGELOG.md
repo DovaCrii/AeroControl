@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-552 (2026-12-24)
+- Panel, cabecera (aprobada por el usuario): superficie topográfica en claro y oscuro (solo pantalla; sin dibujo bajo 1280 px), ruta con tres puntos y retícula, y al entrar un cuadricóptero con estela que enciende cada punto al llegar y se posa en el blanco. Una sola vez, no al filtrar, y quieto con movimiento reducido. Sin migración ni `.mo`; con estáticos.
+
 ### LV-551 (2026-12-24)
 - Panel, «Próximos 90 días»: fila de totales, icono por tipo y vencidos destacados solo cuando los hay. Sin migración ni `.mo`; lleva estáticos.
 

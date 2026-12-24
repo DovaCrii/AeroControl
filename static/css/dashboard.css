@@ -1,5 +1,6 @@
 /* LV-522 (AC-28): panel principal nuevo (templates/dashboard/index.html). Hoja sólo del panel, cargada
-   después de las compartidas. No define colores: usa los tokens `--ac-*` y `--sev-*` de cada tema.
+   después de las compartidas. Usa los tokens `--ac-*` y `--sev-*` de cada tema; los únicos colores propios
+   son los de la superficie de la cabecera (`--pn-sky-*`, LV-552).
    Orden de la página: estado (indicadores) -> qué hacer (requiere atención) -> contexto (entorno) -> futuro (90 días).
    El turquesa (`--ac-primary`) sólo marca acción, selección, foco y enlaces; nunca una cifra ni un estado. */
 
@@ -19,10 +20,128 @@
   box-shadow: none;
 }
 
-/* La cabecera topográfica queda de fondo: entre el título y los controles, sin cruzar ninguno. */
-.pn-head .hero-sky { right: 27rem; width: min(520px, 100% - 46rem); opacity: 0.7; }
+/* La cabecera topográfica queda de fondo: entre el título (18,5rem) y los controles (27rem), sin cruzar ninguno. */
+.pn-head .hero-sky { left: 18.5rem; right: auto; width: calc(100% - 45.5rem); -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 97%, transparent); }
+
+/* LV-552: la cabecera como superficie, sólo en pantalla. `app.css` deja `.head-box` sin marco; acá se
+   recupera sangrando con margen negativo lo que suman borde y relleno, así título y controles no se corren. */
+@media screen {
+  .pn-head {
+    --pn-sky-from: #f0f8fa; --pn-sky-to: #dcecf2; --pn-sky-edge: #aac0cf; --pn-sky-ink: #16364d;
+    --pn-sky-muted: #35576c; --pn-sky-line: #507887; --pn-sky-track: #08796f; --pn-sky-drone: #16364d;
+  }
+  [data-theme="dark"] .pn-head {
+    --pn-sky-from: #102b3c; --pn-sky-to: #0c1f33; --pn-sky-edge: #335366; --pn-sky-ink: #f1f8ff;
+    --pn-sky-muted: #b9d5dd; --pn-sky-line: #75a3be; --pn-sky-track: #63d8cb; --pn-sky-drone: #f1f8ff;
+  }
+  #main-content .pn-head.head-box.page-header--hero {
+    margin: -13px -13px -3px;
+    padding: 12px !important;
+    border: 1px solid var(--pn-sky-edge);
+    border-radius: 15px;
+    background: linear-gradient(112deg, var(--pn-sky-from), var(--pn-sky-to));
+    box-shadow: 0 5px 16px #0d304012;
+  }
+  #main-content .pn-head h1 { color: var(--pn-sky-ink); }
+  .pn-head .hero-greeting { color: var(--pn-sky-ink); }
+  .page-header--hero.pn-head .page-description { color: var(--pn-sky-muted); }
+  .pn-head .hero-sky .hero-contours { color: var(--pn-sky-line); stroke: var(--pn-sky-line); opacity: 0.28; }
+  /* Curvas maestras: una de cada cuatro, más marcada, como en una carta topográfica. */
+  .pn-head .hero-sky .hero-contours path:nth-child(4n + 1) { stroke-width: 1.9; }
+  .pn-head .hero-sky .route-base,
+  .pn-head .hero-sky .route-draw,
+  .pn-head .hero-sky .route-target { stroke: var(--pn-sky-track); }
+  .pn-head .hero-sky .route-target { opacity: 0.75; }
+  .pn-head .hero-sky .route-stops { fill: var(--pn-sky-to); stroke: var(--pn-sky-track); }
+}
 .pn-head .hero-greeting { font-size: 0.8125rem; font-weight: 500; line-height: 1.25; margin-bottom: 0.15rem !important; }
 .pn-head .page-description { font-size: 0.8125rem; line-height: 1.25rem; }
+
+/* LV-552: título con filete corto y línea de estado en estilo telemetría. El tamaño del título no se toca
+   (LV-516). El punto es fijo y neutro: no afirma que todo esté bien. */
+.pn-head .pn-title h1 {
+  font-family: var(--id-sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.3rem !important;
+  background: linear-gradient(var(--ac-primary), var(--ac-primary)) left bottom / 2.25rem 2px no-repeat;
+  width: fit-content;
+  min-width: 2.25rem;
+}
+.pn-head .page-description { font-family: var(--id-sans); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.pn-head .page-description::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 0.45rem; border-radius: 50%; background: currentColor; vertical-align: 0.1em; }
+
+/* LV-552: cuadricóptero y anillos de la ruta. Estas reglas son el estado final (sin movimiento, o al
+   filtrar); las animaciones sólo corren al entrar y sin movimiento reducido. */
+.pn-head .hero-wp { fill: none; stroke: var(--pn-sky-track); stroke-width: 1.5; opacity: 0.55; }
+.pn-head .hero-halo { fill: none; stroke: var(--pn-sky-track); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.55; }
+/* La estela sólo existe mientras vuela: un tramo corto del trazo, detrás del cuadricóptero. */
+.pn-head .hero-trail { fill: none; stroke: var(--pn-sky-track); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.14 2; opacity: 0; }
+.pn-head .hero-drone { fill: var(--pn-sky-to); stroke: var(--pn-sky-drone); stroke-width: 1.2; stroke-linecap: round; transform: translate(667px, 43px); }
+.pn-head .hero-drone > * { transform: scale(2.9); }
+.pn-head .route-target { transform-box: fill-box; transform-origin: center; }
+
+/* Los puntos del recorrido van por longitud de la ruta, con la aceleración ya incluida (por eso
+   `linear`). Cada anillo se enciende cuando el cuadricóptero llega a su punto. */
+@media (prefers-reduced-motion: no-preference) {
+  .pn-head .hero-sky--enter .hero-drone { animation: pn-fly 1400ms linear both; }
+  .pn-head .hero-sky--enter .hero-trail { animation: pn-trail 1400ms linear both; }
+  .pn-head .hero-sky--enter .hero-wp { animation: pn-wp 350ms ease-out both; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(1) { animation-delay: 550ms; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(2) { animation-delay: 870ms; }
+  .pn-head .hero-sky--enter .hero-wp:nth-child(3) { animation-delay: 1400ms; }
+  .pn-head .hero-sky--enter path.route-target { animation: pn-lock 400ms ease-out 1400ms both; }
+
+  @keyframes pn-wp { from { r: 3px; opacity: 0; } 35% { opacity: 1; } to { r: 9px; opacity: 0.55; } }
+  @keyframes pn-lock { from { rotate: 0deg; } to { rotate: 90deg; } }
+  @keyframes pn-trail {
+    0% { stroke-dashoffset: 0.140; opacity: 0; }
+    5% { stroke-dashoffset: 0.134; opacity: 0.4; }
+    10% { stroke-dashoffset: 0.116; opacity: 0.4; }
+    15% { stroke-dashoffset: 0.086; opacity: 0.4; }
+    20% { stroke-dashoffset: 0.045; opacity: 0.4; }
+    25% { stroke-dashoffset: -0.006; opacity: 0.4; }
+    30% { stroke-dashoffset: -0.066; opacity: 0.4; }
+    35% { stroke-dashoffset: -0.133; opacity: 0.4; }
+    40% { stroke-dashoffset: -0.205; opacity: 0.4; }
+    45% { stroke-dashoffset: -0.282; opacity: 0.4; }
+    50% { stroke-dashoffset: -0.360; opacity: 0.4; }
+    55% { stroke-dashoffset: -0.438; opacity: 0.4; }
+    60% { stroke-dashoffset: -0.515; opacity: 0.4; }
+    65% { stroke-dashoffset: -0.587; opacity: 0.4; }
+    70% { stroke-dashoffset: -0.654; opacity: 0.4; }
+    75% { stroke-dashoffset: -0.714; opacity: 0.4; }
+    80% { stroke-dashoffset: -0.765; opacity: 0.4; }
+    85% { stroke-dashoffset: -0.806; opacity: 0.4; }
+    90% { stroke-dashoffset: -0.836; opacity: 0.4; }
+    95% { stroke-dashoffset: -0.854; opacity: 0.4; }
+    100% { stroke-dashoffset: -0.860; opacity: 0; }
+  }
+  @keyframes pn-fly {
+    0% { transform: translate(82.0px, 116.0px); }
+    5% { transform: translate(85.7px, 114.9px); }
+    10% { transform: translate(96.6px, 112.3px); }
+    15% { transform: translate(114.8px, 110.1px); }
+    20% { transform: translate(139.9px, 110.9px); }
+    25% { transform: translate(170.7px, 116.2px); }
+    30% { transform: translate(206.7px, 122.2px); }
+    35% { transform: translate(247.6px, 120.4px); }
+    40% { transform: translate(289.4px, 106.1px); }
+    45% { transform: translate(332.3px, 87.5px); }
+    50% { transform: translate(377.2px, 70.8px); }
+    55% { transform: translate(424.3px, 62.5px); }
+    60% { transform: translate(470.8px, 66.0px); }
+    65% { transform: translate(513.8px, 76.7px); }
+    70% { transform: translate(553.5px, 87.1px); }
+    75% { transform: translate(589.8px, 87.5px); }
+    80% { transform: translate(618.7px, 75.8px); }
+    85% { transform: translate(639.9px, 62.5px); }
+    90% { transform: translate(655.0px, 51.9px); }
+    95% { transform: translate(664.1px, 45.2px); }
+    100% { transform: translate(667.0px, 43.0px); }
+  }
+}
 .pn-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .pn-actions .dash-filter { flex: 0 0 auto; width: 15rem; max-width: 100%; }
 .pn-actions .form-select { height: 40px; min-height: 40px; font-size: 0.875rem; }
@@ -232,9 +351,12 @@
   .pn-head .hero-sky { display: none; }
 }
 
+/* Entre el título y los controles no cabe un dibujo legible bajo 1280px: queda sólo la superficie. */
+@media (max-width: 1279.98px) {
+}
+
 @media (max-width: 600px) {
   .pn { gap: 12px; }
-  .pn-head { padding: 12px 14px; }
   .pn-actions { width: 100%; }
   .pn-actions .dash-filter { flex: 1 1 100%; width: 100%; }
   .pn-actions .btn { flex: 1 1 100%; justify-content: center; }
