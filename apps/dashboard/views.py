@@ -608,9 +608,16 @@ def build_timeline(expirations_90, maintenance, today):
         out.append(
             {"key": key, "label": label, "cells": cells, "total": sum(counts.values())}
         )
+    # LV-551: pie de la tabla, sumado de las mismas filas (sin consultas).
+    totals = [
+        {"period": p, "count": sum(counts[p] for *_rest, counts in rows)}
+        for p, _t in TIMELINE_PERIODS
+    ]
     return {
         "periods": [(p, periods[p]) for p, _t in TIMELINE_PERIODS],
         "rows": out,
+        "totals": totals,
+        "has_overdue": totals[0]["count"] > 0,
         "total": sum(row["total"] for row in out),
     }
 

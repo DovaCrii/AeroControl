@@ -11,9 +11,29 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-553 (2026-12-24)
 - Cabeceras de sección (pendiente de visto bueno): las pantallas de Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos, Informes, Bandeja/Alertas y Administración llevan la superficie del panel con el color de la sección y un dibujo propio, animado una sola vez al cambiar de sección y quieto con movimiento reducido. No van en fichas, formularios ni «Cómo funciona». Solo pantalla; se ocultan sin hueco libre y en el teléfono queda la superficie. Sin migración ni `.mo`; con estáticos.
 
+### LV-554 (2026-12-24)
+- Despliegue: `deploy.sh` respalda la base también cuando cambian `pyproject.toml` o `uv.lock` (una dependencia puede traer migraciones). Sin migraciones ni estáticos.
 ### LV-552 (2026-12-24)
 - Panel, cabecera (aprobada por el usuario): superficie topográfica en claro y oscuro (solo pantalla; sin dibujo bajo 1280 px), ruta con tres puntos y retícula, y al entrar un cuadricóptero con estela que enciende cada punto al llegar y se posa en el blanco. Una sola vez, no al filtrar, y quieto con movimiento reducido. Sin migración ni `.mo`; con estáticos.
 
+### LV-551 (2026-12-24)
+- Panel, «Próximos 90 días»: fila de totales, icono por tipo y vencidos destacados solo cuando los hay. Sin migración ni `.mo`; lleva estáticos.
+
+### LV-550 (2026-12-24)
+- «Entorno hoy» y la sección Entorno: cada fuente (Clima, Centelleo GNSS, Espacio aéreo) tiene su matiz en pantalla; el nivel se sigue leyendo en el borde izquierdo y la etiqueta. Sin migración ni `.mo`; lleva estáticos.
+
+### LV-546 django-axes (2026-12-24)
+- django-axes 8.3.1 a 9.1.1. Sin migraciones nuevas; los usuarios más largos que el campo se truncan igual para el bloqueo.
+### LV-546 pytest (2026-12-24)
+- pytest 9.1.1 a 9.2.0 (solo desarrollo).
+### LV-546 ruff (2026-12-24)
+- Dependencias de desarrollo: ruff 0.17.0 a 0.17.5, sin reformateo.
+
+### LV-546 (2026-12-24)
+- Dependabot: ecosistema `uv` en vez de `pip`, para que actualice `uv.lock`. Sin cambios en la aplicación.
+
+### LV-545 (2026-12-24)
+- Despliegue: el rollback sugerido tras una migración trae los comandos completos y en orden (con la ruta del respaldo); el paso 7 despliega el hash planificado aunque `origin/main` haya avanzado. Sin migración ni estáticos.
 ### LV-547 (2026-12-24)
 - Panel: tarjeta nueva «Tiempo de vuelo según logs subidos» (mes en curso; vuelos, horas y km por aeronave y Centro de Costo), solo con permiso de lectura de logs. No cambia informes. Sin migración; lleva estáticos y `.mo`.
 
