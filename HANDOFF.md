@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## 2026-12-24 — producción en `7fae4c7`; pendiente de desplegar
+
+**Producción (`p340`) corre `7fae4c7`** (desplegada 2026-12-23). **Fusionar y desplegar antes del 2027-01-01:** `LV-544` (rama `codex/portada-alcance`; alcance de la portada del informe), porque diciembre se congela entre el 1 y el 5 de enero. Sin migraciones, dependencias ni estáticos (basta `deploy.sh`). **Abierto:** `LV-545` a `LV-549` (ver `MASTER_PLAN.md`); el puente de baterías (`LV-549`) es operación del usuario. Las entradas de abajo quedan como historial.
+
 ## ✅ 2026-12-23 — producción en `0ef9b2e`
 
 **Producción (`p340`) corre `0ef9b2e`** (RESUMEN pegado: `DEPLOY OK 62506d8 -> 0ef9b2e`, 33 commits, 2 migraciones `registry 0047` y `0048` con respaldo restorable, 8 estáticos, `active`, health 200, 17 timers, HEAD == origin/main). Lleva `LV-531` a `LV-537`. **Pendiente de desplegar:** ya en `main` (PR #359 a #365): la franja de centelleo fuera del panel, y `LV-538` a `LV-543`. **Sin migraciones, dependencias ni estáticos**; llevan plantillas, `.mo` y `scripts/deploy.sh` (basta `deploy.sh`, que reinicia). `LV-539` cambia el propio script: desde el despliegue siguiente el `RESUMEN` da el hash completo. **Abierto:** la causa del cuelgue intermitente de Edge en las pruebas de PDF (`LV-543` solo lo relanza y avisa). **Espera al usuario:** la línea de «alcance» del informe («ante la DGAC») antes de congelar diciembre (1 al 5 de enero); el rollback sugerido y el `pull` de `deploy.sh` tienen dos defectos cuya corrección toca `ubuntu-vm-deploy.md`; AeroLink (registros de vuelo y baterías); PR de dependencias #224, #226, #278, #279 y #280. Las entradas de abajo quedan como historial.
