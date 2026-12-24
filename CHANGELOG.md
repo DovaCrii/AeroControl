@@ -13,6 +13,22 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-548 (2026-12-24)
 - Logs de vuelo: el veredicto de área y altura se guarda con el análisis. Lleva migración; después de desplegar, `analyze_flight_logs --recheck-compliance` completa los anteriores.
+### LV-590 (2026-12-24)
+- Logs de vuelo: el día del vuelo es el de la hora local del log, no el UTC (tarjeta del panel y filtro de fechas de la lista). Sin migración.
+### LV-570 a LV-581 (2026-12-24)
+Hallazgos 2 a 13 de la auditoría en navegador. Sin migración; lleva estáticos y `.mo`.
+- LV-570: «Atrás» tras filtrar o paginar vuelve a pedir la página (sin caché de historial de htmx): se acababan duplicando listeners y menús.
+- LV-571: «Asignar responsable» desde el cuadro cierra el modal (204) en vez de meter la lista dentro; formulario inválido responde 422.
+- LV-572: «Requiere atención»: apilada hasta 52rem de tarjeta (a 1366 el nombre medía 61 px; ahora 637).
+- LV-573: «Seleccionar todo» se desmarca al paginar o filtrar.
+- LV-574: Cierre mensual en el teléfono: las acciones envuelven y «Cargar» ya no queda fuera.
+- LV-575: Detalle de solicitud: los selectores «Área de trabajo» y «Objetivo» llevan `form-select`.
+- LV-576: Sin desborde a 390 px: barra del calendario, Dato Ejecutivo (la hoja A4 se desplaza en su caja), importación y «Guardar vista».
+- LV-577: Contraste del calendario: tinta del evento según su fondo (mínimo 4,5:1; mantenimiento pasa a `#7c3aed`) y botón activo legible en oscuro.
+- LV-578: Los iconos del calendario se dibujan con texto: el paquete traía una fuente `data:` que la CSP bloqueaba en cada visita. La CSP no cambia.
+- LV-579: El «⇵» de ordenar ya no aparece en las tarjetas del teléfono ni en el selector de columnas.
+- LV-580: «Resolver» y «Asignar responsable» abiertos en otra pestaña (y «Corregir estado») se sirven como página completa, no como fragmento sin estilo; tras guardar ahí se vuelve a la lista.
+- LV-581: Textos en inglés: títulos del tablero («Tableros», «Nuevo tablero», «Nueva etiqueta»), «Reemplazar …», «Propósito (texto anterior)», «Tipo de estado» y «+N más», «Todo el día» y «sin eventos» del calendario. Sin `verbose_name` nuevo para no crear migración.
 
 ### LV-553 (2026-12-24)
 - Cabeceras de sección (pendiente de visto bueno): las pantallas de Vuelo, Cumplimiento, Flota y personal, Faenas y movimientos, Informes, Bandeja/Alertas y Administración llevan la superficie del panel con el color de la sección y un dibujo propio, animado una sola vez al cambiar de sección y quieto con movimiento reducido. No van en fichas, formularios ni «Cómo funciona». Solo pantalla; se ocultan sin hueco libre y en el teléfono queda la superficie. Sin migración ni `.mo`; con estáticos.

@@ -6,9 +6,9 @@ sólo dicen lo que traen los archivos que alguien subió y el lector pudo analiz
 
 from __future__ import annotations
 
-from django.db.models import CharField
+from django.db.models import CharField, Value
 from django.db.models.fields.json import KT
-from django.db.models.functions import Cast, Coalesce, Substr, TruncDate
+from django.db.models.functions import Cast, Coalesce, NullIf, Substr, TruncDate
 
 from apps.core.tenancy import scope_queryset_to_visible_tenants
 
@@ -16,9 +16,16 @@ from ..models import FlightLogAnalysis
 
 
 def flight_day_expression():
-    """El día del vuelo como texto ISO: el del log (UTC) o, sin él, el de la subida."""
+    """El día del vuelo como texto ISO: el de la hora local del log (con su zona); sin ella, el
+    UTC, y sin ninguna, el de la subida (LV-590)."""
+
+    def day(key):
+        # En SQLite, `KT` devuelve el texto "null" para un `null` de JSON.
+        return NullIf(Substr(KT(f"result__summary__{key}"), 1, 10), Value("null"))
+
     return Coalesce(
-        Substr(KT("result__summary__started_at_utc"), 1, 10),
+        day("started_at"),
+        day("started_at_utc"),
         Cast(TruncDate("created_at"), CharField()),
         output_field=CharField(),
     )

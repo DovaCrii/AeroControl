@@ -17631,3 +17631,31 @@ msgid "%(counter)s flight has no verdict."
 msgid_plural "%(counter)s flights have no verdict."
 msgstr[0] "%(counter)s vuelo no tiene veredicto."
 msgstr[1] "%(counter)s vuelos no tienen veredicto."
+
+msgid "Boards"
+msgstr "Tableros"
+
+msgid "Stages"
+msgstr "Etapas"
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "New label"
+msgstr "Nueva etiqueta"
+
+#, python-format
+msgid "Replace %(title)s"
+msgstr "Reemplazar %(title)s"
+
+msgid "Purpose legacy"
+msgstr "Propósito (texto anterior)"
+
+msgid "+{n} more"
+msgstr "+{n} más"
+
+msgid "All day"
+msgstr "Todo el día"
+
+msgid "No events to display"
+msgstr "No hay eventos que mostrar"

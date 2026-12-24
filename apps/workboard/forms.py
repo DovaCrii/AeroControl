@@ -34,7 +34,9 @@ class KanbanBoardForm(AeroModelForm):
 
 
 class KanbanStageForm(AeroModelForm):
-    status_type = forms.ChoiceField(choices=KanbanStage.STATUS_TYPES, required=False)
+    status_type = forms.ChoiceField(
+        choices=KanbanStage.STATUS_TYPES, required=False, label=_("Status type")
+    )
 
     class Meta:
         model = KanbanStage

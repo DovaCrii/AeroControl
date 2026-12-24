@@ -9,6 +9,14 @@
   var modalTrigger = null;
   var MODAL_FIELDS = 'input:not([type="hidden"]), select, textarea';
 
+  // LV-570: htmx guardaba el `body` ya modificado por los scripts y al volver
+  // atrás lo restauraba re-ejecutándolos (listeners y menús duplicados). Sin
+  // caché de historial, «Atrás» vuelve a pedir la página completa.
+  if (window.htmx) {
+    window.htmx.config.historyCacheSize = 0;
+    window.htmx.config.refreshOnHistoryMiss = true;
+  }
+
   // LV-208: `localStorage` **lanza** —no devuelve null— en una ventana privada o
   // con el almacenamiento de sitio bloqueado. Encontrado escribiendo el tirador
   // del ancho, que sí llevaba su `try/catch`. En este archivo **dos de los
@@ -378,7 +386,7 @@
     modalDirty = false;
   });
   document.body.addEventListener('htmx:afterSwap', function (event) {
-    if (event.detail.target.id !== 'modal-content') return;
+    if (!event.detail.target || event.detail.target.id !== 'modal-content') return;
     var modal = document.getElementById('generic-modal');
     // Contenido nuevo, formulario nuevo: lo tecleado en el anterior ya no está
     // en pantalla.
