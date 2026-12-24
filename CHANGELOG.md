@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-592 (2026-12-24)
+- Baterías: fecha de la última sincronización y aviso si falló o si AeroLink devolvió una lista vacía; el resumen del trabajo incluye «feed: N». Lleva `.mo`.
+
 ### LV-591 (2026-12-24)
 - Logs de vuelo: filtro por veredicto en la lista y conteo de vuelos con desviación en la tarjeta del panel, sólo con `geo.view_geoplan`. Una duración o distancia nula ya no rompe el panel. Lleva `.mo`.
 
