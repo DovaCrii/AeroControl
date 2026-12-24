@@ -12,10 +12,16 @@ import json
 import pytest
 from django.test import override_settings
 
-from apps.reporting.builder import MANUAL_SECTION_PENDING, build, find_missing
+from apps.reporting.builder import (
+    FACTORY_COVER,
+    MANUAL_SECTION_PENDING,
+    build,
+    find_missing,
+)
 from apps.reporting.checks import manual_warnings
 from apps.reporting.manual import collect_manual, manual_section_enabled
 from apps.reporting.manual_case import CUTOFF, PERIOD, make_manual_case
+from apps.reporting.models import ReportTemplate
 from apps.reporting.test_lv378_summary_coverage_v2 import _html, _text
 from apps.reporting.test_lv464_fleet_templates import payload as fleet_payload
 
@@ -97,6 +103,35 @@ class TestOff:
     def test_a_frozen_report_without_the_flag_has_no_declaration(self, db, client):
         # Lo congelado antes (sin `manual` ni la llave nueva) no lleva la línea.
         assert PENDING_LINE not in _text(_html(client, fleet_payload()))
+
+
+class TestCoverScope:
+    """LV-544: el alcance de la portada con la sección 5 apagada."""
+
+    @pytest.fixture(autouse=True)
+    def _off(self, settings):
+        settings.REPORT_MANUAL_SECTION_ENABLED = False
+
+    def _scope(self, stored):
+        ReportTemplate.objects.update_or_create(
+            pk=ReportTemplate.current().pk, defaults={"scope": stored}
+        )
+        return build(PERIOD, cutoff=CUTOFF)[0]["meta"]["scope"]
+
+    @pytest.mark.parametrize(
+        "stored",
+        [
+            FACTORY_COVER["scope"],
+            "Vigencia de permisos de vuelo ante la DGAC",  # sembrado por 0005
+        ],
+    )
+    def test_a_factory_scope_is_shortened(self, db, stored):
+        assert self._scope(stored) == "Vigencia de permisos de vuelo"
+
+    def test_a_hand_edited_scope_is_respected(self, db):
+        edited = "Vigencia de permisos de vuelo ante la DGAC y seguros"
+
+        assert self._scope(edited) == edited
 
 
 class TestOn:

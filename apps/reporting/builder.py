@@ -79,18 +79,24 @@ MANUAL_SECTION_PENDING = (
 )
 
 
+#: LV-544: el alcance de la portada con la sección 5 apagada. El segundo texto es el
+#: que sembró la migración `0005`: una base que aún lo tenga también se reemplaza.
+SCOPE_WITHOUT_MANUAL = "Vigencia de permisos de vuelo"
+SEEDED_SCOPE = "Vigencia de permisos de vuelo ante la DGAC"
+
+
 def _without_manual_texts(texts):
     """LV-467: con la sección 5 apagada, la portada no cita el Manual (Act. 19).
 
-    Quita el marco regulatorio y la nota de control interno, y devuelve el alcance al
-    texto de antes de la Act. 19 **sólo si sigue valiendo el de fábrica**: lo que
-    alguien editó a mano en «Textos del informe» no se pisa.
+    Quita el marco regulatorio y la nota de control interno, y acorta el alcance
+    **sólo si sigue valiendo el de fábrica** (el actual o el sembrado por `0005`): lo
+    que alguien editó a mano en «Textos del informe» no se pisa.
     """
     texts = dict(texts)
     texts.pop("manual_reference", None)
     texts.pop("internal_control_note", None)
-    if texts.get("scope") == FACTORY_COVER["scope"]:
-        texts["scope"] = "Vigencia de permisos de vuelo ante la DGAC"
+    if texts.get("scope") in (FACTORY_COVER["scope"], SEEDED_SCOPE):
+        texts["scope"] = SCOPE_WITHOUT_MANUAL
     return texts
 
 
