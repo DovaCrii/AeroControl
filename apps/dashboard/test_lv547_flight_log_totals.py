@@ -1,6 +1,6 @@
 """LV-547: la tarjeta del panel «según logs subidos» y su selector. Datos sintéticos."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from django.contrib.contenttypes.models import ContentType
@@ -149,6 +149,40 @@ def test_without_a_log_date_the_upload_day_decides(site, user, today):
     assert not flight_log_totals(
         user, uploaded - timedelta(90), uploaded - timedelta(60)
     )["total"]
+
+
+def test_the_local_day_of_the_log_decides_not_the_utc_one(site, user, today):
+    log = _log(site, today, "night")
+    log.result = {
+        "summary": {
+            "started_at": "2026-11-30T23:30:00-03:00",
+            "started_at_utc": "2026-12-01T02:30:00+00:00",
+            "duration_s": 60,
+        }
+    }
+    log.save(update_fields=["result"])
+
+    november = flight_log_totals(user, date(2026, 11, 1), date(2026, 11, 30))
+    december = flight_log_totals(user, date(2026, 12, 1), date(2026, 12, 31))
+
+    assert november["total"]["flights"] == 1
+    assert december["total"] is None
+
+
+def test_without_a_local_time_the_utc_day_decides(site, user, today):
+    log = _log(site, today, "utc-only")
+    log.result = {
+        "summary": {
+            "started_at": None,
+            "started_at_utc": "2026-12-01T02:30:00+00:00",
+            "duration_s": 60,
+        }
+    }
+    log.save(update_fields=["result"])
+
+    december = flight_log_totals(user, date(2026, 12, 1), date(2026, 12, 31))
+
+    assert december["total"]["flights"] == 1
 
 
 def test_another_company_is_not_counted(site, user, today):
