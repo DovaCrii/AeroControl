@@ -8,6 +8,8 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-554 (2026-12-24)
+- Despliegue: `deploy.sh` respalda la base también cuando cambian `pyproject.toml` o `uv.lock` (una dependencia puede traer migraciones). Sin migraciones ni estáticos.
 ### LV-552 (2026-12-24)
 - Panel, cabecera (aprobada por el usuario): superficie topográfica en claro y oscuro (solo pantalla; sin dibujo bajo 1280 px), ruta con tres puntos y retícula, y al entrar un cuadricóptero con estela que enciende cada punto al llegar y se posa en el blanco. Una sola vez, no al filtrar, y quieto con movimiento reducido. Sin migración ni `.mo`; con estáticos.
 

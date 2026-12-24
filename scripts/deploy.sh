@@ -9,7 +9,7 @@
 #
 #   --dry-run          pasos 0-5 y la clasificacion: solo LEE, imprime el plan y no ejecuta nada
 #   --status           solo `manage.py deploy_status` con el entorno de produccion
-#   --backup           respaldo aunque no haya migraciones
+#   --backup           respaldo aunque no haya migraciones ni cambien las dependencias
 #   --allow-noop-sync  no abortar si `uv sync` no instalo nada
 #   --manage CMD ...   corre `manage.py CMD ...` con el entorno de produccion (systemd-run, igual
 #                      que los timers) y sale: sin pull, migrate, collectstatic ni reinicio.
@@ -242,8 +242,9 @@ PENDING0="$(jget "${DS}" "len(d.get('pending_migrations', []))")"
 [[ "${db_ok}" == "True" ]] || fail "db_path_ok es falso: la base no es la esperada"
 echo "    settings=prod: sí  db_path_ok: sí  migraciones ya pendientes en la VM: ${PENDING0}"
 
+# LV-554: una dependencia puede traer sus propias migraciones, que el diff del repo no muestra.
 NEED_BACKUP=0
-if [[ "${N_MIG}" -gt 0 || "${PENDING0}" -gt 0 || "${FORCE_BACKUP}" == "1" ]]; then NEED_BACKUP=1; fi
+if [[ "${N_MIG}" -gt 0 || "${N_DEPS}" -gt 0 || "${PENDING0}" -gt 0 || "${FORCE_BACKUP}" == "1" ]]; then NEED_BACKUP=1; fi
 
 if [[ "${DRY}" == "1" ]]; then
   echo
@@ -255,7 +256,7 @@ if [[ "${DRY}" == "1" ]]; then
 fi
 
 # ---------------------------------------------------------------- 6
-BACKUP_NOTE="sin respaldo (sin migraciones)"
+BACKUP_NOTE="sin respaldo (sin migraciones ni dependencias nuevas)"
 if [[ "${NEED_BACKUP}" == "1" ]]; then
   paso 6 "Respaldo ANTES del pull (con el codigo viejo)"
   bk="$(manage backup)"
@@ -268,7 +269,7 @@ if [[ "${NEED_BACKUP}" == "1" ]]; then
   printf '%s\n' "${vb}" | grep -q 'restorable\.' || fail "verify_backup no dijo 'restorable.'"
   BACKUP_NOTE="respaldo restorable (verify_backup)"
 else
-  paso 6 "Respaldo: no hace falta (sin migraciones)"
+  paso 6 "Respaldo: no hace falta (sin migraciones ni dependencias nuevas)"
 fi
 
 # ---------------------------------------------------------------- 7
