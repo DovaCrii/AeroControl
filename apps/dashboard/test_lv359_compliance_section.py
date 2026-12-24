@@ -114,18 +114,19 @@ def test_the_slot_carries_the_chosen_site_explicitly(operation):
 
 @pytest.mark.django_db
 def test_the_slot_costs_the_panel_no_queries(operation, django_assert_num_queries):
-    """El hueco se dibuja con permisos ya en memoria: `test_lv237` sigue EXACTAMENTE en 50/51.
+    """El hueco se dibuja con permisos ya en memoria: `test_lv237` sigue EXACTAMENTE en 51/52.
 
     (50/51 desde LV-399, que sumó la consulta del banner oficial de SIGO/SIPA; LV-522 la retiró del
-    panel porque SIGO y SIPA ya no se dibujan ahí; LV-527 la repone porque vuelven.)
+    panel porque SIGO y SIPA ya no se dibujan ahí; LV-527 la repone porque vuelven. LV-547 suma la de
+    la tarjeta de logs, con `view_flightloganalysis`: 51/52.)
     """
     from apps.dashboard.test_lv237_panel_query_budget import (
         PANEL_FILTERED_QUERY_BUDGET,
         PANEL_QUERY_BUDGET,
     )
 
-    assert (PANEL_QUERY_BUDGET, PANEL_FILTERED_QUERY_BUDGET) == (50, 51)
-    client = login_as("view_maintenancerecord")
+    assert (PANEL_QUERY_BUDGET, PANEL_FILTERED_QUERY_BUDGET) == (51, 52)
+    client = login_as("view_maintenancerecord", "view_flightloganalysis")
     client.get(reverse("dashboard"))
     with django_assert_num_queries(PANEL_QUERY_BUDGET):
         response = client.get(reverse("dashboard"))

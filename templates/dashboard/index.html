@@ -12,6 +12,7 @@
    LV-532: desde 1101px, «Requiere atención», el aviso de cumplimiento y «Próximos 90 días» van juntos en `.pn-main` (la columna
    izquierda), así el alto de «Entorno hoy» no abre un hueco entre ellos. En una columna manda el orden del HTML.
 4. «Próximos 90 días»: tabla tipo x franja; es a la vez la línea y su alternativa para lector de pantalla.
+   LV-547: debajo, «Tiempo de vuelo según logs subidos» (mes en curso), sólo con `view_flightloganalysis`.
 5. Debajo, a todo el ancho: Cumplimiento por faena (htmx), vuelos por mes y la bienvenida, que se puede ocultar.
 SIGO y SIPA están arriba de «Entorno hoy» (`LV-527`), además del menú lateral y de «Cómo funciona».
 Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; ninguna regla de negocio acá.{% endcomment %}
@@ -149,6 +150,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
   <p class="pn-clear">{% translate "Nothing expired or expiring." %}</p>
   {% endif %}
 </section>
+{% if log_totals %}{% include "dashboard/_flight_log_totals.html" %}{% endif %}
 </div>
 {% else %}
 <section class="card onboarding-card p-3 mb-3" aria-labelledby="onboarding-title">
