@@ -1,20 +1,7 @@
-/* LV-302 · capa de identidad: profundidad, láminas con ilustración y movimiento suave.
- *
- * Pedido del usuario (2026-10-13): que la aplicación deje de verse «plana y todo
- * cuadrada», más cercana a AeroAcademy, con figuras e imágenes de drones y animaciones.
- *
- * Se carga DESPUÉS de `app.css` y sólo suma: no redefine ningún token ni cambia ningún
- * color de estado. La paleta, los contrastes medidos y el tema oscuro siguen siendo los
- * de `app.css`; esta capa agrega relieve y personalidad encima.
- *
- * Reglas que respeta:
- *   - Los dibujos llevan trazo oscuro, así que van SIEMPRE sobre una lámina clara
- *     (`.illus-tile`), también en el tema oscuro: es la metáfora de «papel de plano» de
- *     AeroAcademy y evita un dibujo ilegible sobre fondo azul noche.
- *   - Toda `animation` vive dentro de `prefers-reduced-motion: no-preference`
- *     (lo vigila `apps/core/test_lv302_illustrations.py`).
- *   - Sin fuentes web ni imágenes externas.
- */
+/* LV-302 · capa de identidad: relieve y personalidad sobre `app.css`, después de ella y sólo
+ * sumando (no redefine tokens ni colores de estado). Los dibujos de trazo oscuro van sobre lámina
+ * clara (`.illus-tile`) también en oscuro; toda `animation` va dentro de `prefers-reduced-motion:
+ * no-preference` (`test_lv302_illustrations.py`); sin fuentes web ni imágenes externas. */
 
 :root {
   --id-paper: #faf8f3;
@@ -50,6 +37,8 @@
   /* Visual v3 (LV-367, fase 1). Borde de figuras y tarjetas con >= 3:1 (WCAG 1.4.11) contra `--ac-bg`, `--ac-surface` y `--id-tile`; superficie interna de las tarjetas nuevas. */
   --id-edge: #7d8aa0;
   --id-tile: #f7f9fc;
+  /* LV-550: matiz por fuente de «Entorno hoy». */
+  --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
   --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
 
   --id-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -68,6 +57,7 @@
   --id-edge: #7389ab;
   --id-sec-flight: #9cc8ff; --id-sec-compliance: #c3b5ff; --id-sec-fleet: #e3a9f2; --id-sec-sites: #ffa6d2; --id-sec-reports: #b9c5d6;
   --id-tile: #1d2a3c;
+  --id-inst-wx: #8fb3ff; --id-inst-wx-bg: #1a2d4a; --id-inst-gnss: #c3b0ff; --id-inst-gnss-bg: #252246; --id-inst-air: #f0a6d4; --id-inst-air-bg: #34203c;
   --id-ok-bg: #14361f;
   --id-ok-border: #2c6b40;
   --id-ok-text: #7fd6a0;
@@ -1388,6 +1378,7 @@ form.is-submitting-slow .btn-primary::after {
     --id-ok-text: #1f7a43;
     --id-edge: #7d8aa0;
     --id-tile: #f7f9fc;
+    --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
     --id-lift: none;
     --id-lift-2: none;
   }
