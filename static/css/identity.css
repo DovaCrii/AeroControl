@@ -1378,6 +1378,7 @@ form.is-submitting-slow .btn-primary::after {
     --id-ok-text: #1f7a43;
     --id-edge: #7d8aa0;
     --id-tile: #f7f9fc;
+    --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
     --id-lift: none;
     --id-lift-2: none;
   }
