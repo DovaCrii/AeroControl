@@ -1,0 +1,41 @@
+{% load i18n %}{% comment %}LV-547: mes en curso según los logs subidos (`flight_log_totals`). No es la bitácora ni los vuelos registrados.{% endcomment %}
+<section id="panel-flight-logs" class="pn-card" aria-labelledby="panel-flight-logs-title">
+  <div class="pn-ch">
+    <h2 id="panel-flight-logs-title" class="pn-h2">{% translate "Flight time from uploaded logs" %} <span class="text-nowrap">· {{ log_month|date:"m-Y" }}</span></h2>
+    <a class="pn-lk" href="{{ log_url }}">{% translate "Open flight logs" %} <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="pn-logs-body">
+    {% if log_totals.total %}
+    <p class="pn-logs-total">
+      <span><b>{{ log_totals.total.flights }}</b>{% blocktranslate count counter=log_totals.total.flights %}flight{% plural %}flights{% endblocktranslate %}</span>
+      <span><b>{{ log_totals.total.hours|floatformat:1 }}</b>{% translate "hours" %}</span>
+      <span><b>{{ log_totals.total.km|floatformat:1 }}</b>km</span>
+    </p>
+    <div class="pn-logs-grid">
+      <table data-log-table="aircraft">
+        <caption class="visually-hidden">{% translate "Totals by aircraft" %}</caption>
+        <thead><tr><th scope="col">{% translate "Aircraft" %}</th><th scope="col">{% translate "Flights" %}</th><th scope="col">{% translate "Hours" %}</th><th scope="col">km</th></tr></thead>
+        <tbody>
+          {% for row in log_totals.by_aircraft %}
+          <tr><th scope="row">{% if row.label %}{% include "generic/_id_ref.html" with kind="aircraft" value=row.label only %}{% else %}{% translate "No aircraft on file" %}{% endif %}</th><td>{{ row.flights }}</td><td>{{ row.hours|floatformat:1 }}</td><td>{{ row.km|floatformat:1 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <table data-log-table="cost-center">
+        <caption class="visually-hidden">{% translate "Totals by cost center" %}</caption>
+        <thead><tr><th scope="col">{% translate "Cost center" %}</th><th scope="col">{% translate "Flights" %}</th><th scope="col">{% translate "Hours" %}</th><th scope="col">km</th></tr></thead>
+        <tbody>
+          {% for row in log_totals.by_cost_center %}
+          <tr><th scope="row">{% if row.label %}{% include "generic/_id_ref.html" with kind="cc" value=row.label tone=row.tone extra="cc-chip" only %}{% else %}{% translate "No cost center on file" %}{% endif %}</th><td>{{ row.flights }}</td><td>{{ row.hours|floatformat:1 }}</td><td>{{ row.km|floatformat:1 }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="pn-sub">{% translate "No analysed logs dated this month." %}</p>
+    {% endif %}
+    {% if log_totals.without_duration %}<p class="pn-sub">{% blocktranslate count counter=log_totals.without_duration %}{{ counter }} log has no duration: it counts as a flight but adds no hours.{% plural %}{{ counter }} logs have no duration: they count as flights but add no hours.{% endblocktranslate %}</p>{% endif %}
+    {% if log_totals.errors %}<p class="pn-sub">{% blocktranslate count counter=log_totals.errors %}{{ counter }} log could not be read and is not included.{% plural %}{{ counter }} logs could not be read and are not included.{% endblocktranslate %}</p>{% endif %}
+    <p class="pn-sub">{% translate "Only uploaded and analysed logs; it is not the aircraft logbook. A repeated file counts once." %}</p>
+  </div>
+</section>
