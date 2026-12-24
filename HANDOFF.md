@@ -2,7 +2,7 @@
 
 ## 2026-12-24 — producción en `7fae4c7`; pendiente de desplegar
 
-**Producción (`p340`) corre `7fae4c7`** (desplegada 2026-12-23). **Fusionar y desplegar antes del 2027-01-01:** `LV-544` (rama `codex/portada-alcance`; alcance de la portada del informe), porque diciembre se congela entre el 1 y el 5 de enero. Sin migraciones, dependencias ni estáticos (basta `deploy.sh`). **Abierto:** `LV-545` a `LV-549` (ver `MASTER_PLAN.md`); el puente de baterías (`LV-549`) es operación del usuario. Las entradas de abajo quedan como historial.
+**Producción (`p340`) corre `7fae4c7`** (desplegada 2026-12-23). **Fusionar y desplegar antes del 2027-01-01:** `LV-544` (rama `codex/portada-alcance`; alcance de la portada del informe), porque diciembre se congela entre el 1 y el 5 de enero. Sin migraciones, dependencias ni estáticos (basta `deploy.sh`). `LV-545` (rama `codex/deploy-rollback`, apilada sobre la anterior; `deploy.sh` y guía de la VM; sin migraciones) queda pendiente de fusionar; rige desde el despliegue siguiente al que lo suba. `LV-546` (rama `codex/dependabot-uv`, apilada) y las ramas `codex/deps-*` quedan sin fusionar; `pypdf` 8 no se toma. **Abierto:** `LV-547` a `LV-549` (ver `MASTER_PLAN.md`); el puente de baterías (`LV-549`) es operación del usuario. Las entradas de abajo quedan como historial.
 
 ## ✅ 2026-12-23 — producción en `0ef9b2e`
 
