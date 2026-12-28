@@ -1,8 +1,8 @@
-"""`LV-511`: capas del tema oscuro y los dos cambios del claro (`docs/rediseno/sistema-visual.md` Â§3).
+"""`LV-511`: las capas del área de trabajo y las del shell (`docs/rediseno/DESIGN.md`).
 
-Cada capa oscura es un paso mÃ¡s clara que la anterior y se reconoce por tono **y** por lÃ­nea. Esta
-prueba vigila los valores y los contrastes de esa tabla, y que todos los `--sev-*` sigan leyÃ©ndose
-sobre las capas nuevas. El ratio se calcula con la fÃ³rmula de WCAG 2.1 (no se lee de un navegador).
+`LV-600`: el tema oscuro se retiró. Las comprobaciones de capas oscuras pasan al shell, que es la
+única superficie oscura que queda; las del área de trabajo se conservan. El ratio se calcula con la
+fórmula de WCAG 2.1 (no se lee de un navegador).
 """
 
 import re
@@ -13,37 +13,34 @@ from django.conf import settings
 
 CSS = Path(settings.BASE_DIR) / "static" / "css"
 SEVERITIES = ("critical", "warning", "caution", "advisory", "nominal")
+LAYERS = ("--ac-bg", "--ac-surface", "--ac-surface-raised")
 
 
-def _tokens(sheet, selector_start):
-    text = re.sub(
-        r"/\*.*?\*/", "", (CSS / sheet).read_text(encoding="utf-8"), flags=re.S
+def _screen(sheet):
+    """La hoja sin comentarios ni el bloque de papel (LV-523), que no es pantalla."""
+    text = (
+        (CSS / sheet).read_text(encoding="utf-8").split("LV-523 (R5): papel claro")[0]
     )
-    start = text.index(selector_start)
-    body = text[text.index("{", start) + 1 : text.index("\n}", start)]
-    return dict(re.findall(r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})\s*;", body))
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
 
 
-@pytest.fixture(scope="module")
-def dark():
-    tokens = _tokens("app.css", '[data-theme="dark"], [data-bs-theme="dark"] {')
-    tokens.update(_tokens("identity.css", '[data-theme="dark"] {\n  --id-lift-2'))
-    return tokens
+def _declared(sheet):
+    found = {}
+    for name, value in re.findall(
+        r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})\s*;", _screen(sheet)
+    ):
+        found.setdefault(name, value)
+    return found
 
 
 @pytest.fixture(scope="module")
 def light():
-    tokens = {}
-    text = (CSS / "app.css").read_text(encoding="utf-8")
-    start = text.index("--ac-bg: #e8edf0")
-    tokens.update(
-        dict(
-            re.findall(
-                r"(--[\w-]+):\s*(#[0-9a-fA-F]{6})", text[start - 200 : start + 4500]
-            )
-        )
-    )
-    return tokens
+    return {**_declared("identity.css"), **_declared("app.css")}
+
+
+@pytest.fixture(scope="module")
+def shell():
+    return _declared("shell.css")
 
 
 def _lum(value):
@@ -60,38 +57,34 @@ def ratio(a, b):
     return (high + 0.05) / (low + 0.05)
 
 
-def test_the_dark_layers_have_the_designed_values(dark):
+def test_the_shell_layers_have_the_designed_values(shell):
     assert {
-        k: dark[k]
+        k: shell[k]
         for k in (
-            "--ac-bg",
-            "--ac-surface",
-            "--ac-surface-raised",
-            "--ac-border",
-            "--ac-control-border",
-            "--ac-text-secondary",
+            "--ac-shell-bg",
+            "--ac-shell-raised",
+            "--ac-shell-selected",
+            "--ac-shell-edge",
+            "--ac-shell-muted",
         )
     } == {
-        "--ac-bg": "#0a0f17",
-        "--ac-surface": "#172231",
-        "--ac-surface-raised": "#223147",
-        "--ac-border": "#3b4d68",
-        "--ac-control-border": "#7389ab",
-        "--ac-text-secondary": "#b9c5d6",
+        "--ac-shell-bg": "#172737",
+        "--ac-shell-raised": "#22384b",
+        "--ac-shell-selected": "#2b4658",
+        "--ac-shell-edge": "#7d93a8",
+        "--ac-shell-muted": "#b4c3cf",
     }
 
 
-def test_each_dark_layer_is_distinguishable_from_the_one_below(dark):
-    assert ratio(dark["--ac-surface"], dark["--ac-bg"]) >= 1.19
-    assert ratio(dark["--ac-surface-raised"], dark["--ac-surface"]) >= 1.21
-    # La lÃ­nea divisoria es decorativa: se ve, pero no se le exige 3:1.
-    assert ratio(dark["--ac-border"], dark["--ac-surface"]) >= 1.8
+def test_each_shell_layer_is_distinguishable_from_the_one_below(shell):
+    # DESIGN.md: 1,22:1 entre bloque y selección; la fila actual suma marca y negrita.
+    assert ratio(shell["--ac-shell-raised"], shell["--ac-shell-bg"]) >= 1.2
+    assert ratio(shell["--ac-shell-selected"], shell["--ac-shell-raised"]) >= 1.2
 
 
-def test_the_control_border_is_a_ui_boundary_in_both_themes(dark, light):
-    assert ratio(dark["--ac-control-border"], dark["--ac-surface-raised"]) >= 3.6
+def test_the_control_border_is_a_ui_boundary(shell, light):
+    assert ratio(shell["--ac-shell-edge"], shell["--ac-shell-raised"]) >= 3
     assert ratio(light["--ac-control-border"], light["--ac-surface"]) >= 3
-    assert ratio(dark["--id-edge"], dark["--ac-surface"]) >= 3
 
 
 def test_the_light_theme_changes_only_background_and_line(light):
@@ -100,32 +93,23 @@ def test_the_light_theme_changes_only_background_and_line(light):
     assert light["--ac-border"] == "#c1ccd3"
 
 
-@pytest.mark.parametrize("layer", ["--ac-bg", "--ac-surface", "--ac-surface-raised"])
-def test_text_tokens_clear_aa_on_every_layer(dark, light, layer):
-    for theme in (dark, light):
-        for fg in (
-            "--ac-text",
-            "--ac-text-secondary",
-            "--ac-text-muted",
-            "--ac-primary",
-        ):
-            assert ratio(theme[fg], theme[layer]) >= 4.5, (fg, layer)
+@pytest.mark.parametrize("layer", LAYERS)
+def test_text_tokens_clear_aa_on_every_layer(light, layer):
+    for fg in ("--ac-text", "--ac-text-secondary", "--ac-text-muted", "--ac-primary"):
+        assert ratio(light[fg], light[layer]) >= 4.5, (fg, layer)
 
 
-def _severity(theme_index, severity, part):
-    """Cada `--sev-*` se declara dos veces en `app.css`: primero el claro y después el oscuro."""
-    text = (CSS / "app.css").read_text(encoding="utf-8")
-    # Sólo los temas de pantalla: el bloque de papel (LV-523) no es un tercer tema.
-    text = text.split("LV-523 (R5): papel claro")[0]
-    found = re.findall(rf"--sev-{severity}-{part}:\s*(#[0-9a-fA-F]{{6}})", text)
-    assert len(found) == 2, (severity, part)
-    return found[theme_index]
+@pytest.mark.parametrize(
+    "layer", ["--ac-shell-bg", "--ac-shell-raised", "--ac-shell-selected"]
+)
+def test_shell_text_clears_aa_on_every_shell_layer(shell, layer):
+    for fg in ("--ac-shell-text", "--ac-shell-muted"):
+        assert ratio(shell[fg], shell[layer]) >= 4.5, (fg, layer)
 
 
 @pytest.mark.parametrize("severity", SEVERITIES)
-def test_every_severity_reads_on_its_chip_and_on_every_layer(dark, light, severity):
-    for index, theme in enumerate((light, dark)):
-        text = _severity(index, severity, "text")
-        assert ratio(text, _severity(index, severity, "bg")) >= 4.5
-        for layer in ("--ac-bg", "--ac-surface", "--ac-surface-raised"):
-            assert ratio(text, theme[layer]) >= 4.5, (severity, layer)
+def test_every_severity_reads_on_its_chip_and_on_every_layer(light, severity):
+    text = light[f"--sev-{severity}-text"]
+    assert ratio(text, light[f"--sev-{severity}-bg"]) >= 4.5
+    for layer in LAYERS:
+        assert ratio(text, light[layer]) >= 4.5, (severity, layer)

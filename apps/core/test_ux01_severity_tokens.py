@@ -19,7 +19,6 @@ reutilizan de `test_lv207_one_colour_per_section.py`.
 import re
 from pathlib import Path
 
-import pytest
 
 from apps.compliance.digest import BUCKET_BADGE_CSS, BUCKET_TEXT_CSS
 from apps.core.test_lv207_one_colour_per_section import contrast
@@ -31,32 +30,15 @@ LEVELS = ("critical", "warning", "caution", "advisory", "nominal")
 TEXT_MIN = 4.5
 
 
-def _tokens(dark=False):
-    """`{nivel: {bg, border, text}}` leído del CSS, por tema.
-
-    Se localiza por **orden de declaración** y no por el selector que lo envuelve:
-    la primera aparición de `--sev-critical-bg` es la del tema claro y la segunda
-    la del oscuro. La versión anterior de este helper buscaba
-    `[data-theme="dark"] {` y leía el tema claro dos veces, porque ese selector
-    aparece muchas veces antes en la hoja — lo delató
-    `test_the_dark_theme_is_not_the_light_one`, que es exactamente para lo que
-    servía.
-    """
+def _tokens():
+    """`{nivel: {bg, border, text}}` leído del CSS (un solo tema desde LV-598)."""
     css = CSS.read_text(encoding="utf-8")
-    # LV-523 (R5): la hoja impresa reasigna estos tokens a sus valores claros dentro de
-    # `@media print` (al final de la hoja): no es un tercer tema, así que no se cuenta.
+    # LV-523 (R5): la hoja impresa reasigna estos tokens dentro de `@media print`; no se cuenta.
     css = css.split("LV-523 (R5): papel claro")[0]
-    # Con los dos puntos: `--sev-critical-bg:` es una **declaración**, mientras
-    # `var(--sev-critical-bg)` es un uso. Sin ese detalle salían tres anclas y no
-    # dos, y el propio assert de abajo lo delató.
+    # Con los dos puntos: `--sev-critical-bg:` es una declaración y no un uso.
     anchors = [m.start() for m in re.finditer(r"--sev-critical-bg:", css)]
-    assert len(anchors) == 2, (
-        f"se esperaban dos declaraciones de --sev-critical-bg (claro y oscuro), "
-        f"hay {len(anchors)}"
-    )
-    start = anchors[1] if dark else anchors[0]
-    end = css.index("}", start)
-    fragment = css[start:end]
+    assert len(anchors) == 1, f"se esperaba una declaración, hay {len(anchors)}"
+    fragment = css[anchors[0] : css.index("}", anchors[0])]
     found = {}
     for level in LEVELS:
         for part in ("bg", "border", "text"):
@@ -66,30 +48,28 @@ def _tokens(dark=False):
     return found
 
 
-class TestTheFiveLevelsExistInBothThemes:
-    @pytest.mark.parametrize("dark", [False, True])
-    def test_every_level_declares_its_three_parts(self, dark):
-        tokens = _tokens(dark=dark)
+class TestTheFiveLevelsExist:
+    def test_every_level_declares_its_three_parts(self):
+        tokens = _tokens()
 
         assert set(tokens) == set(LEVELS)
         for level, parts in tokens.items():
             assert set(parts) == {"bg", "border", "text"}, level
 
-    @pytest.mark.parametrize("dark", [False, True])
-    def test_the_text_clears_aa_on_its_own_fill(self, dark):
+    def test_the_text_clears_aa_on_its_own_fill(self):
         """El criterio del plan UX, comprobado por cálculo."""
-        for level, parts in _tokens(dark=dark).items():
+        for level, parts in _tokens().items():
             ratio = contrast(parts["text"], parts["bg"])
             assert ratio >= TEXT_MIN, (
                 f"sev-{level}: {parts['text']} sobre {parts['bg']} da {ratio}"
             )
 
-    def test_the_dark_theme_is_not_the_light_one(self):
-        """Un tema oscuro que repite los rellenos claros no es un tema oscuro."""
-        light, dark = _tokens(), _tokens(dark=True)
-
+    def test_no_level_is_declared_twice(self):
+        """Antes comparaba claro y oscuro. Con un solo tema, el guardián es que no reaparezca un
+        segundo juego de severidades fuera del papel."""
+        css = CSS.read_text(encoding="utf-8").split("LV-523 (R5): papel claro")[0]
         for level in LEVELS:
-            assert light[level]["bg"] != dark[level]["bg"], level
+            assert len(re.findall(rf"--sev-{level}-text:", css)) == 1, level
 
 
 class TestTheScaleIsOrdered:

@@ -185,11 +185,11 @@ def test_the_line_is_drawn_once_and_only_with_motion_allowed():
     assert "clip-path: inset(0 100% 0 0)" in motion
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_section_colours_clear_three_to_one_on_page_and_card(theme):
-    index = 0 if theme == "light" else 1
+    # LV-600: un solo tema; la primera declaración es la de pantalla (la del papel va al final).
     surfaces = [
-        re.findall(rf"{name}:\s*(#[0-9a-fA-F]{{6}});", APP_CSS)[index]
+        re.findall(rf"{name}:\s*(#[0-9a-fA-F]{{6}});", APP_CSS)[0]
         for name in ("--ac-bg", "--ac-surface", "--ac-control-border")
     ]
     colours = [*_tokens(theme).values(), surfaces.pop()]

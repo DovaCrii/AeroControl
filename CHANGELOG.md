@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-600 (2026-12-28)
+
+- Limpieza del tema oscuro en las hojas globales: unos 17 KB menos de CSS. La aplicación y lo impreso se ven igual.
+
 ### LV-599 (2026-12-28)
 
 - Barra lateral colapsada: ya no lista todas las entradas; cada icono de sección abre un menú flotante (clic o teclado, `Escape` lo cierra), con la sección de la página actual marcada. Panel, Bandeja y Alertas quedan fijos arriba aunque la ventana sea baja, y «Enlaces oficiales» tiene icono propio.

@@ -78,9 +78,7 @@ def _contrast(one, other):
     return (light + 0.05) / (dark + 0.05)
 
 
-@pytest.mark.parametrize(
-    "selector", [r"(?m)^:root", r'\[data-theme="dark"\], \[data-bs-theme="dark"\]']
-)
+@pytest.mark.parametrize("selector", [r"(?m)^:root"])
 def test_the_rgb_triplets_say_the_same_colour_as_the_hex(selector):
     """Dos notaciones del mismo color se desincronizan calladas."""
     hexes, triplets = _tokens(_block(selector))
@@ -92,9 +90,7 @@ def test_the_rgb_triplets_say_the_same_colour_as_the_hex(selector):
         assert written == expected, f"{name} no coincide con {source}"
 
 
-@pytest.mark.parametrize(
-    "selector", [r"(?m)^:root", r'\[data-theme="dark"\], \[data-bs-theme="dark"\]']
-)
+@pytest.mark.parametrize("selector", [r"(?m)^:root"])
 def test_the_link_colour_is_the_apps_and_not_bootstraps(selector):
     block = _block(selector)
 
@@ -106,10 +102,7 @@ def test_the_link_colour_is_the_apps_and_not_bootstraps(selector):
 
 def test_the_link_colour_clears_aa_on_every_surface():
     """Se eligió el paso oscuro en claro por esto: el base roza el mínimo."""
-    for selector, token in (
-        (r"(?m)^:root", "--ac-primary-hover"),
-        (r'\[data-theme="dark"\], \[data-bs-theme="dark"\]', "--ac-primary"),
-    ):
+    for selector, token in ((r"(?m)^:root", "--ac-primary-hover"),):
         hexes, _triplets = _tokens(_block(selector))
         for surface in ("--ac-bg", "--ac-surface", "--ac-surface-raised"):
             ratio = _contrast(hexes[token], hexes[surface])

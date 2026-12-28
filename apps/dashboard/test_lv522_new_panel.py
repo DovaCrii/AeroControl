@@ -174,9 +174,9 @@ def test_the_up_to_date_segments_and_later_marks_are_green():
     mark = re.search(r"\.pn-mark--ok \{([^}]+)\}", css).group(1)
     assert "border-color: var(--id-ok-text)" in mark
     assert re.search(r"(?<!-)color: var\(--id-ok-text\)", mark)
-    # Claro y oscuro, contra la tarjeta (`--ac-surface`): contraste no textual >= 3:1.
-    greens = re.findall(r"--id-ok-text: (#[0-9a-f]{6})", _css("identity.css"))[:2]
-    for green, surface in zip(greens, ("#ffffff", "#172231"), strict=True):
+    # Contra la tarjeta (`--ac-surface`): contraste no textual >= 3:1.
+    greens = re.findall(r"--id-ok-text: (#[0-9a-f]{6})", _css("identity.css"))[:1]
+    for green, surface in zip(greens, ("#ffffff",), strict=True):
         assert surface in _css("app.css")
         high, low = sorted((_luminance(green), _luminance(surface)), reverse=True)
         assert (high + 0.05) / (low + 0.05) >= 3, (green, surface)

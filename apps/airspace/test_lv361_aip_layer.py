@@ -596,7 +596,7 @@ def test_the_reference_line_reads_against_the_halo_and_against_black():
     assert contrast(line, halo) >= 3 and contrast(line, "#000000") >= 3
 
 
-@pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
+@pytest.mark.parametrize("theme", [0], ids=["light"])
 @pytest.mark.parametrize(
     "tone", ["advisory", "nominal", "warning"], ids=["aip", "google", "discrepancy"]
 )

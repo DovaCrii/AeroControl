@@ -31,8 +31,9 @@ _THEMES = CONTRAST.load(
 
 
 def _theme_tokens(theme):
-    """Tokens efectivos de cada tema, leídos como los lee `contrast.py` (claro y oscuro de verdad)."""
-    raw = _THEMES["claro" if theme == "light" else "oscuro"]
+    """Tokens efectivos, leídos como los lee `contrast.py`. Un solo tema desde LV-598."""
+    assert theme == "light"
+    raw = _THEMES["claro"]
     return {f"--{name}": value for name, value in raw.items()}
 
 
@@ -47,7 +48,7 @@ def _contrast(a, b):
 
 SPRITE = ROOT / "static" / "img" / "icons-ui.svg"
 SKILL = ROOT / ".claude" / "skills" / "diseno-ui"
-THEMES = ["light", "dark"]
+THEMES = ["light"]
 
 # Símbolos del sprite de contenido que todavía no usa ninguna plantilla. Cada fase de la tanda saca
 # los suyos de acá al usarlos; la lista vacía es la meta (el guardián de huérfanos de `icons.svg`
@@ -94,21 +95,19 @@ class TestDepthTokens:
             >= 4.5
         ), (theme, text)
 
-    def test_the_tile_differs_between_themes_and_from_the_surface(self):
-        light, dark = _theme_tokens("light"), _theme_tokens("dark")
-        assert light["--id-tile"] != dark["--id-tile"]
-        assert light["--id-edge"] != dark["--id-edge"]
-        assert dark["--id-tile"] != dark["--ac-surface"]
+    def test_the_tile_differs_from_the_surface(self):
+        tokens = _theme_tokens("light")
+        assert tokens["--id-tile"] != tokens["--ac-surface"]
 
     def test_the_decorative_border_is_not_the_one_that_defines_a_shape(self):
         """`--ac-border` ya medía 1,12:1 contra la tarjeta: por eso existe `--id-edge`."""
-        tokens = _theme_tokens("dark")
+        tokens = _theme_tokens("light")
         assert _contrast(tokens["--ac-border"], tokens["--ac-surface"]) < 3, (
             "si esto sube de 3:1, `--id-edge` dejó de hacer falta"
         )
 
     def test_the_skill_lists_the_new_pairs_and_contrast_py_passes_them(self):
-        """Los pares nuevos viven en la skill (`diseno-ui`) y el script los mide en los dos temas."""
+        """Los pares nuevos viven en la skill (`diseno-ui`) y el script los mide."""
         module = CONTRAST
         pairs = ["id-edge:ac-bg", "id-edge:ac-surface", "id-edge:id-tile"]
         args = [str(ROOT / "static/css/app.css"), str(ROOT / "static/css/identity.css")]

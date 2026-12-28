@@ -1,6 +1,6 @@
 /* LV-302 · capa de identidad: relieve y personalidad sobre `app.css`, después de ella y sólo
  * sumando (no redefine tokens ni colores de estado). Los dibujos de trazo oscuro van sobre lámina
- * clara (`.illus-tile`) también en oscuro; toda `animation` va dentro de `prefers-reduced-motion:
+ * clara (`.illus-tile`); toda `animation` va dentro de `prefers-reduced-motion:
  * no-preference` (`test_lv302_illustrations.py`); sin fuentes web ni imágenes externas. */
 
 :root {
@@ -50,17 +50,6 @@
   --id-ok-bg: #e4f6ea;
   --id-ok-border: #a7d9b8;
   --id-ok-text: #1f7a43;
-}
-
-[data-theme="dark"] {
-  --id-lift-2: 0 2px 4px rgb(0 0 0 / 45%), 0 24px 44px -16px rgb(0 0 0 / 80%);
-  --id-edge: #7389ab;
-  --id-sec-flight: #9cc8ff; --id-sec-compliance: #c3b5ff; --id-sec-fleet: #e3a9f2; --id-sec-sites: #ffa6d2; --id-sec-reports: #b9c5d6;
-  --id-tile: #1d2a3c;
-  --id-inst-wx: #8fb3ff; --id-inst-wx-bg: #1a2d4a; --id-inst-gnss: #c3b0ff; --id-inst-gnss-bg: #252246; --id-inst-air: #f0a6d4; --id-inst-air-bg: #34203c;
-  --id-ok-bg: #14361f;
-  --id-ok-border: #2c6b40;
-  --id-ok-text: #7fd6a0;
 }
 
 /* ── Chip de estado compartido (LV-315) ─────────────────────────────────────
@@ -432,9 +421,6 @@
  * Se engancha a las clases que ya usan las ~150 plantillas (`.card`, `.page-header`,
  * `.btn`, `.nav-item`), no a una pantalla: así el relieve llega a todas a la vez y una
  * pantalla nueva lo hereda sin acordarse de pedirlo. */
-[data-theme="dark"] {
-  --id-lift: 0 1px 2px rgb(0 0 0 / 40%), 0 14px 30px -14px rgb(0 0 0 / 70%);
-}
 
 .card,
 .panel {
@@ -565,7 +551,6 @@
   }
 }
 
-
 /* ── Iconos del menú (LV-508) ────────────────────────────────────────────────
  * Los símbolos con dos tonos marcan su detalle con `.ac-icon-detail`. Las reglas de esta hoja
  * no alcanzan lo que `<use>` trae de otro archivo (medido en Edge), así que el propio símbolo
@@ -606,7 +591,6 @@
   border-radius: 0 10px 10px 0;
   background: var(--ac-bg);
 }
-[data-theme="dark"] .sidebar .nav-group { background: var(--ac-surface-raised); }
 .nav-group.nav-flight { --nav-section: var(--id-sec-flight); }
 .nav-group.nav-compliance { --nav-section: var(--id-sec-compliance); }
 .nav-group.nav-fleet { --nav-section: var(--id-sec-fleet); }
@@ -645,7 +629,6 @@
   }
 }
 
-
 /* LV-536 «Instrumento»: `app.js` marca `.ac-orientation`. */
 @media screen {
   main:has([data-section="flight"]) { --id-sec: var(--id-sec-flight); }
@@ -673,7 +656,6 @@
   body:has(.nav-group:not(.nav-admin-zone) .nav-item.active) .ac-orientation { padding-left: 22px; }
 }
 @media screen and (max-width: 575.98px) { .ac-orientation[data-section]::after { background-size: 32px 2px, 0 0, 100% 1px; } }
-
 
 /* ── Tipografía de AeroAcademy (LV-307) ──────────────────────────────────────
  * Archivo, variable (peso 100–900 y ancho 62–125 %), **servida desde este mismo servidor**: sin
@@ -1179,7 +1161,6 @@ main .entity-title h1[class] { overflow-wrap: anywhere; }
   .id-timeline-date { margin-left: 0; width: 100%; }
 }
 
-
 /* B2: ficha del permiso con jerarquía (LV-368, fase 1). Cabecera, «Qué falta», secciones
    plegables, menú «⋯» y línea de tiempo de la vigencia. Sólo tokens `--ac-*`, `--sev-*` e `--id-*`;
    sin tokens nuevos y sin animación. La gravedad se lee por símbolo + palabra + color. */
@@ -1229,7 +1210,6 @@ main .entity-title h1[class] { overflow-wrap: anywhere; }
 @media (max-width: 575.98px) {
   .permit-head .entity-actions { width: 100%; }
 }
-
 
 /* == C: formularios == */
 /* Contiene: campos, grupos, ayudas, errores de validación y barras de acciones. */
@@ -1336,26 +1316,13 @@ form.is-submitting-slow .btn-primary::after {
   @page { size: A4; margin: 16mm 14mm 20mm; }
 
   /* Siempre claro en papel. Esta capa no redefine `--ac-*` ni `--sev-*` (son de `app.css`): fuerza
-   * las propiedades, con `!important` porque tiene que ganar al tema oscuro, que es más específico. */
-  html,
-  html[data-theme="dark"],
-  html[data-bs-theme="dark"] {
+   * las propiedades, con `!important` porque tiene que ganar a las utilidades de Bootstrap. */
+  html {
     color-scheme: light;
     --id-ok-bg: #e4f6ea;
     --id-ok-border: #a7d9b8;
     --id-ok-text: #1f7a43;
   }
-  html[data-theme="dark"] body,
-  html[data-theme="dark"] main,
-  html[data-theme="dark"] .card,
-  html[data-theme="dark"] .table,
-  html[data-theme="dark"] .table th,
-  html[data-theme="dark"] .table td {
-    background: #ffffff !important;
-    color: #111827 !important;
-  }
-  html[data-theme="dark"] .text-muted,
-  html[data-theme="dark"] .text-body-secondary { color: #52606d !important; }
   html .id-chip--critical,
   html .badge.sev-critical { background: #fce4e6 !important; border-color: #f0b0b6 !important; color: #a52834 !important; }
   html .id-chip--warning,
@@ -1444,7 +1411,6 @@ form.is-submitting-slow .btn-primary::after {
   /* Documentos: el visor embebido no se imprime (un marco vacío en papel). */
   iframe.document-preview { display: none !important; }
 }
-
 
 /* == E: pulido global == */
 /* Contiene: ajustes transversales finales (foco, selección, impresión, detalles de tema). */
@@ -1603,12 +1569,6 @@ summary:focus-visible {
   display: grid;
   gap: var(--id-sp-3);
   min-width: 0;
-}
-[data-theme="dark"] .env-section,
-[data-theme="dark"] .env-strip {
-  --id-env-strong-bg: #3b1d0a;
-  --id-env-strong-fg: #fdba74;
-  --id-env-strong-bd: #fdba74;
 }
 .env-section > * { min-width: 0; }
 .env-tabs ul { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0 0 0 0; list-style: none; border-bottom: 1px solid var(--id-edge); }
@@ -1804,7 +1764,6 @@ summary:focus-visible {
 
 /* Opacidad de reposo del dibujo por tema (la calcula test_lv324 contra el contraste del texto). */
 :root { --id-module-bg-opacity: 0.16; }
-[data-theme="dark"] { --id-module-bg-opacity: 0.24; }
 
 .page-header--module {
   position: relative;
@@ -2091,7 +2050,6 @@ summary:focus-visible {
   background: linear-gradient(180deg, var(--id-sky-top), var(--id-sky-bot));
   color: var(--id-sky-ink);
 }
-[data-theme="dark"] .wx-head--sky { --id-sky-scrim: #0b1430b3; }
 .wx-head[data-sky="night"] { --id-sky-top: #0b1430; --id-sky-bot: #1d2f5c; --id-sky-sun: #f6d365; --id-sky-cloud: #5a6a94; --id-sky-ridge: #070d1f; }
 .wx-head[data-sky="dawn"] { --id-sky-top: #3a3f7a; --id-sky-bot: #f2a07b; --id-sky-sun: #ffd9a0; --id-sky-cloud: #f7c3b3; --id-sky-ridge: #1d2347; }
 .wx-head[data-sky="morning"] { --id-sky-top: #5aa8e8; --id-sky-bot: #bfe3f7; --id-sky-sun: #ffe38a; --id-sky-cloud: #ffffff; --id-sky-ridge: #3b5a7a; }
@@ -2099,13 +2057,6 @@ summary:focus-visible {
 .wx-head[data-sky="afternoon"] { --id-sky-top: #3f8fdc; --id-sky-bot: #a6d6f2; --id-sky-sun: #ffe08a; --id-sky-cloud: #ffffff; --id-sky-ridge: #3a5670; }
 .wx-head[data-sky="sunset"] { --id-sky-top: #4a3b7c; --id-sky-bot: #f58b5b; --id-sky-sun: #ffc36b; --id-sky-cloud: #f7b79a; --id-sky-ridge: #2a2148; }
 .wx-head[data-sky="twilight"] { --id-sky-top: #1e2a5e; --id-sky-bot: #8a5a8f; --id-sky-sun: #ff9e6b; --id-sky-cloud: #9a7fa8; --id-sky-ridge: #131a3a; }
-[data-theme="dark"] .wx-head[data-sky="night"] { --id-sky-top: #060b1c; --id-sky-bot: #121f40; --id-sky-sun: #f6d365; --id-sky-cloud: #46557d; --id-sky-ridge: #04070f; }
-[data-theme="dark"] .wx-head[data-sky="dawn"] { --id-sky-top: #2a2e60; --id-sky-bot: #b5705a; --id-sky-sun: #ffd9a0; --id-sky-cloud: #d9a496; --id-sky-ridge: #121733; }
-[data-theme="dark"] .wx-head[data-sky="morning"] { --id-sky-top: #2f6aa8; --id-sky-bot: #7fb0d6; --id-sky-sun: #ffe38a; --id-sky-cloud: #dbe6f2; --id-sky-ridge: #2a4560; }
-[data-theme="dark"] .wx-head[data-sky="midday"] { --id-sky-top: #1f5fa0; --id-sky-bot: #5f9fcb; --id-sky-sun: #fff3b0; --id-sky-cloud: #dbe6f2; --id-sky-ridge: #27415a; }
-[data-theme="dark"] .wx-head[data-sky="afternoon"] { --id-sky-top: #2a6ba8; --id-sky-bot: #7aaed0; --id-sky-sun: #ffe08a; --id-sky-cloud: #dbe6f2; --id-sky-ridge: #2b4760; }
-[data-theme="dark"] .wx-head[data-sky="sunset"] { --id-sky-top: #33295e; --id-sky-bot: #c4673f; --id-sky-sun: #ffc36b; --id-sky-cloud: #c99a86; --id-sky-ridge: #1a1530; }
-[data-theme="dark"] .wx-head[data-sky="twilight"] { --id-sky-top: #141d46; --id-sky-bot: #65406e; --id-sky-sun: #ff9e6b; --id-sky-cloud: #7d6690; --id-sky-ridge: #0b1128; }
 
 /* Capas: la escena al fondo, el velo encima y el texto sobre todo (la cabecera aísla su contexto). */
 .sky-scene { position: absolute; inset: 0; z-index: -3; display: block; width: 100%; height: 100%; pointer-events: none; }

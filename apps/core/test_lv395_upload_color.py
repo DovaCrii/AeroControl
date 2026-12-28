@@ -3,8 +3,8 @@
 Pedido del usuario (2026-11-03): los botones de subir no se distinguían, porque
 usaban el mismo turquesa que cualquier acción primaria. Dos guardianes:
 
-- **contraste**: los tokens `--ac-upload*` se CALCULAN con `contrast.py` en los dos
-  temas (no se leen de un navegador): el relleno con su texto, y el color como
+- **contraste**: los tokens `--ac-upload*` se CALCULAN con `contrast.py`
+ (no se leen de un navegador): el relleno con su texto, y el color como
   texto/borde sobre la superficie y el fondo;
 - **cobertura**: toda plantilla con `type="file"` y todo botón o enlace rotulado
   «Upload…» usan `.btn-upload*`. Se descubren solos, así que una plantilla nueva
@@ -16,7 +16,6 @@ import re
 import pytest
 
 from apps.core.test_lv367_visual_base import (
-    CONTRAST,
     ROOT,
     _contrast,
     _resolve,
@@ -50,7 +49,7 @@ def _pages():
     }
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 class TestTheTokensContrast:
     def _pair(self, theme, fg, bg):
         tokens = _theme_tokens(theme)
@@ -75,13 +74,13 @@ class TestTheTokensContrast:
 
 def test_the_corporate_blue_is_the_light_fill():
     assert _theme_tokens("light")["--ac-upload"].lower() == "#1e418c"
-    assert _theme_tokens("dark")["--ac-upload"].lower() == "#8fb0f0"
 
 
-def test_the_script_measures_the_two_themes_differently():
-    """El script distingue claro de oscuro; si leyera uno solo, ambos ratios serían iguales."""
-    assert _theme_tokens("light")["--ac-upload"] != _theme_tokens("dark")["--ac-upload"]
-    assert CONTRAST.ratio  # el módulo se cargó
+def test_the_upload_colour_is_not_the_primary_action():
+    # LV-600: antes comprobaba claro contra oscuro; lo que importa del color propio es que se
+    # distinga de la acción.
+    tokens = _theme_tokens("light")
+    assert tokens["--ac-upload"] != tokens["--ac-primary"]
 
 
 def test_the_classes_and_the_global_file_button_are_styled():
@@ -93,8 +92,8 @@ def test_the_classes_and_the_global_file_button_are_styled():
         assert rule in APP_CSS
 
 
-def test_the_dark_modal_does_not_repaint_the_file_button_grey():
-    """Había una regla sólo para modales oscuros que lo dejaba gris; con ella viva el color no es global."""
+def test_the_modal_does_not_repaint_the_file_button_grey():
+    """Hubo una regla sólo para modales que lo dejaba gris; con ella viva el color no es global."""
     assert ".modal .form-control::file-selector-button" not in APP_CSS
 
 

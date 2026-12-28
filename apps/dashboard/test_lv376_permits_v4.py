@@ -478,7 +478,7 @@ CHIP_FILLS = (
 )
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize("fill", CHIP_FILLS)
 def test_the_solid_chip_letter_reaches_4_5_to_1(theme, fill):
     tokens = _theme_tokens(theme)
@@ -488,17 +488,13 @@ def test_the_solid_chip_letter_reaches_4_5_to_1(theme, fill):
     assert ratio >= 4.5, (theme, fill, ratio)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_the_wait_token_pair_reaches_4_5_to_1_and_differs_between_themes(theme):
+@pytest.mark.parametrize("theme", ["light"])
+def test_the_wait_token_pair_reaches_4_5_to_1(theme):
     tokens = _theme_tokens(theme)
     assert _contrast(tokens["--id-cx-wait-fg"], tokens["--id-cx-wait-bg"]) >= 4.5, theme
-    assert (
-        _theme_tokens("light")["--id-cx-wait-bg"]
-        != _theme_tokens("dark")["--id-cx-wait-bg"]
-    )
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_edge_fills_and_marks_reach_3_to_1(theme):
     tokens = _theme_tokens(theme)
     surface = _resolve(tokens["--ac-surface"], tokens)
@@ -510,7 +506,7 @@ def test_the_edge_fills_and_marks_reach_3_to_1(theme):
     assert _contrast(_resolve(tokens["--id-edge"], tokens), surface) >= 3
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize(
     ("fg", "bg"),
     [

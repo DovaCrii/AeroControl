@@ -101,24 +101,23 @@ class TestThePaperTextReadsOnPaper:
 
 
 class TestTheBootstrapColoursUsedLoose:
-    def test_danger_and_success_are_lightened_in_the_dark_theme(self):
+    def test_danger_and_success_use_the_measured_inks(self):
+        # LV-600: la corrección vivía en el oscuro; desde LV-594 la del tema único está en shell.css.
+        shell = Path("static/css/shell.css").read_text(encoding="utf-8")
         for selector in (
             ".text-danger",
             ".text-success",
             ".btn-outline-danger",
             ".btn-outline-success",  # LV-262: el «Cumple» del cierre mensual
         ):
-            assert re.search(
-                r'\[data-theme="dark"\]\s*' + re.escape(selector), APP_CSS
-            ), selector
+            assert re.search(re.escape(selector) + r"\s*\{", shell), selector
 
-    def test_the_dark_danger_token_reads_on_the_dark_card(self):
-        dark = re.search(
-            r'\[data-theme="dark"\]\s*\{([^}]*--sev-critical-text[^}]*)\}', APP_CSS
+    def test_the_danger_token_reads_on_the_card(self):
+        critical = re.search(
+            r"--sev-critical-text:\s*(#[0-9a-fA-F]{6})", APP_CSS
         ).group(1)
-        critical = re.search(r"--sev-critical-text:\s*(#[0-9a-fA-F]{6})", dark).group(1)
 
-        assert contrast(critical, "#161f2d") >= AA_TEXT
+        assert contrast(critical, "#f7f9fa") >= AA_TEXT
 
     def test_yellow_and_cyan_badges_carry_dark_text(self):
         """Blanco sobre `#ffc107` es 1,63 : 1 en los dos temas."""

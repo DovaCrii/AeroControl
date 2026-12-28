@@ -4,6 +4,7 @@ El foco y el contraste se midieron en el navegador (dos temas, 375/820/1024/1440
 acá se fija el marcado y las reglas de las que dependen.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from apps.core.testing import login_as
+from apps.core.test_lv207_one_colour_per_section import contrast
 
 STATIC = Path(settings.BASE_DIR) / "static"
 
@@ -51,12 +53,11 @@ def test_the_hidden_card_header_appears_with_keyboard_focus():
     assert ".table-responsive thead:focus-within th { display: inline-block; }" in css
 
 
-def test_done_and_blocked_steps_use_dark_ink_on_screen_only():
+def test_done_and_blocked_steps_keep_white_ink_on_a_dark_enough_fill():
+    # LV-600: la tinta oscura era sólo del tema oscuro. En claro, el blanco sobre los rellenos
+    # de «hecho» y «bloqueado» (acción y peligro) tiene que leerse.
     css = _read("css/app.css")
 
-    block = css.split(
-        '[data-theme="dark"] .status-step:is(.is-done, .is-blocked) .status-step-badge',
-        1,
-    )
-    assert block[0].rstrip().endswith("@media screen {")
-    assert block[1].split("}", 1)[0].strip() == "{ color: var(--ac-bg);"
+    for token in ("ac-primary", "ac-danger"):
+        fill = re.search(rf"--{token}: (#[0-9a-f]{{6}});", css).group(1)
+        assert contrast("#ffffff", fill) >= 4.5, token

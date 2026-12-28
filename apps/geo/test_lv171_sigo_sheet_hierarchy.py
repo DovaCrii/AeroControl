@@ -82,14 +82,10 @@ def test_the_numbers_line_up_across_boxes(css):
 
 
 @pytest.mark.parametrize("accent", ACCENTS)
-def test_every_accent_exists_in_both_themes(css, accent):
+def test_every_accent_exists(css, accent):
     light = re.search(rf"\.sigo-section-{accent}\s*\{{\s*--sigo-accent", css)
-    dark = re.search(
-        rf'\[data-theme="dark"\] \.sigo-section-{accent}[^{{]*\{{\s*--sigo-accent', css
-    )
 
     assert light, f"falta el acento claro de {accent}"
-    assert dark, f"falta el acento oscuro de {accent}: LV-171"
 
 
 def test_latitude_and_longitude_share_one_accent():

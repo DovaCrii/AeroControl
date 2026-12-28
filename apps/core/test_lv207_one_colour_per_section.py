@@ -19,11 +19,10 @@ IDENTITY = Path("static/css/identity.css").read_text(encoding="utf-8")
 SHELL = Path("static/css/shell.css").read_text(encoding="utf-8")
 
 SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
-DARK = '[data-theme="dark"] '
-# Fondo del bloque en cada tema. `LV-594`: en claro el menú es pizarra (`--ac-shell-raised`).
-BLOCK_SURFACES = {"light": "#22384b", "dark": "#223147"}
-# Borde neutro de los grupos sin sección: `--ac-shell-edge` en claro, `--ac-control-border` en oscuro.
-NEUTRAL = {"light": "#7d93a8", "dark": "#7389ab"}
+# Fondo del bloque. `LV-594`: el menú es pizarra (`--ac-shell-raised`).
+BLOCK_SURFACES = {"light": "#22384b"}
+# Borde neutro de los grupos sin sección: `--ac-shell-edge`.
+NEUTRAL = {"light": "#7d93a8"}
 
 
 def _luminance(colour):
@@ -47,12 +46,11 @@ def _hue(colour):
 
 
 def _tokens(theme):
-    """`--id-sec-*` de `identity.css`; el oscuro pisa al claro (`LV-536`)."""
-    blocks = [r":root"] + ([r'\[data-theme="dark"\]'] if theme == "dark" else [])
+    """`--id-sec-*` de `identity.css`."""
+    assert theme == "light"
     tokens = {}
-    for selector in blocks:
-        for body in re.findall(rf"(?m)^{selector} \{{([^}}]*)\}}", IDENTITY):
-            tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", body))
+    for body in re.findall(r"(?m)^:root \{([^}]*)\}", IDENTITY):
+        tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", body))
     return tokens
 
 
@@ -69,10 +67,8 @@ def _section_colours(theme):
     )
     assert all(token == f"--id-sec-{name}" for name, token in used), used
     tokens = _tokens(theme)
-    if (
-        theme == "light"
-    ):  # LV-594: en claro el menú es pizarra y `shell.css` los reasigna
-        tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", SHELL))
+    # LV-594: el menú es pizarra y `shell.css` los reasigna
+    tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", SHELL))
     return {name: tokens[token] for name, token in used}
 
 
@@ -88,7 +84,8 @@ def test_every_group_is_a_block_with_its_own_surface_and_line():
     assert "margin-top: 6px" in block and "padding: 4px" in block
     assert "border: 1px solid var(--ac-border)" in block
     assert "background: var(--ac-bg)" in block
-    assert "var(--ac-surface-raised)" in _rule(IDENTITY, DARK + ".sidebar .nav-group")
+    # LV-600: la superficie del bloque la pone el shell.
+    assert "--ac-bg: var(--ac-shell-raised);" in SHELL
 
 
 def test_the_section_colour_is_only_on_the_edge_and_the_title_icon():
@@ -114,18 +111,17 @@ def test_the_rows_keep_the_one_accent():
     assert not re.findall(r"\.nav-[a-z]+ \.nav-icon \{ color:", CSS + IDENTITY)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_each_section_has_its_own_colour_and_the_others_none(theme):
     colours = _section_colours(theme)
 
     assert tuple(sorted(colours)) == tuple(sorted(SECTIONS))
     assert len(set(colours.values())) == len(SECTIONS)
-    assert theme == "light" or set(colours.values()).isdisjoint(
-        _workspace_colours().values()
-    )
+    # Los del menú son otra familia, más clara, que la del área de trabajo.
+    assert set(colours.values()).isdisjoint(_workspace_colours().values())
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_edge_and_icon_clear_three_to_one_on_the_block(theme):
     surface = BLOCK_SURFACES[theme]
     colours = {**_section_colours(theme), "neutral": NEUTRAL[theme]}
@@ -136,12 +132,10 @@ def test_edge_and_icon_clear_three_to_one_on_the_block(theme):
         assert ratio >= 3, f"{theme} {name}: {colour} da {ratio:.2f}"
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_accent_clears_three_to_one_on_the_block(theme):
-    dark = re.findall(r"--ac-primary:\s*(#[0-9a-fA-F]{6});", CSS)[1]
-    # LV-594: en claro el acento del menú es el ámbar del shell, no la acción.
-    light = re.search(r"--ac-shell-accent: (#[0-9a-f]{6});", SHELL).group(1)
-    accent = {"light": light, "dark": dark}[theme]
+    # LV-594: el acento del menú es el ámbar del shell, no la acción.
+    accent = re.search(r"--ac-shell-accent: (#[0-9a-f]{6});", SHELL).group(1)
 
     assert contrast(accent, BLOCK_SURFACES[theme]) >= 3
 
@@ -160,7 +154,6 @@ def test_no_section_colour_passes_for_a_severity():
     every_sev = re.findall(r"--sev-[a-z]+-[a-z]+: (#[0-9a-f]{6});", CSS)
     palettes = (
         _section_colours("light"),
-        _section_colours("dark"),
         _workspace_colours(),
     )
     for colours in palettes:

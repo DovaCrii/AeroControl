@@ -2,7 +2,7 @@
 
 El propietario decidió que nadie conserva el tema oscuro: se retira el botón, la carga es
 siempre clara (aunque el sistema operativo pida oscuro) y la preferencia guardada se borra.
-El CSS oscuro sigue en las hojas hasta el bloque B4; aquí sólo deja de usarse.
+El CSS oscuro se retira después (`LV-600` en las hojas globales).
 """
 
 import json
@@ -65,6 +65,17 @@ def test_the_shell_has_no_button_and_declares_the_petrol_browser_bar():
     manifest = json.loads(_text(ROOT / "static" / "manifest.webmanifest"))
     assert manifest["theme_color"] == "#172737"
     assert manifest["background_color"] == "#e8edf0"
+
+
+DARK_RULE = re.compile(r'\[data(?:-bs)?-theme="dark"\]|prefers-color-scheme:\s*dark')
+
+
+@pytest.mark.parametrize("name", ["app", "identity", "tech", "imagery"])
+def test_the_global_sheets_carry_no_dark_theme_rule(name):
+    """LV-600: nada en las hojas globales espera ya un tema oscuro (los comentarios no cuentan)."""
+    css = _text(ROOT / "static" / "css" / f"{name}.css")
+
+    assert not DARK_RULE.search(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
 
 
 def test_no_dead_rules_are_left_for_the_button():

@@ -159,7 +159,7 @@ TEXT_PAIRS = (
 )
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize(("selector", "prop", "bg"), TEXT_PAIRS)
 def test_the_touched_texts_reach_4_5_to_1(theme, selector, prop, bg):
     tokens = _theme_tokens(theme)

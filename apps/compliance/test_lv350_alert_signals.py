@@ -125,19 +125,18 @@ class TestEmptyStatesSayWhatToDo:
         assert reverse("kanban") in body and gettext("Open the board") in body
 
 
-def _hex(name, which):
+def _hex(name):
     found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", APP_CSS)
-    assert len(found) >= 2, name
-    return found[which]
+    assert found, name
+    return found[0]
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 class TestEveryNewPairReaches45:
     def test_severity_chips_and_the_unassigned_flag(self, theme):
-        which = 0 if theme == "light" else 1
         for level in ("critical", "warning", "caution", "advisory", "nominal"):
-            text = _hex(f"sev-{level}-text", which)
-            bg = _hex(f"sev-{level}-bg", which)
+            text = _hex(f"sev-{level}-text")
+            bg = _hex(f"sev-{level}-bg")
             ratio = _contrast(_luminance(text), _luminance(bg))
             assert ratio >= 4.5, (theme, level, ratio)
 

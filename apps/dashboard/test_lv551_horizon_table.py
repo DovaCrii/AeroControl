@@ -105,7 +105,7 @@ def test_the_sheet_drops_the_old_rules_and_hides_the_icons_on_a_phone():
     assert ".pn-tl-ico { display: none; }" in css.split("@media (max-width: 600px)")[1]
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_filled_pill_and_the_tinted_column_read(theme):
     tokens = _theme_tokens(theme)
 

@@ -65,7 +65,7 @@ body {
   /* Transition also fused in (was a separate rule at ~line 649 that listed
      .sidebar for background/color/border/box-shadow only): transform joins
      the list here so the mobile drawer actually animates open/closed
-     instead of snapping, and dark/light toggles keep animating too. */
+     instead of snapping. */
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
     box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -477,8 +477,6 @@ body.palette-open { overflow: hidden; }
   background: var(--ac-danger);
   color: #fff;
 }
-[data-theme="dark"] .kanban-count.kanban-count-overdue,
-[data-bs-theme="dark"] .kanban-count.kanban-count-overdue { background: #ff8a80; color: #2a0a0a; }
 
 /* B3.5: same compound-selector reasoning as .kanban-count-overdue above --
    plain .kanban-count would lose the cascade fight against the later
@@ -488,8 +486,6 @@ body.palette-open { overflow: hidden; }
   background: #f59e0b;
   color: #2a1400;
 }
-[data-theme="dark"] .kanban-count.kanban-count-wip-exceeded,
-[data-bs-theme="dark"] .kanban-count.kanban-count-wip-exceeded { background: #fbbf24; color: #2a1400; }
 
 .kanban-cards {
   flex: 1;
@@ -648,173 +644,7 @@ body.palette-open { overflow: hidden; }
   }
 }
 
-/* Dark brand overrides only. The surface/text/border values that used to live
-   here were a second, near-identical set (#1a1f2e vs #161f2d, #20283a vs
-   #1b2737, #8f9caf vs #8d9bb0) that produced five slightly different dark
-   surfaces on one screen. They now come from the block at the end of the file,
-   which already won on source order for every shared selector. */
-[data-theme="dark"] {
-  --ac-navy: #0d1520;
-  --ac-turquoise: #2EC4B6;
-}
-
-[data-theme="dark"] .sidebar {
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-}
-
-[data-theme="dark"] .card {
-  --bs-card-bg: var(--ac-surface);
-  --bs-card-color: var(--ac-text);
-  --bs-card-border-color: var(--ac-border);
-  background: var(--ac-surface);
-  color: var(--ac-text);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-}
-
-/* The three --bs-table-* declarations that used to sit here are set again at the
-   end of the file; only the hover pair is unique to this rule. */
-[data-theme="dark"] .table {
-  --bs-table-hover-color: var(--ac-text);
-  --bs-table-hover-bg: #263246;
-  color: var(--ac-text);
-  background-color: var(--ac-surface);
-}
-
-[data-theme="dark"] .table-light {
-  --bs-table-color: var(--ac-text);
-  --bs-table-bg: var(--ac-surface-raised);
-  --bs-table-border-color: var(--ac-border);
-}
-
-/* The control colours are set at the end of the file; this rule only kept the
-   placeholder opacity, which nothing else declares.
-
-   `background-color`, never the `background` shorthand: the shorthand resets
-   background-image, and that is what erased Bootstrap's caret from every
-   <select> in the application -- the dropdowns stopped looking like dropdowns
-   while keeping the 36px of padding reserved for the missing arrow. */
-[data-theme="dark"] .form-control::placeholder {
-  opacity: 1;
-}
-
-[data-theme="dark"] .form-control:focus,
-[data-theme="dark"] .form-select:focus {
-  background-color: var(--ac-surface-raised);
-  border-color: var(--ac-turquoise);
-  color: var(--ac-text);
-  box-shadow: 0 0 0 0.2rem rgba(46, 196, 182, 0.2);
-}
-
-/* The application form controls use the dark palette. Keep modal surfaces in
-   the same palette so labels never inherit light text on a white panel. */
-[data-theme="dark"] .modal-content {
-  --bs-modal-bg: var(--ac-surface-raised);
-  --bs-modal-color: var(--ac-text);
-  --bs-modal-border-color: var(--ac-border);
-  --bs-modal-header-border-color: var(--ac-border);
-  --bs-modal-footer-border-color: var(--ac-border);
-  background: var(--ac-surface-raised);
-  color: var(--ac-text);
-  border-color: var(--ac-border);
-}
-
-[data-theme="dark"] .modal-title,
-[data-theme="dark"] .modal .form-label,
-[data-theme="dark"] .modal legend {
-  color: var(--ac-text);
-}
-
-[data-theme="dark"] .modal .form-text,
-[data-theme="dark"] .modal .form-text.text-muted {
-  color: var(--ac-text-muted) !important;
-}
-
-[data-theme="dark"] .modal .btn-close {
-  filter: invert(1) grayscale(100%) brightness(200%);
-}
-
 /* LV-395: el botón del selector de archivo es global (.btn-upload), no sólo en modales. */
-[data-theme="dark"] .page-link {
-  background: #1a1f2e;
-  border-color: #2a3040;
-  color: #e1e7ef;
-}
-
-[data-theme="dark"] .page-item.active .page-link {
-  background: #2EC4B6;
-  border-color: #2EC4B6;
-  color: #1a1f2e;
-}
-
-[data-theme="dark"] .page-item.disabled .page-link {
-  background: #1a1f2e;
-  border-color: #2a3040;
-  color: #5a6a7f;
-}
-
-[data-theme="dark"] .text-muted {
-  color: var(--ac-text-muted) !important;
-}
-
-[data-theme="dark"] .bg-light {
-  background-color: var(--ac-surface) !important;
-}
-
-[data-theme="dark"] .kanban-column {
-  background: var(--ac-surface);
-}
-
-[data-theme="dark"] .kanban-column-header {
-  background: var(--ac-surface);
-  color: var(--ac-text);
-}
-
-[data-theme="dark"] .kanban-count {
-  background: var(--ac-surface-raised);
-  color: var(--ac-text-secondary);
-}
-
-[data-theme="dark"] .kanban-card {
-  background: #121925;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-
-[data-theme="dark"] .kanban-card-title {
-  color: var(--ac-text);
-}
-
-[data-theme="dark"] .kanban-card:hover {
-  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
-}
-
-[data-theme="dark"] .priority-low {
-  background: var(--ac-surface-raised);
-  color: var(--ac-text-secondary);
-  border-color: var(--ac-border);
-}
-
-[data-theme="dark"] .priority-medium {
-  background: #0a2a4a;
-  color: #8bb9fe;
-}
-
-[data-theme="dark"] .priority-high {
-  background: #3a200a;
-  color: #ffb776;
-}
-
-[data-theme="dark"] .priority-critical {
-  background: #3a0a0a;
-  color: #ff8a8a;
-}
-
-[data-theme="dark"] .kanban-empty {
-  color: var(--ac-text-muted);
-}
-
-[data-theme="dark"] .kanban-footer {
-  border-top-color: var(--ac-border);
-}
 
 body, .card, .form-control, .form-select, .page-link, .table,
 .sidebar a, .navbar, .badge, .kanban-column, .kanban-card, .kanban-column-header {
@@ -827,13 +657,8 @@ body, .card, .form-control, .form-select, .page-link, .table,
   width: 100% !important;
 }
 
-[data-theme="dark"] .chart-container {
-  background: #1a1f2e;
-}
-
 /* ── UI foundation refinement ─────────────────────── */
-/* The single source of design tokens. Light values here, dark overrides in the
-   [data-theme="dark"] block below. */
+/* The single source of design tokens. */
 :root {
   /* LV-170: 248 px cortaba **cuatro** filas del menú. Medido en el navegador con
      esta misma hoja: la más larga, "Evaluación de conocimientos", pide 248 px
@@ -1210,81 +1035,11 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 
 /* Overdue emphasis: .is-overdue was referenced by the card template with no
    styling, so an overdue task looked identical to any other. */
-/* #ff8a80 is a red tuned for a dark surface; on the white card of light mode it
-   measured 2.28:1, the worst contrast in the application, on the one label that
-   must not be missed. The colour now follows the theme. */
 .kanban-due.is-overdue {
   color: var(--ac-danger);
   font-weight: 700;
 }
-[data-theme="dark"] .kanban-due.is-overdue,
-[data-bs-theme="dark"] .kanban-due.is-overdue { color: #ff8a80; }
 .kanban-due.is-overdue::before { content: "\26A0\FE0E"; margin-right: 0.3rem; }
-
-[data-theme="dark"], [data-bs-theme="dark"] {
-  color-scheme: dark;
-  /* LV-511: cada capa es un paso más clara que la anterior y se reconoce por tono y por línea
-     (docs/rediseno/sistema-visual.md §3). Tarjeta/fondo 1,20:1; control/tarjeta 1,22:1. */
-  --ac-bg: #0a0f17;
-  --ac-surface: #172231;
-  --ac-surface-raised: #223147;
-  --ac-border: #3b4d68;
-  --ac-control-border: #7389ab;
-  --ac-focus-ring: #2EC4B6;
-  --ac-text: #edf3fb;
-  --ac-text-secondary: #b9c5d6;
-  --ac-text-muted: #a0adc0;
-  --bs-secondary-color: var(--ac-text-secondary);
-  --ac-primary: #42d4c6;
-  --ac-primary-hover: #6be0d5;
-  --ac-primary-soft: #193a43;
-  --ac-upload: #8FB0F0;
-  --ac-upload-hover: #b3caf6;
-  --ac-upload-soft: #1b2a47;
-  --ac-upload-ink: #0d131d;
-  /* LV-185: en oscuro el par se invierte respecto al claro — acá el turquesa
-     base ya da 8.24 sobre la superficie más clara, así que el enlace usa ése y
-     el hover **aclara**. En claro no se podía: ahí el base roza el mínimo. */
-  --ac-primary-rgb: 66, 212, 198;
-  --ac-primary-hover-rgb: 107, 224, 213;
-  --bs-link-color-rgb: var(--ac-primary-rgb);
-  --bs-link-hover-color-rgb: var(--ac-primary-hover-rgb);
-  --ac-danger: #ff7b8b;
-  --ac-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-}
-
-[data-theme="dark"] body,
-[data-bs-theme="dark"] body { background: var(--ac-bg); color: var(--ac-text); }
-[data-theme="dark"] .navbar-dark.navy,
-[data-bs-theme="dark"] .navbar-dark.navy { background: #09111d; }
-[data-theme="dark"] .sidebar,
-[data-bs-theme="dark"] .sidebar { background: var(--ac-surface); border-color: var(--ac-border); }
-[data-theme="dark"] .sidebar a,
-[data-bs-theme="dark"] .sidebar a { color: var(--ac-text-secondary); }
-[data-theme="dark"] .sidebar-toolbar-title,
-[data-bs-theme="dark"] .sidebar-toolbar-title { color: var(--ac-text-secondary); }
-[data-theme="dark"] .sidebar a:hover,
-[data-theme="dark"] .sidebar a.active,
-[data-bs-theme="dark"] .sidebar a:hover,
-[data-bs-theme="dark"] .sidebar a.active { background: var(--ac-primary-soft); color: var(--ac-text); }
-[data-theme="dark"] .btn-primary,
-[data-bs-theme="dark"] .btn-primary { color: #092b2a; }
-[data-theme="dark"] .btn-outline-secondary,
-[data-bs-theme="dark"] .btn-outline-secondary { color: var(--ac-text-secondary); border-color: var(--ac-border); }
-[data-theme="dark"] .form-control,
-[data-theme="dark"] .form-select,
-[data-bs-theme="dark"] .form-control,
-[data-bs-theme="dark"] .form-select { background-color: var(--ac-surface-raised); border-color: var(--ac-control-border); color: var(--ac-text); }
-[data-theme="dark"] .form-control::placeholder,
-[data-bs-theme="dark"] .form-control::placeholder { color: var(--ac-text-muted); }
-[data-theme="dark"] .table,
-[data-bs-theme="dark"] .table { --bs-table-color: var(--ac-text); --bs-table-bg: var(--ac-surface); --bs-table-border-color: var(--ac-border); }
-[data-theme="dark"] .table-hover tbody tr:hover,
-[data-bs-theme="dark"] .table-hover tbody tr:hover { background: #213247; }
-[data-theme="dark"] .modal-header,
-[data-theme="dark"] .offcanvas-header,
-[data-bs-theme="dark"] .modal-header,
-[data-bs-theme="dark"] .offcanvas-header { border-color: var(--ac-border); }
 
 /* LV-63: this used to also carry counter-rules un-collapsing the sidebar on
    mobile ("is-collapsed doesn't apply here, so undo its effects"). Scoping
@@ -1303,7 +1058,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   .summary-grid { grid-template-columns: 1fr; }
 }
 
-/* ── LV-D1: sistema de etiquetas legible (oscuro y claro) ──────────────────
+/* ── LV-D1: sistema de etiquetas legible ──────────────────
    Los chips y etiquetas con paleta *subtle* tenían el fondo casi idéntico al
    del panel y sin borde, así que no se leían como pastillas (revisión en vivo
    2026-08-03). Se les da un contorno en el tono de su propio texto y un poco
@@ -1334,17 +1089,6 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 .badge.bg-danger-subtle    { background-color: var(--sev-critical-bg) !important; border-color: var(--sev-critical-border); color: var(--sev-critical-text) !important; }
 .badge.bg-secondary-subtle { background-color: var(--sev-nominal-bg) !important; border-color: var(--sev-nominal-border); color: var(--sev-nominal-text) !important; }
 .badge.bg-dark-subtle      { background-color: #e9ebee !important; border-color: #c2c7cf; color: #343a42 !important; }
-/* Dark theme */
-[data-theme="dark"] .badge.bg-primary-subtle   { background-color: #17304d !important; border-color: #2f5c93; color: #9cc3ff !important; }
-[data-theme="dark"] .badge.bg-success-subtle   { background-color: var(--id-ok-bg) !important; border-color: var(--id-ok-border); color: var(--id-ok-text) !important; }
-[data-theme="dark"] .badge.bg-info-subtle      { background-color: var(--sev-advisory-bg) !important; border-color: var(--sev-advisory-border); color: var(--sev-advisory-text) !important; }
-[data-theme="dark"] .badge.bg-warning-subtle   { background-color: var(--sev-warning-bg) !important; border-color: var(--sev-warning-border); color: var(--sev-warning-text) !important; }
-[data-theme="dark"] .badge.bg-danger-subtle    { background-color: var(--sev-critical-bg) !important; border-color: var(--sev-critical-border); color: var(--sev-critical-text) !important; }
-/* LV-42: los grises neutros se fundían con la tarjeta oscura (fondo 1.38:1,
-   borde 2.2:1 vs card). Se sube el relleno y se aclara el borde a ≥3:1 para que
-   la pastilla lea como pastilla; el texto ya contrastaba (~9:1). */
-[data-theme="dark"] .badge.bg-secondary-subtle { background-color: var(--sev-nominal-bg) !important; border-color: var(--sev-nominal-border) !important; color: var(--sev-nominal-text) !important; }
-[data-theme="dark"] .badge.bg-dark-subtle      { background-color: #353d48 !important; border-color: #636d7b !important; color: #e2e7ee !important; }
 /* The sidebar alert count keeps its own compact sizing (set earlier); don't let
    the generic bump enlarge it. */
 .sidebar a .badge { font-size: var(--id-fs-xs); padding: 0.2em 0.5em; }
@@ -1400,26 +1144,6 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   --sev-nominal-text: #384252;
 }
 
-[data-theme="dark"] {
-  --sev-critical-bg: #3d1a1e;
-  --sev-critical-border: #7a343c;
-  --sev-critical-text: #f0a0a8;
-  --sev-warning-bg: #3d2f14;
-  --sev-warning-border: #7a5f26;
-  --sev-warning-text: #e6c079;
-  --sev-caution-bg: #3d2f14;
-  --sev-caution-border: #7a5f26;
-  --sev-caution-text: #e6c079;
-  --sev-advisory-bg: #123a42;
-  --sev-advisory-border: #2a6b78;
-  --sev-advisory-text: #79d6e6;
-  /* LV-42: en oscuro los neutros se fundían con la tarjeta, así que este nivel
-     lleva relleno más alto y borde más claro que su equivalente en claro. */
-  --sev-nominal-bg: #37455c;
-  --sev-nominal-border: #657793;
-  --sev-nominal-text: #e6edf6;
-}
-
 /* == LV-262 · El cierre mensual ============================================
  * Un chip por tipo de registro: sólido con su cantidad si está, punteado y en
  * ámbar si falta — es lo que se viene a buscar, así que se lee sin contar. Los
@@ -1461,44 +1185,22 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 
 /* == LV-259 · Contraste de los colores de Bootstrap que la app usa sueltos ====
  *
- * Medido el 2026-09-25 sobre 16 pantallas, con los dos temas y calculando el
- * contraste contra el fondo efectivo de cada texto. Cuatro familias no llegaban:
+ * Medido el 2026-09-25 sobre 16 pantallas, calculando el
+ * contraste contra el fondo efectivo de cada texto. Familias que no llegaban:
  *
- * - **Rojo y verde de Bootstrap en oscuro** (`btn-outline-danger` de «Archivar»,
- *   `text-danger`/`text-success` de los ✓/✕): Bootstrap no los aclara en su tema
- *   oscuro, y `#dc3545`/`#198754` sobre la tarjeta oscura dan **3,66 : 1**. Se
- *   usan los tonos que la app ya tiene para eso: `--sev-critical-text` (8,1) y
- *   el énfasis verde de Bootstrap (7,1).
  * - **Insignias amarillas y celestes con texto blanco** («Solicitado», «En
- *   curso»): blanco sobre `#ffc107` es **1,63 : 1** en los dos temas. Texto
+ *   curso»): blanco sobre `#ffc107` es **1,63 : 1**. Texto
  *   oscuro: 10,2 y 8,5.
  * - **`text-warning` sobre blanco**: el mismo amarillo como letra, 1,63. Pasa al
- *   ámbar de severidad, que en cada tema ya está calculado para leerse.
+ *   ámbar de severidad, ya calculado para leerse.
  *
  * `!important` porque las utilidades de Bootstrap lo traen de fábrica; es la
  * misma pelea que documentan las reglas de arriba. */
 .badge.bg-warning,
 .badge.bg-info { color: #1b1f24; }
 .text-warning { color: var(--sev-warning-text) !important; }
-[data-theme="dark"] .text-danger,
-[data-bs-theme="dark"] .text-danger { color: var(--sev-critical-text) !important; }
-[data-theme="dark"] .text-success,
-[data-bs-theme="dark"] .text-success { color: var(--bs-success-text-emphasis, #75b798) !important; }
-[data-theme="dark"] .btn-outline-danger,
-[data-bs-theme="dark"] .btn-outline-danger {
-  --bs-btn-color: var(--sev-critical-text);
-  /* El borde del mismo tono que la letra: `--sev-critical-border` es un rojo
-     apagado pensado para enmarcar una insignia, y sobre la tarjeta oscura el
-     contorno del botón casi desaparecía. */
-  --bs-btn-border-color: var(--sev-critical-text);
-}
 /* LV-262: el verde del mismo problema. No salía en ninguna de las 16 pantallas
    medidas en `LV-259`; lo trajo el botón «Cumple» del cierre mensual, 3,66 : 1. */
-[data-theme="dark"] .btn-outline-success,
-[data-bs-theme="dark"] .btn-outline-success {
-  --bs-btn-color: var(--bs-success-text-emphasis, #75b798);
-  --bs-btn-border-color: var(--bs-success-text-emphasis, #75b798);
-}
 
 /* Las clases que consumen los tokens. **Sin `!important`, y eso es el punto**:
    las quince reglas de arriba lo necesitan porque pelean contra las utilidades de
@@ -1590,25 +1292,6 @@ time,
   font-variant-numeric: tabular-nums;
 }
 
-/* ── LV-D2: cabeceras y botones legibles en oscuro ─────────────────────────
-   El th en gris tenue se leía "apagado" y el borde del botón outline
-   (--ac-border) era casi invisible sobre el fondo oscuro, así que los botones
-   no se percibían como botones (revisión en vivo 2026-08-03). */
-[data-theme="dark"] .table th {
-  color: #cdd8e6;
-}
-[data-theme="dark"] .btn-outline-secondary,
-[data-theme="dark"] .table .btn-outline-secondary {
-  color: var(--ac-text);
-  border-color: var(--ac-text-muted);
-}
-[data-theme="dark"] .btn-outline-secondary:hover,
-[data-theme="dark"] .table .btn-outline-secondary:hover {
-  background-color: var(--ac-surface-raised);
-  border-color: var(--ac-text-secondary);
-  color: var(--ac-text);
-}
-
 /* ── LV-D7: tablas más parejas y alineadas ─────────────────────────────────
    Filas centradas verticalmente y celdas que no parten fechas ni pastillas, así
    las columnas quedan igualadas y legibles. */
@@ -1649,9 +1332,6 @@ time,
   font-weight: 700;
   color: var(--ac-text-secondary);
   margin-bottom: 0.5rem;
-}
-[data-theme="dark"] .section-title {
-  color: #cdd8e6;
 }
 .compliance-strip {
   border-left: 3px solid var(--ac-turquoise);
@@ -1811,14 +1491,6 @@ time,
   color: #4a2c8f;
 }
 
-/* El tema oscuro se declara por `[data-theme]` y no sólo por
-   `prefers-color-scheme`: la app tiene su propio interruptor, y `theme-init.js`
-   escribe el atributo en `<html>`. */
-[data-theme="dark"] .badge-kind-aircraft {
-  background-color: #2a1f45;
-  color: #cbb8f0;
-}
-
 /* ── LV-146: la faena como chip de identidad ───────────────────────────────
    Contorno sin relleno a propósito: en la fila del panel el chip convive con el
    badge de tipo (`bg-secondary-subtle`), y dos pastillas rellenas del mismo gris
@@ -1887,11 +1559,6 @@ time,
 .event-permission { color: #b26900; }
 .event-maintenance { color: #7650c8; }
 .event-task { color: #087f78; }
-/* Those three are tuned for the light surface; on the dark surface they drop
-   well under AA, so each gets a lighter counterpart. */
-[data-theme="dark"] .event-permission, [data-bs-theme="dark"] .event-permission { color: #f0b45f; }
-[data-theme="dark"] .event-maintenance, [data-bs-theme="dark"] .event-maintenance { color: #b79cf5; }
-[data-theme="dark"] .event-task, [data-bs-theme="dark"] .event-task { color: #46c9bd; }
 
 /* ── Administration center ───────────────────────── */
 /* One column read top to bottom. The old 2x2 grid tied each card's height to
@@ -1907,12 +1574,10 @@ time,
 /* A distinct glyph per row. They were all the same cog, so the column carried
    no information and only repeated itself nine times. */
 .admin-item-icon { width: 2.25rem; height: 2.25rem; padding: 0.45rem; border-radius: 9px; background: var(--ac-primary-soft); color: var(--ac-primary-hover); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-[data-theme="dark"] .admin-item-icon, [data-bs-theme="dark"] .admin-item-icon { color: var(--ac-primary); }
 .admin-item-text strong { font-weight: 700; }
 .admin-item small { display: block; margin-top: 0.1rem; color: var(--ac-text-secondary); font-size: 0.85rem; }
 .admin-item-badge { margin-left: 0.35rem; padding: 0.05rem 0.4rem; border: 1px solid var(--ac-border); border-radius: 999px; font-size: var(--id-fs-xs); font-weight: 600; color: var(--ac-text-secondary); }
 .admin-item-arrow { color: var(--ac-primary-hover); font-size: 1.1rem; }
-[data-theme="dark"] .admin-item-arrow, [data-bs-theme="dark"] .admin-item-arrow { color: var(--ac-primary); }
 
 @media (max-width: 600px) { .admin-item { grid-template-columns: 2.25rem 1fr; } .admin-item-arrow { display: none; } }
 
@@ -2180,11 +1845,6 @@ time,
 
 .status-step.is-current .status-step-label { font-weight: 700; }
 
-/* LV-520: en oscuro el blanco sobre turquesa o rojo claro no se lee (1,8:1). */
-@media screen {
-  [data-theme="dark"] .status-step:is(.is-done, .is-blocked) .status-step-badge { color: var(--ac-bg); }
-}
-
 /* A denied permit is not "pending the rest": the flow stopped here. */
 .status-step.is-blocked .status-step-badge {
   background: var(--ac-danger);
@@ -2214,8 +1874,6 @@ time,
 /* Underline keeps --ac-primary (a border has no contrast floor to meet); the
    label takes the darker step for the same reason as .eyebrow. */
 .view-tab.is-active { border-bottom-color: var(--ac-primary); color: var(--ac-primary-hover); }
-[data-theme="dark"] .view-tab.is-active,
-[data-bs-theme="dark"] .view-tab.is-active { color: var(--ac-primary); }
 .workboard-toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; padding: 0.8rem; background: var(--ac-surface); border: 1px solid var(--ac-border); border-radius: 10px; }
 .workboard-toolbar .kanban-filter { min-width: 145px; }
 .table-group-row th { background: var(--ac-surface-raised); font-size: 0.85rem; color: var(--ac-text-secondary); }
@@ -2824,11 +2482,6 @@ a.admin-metric:hover { border-color: var(--ac-text-secondary); }
 .sigo-section-coords { --sigo-accent: #7c3aed; }
 .sigo-section-circle { --sigo-accent: #b15d00; }
 
-[data-theme="dark"] .sigo-section-area, [data-bs-theme="dark"] .sigo-section-area { --sigo-accent: #55d6c8; }
-[data-theme="dark"] .sigo-section-admin, [data-bs-theme="dark"] .sigo-section-admin { --sigo-accent: #82b1ff; }
-[data-theme="dark"] .sigo-section-coords, [data-bs-theme="dark"] .sigo-section-coords { --sigo-accent: #c4a5ff; }
-[data-theme="dark"] .sigo-section-circle, [data-bs-theme="dark"] .sigo-section-circle { --sigo-accent: #ffc66d; }
-
 /* El título del tramo lleva el mismo acento en una marca corta a la izquierda:
    así el color dice a qué tramo pertenece cada fila sin repetirlo en cada
    casilla, y quien no distingue esos tonos sigue teniendo el título escrito. */
@@ -3128,10 +2781,6 @@ main h1[class],
   color: var(--ac-text);
 }
 .bulk-count { font-weight: 600; }
-[data-theme="dark"] .bulk-bar {
-  background: var(--ac-surface-raised);
-  border-color: var(--ac-primary);
-}
 
 /* == UX-07 · La tabla de trabajo ===========================================
  *
@@ -3221,8 +2870,6 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
   border-color: var(--ac-primary);
   background: var(--ac-primary-soft);
 }
-[data-theme="dark"] .worktable-view.is-active,
-[data-bs-theme="dark"] .worktable-view.is-active { color: var(--ac-primary); }
 /* El rombo dice "compartida". Va como marca y no como palabra porque la
  * pestaña ya lleva el nombre que alguien eligió, y sumarle "(compartida)"
  * duplicaría el largo de cada una. */
@@ -3503,7 +3150,7 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     color: #555555;
   }
 
-  /* LV-523 (R5): papel claro en cualquier tema; `html body` por `diseno-ui`. */
+  /* LV-523 (R5): papel claro; `html body` por `diseno-ui`. */
   html body {
     color-scheme: light;
     --ac-bg: #ffffff;

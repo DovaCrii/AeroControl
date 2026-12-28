@@ -184,6 +184,8 @@ def test_stylesheet_weight_guard():
     sección, paleta con grupo y «Recientes», cajón móvil; ~5 KB, casi todo comentario que explica el
     porqué de cada regla, sin hex nuevo) cabe en el mismo techo: medido tras fusionar con main, las dos
     hojas globales suman 246.026 B (app.css 147.323 + identity.css 98.703), así que no se sube.
+    LV-600 retira el CSS del tema oscuro de las dos hojas (248.848 → 231.472 B): el techo baja a lo
+    medido, 227 KB.
     """
     # En bytes con salto LF: `stat().st_size` cuenta los CRLF que el checkout de Windows (`autocrlf`)
     # agrega, y el mismo árbol pesaba 255.573 B ahí y 249.611 B en el CI (LF).
@@ -191,4 +193,4 @@ def test_stylesheet_weight_guard():
         len((STATIC / name).read_bytes().replace(b"\r\n", b"\n"))
         for name in ("app.css", "identity.css")
     )
-    assert total < 250 * 1024
+    assert total < 227 * 1024

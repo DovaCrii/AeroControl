@@ -86,7 +86,6 @@ class TestTheTwoScalesDoNotCollide:
         _tone, clase = propios[0]
         hoja = Path("static/css/app.css").read_text(encoding="utf-8")
         assert f".{clase} {{" in hoja
-        assert f'[data-theme="dark"] .{clase} {{' in hoja
 
     def test_the_tones_are_distinguishable_from_each_other(self):
         """Cuatro tonos, cuatro valores: ninguno repetido.

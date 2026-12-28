@@ -472,7 +472,7 @@ class TestTheSimplePermitTable:
 class TestTheNewPairsReach:
     """Contraste CALCULADO de lo que suma la fase 4 (claro y oscuro), con las funciones de la fase 1."""
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize(
         ("fg", "bg", "minimum"),
         [

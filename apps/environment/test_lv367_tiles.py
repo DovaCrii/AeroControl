@@ -38,8 +38,7 @@ from apps.weather import gnss
 
 SANTIAGO = ZoneInfo("America/Santiago")
 LEVELS = ("info", "attention", "strong")
-THEMES = ("light", "dark")
-DARK_BLOCK = '[data-theme="dark"] .env-section,\n[data-theme="dark"] .env-strip {'
+THEMES = ("light",)
 
 
 def _block(selector):
@@ -48,19 +47,10 @@ def _block(selector):
     return dict(re.findall(r"(--id-env-[\w-]+)\s*:\s*([^;]+);", match.group(1)))
 
 
-def _dark_override():
-    text = IDENTITY.replace("\r\n", "\n")
-    assert DARK_BLOCK in text
-    body = text.split(DARK_BLOCK)[1].split("}")[0]
-    return dict(re.findall(r"(--id-env-[\w-]+)\s*:\s*([^;]+);", body))
-
-
 def _levels(theme, selector=".env-section"):
-    """Los tokens de nivel efectivos en `theme`: los del bloque y, en oscuro, el override."""
+    """Los tokens de nivel efectivos (un solo tema)."""
     tokens = _theme_tokens(theme)
     decl = dict(_block(selector))
-    if theme == "dark":
-        decl.update(_dark_override())
     return {k: _resolve(v, tokens) for k, v in decl.items()}
 
 
@@ -99,17 +89,15 @@ class TestTheLevelColours:
             assert v["--id-env-attention-fg"] != v["--id-env-strong-fg"]
             assert v["--id-env-attention-bg"] != v["--id-env-strong-bg"]
 
-    def test_strip_and_section_carry_exactly_the_same_tokens_in_both_themes(self):
+    def test_strip_and_section_carry_exactly_the_same_tokens(self):
         assert _block(".env-section") == _block(".env-strip")
         for theme in THEMES:
             assert _levels(theme, ".env-section") == _levels(theme, ".env-strip")
 
-    def test_the_dark_override_names_both_containers_and_only_the_strong_level(self):
-        assert set(_dark_override()) == {
-            "--id-env-strong-bg",
-            "--id-env-strong-fg",
-            "--id-env-strong-bd",
-        }
+    def test_only_the_strong_level_uses_literal_colours(self):
+        # LV-600: antes vigilaba qué redefinía el oscuro; el naranja sigue siendo el único literal.
+        literal = {k for k, v in _block(".env-section").items() if v.startswith("#")}
+        assert literal == {f"--id-env-strong-{part}" for part in ("bg", "fg", "bd")}
 
     def test_the_block_has_no_red_no_transition_and_no_foreign_tokens(self):
         block = IDENTITY[

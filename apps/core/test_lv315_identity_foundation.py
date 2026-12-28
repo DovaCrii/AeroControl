@@ -71,18 +71,9 @@ def _theme_tokens(theme):
                     for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)
                 }
             )
-    if theme == "light":
-        return light
-    dark = dict(light)
-    for css in (APP, IDENTITY):
-        for block in re.findall(r'(?m)^\[data-theme="dark"\]\s*\{([^}]*)\}', css):
-            dark.update(
-                {
-                    k: v.strip()
-                    for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)
-                }
-            )
-    return dark
+    # LV-600: un solo tema; no queda bloque oscuro que superponer.
+    assert theme == "light"
+    return light
 
 
 def _luminance(hex_color):
@@ -113,16 +104,9 @@ class TestTokens:
             found.update(dict(re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)))
         assert found[name].strip() == value
 
-    def test_lift_2_exists_in_both_themes(self):
-        assert "--id-lift-2" in _theme_tokens("light")
-        dark = re.search(
-            r'(?m)^\[data-theme="dark"\]\s*\{([^}]*--id-lift-2[^}]*)\}', IDENTITY
-        )
-        assert dark
-        assert (
-            _theme_tokens("dark")["--id-lift-2"]
-            != _theme_tokens("light")["--id-lift-2"]
-        )
+    def test_lift_2_is_a_real_shadow(self):
+        # LV-600: antes comparaba con el oscuro; en un solo tema, que exista y no sea plano.
+        assert _theme_tokens("light")["--id-lift-2"] != "none"
 
     def test_every_custom_property_defined_is_id_prefixed(self):
         """La capa sólo define `--id-*`; `--ac-*` y `--sev-*` son de `app.css`."""
@@ -162,7 +146,7 @@ class TestChip:
         assert "var(--id-sans)" in decl["font-family"]
         assert "font-variant-caps" not in decl
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize("variant", VARIANTS)
     def test_text_reaches_4_5_to_1_on_its_background(self, theme, variant):
         tokens = _theme_tokens(theme)
@@ -172,7 +156,7 @@ class TestChip:
         assert _contrast(fg, bg) >= 4.5, (variant, theme, fg, bg)
 
     def test_the_base_chip_also_reaches_4_5(self):
-        for theme in ("light", "dark"):
+        for theme in ("light",):
             tokens = _theme_tokens(theme)
             decl = _declarations(IDENTITY, r"\.id-chip")
             assert (
