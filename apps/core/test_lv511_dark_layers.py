@@ -35,7 +35,7 @@ def dark():
 def light():
     tokens = {}
     text = (CSS / "app.css").read_text(encoding="utf-8")
-    start = text.index("--ac-bg: #eef2f7")
+    start = text.index("--ac-bg: #e8edf0")
     tokens.update(
         dict(
             re.findall(
@@ -95,8 +95,9 @@ def test_the_control_border_is_a_ui_boundary_in_both_themes(dark, light):
 
 
 def test_the_light_theme_changes_only_background_and_line(light):
-    assert light["--ac-bg"] == "#eef2f7"
-    assert light["--ac-border"] == "#ccd6e3"
+    # LV-594 «Pizarra & Niebla»: fondo y línea nuevos (docs/rediseno/DESIGN.md).
+    assert light["--ac-bg"] == "#e8edf0"
+    assert light["--ac-border"] == "#c1ccd3"
 
 
 @pytest.mark.parametrize("layer", ["--ac-bg", "--ac-surface", "--ac-surface-raised"])
