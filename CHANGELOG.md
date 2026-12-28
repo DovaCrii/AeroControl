@@ -8,6 +8,19 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-642 (2026-12-28) — Filtros de asignaciones
+
+- «Todos los centros de costo» y el resto de los filtros se leen completos en las asignaciones de aeronave y de operador.
+- Sin migraciones ni `.mo`; con estáticos.
+
+### LV-640 (2026-12-28) — Panel del informe mensual
+
+- El estado, la acción principal y los avisos quedan en un panel junto a la hoja, que se ve desde el primer pantallazo en pantallas de 1440 px o más.
+- Las revisiones anteriores y las etapas quedan plegadas; la emisión vigente se enlaza fuera del historial cuando se mira otra.
+- El título de la pantalla es el mes; el código del informe va debajo.
+- En el teléfono la hoja se desplaza completa de lado (antes se cortaba el borde izquierdo).
+- Lo impreso no cambia. Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-631 (2026-12-28)
 
 - Las asignaciones de aeronave y de operador muestran qué equipo o persona es, en qué faena
@@ -34,6 +47,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Una resolución guardada por quien no puede editar aeronaves ya no se aplica sola.
 - La ficha muestra la vigencia actual y la nueva, con un botón para aplicarla (permiso de editar aeronaves).
 - Lleva migración (`registry.0050`); sin estáticos.
+
+### LV-641 (2026-12-28) — Jerarquía de la bandeja de alertas
+
+- El vencimiento es la primera columna; el tipo de entidad va al lado del nombre (ya no se ordena desde un encabezado; filtro, color y `?sort=entity_type` siguen).
+- «Resolución» sólo aparece al ver resueltas o todas.
+- «Resolver» y «Preparar aviso» van en una línea; en pantallas anchas la tabla queda centrada.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
 
 ### LV-625 a LV-627 (2026-12-28) — Base de la carga de documentos
 

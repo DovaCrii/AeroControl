@@ -111,6 +111,14 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
             if run is None:
                 raise Http404(_("This period has no such revision."))
         is_latest = bool(run) and run.pk == runs[0].pk
+        # LV-640: en el panel van primero la emitida vigente, el borrador abierto y la que
+        # se está mirando; el resto es historial. Sin consultas nuevas.
+        in_force = next(
+            (r for r in runs if r.status == ReportRun.STATUS_APPROVED), None
+        )
+        draft = next((r for r in runs if r.status == ReportRun.STATUS_DRAFT), None)
+        revisions_main = list(dict.fromkeys(r for r in (in_force, draft, run) if r))
+        revisions_replaced = [r for r in runs if r not in revisions_main]
         if run:
             payload, missing = run.payload, run.missing_fields
         else:
@@ -121,10 +129,10 @@ class MonthlyReportView(ModelViewPermissionRequiredMixin, TemplateView):
                 "run": run,
                 "revisions": runs,
                 "revision_query": "" if requested is None else f"&revision={requested}",
+                "revisions_main": revisions_main,
+                "revisions_replaced": revisions_replaced,
                 # La emitida que vale: la aprobada (no hay más de una sin reemplazar).
-                "in_force_run": next(
-                    (r for r in runs if r.status == ReportRun.STATUS_APPROVED), None
-                ),
+                "in_force_run": in_force,
                 # LV-531: lo congelado que nunca se aprobó, sea o no la primera emisión,
                 # en el papel sería idéntico a lo emitido: se marca «BORRADOR».
                 "unissued": bool(run)

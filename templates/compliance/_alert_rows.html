@@ -18,7 +18,13 @@ lista hacia abajo. El nivel se deriva del mismo mapa que la píldora de
 vencimiento (`urgency_level`), así que el borde y la píldora de una fila no
 pueden decir cosas distintas.{% endcomment %}
 {% for object in objects %}<tr data-pk="{{ object.pk }}"{% if object.urgency_level %} data-sev="{{ object.urgency_level }}"{% endif %}>
-  <td class="wt-extra"><span class="badge {{ object.entity_tone_css }}">{{ object.entity_label }}</span></td>
+  {% comment %}LV-118: la fecha es la **congelada al crear la alerta**
+  (`triggering_date`), no la que el registro tiene hoy. Antes se leía en vivo, y
+  por eso una alerta resuelta mostraba el valor que dejó la renovación en vez
+  del que la disparó -- dos filas de `RPA-5532` levantadas por una póliza
+  vencida el 2026-08-08 decían "vencimiento 2027-08-04". El color sale del
+  tramo de urgencia, con los mismos cortes que el digest diario.{% endcomment %}
+  <td class="wt-c-status">{% if object.triggering_date %}{% include "compliance/_urgency_chip.html" %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
   {% comment %}La entidad lleva a su ficha, que es donde está el estado y los
   documentos. Sin el enlace, una alerta decía "RPA-5534, seguro por vencer" y
   para hacer algo al respecto había que ir al padrón, buscar la matrícula y
@@ -36,7 +42,8 @@ pueden decir cosas distintas.{% endcomment %}
   escritorio, fuera de vista en angosto— pasa a ser alcanzable, y el chip dejaba
   de ser la mejor forma: obligaba a leer dos cosas apiladas en una celda para
   responder "¿de qué faena es esto?".{% endcomment %}
-  <td class="wt-c-number">{% with ficha=object.record_url model=object.content_type.model %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}">{% endif %}{% if not object.content_object %}<strong>{% translate "Record unavailable" %}</strong>{% elif model == "aircraft" %}<strong>{% include "generic/_id_ref.html" with kind="aircraft" value=object.content_object only %}</strong>{% elif model == "operator" %}<strong>{% include "generic/_id_ref.html" with kind="person" value=object.content_object only %}</strong>{% elif model == "flightpermission" %}<strong>{% include "generic/_id_ref.html" with kind="permit" value=object.content_object only %}</strong>{% elif model == "document" %}<strong>{% include "generic/_id_ref.html" with kind="document" value=object.content_object only %}</strong>{% else %}<strong>{{ object.content_object }}</strong>{% endif %}{% if ficha %}</a>{% endif %}{% endwith %}</td>
+  <td class="wt-c-number" id="alert-entity-{{ object.pk }}">{% with ficha=object.record_url model=object.content_type.model %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}">{% endif %}{% if not object.content_object %}<strong>{% translate "Record unavailable" %}</strong>{% elif model == "aircraft" %}<strong>{% include "generic/_id_ref.html" with kind="aircraft" value=object.content_object only %}</strong>{% elif model == "operator" %}<strong>{% include "generic/_id_ref.html" with kind="person" value=object.content_object only %}</strong>{% elif model == "flightpermission" %}<strong>{% include "generic/_id_ref.html" with kind="permit" value=object.content_object only %}</strong>{% elif model == "document" %}<strong>{% include "generic/_id_ref.html" with kind="document" value=object.content_object only %}</strong>{% else %}<strong>{{ object.content_object }}</strong>{% endif %}{% if ficha %}</a>{% endif %}{% endwith %}<span class="al-kind"><span class="badge {{ object.entity_tone_css }}">{{ object.entity_label }}</span></span></td>
+  <td class="wt-c-centre">{{ object.alert_rule.name }}</td>
   {% comment %}Sin faena se dibuja un guion y no una celda vacía: una celda en
   blanco se lee como "todavía no cargó" y el guion dice "no tiene", que en una
   alerta sobre un documento de empresa es la respuesta correcta.{% endcomment %}
@@ -47,16 +54,9 @@ pueden decir cosas distintas.{% endcomment %}
 
   El enlace abre el mismo modal que "Resolver" y por la misma razón: una fila
   apretada no tiene sitio para un selector de personas.{% endcomment %}
-  <td class="wt-extra wt-owner">{% if object.assigned_to %}{{ object.assigned_to.get_full_name|default:object.assigned_to.username }}{% else %}<span class="al-flag">{% include "generic/_signal_icon.html" with kind="warn" %}{% translate "Unassigned" %}</span>{% endif %}{% if perms.compliance.change_alert %} <a class="btn btn-sm btn-outline-secondary ac-glyph-control" data-alert-assign href="{% url 'alert-assign' object.pk %}" hx-get="{% url 'alert-assign' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" aria-label="{% translate 'Assign an owner' %}" title="{% translate 'Assign an owner' %}"><span aria-hidden="true">✎</span></a>{% endif %}</td>
-  <td class="wt-c-centre">{{ object.alert_rule.name }}</td>
+  <td class="wt-extra wt-owner"><span class="al-owner">{% if object.assigned_to %}{{ object.assigned_to.get_full_name|default:object.assigned_to.username }}{% else %}<span class="al-flag">{% include "generic/_signal_icon.html" with kind="warn" %}{% translate "Unassigned" %}</span>{% endif %}{% if perms.compliance.change_alert %} <a class="btn btn-sm btn-outline-secondary ac-glyph-control" data-alert-assign href="{% url 'alert-assign' object.pk %}" hx-get="{% url 'alert-assign' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" aria-label="{% translate 'Assign an owner' %}" title="{% translate 'Assign an owner' %}"><span aria-hidden="true">✎</span></a>{% endif %}</span></td>
   <td class="wt-extra"><span class="text-nowrap">{{ object.triggered_at|date:'d-m-Y' }}</span></td>
-  {% comment %}LV-118: la fecha es la **congelada al crear la alerta**
-  (`triggering_date`), no la que el registro tiene hoy. Antes se leía en vivo, y
-  por eso una alerta resuelta mostraba el valor que dejó la renovación en vez
-  del que la disparó -- dos filas de `RPA-5532` levantadas por una póliza
-  vencida el 2026-08-08 decían "vencimiento 2027-08-04". El color sale del
-  tramo de urgencia, con los mismos cortes que el digest diario.{% endcomment %}
-  <td class="wt-c-status">{% if object.triggering_date %}{% include "compliance/_urgency_chip.html" %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  {% if selected_is_resolved != "false" %}
   {% comment %}LV-110: el estado de la alerta y su motivo, juntos y con espacio
   propio. El motivo vivía sólo en un `title` (invisible al tacto), después pasó a
   una línea diminuta debajo de los botones -- la evidencia ISO 10.2 seguía siendo
@@ -74,6 +74,7 @@ pueden decir cosas distintas.{% endcomment %}
     {% if object.resolution_reason %}<div class="mt-1 alert-reason">{% include "generic/_signal.html" with kind="hint" text=object.resolution_reason %}</div>{% endif %}
     {% else %}<span class="text-muted">—</span>{% endif %}
   </td>
+  {% endif %}
   {% comment %}Un solo envoltorio para las dos ramas y botones que no se parten,
   así una fila resuelta conserva la altura del resto en vez de encogerse.
   {% endcomment %}
@@ -82,12 +83,12 @@ pueden decir cosas distintas.{% endcomment %}
     <div class="alert-actions">
     {% if object.is_resolved %}
       {% if not object.effectiveness_verified_at and object.effectiveness_is_due and perms.compliance.change_alert %}
-      <form method="post" action="{% url 'alert-verify-effectiveness' object.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary text-nowrap" title="{% translate 'Confirm the corrective action held (ISO 10.2)' %}">{% translate "Verify" %}</button></form>
+      <form method="post" action="{% url 'alert-verify-effectiveness' object.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary text-nowrap" aria-describedby="alert-entity-{{ object.pk }}" title="{% translate 'Confirm the corrective action held (ISO 10.2)' %}">{% translate "Verify" %}</button></form>
       {% endif %}
-      {% if perms.compliance.change_alert %}<form method="post" action="{% url 'alert-reopen' object.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary text-nowrap" title="{% translate 'Reopen this alert and send its task back' %}">{% translate "Undo" %}</button></form>{% endif %}
+      {% if perms.compliance.change_alert %}<form method="post" action="{% url 'alert-reopen' object.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary text-nowrap" aria-describedby="alert-entity-{{ object.pk }}" title="{% translate 'Reopen this alert and send its task back' %}">{% translate "Undo" %}</button></form>{% endif %}
     {% else %}
-      {% if perms.compliance.change_alert %}<a class="btn btn-sm btn-outline-success text-nowrap" href="{% url 'alert-resolve' object.pk %}" hx-get="{% url 'alert-resolve' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" title="{% translate 'Resolve, with a reason on record (ISO 10.2)' %}">{% translate "Resolve" %}</a>{% endif %}
-      {% comment %}LV-509{% endcomment %}<a class="btn btn-sm btn-outline-primary" href="{% url 'alert-notice' %}?ids={{ object.pk }}" hx-boost="false">{% translate "Prepare notice" %}</a>
+      {% if perms.compliance.change_alert %}<a class="btn btn-sm btn-outline-primary text-nowrap" aria-describedby="alert-entity-{{ object.pk }}" href="{% url 'alert-resolve' object.pk %}" hx-get="{% url 'alert-resolve' object.pk %}" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" title="{% translate 'Resolve, with a reason on record (ISO 10.2)' %}">{% translate "Resolve" %}</a>{% endif %}
+      {% comment %}LV-509{% endcomment %}<a class="btn btn-sm btn-link text-nowrap" aria-describedby="alert-entity-{{ object.pk }}" href="{% url 'alert-notice' %}?ids={{ object.pk }}" hx-boost="false">{% translate "Prepare notice" %}</a>
     {% endif %}
     </div>
   </td>
@@ -103,7 +104,7 @@ mirar historia; **con filtros** puede haber mucho pendiente y este recorte no
 alcanzarlo, así que lo que corresponde ofrecer es quitarlos. Es la misma
 distinción que `generic/_table_body.html` hace desde que existe.{% endcomment %}
 {% translate "No alerts match the current filters." as empty_title %}{% translate "Clear filters" as clear_label %}{% translate "Nothing pending." as ok_title %}{% translate "No open alerts right now." as ok_help %}{% translate "See the resolved ones" as resolved_label %}
-<tr><td colspan="9" class="text-center py-5">
+<tr><td colspan="{% if selected_is_resolved != "false" %}8{% else %}7{% endif %}" class="text-center py-5">
   {% if request.GET.q or request.GET.entity_type or request.GET.cost_center or request.GET.owner %}
   {% include "generic/_empty_art.html" with glyph="icon-alert-list" title=empty_title action_url=request.path action_label=clear_label %}
   {% else %}

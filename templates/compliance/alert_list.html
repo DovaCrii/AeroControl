@@ -47,22 +47,17 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 </form>
 {% endblock %}
-{% block worktable_table_class %}alert-table wt-alerts{% endblock %}
+{% block worktable_table_class %}alert-table wt-alerts{% if selected_is_resolved != "false" %} has-resolution{% endif %}{% endblock %}
 {% block worktable_header %}
-  {% worktable_th _("Entity type") "entity_type" %}
+  {% comment %}LV-641: el vencimiento va primero, porque define la urgencia. «Tipo de
+  entidad» dejó de ser columna y va al lado del nombre (conserva color, filtro y `?sort=`).
+  El orden de estos encabezados y el de las celdas de `_alert_rows.html` van juntos:
+  `worktable.js` los asocia por posición.{% endcomment %}
+  {% worktable_th _("Expiry") "expiry" %}
   {% worktable_th _("Entity") "entity" %}
-  {% comment %}`UX-09b`: la faena pasa a ser **columna**, que era la mitad del
-  criterio de `UX-09` que había quedado sin cumplir.
-
-  ⚠️ **Esto revierte a propósito la decisión de `LV-146`**, y su razón hay que
-  mirarla, no ignorarla: puso el chip en segunda línea porque *"la tabla ya tiene
-  siete columnas dentro de un `.table-responsive`, así que una octava manda a
-  scroll horizontal justo en la pantalla que el usuario dice que trabaja"*. Esa
-  objeción ya no se sostiene, y por dos cosas que llegaron después: `UX-10` apila
-  la fila como tarjeta bajo 768 px —o sea que en angosto no hay tabla que
-  desplazar— y `UX-09` deja **esconder la columna** a quien no la quiera. El
-  criterio de `UX-09` pedía exactamente esto: la faena como columna en escritorio,
-  fuera de vista en angosto.
+  {% worktable_th _("Rule") "rule" %}
+  {% comment %}`UX-09b`: la faena es **columna**, ocultable con `UX-09` y sin apilado bajo
+  768 px (`UX-10`), lo que dejó sin efecto la razón de `LV-146` para ponerla como chip.
 
   **No ordena, y no es un olvido**: `cost_center` se asigna en Python desde
   `cost_centers_for_refs` —la alerta cuelga de una relación genérica— así que no
@@ -72,15 +67,10 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   {% comment %}`UX-14`: el dueño. Es lo que convierte una lista en trabajo — sin
   esta columna, una bandeja de veinte filas es de todos y de nadie.{% endcomment %}
   {% worktable_th _("Owner") "owner" %}
-  {% worktable_th _("Rule") "rule" %}
   {% worktable_th _("Triggered") "triggered" %}
-  {% worktable_th _("Expiry") "expiry" %}
-  {% comment %}LV-110: la resolución y su motivo tienen columna propia. Vivían
-  dentro de "Acciones", debajo de los botones, así que la evidencia que el modal
-  de resolver insiste en pedir (ISO 10.2) quedaba apretada contra el borde
-  derecho y en letra chica -- y la columna de acciones mezclaba dos cosas
-  distintas: qué pasó con la alerta y qué puedes hacer con ella.{% endcomment %}
-  {% worktable_th _("Resolution") "resolution" %}
+  {% comment %}LV-110: la resolución y su motivo tienen columna propia. LV-641: sólo al
+  ver resueltas; en «Sin resolver» eran puros guiones.{% endcomment %}
+  {% if selected_is_resolved != "false" %}{% worktable_th _("Resolution") "resolution" %}{% endif %}
   <th scope="col" class="text-end">{% translate "Actions" %}</th>
 {% endblock %}
 {% block worktable_rows %}{% include "compliance/_alert_rows.html" %}{% endblock %}

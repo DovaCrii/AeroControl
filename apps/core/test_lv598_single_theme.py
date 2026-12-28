@@ -12,6 +12,9 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 from django.template.loader import render_to_string
+from django.urls import reverse
+
+from apps.core.testing import login_as
 
 ROOT = Path(settings.BASE_DIR)
 THEME_INIT = ROOT / "static" / "js" / "theme-init.js"
@@ -103,16 +106,20 @@ def test_the_error_pages_carry_the_access_look_and_the_brand(name):
     assert "aerocontrol-line-on-light" in html
 
 
-def test_the_empty_alert_list_spans_exactly_its_columns():
-    """`colspan="99"` dejaba la columna «Regla» en 3 px (ver `rules/frontend.md`)."""
-    folder = ROOT / "templates" / "compliance"
-    head = _text(folder / "alert_list.html").split("block worktable_header")[1]
-    head = head.split("endblock")[0]
-    head = re.sub(r"\{% comment %\}.*?\{% endcomment %\}", "", head, flags=re.S)
-    columns = len(re.findall(r"worktable_th |<th ", head))
+@pytest.mark.django_db
+@pytest.mark.parametrize(("resolved", "columns"), [("false", 7), ("all", 8)])
+def test_the_empty_alert_list_spans_exactly_its_columns(resolved, columns):
+    """`colspan="99"` dejaba la columna «Regla» en 3 px (ver `rules/frontend.md`).
+    LV-641: «Resolución» sólo existe al ver resueltas, así que se mide lo dibujado."""
+    html = (
+        login_as("view_alert")
+        .get(reverse("alert-list"), {"is_resolved": resolved})
+        .content.decode()
+    )
 
-    [span] = re.findall(r'colspan="(\d+)"', _text(folder / "_alert_rows.html"))
-    assert int(span) == columns == 9
+    head = html.split("<thead>")[1].split("</thead>")[0]
+    [span] = re.findall(r'<td colspan="(\d+)"', html)
+    assert int(span) == len(re.findall(r"<th[ >]", head)) == columns
 
 
 def test_the_date_of_a_scheduled_job_does_not_stack():

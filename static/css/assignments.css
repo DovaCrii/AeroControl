@@ -42,9 +42,13 @@ main .form-shell.as-form { max-width: none; }
   .as-facts > div { grid-template-columns: 1fr; gap: 0; }
 }
 
-/* Escritorio ancho: los filtros y «Buscar» en una sola línea. */
+/* Escritorio: los filtros en una línea cuando caben, sin recortar lo elegido (LV-642).
+   El reparto a partes iguales cortaba «Todos los centros de costo»; ahora cada selector
+   pide lo que mide su opción, la búsqueda toma el resto y, si no alcanza, bajan de línea. */
 @media (min-width: 1200px) {
-  .wt-controls .id-filterbar, .id-filters .id-filterbar { flex-wrap: nowrap; }
-  .id-filters .id-filterbar > .id-filter { flex: 1 1 0; min-width: 0; }
-  .id-filters .id-filterbar > .id-filter--action { flex: 0 0 auto; }
+  .id-filters .id-filterbar > .id-filter { flex: 0 1 12.25rem; min-width: 11.75rem; }
+  .id-filters .id-filterbar > .id-filter:has(#id-filter-status) { flex-basis: 11.5rem; min-width: 11.5rem; }
+  .id-filters .id-filterbar > .id-filter:has(#id-filter-center) { flex-basis: 15.5rem; min-width: 15.5rem; }
+  .id-filters .id-filterbar > .id-filter--grow { flex: 1 1 6rem; min-width: 6rem; }
+  .id-filters .id-filterbar > .id-filter--action { flex: 0 0 auto; min-width: 0; }
 }
