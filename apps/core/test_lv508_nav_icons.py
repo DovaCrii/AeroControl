@@ -27,7 +27,7 @@ def test_the_second_tone_is_asked_by_the_symbol_and_falls_back_to_current_color(
         r'<g class="ac-icon-detail"[^>]*>', _read("static/img/icons.svg")
     )
 
-    assert len(groups) == 13
+    assert len(groups) == 14  # LV-599: «Enlaces oficiales»
     assert all('stroke="var(--id-icon-detail, currentColor)"' in g for g in groups)
 
 

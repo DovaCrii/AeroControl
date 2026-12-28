@@ -116,8 +116,12 @@
     if (!item.getClientRects().length) item = item.closest('.nav-group') || item;
     var box = item.getBoundingClientRect();
     var view = zone.getBoundingClientRect();
-    if (box.top < view.top || box.bottom > view.bottom) {
-      zone.scrollTop += box.top - view.top - (view.height - box.height) / 2;
+    // En modo icono el bloque de arriba queda fijo y tapa esa franja de la zona.
+    var head = zone.querySelector('.nav-top');
+    var covered = head && window.getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0;
+    var top = view.top + covered;
+    if (box.top < top || box.bottom > view.bottom) {
+      zone.scrollTop += box.top - top - (view.bottom - top - box.height) / 2;
     }
   }
   // El boton de la cabecera de la barra colapsa a modo icono en escritorio y
@@ -312,7 +316,7 @@
   // aqui y no en la plantilla: el HTML del menu forma parte de los informes
   // congelados. Es decorativo (sin JS no hay icono y nada se pierde) y va como
   // hermano del boton para seguir visible en modo icono, donde el rotulo no se
-  // dibuja. «Enlaces oficiales» no tiene simbolo.
+  // dibuja. «Enlaces oficiales» tiene simbolo, pero no color de seccion.
   var NAV_GROUP_ICONS = ['flight', 'compliance', 'fleet', 'sites', 'reports'];
   function groupIcon(spriteUrl, key, className) {
     var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -345,7 +349,7 @@
       var key = toggle.dataset.navGroup;
       var items = itemsOf(toggle);
       items.dataset.title = toggle.textContent.trim();
-      if (NAV_GROUP_ICONS.indexOf(key) === -1) {
+      if (NAV_GROUP_ICONS.indexOf(key) === -1 && key !== 'official-links') {
         // Sin símbolo de grupo: en modo icono usa el de su primera entrada.
         var use = items.querySelector('.nav-icon use');
         if (!use) return;

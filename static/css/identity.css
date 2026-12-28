@@ -622,6 +622,7 @@
   flex: none;
   pointer-events: none;
 }
+.sidebar .nav-group.nav-official-links > .nav-group-icon { color: var(--ac-text-secondary); }
 .sidebar .nav-group-icon + .nav-group-toggle { padding-left: calc(0.45rem + 16px + 0.4rem); }
 .sidebar .nav-group > .nav-rail-icon { display: none; }
 

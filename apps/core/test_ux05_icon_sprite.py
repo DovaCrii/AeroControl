@@ -45,6 +45,8 @@ def _referenced_ids():
         {f"icon-{item.icon}" for item in all_items()}
         | {f"icon-{item.icon}" for item in RETIRED}
         | {f"icon-group-{group.key}" for group in NAV_GROUPS}
+        # LV-599: «Enlaces oficiales» no pasa por `NAV_GROUPS`; su símbolo lo inserta `app.js`.
+        | {"icon-group-official-links"}
     )
 
 
@@ -62,7 +64,8 @@ class TestThereIsOneSpriteAndTheMenuUsesIt:
         # 31 desde `LV-398`: «Cómo funciona» (un poste indicador).
         # 32 desde `LV-431`: «Logs de vuelo» (una hoja con la traza de un vuelo).
         # 37 desde `LV-508`: cinco símbolos de cabecera de grupo.
-        assert len(_symbol_ids()) == 37
+        # 38 desde `LV-599`: «Enlaces oficiales» tiene símbolo de grupo.
+        assert len(_symbol_ids()) == 38
 
     def test_the_menu_no_longer_draws_the_icons_itself(self):
         """El criterio de la fila: `base.html` pierde los `path` de navegación.
@@ -181,7 +184,7 @@ class TestNoTwoSymbolsDrawTheSameThing:
         symbols = re.findall(
             r'<symbol id="([^"]+)"[^>]*>(.*?)</symbol>', _sprite(), re.DOTALL
         )
-        assert len(symbols) == 37
+        assert len(symbols) == 38
 
         by_drawing = {}
         for sid, drawing in symbols:
