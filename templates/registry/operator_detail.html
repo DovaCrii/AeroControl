@@ -36,6 +36,9 @@
     </div>
   </div>
   {% endif %}
+  {% if object.is_active and not object.has_left_company and perms.registry.add_operatorassignment and perms.registry.change_operatorassignment %}
+  <p class="mb-3"><a class="btn btn-sm btn-primary" href="{% url 'operatorassignment-move' %}?resource={{ object.pk }}&amp;next={{ request.path|urlencode }}">{% translate "Move" %}</a></p>
+  {% endif %}
   {% comment %}LV-450: tarjetas por tema en vez de la tabla clave/valor; mismo `exclude`
   (LV-369): la salida de la empresa no se dibuja aquí.{% endcomment %}
   {% include "generic/_sheet.html" with exclude="left_company_on,departure_reason,departure_note" %}

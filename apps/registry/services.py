@@ -4,53 +4,141 @@ Kept apart from selectors.py (which is read-only) so the one place that moves
 resources between cost centers in bulk stays easy to find and test.
 """
 
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import AircraftAssignment, OperatorAssignment
+from .models import Aircraft, AircraftAssignment, Operator, OperatorAssignment
+from .signals import cost_center_change
 
 
-def _bulk_assign(
+def move_resources(
     *,
     model,
     resource_field,
     resources,
     cost_center,
-    status,
-    purpose,
-    purpose_detail,
-    user,
+    date=None,
+    status=None,
+    reason="",
+    purpose="",
+    purpose_detail="",
+    user=None,
 ):
-    """Shared by bulk_assign_operators and bulk_assign_aircraft (R5.6) --
-    OperatorAssignment/AircraftAssignment both extend the same abstract
-    ResourceAssignment (resource_field), so the move logic itself does not
-    differ. See bulk_assign_operators for the reasoning (LV-18)."""
+    """Move resources to `cost_center` from `date`, keeping the history.
+
+    Every other open assignment is superseded first: one that would start on or
+    after `date` is cancelled (ending on its own start, never before it); one
+    already running ends the day before a future move, or on the date otherwise.
+    A resource already assigned there for that date is left alone. Returns the
+    number of resources actually moved.
+    """
     today = timezone.localdate()
+    date = date or today
+    status = status or ("planned" if date > today else "active")
     moved = 0
     for resource in resources:
-        current = model.objects.filter(
-            **{resource_field: resource},
-            is_active=True,
-            status__in=model.ACTIVE_STATUSES,
-        ).filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
-        if current.filter(cost_center=cost_center).exists():
-            continue  # already here
-        # Close any open assignment elsewhere before opening the new one, so the
-        # signal sees a single active assignment and logs one clean "reassigned".
-        current.exclude(cost_center=cost_center).update(status="ended", end_date=today)
+        open_rows = list(
+            model.objects.select_for_update().filter(
+                Q(end_date__isnull=True) | Q(end_date__gte=min(date, today)),
+                is_active=True,
+                status__in=model.ACTIVE_STATUSES,
+                **{resource_field: resource},
+            )
+        )
+        if any(
+            row.cost_center_id == cost_center.pk
+            and row.start_date <= date
+            and (row.end_date is None or row.end_date >= date)
+            for row in open_rows
+        ):
+            continue  # already there
+        for row in open_rows:
+            if row.start_date >= date:
+                changes = {
+                    "status": "cancelled" if row.start_date > today else "ended",
+                    "end_date": row.start_date,
+                }
+            elif date > today:
+                last_day = date - timedelta(days=1)
+                changes = {"end_date": min(row.end_date or last_day, last_day)}
+            else:
+                changes = {"status": "ended", "end_date": date}
+            # `.update`: no signal here, so the new row logs one clean move.
+            model.objects.filter(pk=row.pk).update(updated_at=timezone.now(), **changes)
         assignment = model(
             cost_center=cost_center,
-            start_date=today,
+            start_date=date,
             status=status,
             purpose=purpose,
             purpose_detail=purpose_detail,
+            notes=reason,
             **{resource_field: resource},
         )
         assignment._changed_by_user = user
+        assignment._movement_detail = reason
+        assignment.full_clean()
         assignment.save()
         moved += 1
     return moved
+
+
+@transaction.atomic
+def release_assignment(assignment, *, user=None):
+    """End an open assignment today; one that had not started is cancelled.
+
+    It never ends before its own start.
+    """
+    today = timezone.localdate()
+    if assignment.start_date > today:
+        assignment.status, assignment.end_date = "cancelled", assignment.start_date
+    else:
+        assignment.status, assignment.end_date = "ended", today
+    assignment._changed_by_user = user
+    assignment.save(update_fields=["status", "end_date", "updated_at"])
+
+
+def create_initial_assignment(resource, cost_center, user=None):
+    """The first assignment of a record that is being registered or imported.
+
+    The resource must be saved **without** cost center: the signal writes it and
+    logs the movement. A retired aircraft cannot be assigned, so for it the value
+    is kept as plain data.
+    """
+    if isinstance(resource, Aircraft):
+        model, resource_field = AircraftAssignment, "aircraft"
+        if resource.status == "retired":
+            resource.cost_center = cost_center
+            resource.save(update_fields=["cost_center", "updated_at"])
+            return None
+    else:
+        model, resource_field = OperatorAssignment, "operator"
+    assignment = model(
+        cost_center=cost_center,
+        start_date=timezone.localdate(),
+        status="active",
+        **{resource_field: resource},
+    )
+    assignment._changed_by_user = user
+    assignment.save()
+    return assignment
+
+
+def pending_cost_center_changes(today=None):
+    """`(kind, resource, change)` for every resource whose center is out of date."""
+    for kind, resource_model, assignment_model in (
+        ("operator", Operator, OperatorAssignment),
+        ("aircraft", Aircraft, AircraftAssignment),
+    ):
+        with_history = assignment_model.objects.values(f"{kind}_id")
+        for resource in resource_model.objects.filter(
+            is_active=True, pk__in=with_history
+        ).order_by("created_at"):
+            change = cost_center_change(assignment_model, kind, resource, today)
+            if change is not None:
+                yield kind, resource, change
 
 
 @transaction.atomic
@@ -70,7 +158,7 @@ def bulk_assign_operators(
     ``Operator.cost_center`` and the ``ResourceMovementLog`` in sync; each move
     is attributed to ``user``. Returns the number of operators actually moved.
     """
-    return _bulk_assign(
+    return move_resources(
         model=OperatorAssignment,
         resource_field="operator",
         resources=operators,
@@ -89,7 +177,7 @@ def bulk_assign_aircraft(
     """R5.6: the same bulk-move pattern as bulk_assign_operators (LV-18), for
     aircraft -- OperatorBulkAssign existed, AircraftAssignment had no
     equivalent and still required moving aircraft one at a time."""
-    return _bulk_assign(
+    return move_resources(
         model=AircraftAssignment,
         resource_field="aircraft",
         resources=aircraft,
