@@ -16,6 +16,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - En el teléfono la hoja se desplaza completa de lado (antes se cortaba el borde izquierdo).
 - Lo impreso no cambia. Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
 
+### LV-628 (2026-12-28) — La resolución JAC pendiente se confirma desde la ficha
+
+- Una resolución guardada por quien no puede editar aeronaves ya no se aplica sola.
+- La ficha muestra la vigencia actual y la nueva, con un botón para aplicarla (permiso de editar aeronaves).
+- Lleva migración (`registry.0050`); sin estáticos.
+
 ### LV-625 a LV-627 (2026-12-28) — Base de la carga de documentos
 
 - El documento queda en la empresa del registro al que se adjunta.
