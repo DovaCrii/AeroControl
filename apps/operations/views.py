@@ -1961,8 +1961,13 @@ class CalendarView(CalendarAccessMixin, ListView):
         from apps.workboard.selectors import visible_tasks_for_user
 
         allowed_types = allowed_calendar_types(self.request.user)
+        # LV-611: the no-JavaScript table is only built when asked for
+        # (`?table=1`). FullCalendar reads `calendar-events`, and sending the
+        # table to everyone cost close to 2 MB per visit.
+        show_table = self.request.GET.get("table") == "1"
+        listed = allowed_types if show_table else ()
         events = {}
-        if "permission" in allowed_types:
+        if "permission" in listed:
             # OPS-4: a permission spans a validity range, not a single day, so
             # an overlap test (not equality) selects it, and it is placed on
             # every day of the month it actually covers -- not just its
@@ -1985,7 +1990,7 @@ class CalendarView(CalendarAccessMixin, ListView):
                 while day <= last_day:
                     events.setdefault(day, []).append(("permission", permission))
                     day += timedelta(days=1)
-        if "maintenance" in allowed_types:
+        if "maintenance" in listed:
             for record in scope_queryset_to_visible_tenants(
                 MaintenanceRecord.objects.filter(
                     scheduled_date__range=(month_start, month_end), is_active=True
@@ -1996,7 +2001,7 @@ class CalendarView(CalendarAccessMixin, ListView):
                 events.setdefault(record.scheduled_date, []).append(
                     ("maintenance", record)
                 )
-        if "task" in allowed_types:
+        if "task" in listed:
             for task in (
                 visible_tasks_for_user(self.request.user)
                 .filter(due_date__range=(month_start, month_end))
@@ -2018,6 +2023,7 @@ class CalendarView(CalendarAccessMixin, ListView):
             month_name=selected,
             month_days=calendar.Calendar(firstweekday=0).monthdayscalendar(year, month),
             events=events,
+            show_table=show_table,
             month_value=selected.strftime("%Y-%m"),
             prev_month=previous.strftime("%Y-%m"),
             next_month=following.strftime("%Y-%m"),

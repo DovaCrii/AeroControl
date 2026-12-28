@@ -8,6 +8,17 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-613 (2026-12-28)
+- **LV-613:** las páginas viajan comprimidas; fuentes e imágenes de fondo ya no se revalidan cada minuto (una imagen reemplazada con el mismo nombre puede tardar hasta un día en verse).
+
+### LV-612 (2026-12-28)
+- **LV-612:** la bandeja de trabajo carga más rápido: ya no hace una consulta por cada alerta.
+
+### LV-611 (2026-12-28)
+- **LV-611:** el calendario pesa mucho menos: la tabla de respaldo se pide con el enlace «Ver el mes como tabla».
+
+### LV-610 (2026-12-28)
+- **LV-610:** el correlativo de permisos y planos geográficos se compara como número: después del folio 1000 ya no fallan las altas.
 ### LV-594 (2026-12-28)
 - El tema claro pasa a «Pizarra & Niebla»: barra superior y menú lateral en azul pizarra, fondo gris frío, acciones en azul petróleo y aviso informativo en azul. Mejora el contraste de «Archivar», «Sistema interno», los campos y los textos en rojo y verde. El tema oscuro no cambia. Sin migraciones; lleva estáticos.
 

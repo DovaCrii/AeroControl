@@ -14,6 +14,7 @@ from django.db import models, transaction
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.folio import next_folio
 from apps.core.models import BaseModel, StatusFlowMixin
 from apps.core.status_history import StatusHistoryMixin
 
@@ -185,14 +186,7 @@ class GeoPlan(StatusHistoryMixin, StatusFlowMixin, BaseModel):
         from django.utils import timezone
 
         prefix = f"PG-{timezone.localdate().year}-"
-        last = (
-            GeoPlan.objects.select_for_update()
-            .filter(folio__startswith=prefix)
-            .order_by("-folio")
-            .first()
-        )
-        next_seq = int(last.folio[len(prefix) :]) + 1 if last else 1
-        return f"{prefix}{next_seq:03d}"
+        return next_folio(GeoPlan.objects, "folio", prefix)
 
     def save(self, *args, **kwargs):
         from django.db import transaction
