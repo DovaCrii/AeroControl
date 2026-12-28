@@ -110,8 +110,15 @@ ahí abajo: primero en qué estado está el trámite, después el papel.{% endco
     </div>
     {% endif %}
   </div>
-  {% if jac_pending_expiry %}
-  <p class="mb-3" role="status" data-jac-pending>▲ {% blocktranslate with date=jac_pending_expiry|date:"d-m-Y" %}A JAC resolution on file (valid until {{ date }}) has not been applied to the insurance. Someone allowed to edit aircraft must review it.{% endblocktranslate %}</p>
+  {% if jac_pending %}
+  <div class="mb-3" role="status" data-jac-pending>
+    <p class="mb-1">▲ {% blocktranslate with date=jac_pending.expiry_date|date:"d-m-Y" %}A JAC resolution on file (valid until {{ date }}) has not been applied to the insurance. Someone allowed to edit aircraft must review it.{% endblocktranslate %}
+      <a href="{% url 'document-detail' jac_pending.pk %}">{{ jac_pending.title }}</a></p>
+    <p class="mb-2">{% translate "Valid until" %}: {{ object.insurance_expiry|date:"d-m-Y"|default:"—" }} → <strong>{{ jac_pending.new_expiry|date:"d-m-Y" }}</strong>{% if jac_pending.activates %} · {% translate "Status" %}: {{ object.get_insurance_status_display }} → <strong>{% translate "Policy in force" %}</strong>{% endif %}</p>
+    {% if can_apply_jac %}
+    <form method="post" action="{% url 'aircraft-jac-apply' object.pk jac_pending.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-primary">{% translate "Apply this resolution to the insurance" %}</button></form>
+    {% endif %}
+  </div>
   {% endif %}
   {% if jac_resolution %}
   {% comment %}LV-623: lo que autoriza la resolución vigente.{% endcomment %}

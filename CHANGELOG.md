@@ -29,6 +29,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - El centro de costo de una aeronave u operador ya no se cambia al editar la ficha: sólo al moverlo. Al registrar o importar se crea la asignación inicial.
 - Una asignación con inicio futuro no rige hasta esa fecha; al vencer o empezar, `sync_current_assignments` (con `--dry-run`) pone al día la ficha.
 - Asignación en lote: rechaza contratos cerrados, sólo ofrece planificada o activa y dice cuántos movió.
+### LV-628 (2026-12-28) — La resolución JAC pendiente se confirma desde la ficha
+
+- Una resolución guardada por quien no puede editar aeronaves ya no se aplica sola.
+- La ficha muestra la vigencia actual y la nueva, con un botón para aplicarla (permiso de editar aeronaves).
+- Lleva migración (`registry.0050`); sin estáticos.
+
 ### LV-625 a LV-627 (2026-12-28) — Base de la carga de documentos
 
 - El documento queda en la empresa del registro al que se adjunta.

@@ -170,6 +170,11 @@ urlpatterns += [
         name="aircraft-return-to-service",
     ),
     path(
+        "aircraft/<uuid:pk>/insurance/apply-resolution/<uuid:document_pk>/",
+        views.AircraftJacApply.as_view(),
+        name="aircraft-jac-apply",
+    ),
+    path(
         "aircraft/<uuid:pk>/insurance/pending/",
         views.AircraftInsurancePending.as_view(),
         name="aircraft-insurance-pending",
