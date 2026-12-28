@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-594 (2026-12-28)
+- El tema claro pasa a «Pizarra & Niebla»: barra superior y menú lateral en azul pizarra, fondo gris frío, acciones en azul petróleo y aviso informativo en azul. Mejora el contraste de «Archivar», «Sistema interno», los campos y los textos en rojo y verde. El tema oscuro no cambia. Sin migraciones; lleva estáticos.
+
 ### LV-593 (2026-12-28)
 - Documento de diseño del tema único «Pizarra & Niebla» (`docs/rediseno/DESIGN.md`): tokens, contrastes calculados y reglas de uso. Sólo documentación.
 

@@ -16,13 +16,14 @@ import pytest
 
 CSS = Path("static/css/app.css").read_text(encoding="utf-8")
 IDENTITY = Path("static/css/identity.css").read_text(encoding="utf-8")
+SHELL = Path("static/css/shell.css").read_text(encoding="utf-8")
 
 SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
 DARK = '[data-theme="dark"] '
-# Fondo del bloque en cada tema: `--ac-bg` en claro, `--ac-surface-raised` en oscuro.
-BLOCK_SURFACES = {"light": "#eef2f7", "dark": "#223147"}
-# Borde neutro de los grupos sin sección: `--ac-control-border`.
-NEUTRAL = {"light": "#7d8aa0", "dark": "#7389ab"}
+# Fondo del bloque en cada tema. `LV-594`: en claro el menú es pizarra (`--ac-shell-raised`).
+BLOCK_SURFACES = {"light": "#22384b", "dark": "#223147"}
+# Borde neutro de los grupos sin sección: `--ac-shell-edge` en claro, `--ac-control-border` en oscuro.
+NEUTRAL = {"light": "#7d93a8", "dark": "#7389ab"}
 
 
 def _luminance(colour):
@@ -55,6 +56,12 @@ def _tokens(theme):
     return tokens
 
 
+def _workspace_colours():
+    """Los mismos colores en el área de trabajo clara (cabeceras y filetes)."""
+    tokens = _tokens("light")
+    return {name: tokens[f"--id-sec-{name}"] for name in SECTIONS}
+
+
 def _section_colours(theme):
     used = re.findall(
         r"(?m)^\.nav-group\.nav-([a-z]+) \{ --nav-section: var\((--id-sec-[a-z]+)\); \}",
@@ -62,6 +69,10 @@ def _section_colours(theme):
     )
     assert all(token == f"--id-sec-{name}" for name, token in used), used
     tokens = _tokens(theme)
+    if (
+        theme == "light"
+    ):  # LV-594: en claro el menú es pizarra y `shell.css` los reasigna
+        tokens.update(re.findall(r"(--id-sec-[a-z]+): (#[0-9a-f]{6});", SHELL))
     return {name: tokens[token] for name, token in used}
 
 
@@ -92,6 +103,12 @@ def test_the_section_colour_is_only_on_the_edge_and_the_title_icon():
     assert css.count("var(--nav-section") == 2
 
 
+def test_section_colours_are_figures_on_the_light_work_area():
+    """Sobre `--ac-bg` son figura (3:1), no texto."""
+    for name, colour in _workspace_colours().items():
+        assert contrast(colour, "#e8edf0") >= 3, name
+
+
 def test_the_rows_keep_the_one_accent():
     assert ".sidebar .nav-icon { color: var(--ac-primary); }" in CSS
     assert not re.findall(r"\.nav-[a-z]+ \.nav-icon \{ color:", CSS + IDENTITY)
@@ -104,7 +121,7 @@ def test_each_section_has_its_own_colour_and_the_others_none(theme):
     assert tuple(sorted(colours)) == tuple(sorted(SECTIONS))
     assert len(set(colours.values())) == len(SECTIONS)
     assert theme == "light" or set(colours.values()).isdisjoint(
-        _section_colours("light").values()
+        _workspace_colours().values()
     )
 
 
@@ -121,21 +138,33 @@ def test_edge_and_icon_clear_three_to_one_on_the_block(theme):
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_the_accent_clears_three_to_one_on_the_block(theme):
-    light, dark = re.findall(r"--ac-primary:\s*(#[0-9a-fA-F]{6});", CSS)[:2]
+    dark = re.findall(r"--ac-primary:\s*(#[0-9a-fA-F]{6});", CSS)[1]
+    # LV-594: en claro el acento del menú es el ámbar del shell, no la acción.
+    light = re.search(r"--ac-shell-accent: (#[0-9a-f]{6});", SHELL).group(1)
     accent = {"light": light, "dark": dark}[theme]
 
     assert contrast(accent, BLOCK_SURFACES[theme]) >= 3
 
 
 def test_no_section_colour_passes_for_a_severity():
-    """Rojo, ámbar y celeste de aviso son de la escala `--sev-*`."""
+    """Rojo y ámbar de alarma son de la escala `--sev-*`: ninguna sección se les parece.
+
+    `LV-594`: el aviso informativo (`advisory`) pasó a azul `#245c94` por decisión del
+    propietario y queda a pocos grados de la sección «vuelo». Ya no se le exige distancia de
+    tono; sigue prohibido repetir su valor. La sección es filo o icono; el aviso, texto o pastilla.
+    """
     severity = re.findall(
-        r"--sev-(?:critical|warning|caution|advisory)-text: (#[0-9a-f]{6});", CSS
+        r"--sev-(?:critical|warning|caution)-text: (#[0-9a-f]{6});", CSS
     )
     assert severity
     every_sev = re.findall(r"--sev-[a-z]+-[a-z]+: (#[0-9a-f]{6});", CSS)
-    for theme in ("light", "dark"):
-        for name, colour in _section_colours(theme).items():
+    palettes = (
+        _section_colours("light"),
+        _section_colours("dark"),
+        _workspace_colours(),
+    )
+    for colours in palettes:
+        for name, colour in colours.items():
             assert colour not in every_sev, name
             for other in severity:
                 distance = abs(_hue(colour) - _hue(other))

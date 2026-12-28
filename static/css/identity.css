@@ -35,8 +35,8 @@
   --id-lift-2: 0 2px 4px rgb(16 24 40 / 10%), 0 22px 40px -16px rgb(16 24 40 / 40%);
 
   /* Visual v3 (LV-367, fase 1). Borde de figuras y tarjetas con >= 3:1 (WCAG 1.4.11) contra `--ac-bg`, `--ac-surface` y `--id-tile`; superficie interna de las tarjetas nuevas. */
-  --id-edge: #7d8aa0;
-  --id-tile: #f7f9fc;
+  --id-edge: #6b7a88;
+  --id-tile: #eef2f5;
   /* LV-550: matiz por fuente de «Entorno hoy». */
   --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
   --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;

@@ -46,13 +46,15 @@ informes no cambian. Los cocientes son WCAG 2.1 calculados (texto ≥ 4,5:1; fig
 | Token | Hex | Fondo `#E8EDF0` | Superficie `#F7F9FA` | Control `#FFFFFF` | Lámina `#EEF2F5` |
 |---|---|---|---|---|---|
 | `--ac-text` | `#172B3A` | 12,34 | 13,78 | 14,55 | 12,93 |
-| `--ac-text-secondary` | `#465D6B` | 5,86 | 6,54 | 6,91 | 6,14 |
+| `--ac-text-secondary` | `#3B505D` | 7,15 | 7,98 | 8,43 | 7,49 |
 | `--ac-text-muted` | `#56697A` | 4,82 | 5,38 | 5,68 | 5,05 |
 | `--ac-control-border` = `--id-edge` | `#6B7A88` | 3,74 | 4,17 | 4,41 | 3,92 |
 | `--ac-primary` (acción) | `#126878` | 5,43 | 6,07 | 6,41 | 5,69 |
 | `--ac-focus-ring` | `#172737` | 12,88 | 14,39 | 15,20 | 13,50 |
 | `--ac-border` (decorativo) | `#C1CCD3` | 1,39 | 1,55 | 1,63 | 1,45 |
 
+- El secundario es `#3B505D` y no el `#465D6B` propuesto: aquel da 5,86:1 sobre el fondo y `LV-333` exige 7:1.
+- Los tokens del shell y los ajustes sólo de claro viven en `static/css/shell.css`, que `base.html` carga sólo para pantalla, después de `identity.css`.
 - Texto blanco sobre la acción: 6,41; sobre su paso oscuro `#0E5663` (hover): 8,30.
 - Selección `--ac-primary-soft` `#DCEDEF`: texto 12,06; acción sobre ella 5,31; atenuado 4,71.
 - `--ac-danger` `#C53B4D` como texto da 4,34 sobre el fondo: el texto de error usa `--sev-critical-text`.
