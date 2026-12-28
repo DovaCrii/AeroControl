@@ -68,7 +68,7 @@ from .selectors import (
     filter_by_insurance,
     is_operating,
 )
-from .movement_views import report_moves
+from .movement_views import WorkshopLinkMixin, report_moves
 from .selectors import resource_situation, situation_filter
 from .services import (
     bulk_assign_aircraft,
@@ -841,6 +841,7 @@ _AircraftAutoList, _AircraftAutoDetail, AircraftCreate, AircraftUpdate = make_vi
 )
 # LV-423: el formulario de la aeronave en secciones (como el de la faena, LV-36), tanto en
 # página completa (Editar desde la ficha) como en el modal HTMX (Editar desde la lista).
+AircraftUpdate = type("AircraftUpdate", (WorkshopLinkMixin, AircraftUpdate), {})
 for _aircraft_view in (AircraftCreate, AircraftUpdate):
     _aircraft_view.template_name = "registry/aircraft_form.html"
     _aircraft_view.htmx_template_name = "registry/_aircraft_form_content.html"
@@ -2161,7 +2162,7 @@ class OperatorAssignmentEdit(AssignmentEditMixin, RegistryUpdate):
     resource_field = "operator"
 
 
-class AircraftAssignmentEdit(AssignmentEditMixin, RegistryUpdate):
+class AircraftAssignmentEdit(WorkshopLinkMixin, AssignmentEditMixin, RegistryUpdate):
     model = AircraftAssignment
     form_class = AircraftAssignmentForm
     tenant_path = "cost_center__tenant_id"
@@ -2230,7 +2231,11 @@ OperatorAssignmentDetail, OperatorAssignmentCreate, OperatorAssignmentUpdate = (
 
 
 class AircraftBulkAssign(
-    AssignmentFormPageMixin, HtmxFormMixin, ModelPermissionRequiredMixin, FormView
+    WorkshopLinkMixin,
+    AssignmentFormPageMixin,
+    HtmxFormMixin,
+    ModelPermissionRequiredMixin,
+    FormView,
 ):
     """R5.6: assign many aircraft to one cost center in a single submit --
     the same pattern as OperatorBulkAssign above (LV-18), which had no

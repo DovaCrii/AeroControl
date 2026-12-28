@@ -584,6 +584,13 @@ class Aircraft(StatusHistoryMixin, BaseModel):
                 errors["year"] = _("Enter a year between 1950 and %(year)s.") % {
                     "year": latest
                 }
+        hold = self.workshop_block(self.current_location, self.status)
+        if hold is not None:
+            stored = type(self).objects.values_list("current_location", flat=True)
+            moved = stored.get(pk=self.pk) != self.current_location
+            errors["current_location" if moved else "status"] = ValidationError(
+                self.workshop_block_message(hold), code="workshop_hold"
+            )
         if errors:
             raise ValidationError(errors)
         self._normalize_insurance_status()
@@ -700,6 +707,11 @@ class Aircraft(StatusHistoryMixin, BaseModel):
                 site.pk if site else None
             ):
                 return False
+            hold = row.workshop_block(location, row.status)
+            if hold is not None:
+                raise ValidationError(
+                    {"current_location": row.workshop_block_message(hold)}
+                )
             row.current_location = location
             row.current_site = site
             row._changed_by_user = user
@@ -710,6 +722,38 @@ class Aircraft(StatusHistoryMixin, BaseModel):
     @property
     def is_in_maintenance(self):
         return self.status == "maintenance" or self.current_location == "maintenance"
+
+    def workshop_block(self, location, status):
+        """LV-631: the open maintenance record that stops this change, or None.
+
+        Compares with the stored row: leaving the «maintenance» location, or going
+        from «maintenance» back to «active», needs the record closed or voided.
+        Writing off the aircraft (a terminal status) is still allowed. Closing and
+        voiding release it with `save()`, which does not run this.
+        """
+        if self._state.adding:
+            return None
+        before = (
+            type(self)
+            .objects.filter(pk=self.pk)
+            .values("current_location", "status")
+            .first()
+        )
+        if before is None or status in self.TERMINAL_STATUSES:
+            return None
+        leaves_place = (
+            before["current_location"] == "maintenance" and location != "maintenance"
+        )
+        back_to_active = before["status"] == "maintenance" and status == "active"
+        if not (leaves_place or back_to_active):
+            return None
+        return self.workshop_hold()
+
+    def workshop_block_message(self, hold):
+        return _(
+            "%(aircraft)s cannot leave maintenance while a maintenance record is "
+            "open (%(record)s). Close or void that record first."
+        ) % {"aircraft": self, "record": hold}
 
     def workshop_hold(self):
         """LV-454: la mantención activa en taller que retiene a esta aeronave, o None."""

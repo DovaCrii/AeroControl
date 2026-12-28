@@ -63,7 +63,20 @@ def report_moves(request, moved, chosen):
     )
 
 
-class MoveView(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, FormView):
+class WorkshopLinkMixin:
+    """Let the workshop-hold error link to the record, for who may see it."""
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.can_see_maintenance = self.request.user.has_perm(
+            "maintenance.view_maintenancerecord"
+        )
+        return form
+
+
+class MoveView(
+    WorkshopLinkMixin, TenantScopedChoicesMixin, ModelPermissionRequiredMixin, FormView
+):
     """Move one or several resources to another cost center.
 
     Ending the current assignment changes it and the new one adds a row, so it
@@ -218,7 +231,7 @@ class OperatorAssignmentRelease(ReleaseView):
 
 
 class AircraftLocationUpdate(
-    TenantScopedChoicesMixin, ModelPermissionRequiredMixin, FormView
+    WorkshopLinkMixin, TenantScopedChoicesMixin, ModelPermissionRequiredMixin, FormView
 ):
     """Say where the equipment is without changing its cost center."""
 

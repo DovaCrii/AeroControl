@@ -19,6 +19,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
   asignación también preguntan «¿Dónde está el equipo?».
 - El formulario pasa a dos columnas con la situación actual al lado. Los formularios ya no
   dibujan la ilustración del módulo detrás del título.
+- En las filas queda «Mover» a la vista y el resto («Liberar», «Ubicación», «Editar») en un menú;
+  «Buscar» va en la línea de los filtros.
+- Con una orden de mantención abierta, la aeronave no puede salir de «mantención» desde ningún
+  formulario; el mensaje lo explica y enlaza la orden. Cerrarla o anularla la libera como antes.
 
 ### LV-630 (2026-12-28)
 

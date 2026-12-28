@@ -17894,3 +17894,7 @@ msgstr "Vigente hasta el %(date)s"
 #, python-format
 msgid "since %(date)s"
 msgstr "desde el %(date)s"
+
+#, python-format
+msgid "%(aircraft)s cannot leave maintenance while a maintenance record is open (%(record)s). Close or void that record first."
+msgstr "%(aircraft)s no puede salir de mantención mientras haya una orden de mantención abierta (%(record)s). Primero cierre o anule esa orden."

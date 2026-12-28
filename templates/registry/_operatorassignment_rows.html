@@ -11,12 +11,19 @@
   <td class="text-end">
     <div class="as-actions">
     {% with situation=object.situation %}
-    {% if situation == "current" or situation == "future" %}
-      {% if can_move %}<a class="btn btn-sm btn-primary" href="{% url 'operatorassignment-move' %}?resource={{ object.operator_id }}&amp;next={{ request.get_full_path|urlencode }}">{% translate "Move" %}</a>{% endif %}
-      {% if can_change %}{% translate "Release this assignment? It will end today." as release_confirm %}<form method="post" action="{% url 'operatorassignment-release' object.pk %}" data-confirm="{{ release_confirm }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="btn btn-sm btn-outline-secondary">{% translate "Release" %}</button></form>{% endif %}
+    {% if situation == "current" or situation == "future" %}{% if can_move %}<a class="btn btn-sm btn-primary" href="{% url 'operatorassignment-move' %}?resource={{ object.operator_id }}&amp;next={{ request.get_full_path|urlencode }}">{% translate "Move" %}</a>{% endif %}{% endif %}
+    {% if can_change %}
+    <span class="dropdown">
+      <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed" aria-expanded="false" aria-label="{% translate 'More actions' %}" title="{% translate 'More actions' %}"><span aria-hidden="true">⋯</span></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+      {% if situation == "current" or situation == "future" %}
+        {% if can_change %}{% translate "Release this assignment? It will end today." as release_confirm %}<li><form method="post" action="{% url 'operatorassignment-release' object.pk %}" data-confirm="{{ release_confirm }}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="dropdown-item">{% translate "Release" %}</button></form></li>{% endif %}
+      {% endif %}
+        {% if can_change %}<li><a class="dropdown-item" href="{% url 'operatorassignment-update' object.pk %}">{% translate "Edit" %}</a></li>{% endif %}
+      </ul>
+    </span>
     {% endif %}
     {% endwith %}
-      {% if can_change %}<a href="{% url 'operatorassignment-update' object.pk %}" class="btn btn-sm btn-link">{% translate "Edit" %}</a>{% endif %}
     </div>
   </td>
 </tr>

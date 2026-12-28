@@ -2,7 +2,9 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import PURPOSE_CHOICES
@@ -302,6 +304,8 @@ def lock_cost_center_on_edit(form):
 
 
 class AircraftForm(AeroModelForm):
+    can_see_maintenance = False
+
     class Meta:
         model = Aircraft
         fields = [
@@ -430,7 +434,26 @@ class AircraftForm(AeroModelForm):
             check_open_contract(self, cleaned.get("cost_center"))
         if cleaned.get("current_location") != "on_site":
             cleaned["current_site"] = None
+        self._check_workshop_hold(cleaned)
         return cleaned
+
+    def _check_workshop_hold(self, cleaned):
+        location, status = cleaned.get("current_location"), cleaned.get("status")
+        if not location or not status:
+            return
+        hold = self.instance.workshop_block(location, status)
+        if hold is None:
+            return
+        # `instance` still holds the stored values at this point.
+        field = (
+            "current_location"
+            if location != self.instance.current_location
+            else "status"
+        )
+        self.add_error(field, workshop_error(self, self.instance, hold))
+        # Keep the three stored values: no second, confusing model error.
+        for name in ("current_location", "current_site", "status"):
+            cleaned.pop(name, None)
 
 
 class OperatorForm(AeroModelForm):
@@ -776,6 +799,8 @@ class SectionedFormMixin:
     """Group the fields under headings without ever leaving one undrawn."""
 
     section_layout = ()
+    #: Set by the view: whether the error may link to the maintenance record.
+    can_see_maintenance = False
 
     def sections(self):
         left = [bound.name for bound in self.visible_fields()]
@@ -830,9 +855,32 @@ def add_location_fields(form, aircraft=None, *, with_destination=True):
     )
 
 
-def check_location_fields(form, cleaned):
-    if cleaned.get("location") == "site" and not cleaned.get("location_site"):
+def workshop_error(form, aircraft, hold):
+    """The model's message, plus a link to the record for whoever may open it."""
+    message = aircraft.workshop_block_message(hold)
+    if form.can_see_maintenance:
+        message = format_html(
+            '{} <a href="{}">{}</a>',
+            message,
+            reverse("maintenance-detail", args=[hold.pk]),
+            _("View open maintenance"),
+        )
+    return ValidationError(message, code="workshop_hold")
+
+
+def check_location_fields(form, cleaned, aircraft=()):
+    choice = cleaned.get("location")
+    if choice == "site" and not cleaned.get("location_site"):
         form.add_error("location_site", _("Choose the cost center where it is."))
+        return
+    if not choice or choice == LOCATION_KEEP:
+        return
+    target = "on_site" if choice in ("site", "destination") else choice
+    for plane in aircraft:
+        hold = plane.workshop_block(target, plane.status)
+        if hold is not None:
+            form.add_error("location", workshop_error(form, plane, hold))
+            return
 
 
 def apply_location(form, resource, destination, user):
@@ -855,11 +903,12 @@ class AircraftLocationForm(SectionedFormMixin, forms.Form):
 
     def __init__(self, *args, aircraft, **kwargs):
         super().__init__(*args, **kwargs)
+        self.aircraft = aircraft
         add_location_fields(self, aircraft, with_destination=False)
 
     def clean(self):
         cleaned = super().clean()
-        check_location_fields(self, cleaned)
+        check_location_fields(self, cleaned, [self.aircraft])
         return cleaned
 
 
@@ -918,7 +967,7 @@ class AircraftMoveForm(MoveForm):
 
     def clean(self):
         cleaned = super().clean()
-        check_location_fields(self, cleaned)
+        check_location_fields(self, cleaned, self.resources)
         return cleaned
 
 
@@ -1121,7 +1170,7 @@ class AircraftBulkAssignForm(SectionedFormMixin, forms.Form):
                 "purpose_detail", _("Describe the purpose when 'Other' is selected.")
             )
         check_open_contract(self, cleaned.get("cost_center"))
-        check_location_fields(self, cleaned)
+        check_location_fields(self, cleaned, cleaned.get("aircraft") or [])
         return cleaned
 
 
@@ -1171,7 +1220,8 @@ class AircraftAssignmentForm(SectionedFormMixin, AeroModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        check_location_fields(self, cleaned)
+        plane = cleaned.get("aircraft")
+        check_location_fields(self, cleaned, [plane] if plane else [])
         return cleaned
 
 

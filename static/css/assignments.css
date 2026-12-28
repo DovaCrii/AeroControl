@@ -33,12 +33,18 @@ main .form-shell.as-form { max-width: none; }
 .as-situation--future { border-style: dashed; }
 .as-situation--ended, .as-situation--cancelled { color: var(--ac-text-muted); }
 .as-sub { display: block; font-size: 0.875rem; color: var(--ac-text-muted); }
-.as-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
-.as-actions form { display: contents; }
+.as-actions { display: flex; flex-wrap: nowrap; gap: 0.35rem; justify-content: flex-end; }
 
 @media screen and (max-width: 767.98px) {
   .as-actions { justify-content: flex-start; width: 100%; }
   /* Cada celda de la tarjeta: rótulo a la izquierda y su bloque al lado, no debajo. */
   .table-responsive tbody td[data-label] > div:not(.as-actions) { flex: 1 1 0; min-width: 0; }
   .as-facts > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Escritorio ancho: los filtros y «Buscar» en una sola línea. */
+@media (min-width: 1200px) {
+  .wt-controls .id-filterbar, .id-filters .id-filterbar { flex-wrap: nowrap; }
+  .id-filters .id-filterbar > .id-filter { flex: 1 1 0; min-width: 0; }
+  .id-filters .id-filterbar > .id-filter--action { flex: 0 0 auto; }
 }

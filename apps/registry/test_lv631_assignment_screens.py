@@ -7,6 +7,7 @@ permission and tenant. All data is fictitious.
 from datetime import timedelta
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
@@ -20,6 +21,7 @@ from apps.registry.models import (
     OperatorAssignment,
     ResourceMovementLog,
 )
+from apps.maintenance.models import MaintenanceRecord, WorkshopIntake
 
 pytestmark = pytest.mark.django_db
 
@@ -438,3 +440,185 @@ def test_the_aircraft_record_offers_move_and_location(centers, template, codenam
     content = page.content.decode()
     assert "data-movement-actions" in content
     assert reverse("aircraft-location", args=[aircraft.pk]) in content
+
+
+# ------------------------------------------------------- workshop hold -------
+
+
+def _held_aircraft(center):
+    """An aircraft sent to the workshop by an open maintenance record."""
+    aircraft = _aircraft()
+    assignment = _assign(aircraft, center)
+    record = MaintenanceRecord.objects.create(
+        aircraft=aircraft,
+        maintenance_type="corrective",
+        description="Orden de prueba",
+        scheduled_date=_today(),
+    )
+    record.status = "sent"
+    record.save()
+    aircraft.refresh_from_db()
+    assert aircraft.current_location == "maintenance"
+    return aircraft, assignment, record
+
+
+def _assert_still_held(response, aircraft, record):
+    assert response.status_code == 200
+    link = f'href="{reverse("maintenance-detail", args=[record.pk])}"'
+    assert link in response.content.decode()
+    aircraft.refresh_from_db()
+    assert (aircraft.current_location, aircraft.status) == (
+        "maintenance",
+        "maintenance",
+    )
+
+
+HOLD_PERMS = ("change_aircraft", "view_aircraft", "view_maintenancerecord")
+
+
+def test_the_model_keeps_a_held_aircraft_in_maintenance(centers):
+    aircraft, _assignment, _record = _held_aircraft(centers[0])
+
+    with pytest.raises(ValidationError):
+        aircraft.set_location("headquarters")
+    aircraft.current_location = "headquarters"
+    with pytest.raises(ValidationError) as error:
+        aircraft.full_clean()
+    assert "current_location" in error.value.message_dict
+
+    aircraft.refresh_from_db()
+    aircraft.status = "active"
+    with pytest.raises(ValidationError) as error:
+        aircraft.full_clean()
+    assert "status" in error.value.message_dict
+
+
+def test_update_location_refuses_and_links_the_record(centers):
+    aircraft, _assignment, record = _held_aircraft(centers[0])
+
+    response = login_as(*HOLD_PERMS).post(
+        reverse("aircraft-location", args=[aircraft.pk]),
+        {"location": "headquarters"},
+    )
+
+    _assert_still_held(response, aircraft, record)
+
+
+def test_the_link_needs_permission_to_see_the_record(centers):
+    aircraft, _assignment, record = _held_aircraft(centers[0])
+
+    response = login_as("change_aircraft").post(
+        reverse("aircraft-location", args=[aircraft.pk]),
+        {"location": "headquarters"},
+    )
+
+    assert response.context["form"].errors["location"]
+    assert reverse("maintenance-detail", args=[record.pk]) not in (
+        response.content.decode()
+    )
+
+
+def test_move_refuses_to_take_it_out_but_can_change_the_center(centers):
+    north, south = centers
+    aircraft, _assignment, record = _held_aircraft(north)
+    client = login_as(*MOVE, *HOLD_PERMS)
+    url = reverse("aircraftassignment-move")
+
+    refused = client.post(url, _move_data(aircraft, south, location="destination"))
+    _assert_still_held(refused, aircraft, record)
+    assert aircraft.cost_center == north
+
+    client.post(url, _move_data(aircraft, south, location="maintenance"))
+    aircraft.refresh_from_db()
+    assert (aircraft.cost_center, aircraft.current_location) == (south, "maintenance")
+
+
+def test_the_assignment_forms_refuse_too(centers):
+    north, _south = centers
+    aircraft, assignment, record = _held_aircraft(north)
+    client = login_as(
+        "add_aircraftassignment", "change_aircraftassignment", *HOLD_PERMS
+    )
+
+    edit = client.post(
+        reverse("aircraftassignment-update", args=[assignment.pk]),
+        {
+            "aircraft": str(aircraft.pk),
+            "cost_center": str(north.pk),
+            "start_date": assignment.start_date.isoformat(),
+            "status": "active",
+            "location": "headquarters",
+        },
+    )
+    _assert_still_held(edit, aircraft, record)
+
+    add = client.post(
+        reverse("aircraftassignment-create"),
+        {
+            "aircraft": [str(aircraft.pk)],
+            "cost_center": str(north.pk),
+            "status": "active",
+            "location": "headquarters",
+        },
+    )
+    _assert_still_held(add, aircraft, record)
+
+
+@pytest.mark.parametrize(
+    "change", [{"current_location": "headquarters"}, {"status": "active"}]
+)
+def test_the_aircraft_record_refuses_too(centers, change):
+    aircraft, _assignment, record = _held_aircraft(centers[0])
+    client = login_as(*HOLD_PERMS)
+    url = reverse("aircraft-update", args=[aircraft.pk])
+    form = client.get(url).context["form"]
+    data = {name: form[name].value() for name in form.fields}
+    data = {name: value for name, value in data.items() if value is not None}
+    data.update(change)
+
+    response = client.post(url, data)
+
+    _assert_still_held(response, aircraft, record)
+
+
+def test_closing_the_record_still_releases_the_aircraft(centers):
+    aircraft, _assignment, record = _held_aircraft(centers[0])
+
+    record.status = "in_transit"
+    record.save()
+    record.status = "completed"
+    record.save()
+
+    aircraft.refresh_from_db()
+    assert (aircraft.current_location, aircraft.status) == ("headquarters", "active")
+    assert aircraft.set_location("on_site", centers[0]) is True
+
+
+def test_voiding_the_record_still_releases_the_aircraft(centers):
+    aircraft, _assignment, record = _held_aircraft(centers[0])
+
+    WorkshopIntake.objects.create(record=record, workshop_name="Taller Demo")
+    record.void()
+
+    aircraft.refresh_from_db()
+    assert aircraft.current_location == "headquarters"
+
+
+def test_the_row_keeps_move_and_puts_the_rest_in_a_menu(centers):
+    aircraft = _aircraft()
+    assignment = _assign(aircraft, centers[0])
+    client = login_as(
+        "view_aircraftassignment", "view_aircraft", *MOVE, "change_aircraft"
+    )
+
+    page = client.get(reverse("aircraftassignment-list")).content.decode()
+    menu = page.split('<ul class="dropdown-menu dropdown-menu-end">')[1]
+    menu = menu.split("</ul>")[0]
+
+    assert reverse("aircraftassignment-move") not in menu
+    for expected in (
+        reverse("aircraftassignment-release", args=[assignment.pk]),
+        reverse("aircraft-location", args=[aircraft.pk]),
+        reverse("aircraftassignment-update", args=[assignment.pk]),
+    ):
+        assert expected in menu
