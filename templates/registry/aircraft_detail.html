@@ -72,6 +72,11 @@
       <div><dt>{% translate "Current location" %}</dt><dd>{{ object.get_current_location_display }}{% if object.current_location == "on_site" and object.current_site %} {% include "generic/_id_ref.html" with kind="cc" value=object.current_site.code tone=object.current_site.color_tone title=object.current_site extra="cc-chip" only %}{% endif %}</dd></div>
       {% if total_flight_hours is not None %}<div><dt>{% translate "Flight hours" %}</dt><dd>{{ total_flight_hours }}</dd></div>{% endif %}
     </dl>
+    {% comment %}LV-631: mover de faena o decir dónde está, sin abrir la ficha completa.{% endcomment %}
+    {% if object.is_active %}<div class="d-flex gap-2 flex-wrap" data-movement-actions>
+      {% if perms.registry.add_aircraftassignment and perms.registry.change_aircraftassignment and object.status != "retired" %}<a class="btn btn-sm btn-primary" href="{% url 'aircraftassignment-move' %}?resource={{ object.pk }}&amp;next={{ request.path|urlencode }}">{% translate "Move" %}</a>{% endif %}
+      {% if perms.registry.change_aircraft %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'aircraft-location' object.pk %}">{% translate "Update location" %}</a>{% endif %}
+    </div>{% endif %}
   </div>
 
   {% include "generic/_fields_detail_table.html" with exclude="registration,model,manufacturer,serial_number,status,current_location,current_site,cost_center,insurance_status,insurance_expiry" %}

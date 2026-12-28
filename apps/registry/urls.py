@@ -1,5 +1,6 @@
 from django.urls import path
 from . import (
+    movement_views,
     assessment_views,
     credential_views,
     jac_views,
@@ -203,6 +204,34 @@ urlpatterns += [
         "qualificationtype/<uuid:pk>/edit/",
         views.QualificationTypeUpdate.as_view(),
         name="qualificationtype-update",
+    ),
+]
+# LV-631: move, release and locate from the assignment screens and the records.
+urlpatterns += [
+    path(
+        "aircraftassignment/move/",
+        movement_views.AircraftMove.as_view(),
+        name="aircraftassignment-move",
+    ),
+    path(
+        "operatorassignment/move/",
+        movement_views.OperatorMove.as_view(),
+        name="operatorassignment-move",
+    ),
+    path(
+        "aircraftassignment/<uuid:pk>/release/",
+        movement_views.AircraftAssignmentRelease.as_view(),
+        name="aircraftassignment-release",
+    ),
+    path(
+        "operatorassignment/<uuid:pk>/release/",
+        movement_views.OperatorAssignmentRelease.as_view(),
+        name="operatorassignment-release",
+    ),
+    path(
+        "aircraft/<uuid:pk>/location/",
+        movement_views.AircraftLocationUpdate.as_view(),
+        name="aircraft-location",
     ),
 ]
 for name in (

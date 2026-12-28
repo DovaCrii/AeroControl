@@ -1,0 +1,50 @@
+/* LV-631: listas y formularios de asignación. Sólo tokens del tema Pizarra. */
+
+.as-layout { display: grid; gap: 1rem; align-items: start; }
+.as-grid { display: grid; gap: 0 1rem; }
+.as-grid > .as-cell { min-width: 0; }
+.as-section { min-width: 0; margin-bottom: 1rem; }
+.as-summary { min-width: 0; }
+.as-card { margin-bottom: 0.75rem; overflow-wrap: anywhere; }
+.as-facts > div { display: grid; grid-template-columns: minmax(7rem, 40%) 1fr; gap: 0.5rem; padding: 0.2rem 0; }
+.as-facts dt { font-weight: 500; color: var(--ac-text-muted); }
+.as-facts dd { margin: 0; }
+main .form-shell.as-form { max-width: none; }
+
+@media (min-width: 768px) {
+  .as-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 992px) {
+  .as-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); max-width: 75rem; }
+  .as-layout--single { grid-template-columns: minmax(0, 1fr); max-width: 60rem; }
+}
+
+/* Resumen sobre la lista: cuántos hay vigentes por faena y quién no tiene ninguna. */
+.as-overview { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.as-overview a { display: inline-flex; gap: 0.35rem; align-items: center; min-height: 32px; text-decoration: none; }
+.as-unassigned { margin-bottom: 0.5rem; }
+.as-unassigned > summary { cursor: pointer; min-height: 32px; }
+.as-unassigned ul { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; list-style: none; padding: 0; margin: 0.25rem 0 0; }
+
+/* La situación se dice con palabra y símbolo; el borde sólo la refuerza. */
+.as-situation { display: inline-block; padding: 0.1rem 0.5rem; border: 1px solid var(--ac-control-border); border-radius: 999px; white-space: nowrap; }
+.as-situation--current { border-color: var(--ac-primary); background: var(--ac-primary-soft); font-weight: 600; }
+.as-situation--future { border-style: dashed; }
+.as-situation--ended, .as-situation--cancelled { color: var(--ac-text-muted); }
+.as-sub { display: block; font-size: 0.875rem; color: var(--ac-text-muted); }
+.as-actions { display: flex; flex-wrap: nowrap; gap: 0.35rem; justify-content: flex-end; }
+
+@media screen and (max-width: 767.98px) {
+  .as-actions { justify-content: flex-start; width: 100%; }
+  /* Cada celda de la tarjeta: rótulo a la izquierda y su bloque al lado, no debajo. */
+  .table-responsive tbody td[data-label] > div:not(.as-actions) { flex: 1 1 0; min-width: 0; }
+  .as-facts > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* Escritorio ancho: los filtros y «Buscar» en una sola línea. */
+@media (min-width: 1200px) {
+  .wt-controls .id-filterbar, .id-filters .id-filterbar { flex-wrap: nowrap; }
+  .id-filters .id-filterbar > .id-filter { flex: 1 1 0; min-width: 0; }
+  .id-filters .id-filterbar > .id-filter--action { flex: 0 0 auto; }
+}
