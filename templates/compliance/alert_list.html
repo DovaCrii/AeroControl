@@ -50,7 +50,7 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
 {% block worktable_table_class %}alert-table wt-alerts{% if selected_is_resolved != "false" %} has-resolution{% endif %}{% endblock %}
 {% block worktable_header %}
   {% comment %}LV-641: el vencimiento va primero, porque define la urgencia. «Tipo de
-  entidad» dejó de ser columna y va bajo el nombre (conserva color, filtro y `?sort=`).
+  entidad» dejó de ser columna y va al lado del nombre (conserva color, filtro y `?sort=`).
   El orden de estos encabezados y el de las celdas de `_alert_rows.html` van juntos:
   `worktable.js` los asocia por posición.{% endcomment %}
   {% worktable_th _("Expiry") "expiry" %}

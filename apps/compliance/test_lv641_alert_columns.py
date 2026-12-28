@@ -92,7 +92,7 @@ def test_page_two_by_htmx_has_as_many_cells_as_headers(alerts, resolved):
     assert {len(re.findall(r"<td\b", row)) for row in rows} == {len(headers)}
 
 
-def test_the_type_sits_under_the_entity_and_actions_name_it(alerts):
+def test_the_type_sits_in_the_entity_cell_and_actions_name_it(alerts):
     html = _get(_client())
 
     row = re.search(r"<tr data-pk=.*?</tr>", html, re.S).group(0)

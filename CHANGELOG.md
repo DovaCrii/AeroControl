@@ -24,7 +24,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-641 (2026-12-28) — Jerarquía de la bandeja de alertas
 
-- El vencimiento es la primera columna; el tipo de entidad va bajo el nombre (ya no se ordena desde un encabezado; filtro, color y `?sort=entity_type` siguen).
+- El vencimiento es la primera columna; el tipo de entidad va al lado del nombre (ya no se ordena desde un encabezado; filtro, color y `?sort=entity_type` siguen).
 - «Resolución» sólo aparece al ver resueltas o todas.
 - «Resolver» y «Preparar aviso» van en una línea; en pantallas anchas la tabla queda centrada.
 - Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
