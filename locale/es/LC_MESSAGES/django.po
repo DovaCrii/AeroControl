@@ -17898,3 +17898,12 @@ msgstr "Vigencia"
 #, python-format
 msgid "A JAC resolution on file (valid until %(date)s) has not been applied to the insurance. Someone allowed to edit aircraft must review it."
 msgstr "Hay una resolución de la JAC cargada (vigente hasta el %(date)s) que no se ha aplicado al seguro. Debe revisarla una persona con permiso para editar aeronaves."
+
+msgid "Apply this resolution to the insurance"
+msgstr "Aplicar esta resolución al seguro"
+
+msgid "The resolution was applied to the insurance."
+msgstr "La resolución se aplicó al seguro."
+
+msgid "The insurance already reflects this resolution."
+msgstr "El seguro ya refleja esta resolución."

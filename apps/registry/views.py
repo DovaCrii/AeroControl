@@ -1681,7 +1681,7 @@ class AircraftDetail(RegistryDetail):
         permission the transition views themselves require -- offering a button
         that answers 403 is worse than not offering it.
         """
-        from .insurance import pending_jac_expiry
+        from .insurance import pending_jac_document
 
         aircraft = self.object
         actions = []
@@ -1717,8 +1717,10 @@ class AircraftDetail(RegistryDetail):
         )
         return {
             "jac_resolution": self._jac_resolution(),
-            "jac_pending_expiry": (
-                pending_jac_expiry(aircraft)
+            "can_apply_jac": aircraft.is_active
+            and self.request.user.has_perm("registry.change_aircraft"),
+            "jac_pending": (
+                pending_jac_document(aircraft)
                 if self.request.user.has_perm("compliance.view_document")
                 else None
             ),
@@ -1733,6 +1735,51 @@ class AircraftDetail(RegistryDetail):
             ).prefetch_related("changed_by_user__groups")[:20],
             "insurance_actions": actions,
         }
+
+
+class AircraftJacApply(ModelPermissionRequiredMixin, View):
+    """LV-628: aplicar al seguro una resolución JAC que quedó pendiente.
+
+    Sólo POST, con `change_aircraft` y `view_document`, acotada a la empresa."""
+
+    model = Aircraft
+    permission_action = "change"
+    http_method_names = ["post", "options"]
+
+    def get_permission_required(self):
+        return (*super().get_permission_required(), "compliance.view_document")
+
+    def post(self, request, pk, document_pk):
+        from apps.core.tenancy import scope_queryset_to_tenant
+
+        from .insurance import _current_approvals, apply_jac_document
+
+        aircraft = get_object_or_404(
+            scope_queryset_to_tenant(
+                Aircraft.objects.all(), request.user, registry_tenant_path(Aircraft)
+            ),
+            pk=pk,
+            is_active=True,
+        )
+        document = get_object_or_404(_current_approvals(aircraft), pk=document_pk)
+        before = aircraft.insurance_expiry
+        with transaction.atomic():
+            applied = apply_jac_document(aircraft, document, user=request.user)
+        set_audit_context(
+            request,
+            aircraft,
+            action="jac_resolution_applied",
+            metadata={
+                "document_id": str(document.pk),
+                "previous_expiry": before.isoformat() if before else "",
+                "new_expiry": str(aircraft.insurance_expiry or ""),
+            },
+        )
+        if applied:
+            messages.success(request, _("The resolution was applied to the insurance."))
+        else:
+            messages.info(request, _("The insurance already reflects this resolution."))
+        return redirect(aircraft)
 
 
 class AircraftReturnToService(ModelPermissionRequiredMixin, View):
