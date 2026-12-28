@@ -451,7 +451,7 @@ def _held_aircraft(center):
     assignment = _assign(aircraft, center)
     record = MaintenanceRecord.objects.create(
         aircraft=aircraft,
-        maintenance_type="corrective",
+        maintenance_type="unscheduled",
         description="Orden de prueba",
         scheduled_date=_today(),
     )
@@ -622,3 +622,18 @@ def test_the_row_keeps_move_and_puts_the_rest_in_a_menu(centers):
         reverse("aircraftassignment-update", args=[assignment.pk]),
     ):
         assert expected in menu
+
+
+def test_the_refusal_names_the_record_type_in_spanish(centers):
+    aircraft, _assignment, _record = _held_aircraft(centers[0])
+    client = login_as(*HOLD_PERMS)
+    client.cookies["django_language"] = "es"
+
+    response = client.post(
+        reverse("aircraft-location", args=[aircraft.pk]),
+        {"location": "headquarters"},
+    )
+
+    error = str(response.context["form"].errors["location"])
+    assert "No programad" in error
+    assert "unscheduled" not in error.lower()
