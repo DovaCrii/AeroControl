@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-604 (2026-12-28)
+
+- Barra lateral ordenada: mismos márgenes y alto en todas las filas, textos alineados, «Ayuda y administración» al pie y el fondo de la columna hasta el final de la página.
+
 ### LV-603 (2026-12-28)
 
 - Las ilustraciones de fichas, listas vacías, «Cómo funciona», panel y aeronave sin foto se reemplazan por una placa con el icono de su sección, igual en todas partes. Las fotos y los logos no cambian.
