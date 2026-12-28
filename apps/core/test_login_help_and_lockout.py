@@ -184,24 +184,17 @@ class TestTheLockoutExplainsItself:
             reset()
 
 
-class TestTheButtonKeepsItsContrastInBothThemes:
+class TestTheButtonKeepsItsContrast:
     """**El motivo por el que el color no se unificó a ciegas.**
 
-    El plan UX proponía reemplazar el `#087f78` escrito a mano por
-    `--ac-primary`, y tenía razón en que es el mismo valor... **en tema claro**.
-    En oscuro `--ac-primary` vale `#42d4c6`, y blanco sobre ese verde da 1,9:1.
-    Así que se unifica el color y el **primer plano** cambia con el tema.
+    El color del botón sale de `--ac-primary` y su primer plano es un token aparte.
 
-    Se calcula, no se mira: un ratio es aritmética sobre dos colores y el CSS
-    los tiene. Es la lección de `LV-207`, donde fiarse de cifras escritas estuvo
-    a punto de provocar el "arreglo" de siete colores que cumplían.
+    Se calcula, no se mira: un ratio es aritmética sobre dos colores y el CSS los tiene (`LV-207`).
     """
 
     @staticmethod
-    def _token(name, dark=False):
+    def _token(name):
         css = CSS.read_text(encoding="utf-8")
-        if dark:
-            css = css.split('[data-theme="dark"]', 1)[1]
         match = re.search(rf"{name}:\s*([^;]+);", css)
         return match.group(1).strip()
 
@@ -217,17 +210,9 @@ class TestTheButtonKeepsItsContrastInBothThemes:
         ink = self._token("--login-accent-ink")
         assert contrast(ink, self._primary("claro")) >= 4.5
 
-    def test_dark_theme_clears_aa(self):
-        ink = self._token("--login-accent-ink", dark=True)
-        assert contrast(ink, self._primary("oscuro")) >= 4.5
-
-    def test_white_on_the_dark_accent_would_have_failed(self):
-        """El error que este diseño evita, escrito para que no se reintroduzca."""
-        assert contrast("#ffffff", self._primary("oscuro")) < 4.5
-
-    def test_the_foreground_flips_with_the_theme(self):
+    def test_the_foreground_is_white(self):
+        # LV-600: la tinta ya no se invierte: hay un solo tema.
         assert self._token("--login-accent-ink") == "#ffffff"
-        assert self._token("--login-accent-ink", dark=True) == "#0d1520"
 
 
 class TestTheCacheBusterIsGone:
@@ -242,21 +227,19 @@ class TestTheAccessScreenInPizarra:
     """LV-596: el borde de los campos llegaba a 1,48:1 (claro) y 1,65:1 (oscuro), y las
     pruebas de contraste medían colores escritos a mano. Aquí se leen del CSS."""
 
-    TOKENS = TestTheButtonKeepsItsContrastInBothThemes
+    TOKENS = TestTheButtonKeepsItsContrast
 
-    @pytest.mark.parametrize("dark", [False, True])
-    def test_a_field_border_can_be_seen(self, dark):
-        border = self.TOKENS._token("--login-input-border", dark)
-        card = self.TOKENS._token("--login-card-bg", dark)
-        field = "#1b2737" if dark else "#ffffff"
+    def test_a_field_border_can_be_seen(self):
+        border = self.TOKENS._token("--login-input-border")
+        card = self.TOKENS._token("--login-card-bg")
 
         assert contrast(border, card) >= 3
-        assert contrast(border, field) >= 3
+        assert contrast(border, "#ffffff") >= 3
 
-    def test_in_light_the_button_is_the_action_colour_and_dark_keeps_its_own(self):
+    def test_the_button_is_the_action_colour(self):
         css = CSS.read_text(encoding="utf-8")
         rule = re.search(
-            r'html:not\(\[data-theme="dark"\]\) \.login-card \.btn-primary '
+            r"html:root \.login-card \.btn-primary "
             r"\{([^}]*)\}",
             css,
         )

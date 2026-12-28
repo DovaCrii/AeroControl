@@ -206,11 +206,16 @@ def _contrast():
     return module
 
 
+def _light(contrast):
+    # LV-600: un solo tema.
+    return [("claro", contrast.load(CSS_FILES)["claro"])]
+
+
 @pytest.mark.parametrize("tone", range(1, 6))
 def test_each_tone_reads_at_aa_and_its_border_reaches_three_to_one(tone):
     contrast = _contrast()
 
-    for theme, tokens in contrast.load(CSS_FILES).items():
+    for theme, tokens in _light(contrast):
         ink, bg, edge = (f"id-cc{tone}{part}" for part in ("i", "b", "e"))
         # Sobre su fondo (sólida) y sobre la superficie (contorno).
         for surface in (bg, "ac-surface"):
@@ -237,7 +242,7 @@ def test_the_reinforced_solid_fill_keeps_the_text_readable(tone):
         part: re.findall(rf"--id-cc{tone}{part}: (#[0-9a-fA-F]{{6}})", TECH)
         for part in "ibe"
     }
-    assert all(len(found) >= 2 for found in values.values())  # claro y oscuro
+    assert all(len(found) == 1 for found in values.values())  # LV-600: un solo tema
 
     for ink, bg, edge in zip(values["i"], values["b"], values["e"], strict=True):
         fill = [

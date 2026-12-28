@@ -250,7 +250,7 @@ class TestLoading:
 
 
 class TestTheDetailPage:
-    def test_without_an_image_the_silhouette_is_shown(self):
+    def test_without_an_image_the_plate_is_shown(self):
         aircraft = _aircraft()
         html = (
             login_as("view_aircraft")
@@ -258,7 +258,7 @@ class TestTheDetailPage:
             .content.decode()
         )
         hero = html.split('class="fleet-hero"')[1].split("</dl>")[0]
-        assert "img/aircraft/matrice" in hero
+        assert "glyph-plate" in hero
         assert "data-model-image" not in hero
         assert "aircraft-model-image" not in hero
 

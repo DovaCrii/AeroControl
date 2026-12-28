@@ -57,11 +57,9 @@ class TestTheIllustrationFiles:
         }
         assert missing == {}
 
-    def test_the_empty_states_use_real_illustrations(self):
-        referenced = _referenced()
-        assert "drone-scan.svg" in referenced
-        assert "permit-clipboard.svg" in referenced
-        assert "route-map.svg" in referenced
+    def test_no_template_shows_an_illustration_any_more(self):
+        """LV-603: los archivos quedan en el repositorio, pero ninguna pantalla los carga."""
+        assert _referenced() == {}
 
 
 class TestTheVisualLayer:

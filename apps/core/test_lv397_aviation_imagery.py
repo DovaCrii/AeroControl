@@ -151,8 +151,8 @@ class TestTheNewIllustrations:
         findings = (TEMPLATES / "compliance" / "_nonconformity_rows.html").read_text(
             encoding="utf-8"
         )
-        assert "img/illustrations/kmz-area.svg" in flights
-        assert "img/illustrations/compliance-shield.svg" in findings
+        assert 'glyph="icon-flight-request-list"' in flights
+        assert 'glyph="icon-nonconformity-list"' in findings
 
 
 class TestThePhotos:

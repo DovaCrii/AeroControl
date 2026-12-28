@@ -42,18 +42,20 @@ class TestPrintStylesheet:
         assert "display: table-header-group" in PRINT
 
     def test_print_is_always_light(self):
-        """Sin modo oscuro en papel: los tokens del tema oscuro se redeclaran en claro."""
+        """El papel es claro: fondo blanco, tinta negra y sombras fuera."""
         assert "color-scheme: light" in PRINT
         # Esta capa no redefine `--ac-*`/`--sev-*` (lo vigila LV-302): fuerza propiedades.
         assert not re.search(r"--(ac|sev)-[a-z-]+\s*:", PRINT)
-        dark = re.search(
-            r'html\[data-theme="dark"\] body,[^{]*\.card,[^{]*\{([^}]*)\}', PRINT
+        body = re.search(
+            r"html body\s*\{([^}]*font-size: 11pt[^}]*|[^}]*)\}", PRINT
         ).group(1)
         assert (
-            _luminance(re.search(r"background:\s*(#[0-9a-f]{6})", dark).group(1)) > 0.9
+            _luminance(re.search(r"background:\s*(#[0-9a-f]{6})", body).group(1)) > 0.9
         )
-        assert _luminance(re.search(r"color:\s*(#[0-9a-f]{6})", dark).group(1)) < 0.1
-        assert "!important" in dark
+        assert (
+            _luminance(re.search(r"[^-]color:\s*(#[0-9a-f]{6})", body).group(1)) < 0.1
+        )
+        assert "!important" in body
 
     def test_no_shadows_and_the_footer_repeats_on_every_sheet(self):
         assert re.search(r"\.card,[^{]*\{[^}]*box-shadow:\s*none", PRINT)

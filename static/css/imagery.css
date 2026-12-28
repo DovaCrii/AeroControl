@@ -110,13 +110,9 @@
 .login-card .btn-primary { background: #22d3c5; color: #0d1c3a; }
 .login-card .btn-primary:hover { background: #5eead4; color: #0d1c3a; }
 
-/* LV-398: el logo oficial de J.E.J. en par, uno por tema. El azul va sobre fondos claros y el
-   blanco sobre fondos oscuros; la regla sigue el atributo `data-theme` que pone `theme-init.js`
-   (no `prefers-color-scheme`, que no se entera del botón de tema). Los dos llevan el mismo `alt`:
-   el que no corresponde sale con `display: none`, que también lo saca del árbol de accesibilidad. */
+/* LV-398: el logo oficial de J.E.J. va en par en las plantillas. Con un solo tema (LV-600) se
+   dibuja el azul; la variante blanca queda oculta, y con `display: none` fuera del árbol de accesibilidad. */
 .brand-logo--on-dark { display: none; }
-[data-theme="dark"] .brand-logo--on-dark { display: inline-block; }
-[data-theme="dark"] .brand-logo--on-light { display: none; }
 
 /* Pie de la tarjeta de acceso: la firma de Levantamiento Digital sobre el rótulo de sistema interno.
    Entra un poco en el relleno de la tarjeta para que en un teléfono el texto menor no baje de ~12 px. */

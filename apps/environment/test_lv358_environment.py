@@ -349,7 +349,7 @@ class TestLevels:
 
 
 class TestContrast:
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize("level", ["info", "attention", "strong"])
     def test_every_level_reaches_4_5_to_1_on_its_background(self, theme, level):
         tokens = _theme_tokens(theme)
@@ -358,9 +358,9 @@ class TestContrast:
         bg = _resolve(decl[f"--id-env-{level}-bg"], tokens)
         assert _contrast(fg, bg) >= 4.5, (level, theme, fg, bg)
 
-    @pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
+    @pytest.mark.parametrize("theme", [0], ids=["light"])
     def test_the_stale_source_line_reads_on_the_card_surface(self, theme):
-        """`app.css` declara cada token una vez por tema, en ese orden (como lo lee `test_lv352`)."""
+        """`app.css` declara cada token una vez (un solo tema desde LV-598)."""
         app = (Path(IDENTITY_PATH).parent / "app.css").read_text(encoding="utf-8")
         app = app.split("LV-523 (R5): papel claro")[
             0
@@ -368,7 +368,7 @@ class TestContrast:
 
         def token(name):
             found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", app)
-            assert len(found) == 2, name
+            assert len(found) == 1, name
             return found[theme]
 
         assert _contrast(token("sev-warning-text"), token("ac-surface")) >= 4.5

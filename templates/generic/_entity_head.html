@@ -1,9 +1,8 @@
 {% load aero_tags i18n %}
-{% comment %}LV-317 (ola B): cabecera de ficha unificada -- ilustración, título grande, chip de
+{% comment %}LV-317 (ola B): cabecera de ficha unificada -- marca, título grande, chip de
 estado (texto + color) y acciones a la derecha. Una sola definición para las fichas genéricas.
 Espera: `object`, y opcionalmente
-  - `art`          : URL de la ilustración (lámina `.illus-sm`); sin ella, sin lámina
-  - `art_alt`      : texto alternativo (vacío si es decorativa)
+  - `head_glyph`   : símbolo de `img/icons.svg` para la placa (`LV-603`); sin él, sin placa
   - `chip_label`   : texto del chip; por omisión «Activo» según `is_active`
   - `chip_tone`    : ok | warning | critical | info | neutral (ver el filtro `status_tone`)
   - `subtitle`     : línea breve bajo el título
@@ -12,7 +11,7 @@ Las acciones (volver, editar, archivar, restaurar) son las de siempre, con los p
 vista ya calcula (`can_change`, `can_archive`).{% endcomment %}
 <header class="entity-bar">
   <div class="entity-head">
-    {% if art %}<div class="illus-tile illus-sm"><img src="{{ art }}" alt="{{ art_alt }}" width="84" height="84"></div>{% endif %}
+    {% if head_glyph %}{% include "generic/_glyph_plate.html" with glyph=head_glyph %}{% endif %}
     <div class="entity-title">
       <h1 class="h3 mb-0">{{ title|default:object }}</h1>
       {% if subtitle %}<p class="entity-subtitle mb-0">{{ subtitle }}</p>{% endif %}

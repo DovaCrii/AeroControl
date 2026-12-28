@@ -58,12 +58,17 @@ INKS = {
 }
 
 
+def _light(contrast):
+    # LV-600: un solo tema.
+    return [("claro", contrast.load(CSS_FILES)["claro"])]
+
+
 @pytest.mark.parametrize("kind", KINDS)
-def test_each_kind_reads_at_aa_in_both_themes(kind):
+def test_each_kind_reads_at_aa(kind):
     contrast = _contrast()
     ink, surface = INKS[kind]
 
-    for theme, tokens in contrast.load(CSS_FILES).items():
+    for theme, tokens in _light(contrast):
         ratio, why = contrast.measure(tokens, ink, surface)
         assert ratio is not None and ratio >= 4.5, (theme, kind, ratio, why)
 
@@ -93,10 +98,10 @@ def test_the_dgac_folio_and_a_person_are_plain_icon_and_text():
     )
 
 
-def test_the_chip_border_reaches_three_to_one_in_both_themes():
+def test_the_chip_border_reaches_three_to_one():
     contrast = _contrast()
 
-    for theme, tokens in contrast.load(CSS_FILES).items():
+    for theme, tokens in _light(contrast):
         for surface in ("ac-surface", "ac-bg"):
             ratio, why = contrast.measure(tokens, "ac-control-border", surface)
             assert ratio is not None and ratio >= 3, (theme, surface, ratio, why)
@@ -113,7 +118,7 @@ def test_the_new_rules_are_screen_only():
     before, screen = _screen_block()
 
     selectors = re.findall(r"(?m)^([.:\[][^{\n]*?)\s*\{", before)
-    assert selectors == [":root", '[data-theme="dark"]', ".id-ref__ico"]
+    assert selectors == [":root", ".id-ref__ico"]
     assert screen.rstrip().endswith("}") and screen.count("{") == screen.count("}")
 
 

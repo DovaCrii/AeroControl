@@ -22,12 +22,10 @@ from django.utils import timezone
 from apps.compliance.models import Alert, AlertRule
 from apps.core.models import OperationalTenant
 from apps.core.test_lv315_identity_foundation import (
-    APP,
-    IDENTITY,
     ROOT,
     _contrast,
     _resolve,
-    _theme_tokens as _light_and_partial_dark,
+    _theme_tokens as _light_tokens,
 )
 from apps.core.tenancy import visible_tenant_ids
 from apps.core.testing import login_as
@@ -67,30 +65,12 @@ ALL_SOURCES = (
 
 
 def _theme_tokens(theme):
-    """Los tokens efectivos de un tema, con el bloque oscuro COMPLETO.
-
-    El ayudante de `test_lv315` sólo lee los bloques `[data-theme="dark"] {` sueltos y se pierde el
-    de `app.css` que se declara como `[data-theme="dark"], [data-bs-theme="dark"] {` (ahí viven
-    `--ac-surface` y compañía): con él, el fondo oscuro de una tarjeta se leería como el claro y un
-    par oscuro se mediría contra un color que no existe.
-    """
-    tokens = _light_and_partial_dark(theme)
+    """Los tokens efectivos (un solo tema): `app.css`, `identity.css` y `compliance.css`."""
+    tokens = _light_tokens(theme)
     for block in re.findall(r"(?m)^:root\s*\{([^}]*)\}", COMPLIANCE):
         tokens.update(
             {k: v.strip() for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)}
         )
-    if theme == "dark":
-        for css in (APP, IDENTITY, COMPLIANCE):
-            for block in re.findall(
-                r'(?m)^\[data-theme="dark"\](?:,\s*\[data-bs-theme="dark"\])?\s*\{([^}]*)\}',
-                css,
-            ):
-                tokens.update(
-                    {
-                        k: v.strip()
-                        for k, v in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block)
-                    }
-                )
     return tokens
 
 
@@ -600,19 +580,19 @@ def test_the_data_budget_does_not_grow_with_the_data(
 class TestContrast:
     HEAT = ("--id-cx-heat-1", "--id-cx-heat-2", "--id-cx-heat-3", "--id-cx-heat-4")
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize("step", HEAT)
     def test_the_figure_reaches_4_5_to_1_on_each_heat_step(self, theme, step):
         tokens = _theme_tokens(theme)
         ratio = _contrast(tokens["--id-cx-ink"], tokens[step])
         assert ratio >= 4.5, (theme, step, ratio)
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     def test_the_empty_cell_figure_reaches_4_5_to_1(self, theme):
         tokens = _theme_tokens(theme)
         assert _contrast(tokens["--ac-text-muted"], tokens["--ac-surface"]) >= 4.5
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize(
         "fill",
         [
@@ -632,15 +612,15 @@ class TestContrast:
             ratio = _contrast(tokens[fill], tokens[ground])
             assert ratio >= 3.0, (theme, fill, ground, ratio)
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     def test_the_empty_cell_border_reaches_3_to_1(self, theme):
         tokens = _theme_tokens(theme)
         assert _contrast(tokens["--id-cx-edge"], tokens["--ac-surface"]) >= 3.0
 
-    def test_the_dark_theme_really_redefines_the_tokens(self):
-        light, dark = _theme_tokens("light"), _theme_tokens("dark")
-        for token in ("--id-cx-ink", "--id-cx-heat-1", "--id-cx-heat-4"):
-            assert light[token] != dark[token], token
+    def test_the_heat_steps_are_all_different(self):
+        # LV-600: antes comparaba claro y oscuro; con un solo tema, que la escala no se aplane.
+        tokens = _theme_tokens("light")
+        assert len({tokens[step] for step in self.HEAT}) == len(self.HEAT)
 
     def test_fills_use_sev_text_never_sev_border(self):
         """Rellenos con `--sev-*-text`: el borde (1,58–1,81:1) no se distingue del fondo."""

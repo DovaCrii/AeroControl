@@ -27,7 +27,7 @@
 {% comment %}`colspan` = el número exacto de `<col>` de la lista (10), no un 99: ver
 `_operator_rows.html` y `LV-162`.{% endcomment %}
 <tr><td colspan="10" class="text-center text-muted py-4">
-  {% static 'img/illustrations/drone-scan.svg' as art_src %}{% include "generic/_empty_art.html" with src=art_src %}
+  {% include "generic/_empty_art.html" with glyph="icon-flight-log" %}
   {% if is_filtered %}
     {% translate "No records match the current filters." %}
     <a href="{{ request.path }}">{% translate "Clear filters" %}</a>

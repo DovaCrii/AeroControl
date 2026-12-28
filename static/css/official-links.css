@@ -86,13 +86,6 @@
   color: var(--ac-text-secondary);
 }
 
-/* LV-398: la tarjeta «¿Recién llega a AeroControl?» del panel. Vive acá porque esta hoja ya se
-   carga en toda página y el panel no tiene hoja propia; `.illus-tile img` ocupa el 100 % del
-   contenedor, así que la lámina necesita un ancho. */
-.start-card-art {
-  width: 4.5rem;
-}
-
 .ol-body {
   display: flex;
   flex-direction: column;

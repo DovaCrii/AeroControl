@@ -143,17 +143,16 @@ def _contrast(l1, l2):
 
 
 def _tokens(theme):
-    """Los `--ac-*` de cada tema, tal como los declara `app.css` (el oscuro, tras su selector)."""
-    dark_at = APP_CSS.index('[data-theme="dark"], [data-bs-theme="dark"] {')
-    block = APP_CSS[dark_at:] if theme == "dark" else APP_CSS[:dark_at]
+    """Los `--ac-*`, tal como los declara `app.css` (la primera declaración; el papel va al final)."""
+    assert theme == "light"
     return {
-        name: re.search(rf"--ac-{name}:\s*(#[0-9a-fA-F]{{6}})", block).group(1)
+        name: re.search(rf"--ac-{name}:\s*(#[0-9a-fA-F]{{6}})", APP_CSS).group(1)
         for name in ("surface", "text", "text-secondary", "primary")
     }
 
 
 class TestTheTitleStaysReadable:
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     def test_contrast_on_the_worst_case_background(self, theme):
         tokens = _tokens(theme)
 

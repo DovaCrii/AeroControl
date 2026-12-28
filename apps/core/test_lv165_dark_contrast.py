@@ -79,9 +79,10 @@ def contrast(foreground, background):
     return (lighter + 0.05) / (darker + 0.05)
 
 
+# LV-600: el tema oscuro se retiró; la segunda superficie oscura es el shell, que mide
+# `test_pizarra_tokens.py`. Queda la matriz del área de trabajo.
 THEMES = {
     "claro": r"(?m)^:root",
-    "oscuro": r'\[data-theme="dark"\], \[data-bs-theme="dark"\]',
 }
 
 

@@ -297,11 +297,11 @@ def test_the_start_page_uses_the_pair_one_per_theme():
 
 
 def test_the_pair_follows_the_theme_attribute():
+    # LV-600: un solo tema (claro): se dibuja el logo azul y la variante blanca no sale nunca.
     css = IMAGERY_CSS.read_text(encoding="utf-8")
 
     assert ".brand-logo--on-dark { display: none; }" in css
-    assert '[data-theme="dark"] .brand-logo--on-dark { display: inline-block; }' in css
-    assert '[data-theme="dark"] .brand-logo--on-light { display: none; }' in css
+    assert ".brand-logo--on-light { display: none; }" not in css
 
 
 def test_the_login_shows_the_area_logo_only_on_the_card():

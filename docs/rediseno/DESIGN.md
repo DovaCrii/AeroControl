@@ -1,8 +1,8 @@
 # Tema único «Pizarra & Niebla»
 
 Aprobado por el propietario el 2026-12-28 (`LV-593`). Barra superior y menú lateral en azul pizarra, área de
-trabajo clara gris fría y acciones en azul petróleo. El tema oscuro se retira por bloques; el papel y los
-informes no cambian. Los cocientes son WCAG 2.1 calculados (texto ≥ 4,5:1; figuras y bordes de control ≥ 3:1).
+trabajo clara gris fría y acciones en azul petróleo. El tema oscuro se retiró por bloques (`LV-598`, `LV-600`,
+`LV-601`): es el único tema; el papel y los informes no cambian. Los cocientes son WCAG 2.1 calculados (texto ≥ 4,5:1; figuras y bordes de control ≥ 3:1).
 
 ## Decisiones
 
@@ -55,7 +55,7 @@ informes no cambian. Los cocientes son WCAG 2.1 calculados (texto ≥ 4,5:1; fig
 | `--ac-border` (decorativo) | `#C1CCD3` | 1,39 | 1,55 | 1,63 | 1,45 |
 
 - El secundario es `#3B505D` y no el `#465D6B` propuesto: aquel da 5,86:1 sobre el fondo y `LV-333` exige 7:1.
-- Los tokens del shell y los ajustes sólo de claro viven en `static/css/shell.css`, que `base.html` carga sólo para pantalla, después de `identity.css`.
+- Los tokens del shell y los ajustes de esta paleta viven en `static/css/shell.css`, que `base.html` carga sólo para pantalla, después de `identity.css`.
 - Texto blanco sobre la acción: 6,41; sobre su paso oscuro `#0E5663` (hover): 8,30.
 - Selección `--ac-primary-soft` `#DCEDEF`: texto 12,06; acción sobre ella 5,31; atenuado 4,71.
 - `--ac-danger` `#C53B4D` como texto da 4,34 sobre el fondo: el texto de error usa `--sev-critical-text`.

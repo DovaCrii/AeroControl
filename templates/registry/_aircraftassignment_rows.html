@@ -32,7 +32,7 @@
 </tr>
 {% empty %}
 <tr><td colspan="6" class="text-center text-muted py-4">
-    {% static 'img/illustrations/drone-scan.svg' as art_src %}{% include "generic/_empty_art.html" with src=art_src %}
+    {% include "generic/_empty_art.html" with glyph="icon-aircraftassignment-list" %}
     {% if is_filtered %}<p class="mb-1">{% translate "Nothing matches these filters." %}</p><a href="{% url 'aircraftassignment-list' %}">{% translate "Clear filters" %}</a>
     {% else %}<p class="mb-1">{% translate "No assignments yet." %}</p><p class="mb-0">{% translate "Use «New» to assign people and equipment to a cost center." %}</p>{% endif %}</td></tr>
 {% endfor %}

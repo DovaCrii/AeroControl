@@ -91,12 +91,9 @@ class TestEveryModuleHasItsMask:
         )
 
 
-def _opacities():
+def _opacity():
     light = re.search(r":root \{ --id-module-bg-opacity: ([\d.]+); \}", IDENTITY)
-    dark = re.search(
-        r'\[data-theme="dark"\] \{ --id-module-bg-opacity: ([\d.]+); \}', IDENTITY
-    )
-    return float(light.group(1)), float(dark.group(1))
+    return float(light.group(1))
 
 
 class TestNothingMovesForeverInF2:
@@ -134,17 +131,16 @@ class TestTheThemeStillRules:
         assert re.search(r"inset:\s*0 2[6-9]\dpx 0 0", rule)
         # El dibujo no tapa botones ni enlaces de la cabecera.
         assert "pointer-events: none" in rule and "z-index: -1" in rule
-        light, dark = _opacities()
-        assert 0.15 <= light <= 0.17 and 0.22 <= dark <= 0.26
+        assert 0.15 <= _opacity() <= 0.17
 
 
 class TestTheTitleAndTagStayReadable:
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     def test_contrast_on_the_worst_case_mix(self, theme):
         tokens = _tokens(theme)
         sec, surface = tokens["text-secondary"], tokens["surface"]
         # Peor caso: el trazo cubre justo debajo del texto, a la opacidad de reposo del tema.
-        share = _opacities()[0 if theme == "light" else 1]
+        share = _opacity()
         worst = tuple(
             round(
                 int(sec[i : i + 2], 16) * share

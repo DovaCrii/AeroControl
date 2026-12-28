@@ -33,12 +33,8 @@
   /* LV-379: «Permisos en trámite». Magenta fijo (no el ámbar de la zona restringida, no ligado al tema).
      Contraste: línea/halo #0b1220 7.02, línea/negro 7.87, halo/blanco 18.72 (sin halo, sobre blanco, 2.67). */
   --id-air-line-pending: #ff5ce1;
-  --id-air-edge: var(--id-edge, #7d8aa0);
+  --id-air-edge: var(--id-edge, #6b7a88);
   --id-air-tile: var(--id-tile, #f7f9fc);
-}
-[data-theme="dark"] {
-  --id-air-edge: var(--id-edge, #7389ab);
-  --id-air-tile: var(--id-tile, #1f2b3e);
 }
 
 .air-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }

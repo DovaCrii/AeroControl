@@ -68,7 +68,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
 </tr>
 {% empty %}
 <tr><td colspan="7" class="text-center text-muted py-4">
-    {% static 'img/illustrations/survey.svg' as art_src %}{% include "generic/_empty_art.html" with src=art_src %}
+    {% include "generic/_empty_art.html" with glyph="icon-geo-plan-list" %}
   {% if is_filtered %}
   {% translate "No plans match this filter." %} <a href="{{ request.path }}">{% translate "Clear it" %}</a>
   {% else %}

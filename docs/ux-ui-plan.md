@@ -6,6 +6,10 @@
 > leyendo el código real: `templates/` (110 plantillas), `static/css/app.css`
 > (2.571 líneas), `static/js/` y las rutas de `config/urls.py`.
 >
+> **Tema único desde el 2026-12-28.** La aplicación tiene un solo tema, «Pizarra & Niebla»
+> ([rediseno/DESIGN.md](rediseno/DESIGN.md), `LV-593..601`). Lo que este plan dice sobre el tema oscuro
+> es registro histórico: sus reglas ya no existen y los criterios «en ambos temas» valen sólo para el claro.
+>
 > **No es autoritativo.** La fuente única de verdad del trabajo pendiente sigue
 > siendo [MASTER_PLAN.md](../MASTER_PLAN.md). Las filas que se aprueben de acá se
 > capturan allá con su ID `UX-nn`.

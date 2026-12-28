@@ -204,7 +204,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
 
 {% comment %}LV-398: la puerta a «Cómo funciona», ahora al final del panel. Se puede cerrar y el cierre se recuerda en este navegador (`start-card.js`, con `localStorage` envuelto en try/catch). Sin JS la tarjeta se ve siempre y el botón de cerrar no aparece (nace con `hidden`). `d-none` y no sólo `hidden` para ocultarla, porque el atributo pierde contra `d-flex` (LV-209).{% endcomment %}
 <section class="card start-card d-flex flex-row flex-wrap align-items-center gap-2 px-3 py-2 mb-3" id="start-card" data-start-card aria-labelledby="start-card-title">
-  <div class="illus-tile start-card-art flex-shrink-0 p-1" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="32" height="32"></div>
+  {% include "generic/_glyph_plate.html" with glyph="icon-start" %}
   <div class="flex-grow-1">
     <h2 id="start-card-title" class="h6 mb-1">{% translate "New to AeroControl?" %}</h2>
     <p class="text-muted small mb-0">{% translate "See what it is for, what each flight requires and the process step by step." %}</p>

@@ -121,7 +121,7 @@ def _tokens(selector):
     }
 
 
-@pytest.mark.parametrize("selector", [".pn-head", '[data-theme="dark"] .pn-head'])
+@pytest.mark.parametrize("selector", [".pn-head"])
 def test_header_text_reads_on_both_ends_of_the_surface_and_over_a_contour(selector):
     tokens = _tokens(selector)
     opacity = float(

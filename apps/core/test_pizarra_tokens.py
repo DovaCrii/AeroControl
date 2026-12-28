@@ -25,7 +25,7 @@ _spec = importlib.util.spec_from_file_location(
 contrast_tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(contrast_tool)
 
-LIGHT_ONLY = 'html:not([data-theme="dark"])'
+PREFIX = "html:root"  # la especificidad con que la hoja se impone a las anteriores
 WORKSPACE = ("ac-bg", "ac-surface", "ac-surface-raised", "id-tile")
 TEXTS = ("ac-text", "ac-text-secondary", "ac-text-muted", "ac-primary")
 SEVERITIES = ("critical", "warning", "caution", "advisory", "nominal")
@@ -47,11 +47,18 @@ def _body(selector, path=APP):
 
 
 def _shell_tokens():
-    """Los tokens tal como se ven dentro del menú en el tema claro."""
-    tokens = dict(_tokens())
-    local = contrast_tool.DECL.findall(_body(f"{LIGHT_ONLY} .sidebar", SHELL))
-    tokens.update({name: value.strip() for name, value in local})
-    return tokens
+    """Los tokens tal como se ven dentro del menú (el tema «shell» del verificador)."""
+    return contrast_tool.load([APP, IDENTITY, SHELL])["shell"]
+
+
+def test_the_contrast_tool_knows_the_light_theme_and_the_shell_and_no_other():
+    """LV-602: sin tema oscuro; el shell sólo existe si se le pasa su hoja."""
+    themes = contrast_tool.load([APP, IDENTITY, SHELL])
+
+    assert list(themes) == ["claro", "shell"]
+    assert themes["claro"]["ac-surface"].startswith("#")
+    assert themes["shell"]["ac-surface"] == "var(--ac-shell-bg)"
+    assert contrast_tool.load([APP, IDENTITY])["shell"] == {}
 
 
 def _ratio(tokens, fg, bg):
@@ -142,9 +149,9 @@ def test_menu_rows_are_grey_and_the_amber_marks_only_the_current_one():
 
     # `.sidebar .nav-icon`, el tinte al apuntar y el resto leen `--ac-primary`.
     assert contrast_tool.resolve(shell, shell["ac-primary"]) == light["ac-shell-muted"]
-    icon = _body(f"{LIGHT_ONLY} .sidebar a.active .nav-icon", SHELL)
+    icon = _body(f"{PREFIX} .sidebar a.active .nav-icon", SHELL)
     assert "color: var(--ac-shell-accent)" in icon
-    active = _body(f"{LIGHT_ONLY} .sidebar a.active", SHELL)
+    active = _body(f"{PREFIX} .sidebar a.active", SHELL)
     assert "var(--ac-shell-selected)" in active
     assert "inset 3px 0 0 var(--ac-shell-accent)" in active
     assert "var(--ac-primary)" not in active
@@ -154,21 +161,21 @@ def test_menu_rows_are_grey_and_the_amber_marks_only_the_current_one():
 
 
 def test_the_top_bar_is_shell_coloured():
-    bar = _body(f"{LIGHT_ONLY} .navbar.navy", SHELL)
+    bar = _body(f"{PREFIX} .navbar.navy", SHELL)
     assert "background: var(--ac-shell-bg)" in bar
     assert "var(--ac-shell-focus)" in bar
     # El menú de la cuenta es claro: ahí el anillo vuelve a ser pizarra.
-    menu = _body(f"{LIGHT_ONLY} .navbar.navy .dropdown-menu", SHELL)
+    menu = _body(f"{PREFIX} .navbar.navy .dropdown-menu", SHELL)
     assert "var(--ac-navy)" in menu
     assert _ratio(_tokens(), "ac-navy", "#ffffff") >= 3
 
 
-def test_the_shell_sheet_never_touches_the_dark_theme():
-    """El oscuro se retira en otro bloque: mientras exista, nada de esto lo alcanza."""
+def test_the_shell_sheet_prefixes_every_rule_and_only_declares_shell_tokens():
+    """Sin el prefijo una regla empata en especificidad y la decide el orden de carga."""
     selectors = [s.strip() for s, _ in re.findall(r"([^{}]+)\{([^{}]*)\}", _css(SHELL))]
 
     assert selectors[0] == ":root"
-    assert all(s.startswith(LIGHT_ONLY) for s in selectors[1:]), selectors
+    assert all(s.startswith(PREFIX) for s in selectors[1:]), selectors
     assert set(re.findall(r"(--[\w-]+)\s*:", _body(":root", SHELL))) == {
         f"--ac-shell-{name}"
         for name in ("bg raised selected text muted accent edge border focus".split())
@@ -188,8 +195,8 @@ def test_the_shell_sheet_is_screen_only_loads_after_identity_and_stays_small():
 def test_bootstrap_red_and_green_text_read_on_the_grey_layers(name):
     """Línea base: «Archivar» daba 4,03:1 con el rojo de Bootstrap."""
     token = "sev-critical-text" if name == "danger" else "id-ok-text"
-    button = _body(f"{LIGHT_ONLY} .btn-outline-{name}", SHELL)
-    text = _body(f"{LIGHT_ONLY} .text-{name}", SHELL)
+    button = _body(f"{PREFIX} .btn-outline-{name}", SHELL)
+    text = _body(f"{PREFIX} .text-{name}", SHELL)
 
     assert f"--bs-btn-color: var(--{token})" in button
     assert f"var(--{token}) !important" in text
@@ -201,7 +208,7 @@ def test_bootstrap_red_and_green_text_read_on_the_grey_layers(name):
 def test_red_text_that_sits_on_the_grey_background_uses_the_severity_red():
     """El asterisco de campo obligatorio daba 4,34:1 sobre el fondo nuevo."""
     selector = (
-        f"{LIGHT_ONLY} :is(.requiredField .asteriskField, .kanban-due.is-overdue, "
+        f"{PREFIX} :is(.requiredField .asteriskField, .kanban-due.is-overdue, "
         ".readiness-pct.is-below)"
     )
     assert "color: var(--sev-critical-text)" in _body(selector, SHELL)

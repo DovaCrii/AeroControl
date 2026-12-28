@@ -5,8 +5,8 @@
 {% block content %}
 <div class="card p-4 head-box">
   {% aircraft_art object as art %}
-  {% comment %}LV-423: la cabecera va **sin** `art`: la imagen sale una vez, en el héroe de abajo.{% endcomment %}
-  {% include "generic/_entity_head.html" with art="" chip_label=object.get_status_display chip_tone=object.status|status_tone %}
+  {% comment %}LV-423: la cabecera va **sin** marca: la imagen sale una vez, en el héroe de abajo.{% endcomment %}
+  {% include "generic/_entity_head.html" with chip_label=object.get_status_display chip_tone=object.status|status_tone %}
   {% comment %}LV-454: salida de «En mantenimiento» cuando ninguna mantención en taller retiene a la aeronave;
   si una la retiene, el enlace a esa mantención (hay que cerrarla o anularla ahí).{% endcomment %}
   {% if return_to_service_url %}
@@ -47,18 +47,19 @@
   <div class="ac-record-main">
   {% comment %}LV-303: la aeronave a lo grande, con sus datos clave al lado. Una miniatura junto
   al título se leía como un adorno (y el dibujo genérico se veía mal a ese tamaño). La imagen es
-  el dibujo de su serie, o una foto con derecho de uso si se dejó en `static/img/equipment/`.{% endcomment %}
+  una placa, o una foto con derecho de uso si se dejó en `static/img/equipment/`.{% endcomment %}
   <div class="fleet-hero">
     {% comment %}LV-399: con foto oficial del modelo (cargada por quien administra y servida desde el
-    almacenamiento privado), la foto con su crédito; sin ella, la silueta de siempre.{% endcomment %}
-    {% comment %}LV-457: foto y silueta en el MISMO marco 4:3 (`fleet-hero-frame`, `contain`); el
+    almacenamiento privado), la foto con su crédito; sin ella, la placa.{% endcomment %}
+    {% comment %}LV-457: foto y placa en el MISMO marco 4:3 (`fleet-hero-frame`, `contain`); el
     crédito y la acción de cambiar la imagen van pegados bajo ella, dentro del figure.{% endcomment %}
     <figure class="fleet-hero-art fleet-hero-official"{% if model_image %} data-model-image{% endif %}>
       {% if model_image %}
       <div class="fleet-hero-frame"><img src="{{ model_image_url }}" alt="{{ model_image.model_name|default:object.model }}" class="is-photo" loading="lazy"></div>
       {% if model_image.credit %}<figcaption class="fleet-hero-credit">{% blocktranslate with credit=model_image.credit %}Image: {{ credit }}{% endblocktranslate %}</figcaption>{% endif %}
       {% else %}
-      <div class="fleet-hero-frame"><img src="{{ art.url }}" alt="{{ object.model|default:object.registration }}"{% if art.photo %} class="is-photo"{% endif %}></div>
+      {% comment %}LV-603: sin foto, la placa con el glifo de aeronave; el modelo va al lado, en los datos.{% endcomment %}
+      <div class="fleet-hero-frame">{% if art.photo %}<img src="{{ art.url }}" alt="{{ object.model|default:object.registration }}" class="is-photo">{% else %}{% include "generic/_glyph_plate.html" with glyph="icon-aircraft-list" %}{% endif %}</div>
       {% endif %}
       {% if model_image_upload_url %}<div class="fleet-hero-action"><a href="{{ model_image_upload_url }}" class="btn btn-sm btn-outline-secondary" data-model-image-action>{% if model_image %}{% translate "Replace the official image of the model" %}{% else %}{% translate "Load the official image of the model" %}{% endif %}</a></div>{% endif %}
     </figure>

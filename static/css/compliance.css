@@ -39,18 +39,6 @@
   --id-cx-wait-fg: #9a3412;
 }
 
-[data-theme="dark"] {
-  --id-cx-ink: #edf3fb;
-  --id-cx-track: #2a374c;
-  --id-cx-edge: #7f8fa8;
-  --id-cx-heat-1: #3d2f14;
-  --id-cx-heat-2: #5c4516;
-  --id-cx-heat-3: #7a3b2e;
-  --id-cx-heat-4: #8f2f3a;
-  --id-cx-wait-bg: #3b1d0a;
-  --id-cx-wait-fg: #fdba74;
-}
-
 .id-cx-block--rings { min-width: 0; }
 .id-cx-ring-fig { margin: 0; font-size: var(--id-fs-sm); }
 .id-cx-fig { font-size: var(--id-fs-lg); font-variant-numeric: tabular-nums; }

@@ -23,7 +23,6 @@
 .fa-figure { margin: 0 0 1.5rem; max-width: 42rem; }
 .fa-figure figcaption { margin-bottom: .25rem; }
 :root { --fa-line: #1E418C; }
-[data-theme="dark"] { --fa-line: #60C4F5; }
 .fa-chart { width: 100%; height: auto; font-family: inherit; }
 .fa-chart { color: var(--ac-text-secondary, #44526a); }
 .fa-chart .fa-axis { stroke: currentColor; stroke-width: 1; opacity: .8; }

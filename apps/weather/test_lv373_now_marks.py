@@ -284,7 +284,7 @@ def _ratio(a, b):
     return CONTRAST.ratio(a, b)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 class TestContrast:
     def _rgb(self, theme, token):
         tokens = _theme_tokens(theme)

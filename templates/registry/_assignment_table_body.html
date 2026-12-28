@@ -10,6 +10,6 @@
 </tr>
 {% empty %}
 <tr><td colspan="99" class="text-center text-muted py-4">
-    {% static 'img/illustrations/team.svg' as art_src %}{% include "generic/_empty_art.html" with src=art_src %}{% translate "No assignments found." %}</td></tr>
+    {% include "generic/_empty_art.html" with glyph="icon-operatorassignment-list" %}{% translate "No assignments found." %}</td></tr>
 {% endfor %}
 {% if is_htmx %}<div id="pagination-container" hx-swap-oob="true">{% render_pagination page_obj %}</div>{% endif %}

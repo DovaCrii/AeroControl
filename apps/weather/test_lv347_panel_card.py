@@ -224,9 +224,10 @@ class TestTheCard:
 
 
 def _tokens(name):
-    """(claro, oscuro) de un token de `app.css`: cada uno se declara una vez por tema, en ese orden."""
-    found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", APP_CSS)
-    assert len(found) == 2, name
+    """El valor de un token de `app.css`, en lista de uno: un solo tema desde LV-598."""
+    screen = APP_CSS.split("LV-523 (R5): papel claro")[0]
+    found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", screen)
+    assert len(found) == 1, name
     return found
 
 
@@ -261,7 +262,7 @@ class TestTheHeaderStaysReadable:
         pairs, _ = _gradients()
         assert set(pairs) == {"default", *(f"--{s}" for s in SLUGS)}
 
-    @pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
+    @pytest.mark.parametrize("theme", [0], ids=["light"])
     def test_text_contrast_on_both_ends_of_every_gradient_day_and_night(self, theme):
         pairs, night_a = _gradients()
         text = _luminance(_tokens("ac-text")[theme])
@@ -275,7 +276,7 @@ class TestTheHeaderStaysReadable:
                     assert ratio >= 4.5, (name, stop, theme, ratio)
         assert worst >= 4.5
 
-    @pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
+    @pytest.mark.parametrize("theme", [0], ids=["light"])
     @pytest.mark.parametrize(
         "level,family",
         [("info", "advisory"), ("attention", "warning"), ("strong", "critical")],

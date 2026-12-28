@@ -16,10 +16,6 @@ from apps.dashboard.test_lv312_hero import _contrast as _ratio, _luminance
 ROOT = Path(__file__).resolve().parents[2]
 APP = (ROOT / "static" / "css" / "app.css").read_text(encoding="utf-8")
 IDENTITY = (ROOT / "static" / "css" / "identity.css").read_text(encoding="utf-8")
-
-DARK_SELECTOR = (
-    r'(?m)^\[data-theme="dark"\](?:,\s*\[data-bs-theme="dark"\])?\s*\{([^}]*)\}'
-)
 SURFACES = ("--ac-bg", "--ac-surface", "--ac-surface-raised")
 
 
@@ -32,14 +28,11 @@ def _decls(block):
 
 
 def _tokens(theme):
+    assert theme == "light"  # un solo tema desde LV-598
     out = {}
     for css in (APP, IDENTITY):
         for block in re.findall(r"(?m)^:root\s*\{([^}]*)\}", css):
             out.update(_decls(block))
-    if theme == "dark":
-        for css in (APP, IDENTITY):
-            for block in re.findall(DARK_SELECTOR, css):
-                out.update(_decls(block))
     return out
 
 
@@ -69,20 +62,17 @@ class TestSecondaryGrey:
             >= 7
         )
 
-    def test_bootstrap_secondary_follows_the_token_in_both_themes(self):
-        for theme in ("light", "dark"):
-            assert _tokens(theme)["--bs-secondary-color"] == "var(--ac-text-secondary)"
+    def test_bootstrap_secondary_follows_the_token(self):
+        assert _tokens("light")["--bs-secondary-color"] == "var(--ac-text-secondary)"
 
     @pytest.mark.parametrize("surface", SURFACES)
-    def test_dark_muted_reads_on_every_surface(self, surface):
-        # Sobre `--sev-nominal-bg` (#37455c) da 3.97: no hay texto débil sobre ese relleno (las
-        # insignias nominales llevan `--sev-nominal-text`), y subirlo a 4.5 lo igualaría al secundario.
-        tokens = _tokens("dark")
+    def test_muted_reads_on_every_surface(self, surface):
+        tokens = _tokens("light")
         assert _contrast(tokens["--ac-text-muted"], tokens[surface]) >= 4.5
 
 
 class TestSignalPairs:
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize(
         "selector",
         [
@@ -100,7 +90,7 @@ class TestSignalPairs:
         text, bg = _pair(selector)
         assert _contrast(_resolve(text, tokens), _resolve(bg, tokens)) >= 4.5
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize("surface", SURFACES)
     def test_hint_reaches_4_5_on_every_surface(self, theme, surface):
         tokens = _tokens(theme)

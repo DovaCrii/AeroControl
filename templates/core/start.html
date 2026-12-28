@@ -36,24 +36,23 @@ Las cadenas fuente van en inglés y sin `%(x)s` (`{% translate %}` no las traduc
         <a href="#st-links">{% translate "Official links" %}</a>
       </nav>
     </div>
-    <div class="illus-tile st-hero-art" aria-hidden="true"><img src="{% static 'img/illustrations/fixed-wing-drone.svg' %}" alt="" width="260" height="260"></div>
   </header>
 
   <section class="st-section" id="st-purpose" aria-labelledby="st-purpose-title">
     <h2 class="st-h2" id="st-purpose-title">{% translate "What AeroControl is for" %}</h2>
     <div class="st-grid st-grid--3">
       <div class="st-card">
-        <div class="illus-tile st-card-art" aria-hidden="true"><img src="{% static 'img/illustrations/compliance-shield.svg' %}" alt="" width="72" height="72" loading="lazy"></div>
+        {% include "generic/_glyph_plate.html" with glyph="icon-compliance-report" %}
         <h3 class="st-h3">{% translate "No flight without a permit" %}</h3>
         <p>{% translate "Every site needs a DGAC permit in force before its first flight. AeroControl shows which permits are in force, which are about to expire and which already did." %}</p>
       </div>
       <div class="st-card">
-        <div class="illus-tile st-card-art" aria-hidden="true"><img src="{% static 'img/illustrations/permit-clipboard.svg' %}" alt="" width="72" height="72" loading="lazy"></div>
+        {% include "generic/_glyph_plate.html" with glyph="icon-permission-list" %}
         <h3 class="st-h3">{% translate "Everything traceable" %}</h3>
         <p>{% translate "Permits, credentials, insurance, maintenance and mission records (REG-016) are kept with their dates and their evidence, ready for an audit." %}</p>
       </div>
       <div class="st-card">
-        <div class="illus-tile st-card-art" aria-hidden="true"><img src="{% static 'img/illustrations/control-tower.svg' %}" alt="" width="72" height="72" loading="lazy"></div>
+        {% include "generic/_glyph_plate.html" with glyph="icon-alert-list" %}
         <h3 class="st-h3">{% translate "Warnings in time" %}</h3>
         <p>{% translate "Alerts arrive before something expires, with enough time to renew it without stopping the operation." %}</p>
       </div>
@@ -96,7 +95,6 @@ Las cadenas fuente van en inglés y sin `%(x)s` (`{% translate %}` no las traduc
           {% with link=requirement_links.logbook %}{% if link %}<a class="st-req-link" href="{{ link.url }}">{{ link.label }} &rarr;</a>{% endif %}{% endwith %}
         </details></li>
       </ul>
-      <div class="illus-tile st-req-art" aria-hidden="true"><img src="{% static 'img/illustrations/kmz-area.svg' %}" alt="" width="220" height="220" loading="lazy"></div>
     </div>
   </section>
 
@@ -181,7 +179,7 @@ Las cadenas fuente van en inglés y sin `%(x)s` (`{% translate %}` no las traduc
             <li>{% translate "Do not erase the SD card or the photos" %}</li>
           </ul>
           <div class="st-note st-note--art">
-            <div class="illus-tile" aria-hidden="true"><img src="{% static 'img/illustrations/helicopter.svg' %}" alt="" width="64" height="64" loading="lazy"></div>
+            {% include "generic/_glyph_plate.html" with glyph="icon-nonconformity-list" %}
             <p>{% translate "An incident is not only the site's: the DGAC assesses the whole company as an operator. Reporting in time protects the RPA operation of every contract." %}</p>
           </div>
         </section>
@@ -198,7 +196,6 @@ Las cadenas fuente van en inglés y sin `%(x)s` (`{% translate %}` no las traduc
       <li class="st-light st-light--off"><span class="st-shape" aria-hidden="true"></span><strong>{% translate "Red" %}</strong><span>{% translate "Expired: no flying." %}</span></li>
     </ul>
     <div class="st-cadence-wrap">
-      <div class="illus-tile st-cadence-art" aria-hidden="true"><img src="{% static 'img/illustrations/light-aircraft.svg' %}" alt="" width="160" height="160" loading="lazy"></div>
       <div>
         <h3 class="st-h3">{% translate "What is reviewed and how often" %}</h3>
         <dl class="st-cadence">

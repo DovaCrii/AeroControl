@@ -16,15 +16,6 @@
   --id-tk-head-bg: #f7f9fa;
 }
 
-[data-theme="dark"] {
-  --id-tk-plate: #0f1b2a;
-  --id-tk-plate-edge: #6c81a3;
-  --id-tk-grid: #22344b;
-  --id-tk-code-bg: #0f1b2a;
-  --id-tk-code-ink: #edf3fb;
-  --id-tk-head-bg: #121a27;
-}
-
 /* Códigos e identificadores (matrícula, serie, N.º de credencial). */
 .tk-code {
   display: inline-block;
@@ -42,29 +33,6 @@
   white-space: nowrap;
 }
 
-/* Placa de plano: lámina que cambia con el tema. */
-.tk-plate {
-  border: 1px solid var(--id-tk-plate-edge);
-  border-radius: var(--id-r-card);
-  background: var(--id-tk-plate);
-  color: var(--id-tk-line);
-}
-
-/* Ilustración de trazo técnico: toma el color del tema vía currentColor. */
-.tk-art {
-  color: var(--id-tk-line);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* Trazo técnico `tk-*` (LV-451): lo que el SVG no pinta con `currentColor` es acento y lo hereda del `<use>`. */
-.tk-plate .tk-art {
-  stroke: var(--id-tk-accent);
-  fill: var(--id-tk-accent);
-}
-
 /* LV-530: chips e identificadores. Sólo pantalla; lo impreso no cambia. Todo borde llega a 3:1 (`--ac-control-border`). */
 :root {
   --id-ref-permit: #2f3f99; --id-ref-aircraft: #24415e; --id-ref-document: #5c4424;
@@ -74,14 +42,6 @@
   --id-cc3i: #4b3aa8; --id-cc3b: #ece8fd; --id-cc3e: #7a6bcf;
   --id-cc4i: #74318a; --id-cc4b: #f6e7fb; --id-cc4e: #a45cbb;
   --id-cc5i: #8f2a5e; --id-cc5b: #fce6f1; --id-cc5e: #c0558c;
-}
-[data-theme="dark"] {
-  --id-ref-permit: #bac4ff; --id-ref-aircraft: #bcd4ec; --id-ref-document: #e3cda6;
-  --id-cc1i: #7fe0d5; --id-cc1b: #0f302e; --id-cc1e: #3f9f95;
-  --id-cc2i: #9cc8ff; --id-cc2b: #16304f; --id-cc2e: #4f86c6;
-  --id-cc3i: #c3b5ff; --id-cc3b: #2a2552; --id-cc3e: #7d6fd0;
-  --id-cc4i: #e3a9f2; --id-cc4b: #3a2146; --id-cc4e: #a663bd;
-  --id-cc5i: #ffa6d2; --id-cc5b: #47203a; --id-cc5e: #c25f95;
 }
 .id-ref__ico { display: none; }
 

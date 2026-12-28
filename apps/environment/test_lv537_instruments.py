@@ -241,7 +241,7 @@ class TestTheStylesheet:
         hide = printed.index(".env-inst--wind, .env-inst--ruler { display: none; }")
         assert printed.index(".env-inst { display: block; }") < hide
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     def test_the_drawings_reach_3_to_1_on_their_surfaces(self, theme):
         tokens = _theme_tokens(theme)
         for surface in ("--id-tile", "--ac-surface"):
@@ -254,7 +254,7 @@ class TestTheStylesheet:
 class TestSourceHues:
     """LV-550: un matiz por fuente. El nivel (filete y chip) sigue mandando aparte."""
 
-    @pytest.mark.parametrize("theme", ["light", "dark"])
+    @pytest.mark.parametrize("theme", ["light"])
     @pytest.mark.parametrize("source", ["wx", "gnss", "air"])
     def test_the_ink_and_the_borders_read_on_its_tint(self, theme, source):
         tokens = _theme_tokens(theme)
@@ -267,7 +267,7 @@ class TestSourceHues:
             assert _contrast(_resolve(tokens[name], tokens), tint) >= 4.5, name
         assert _contrast(_resolve(tokens["--id-edge"], tokens), tint) >= 3
         # Los filetes de nivel (`--id-env-*-fg`) sobre el fondo teñido.
-        strong = {"light": "#9a3412", "dark": "#fdba74"}[theme]
+        strong = "#9a3412"
         for rail in ("var(--sev-advisory-text)", "var(--sev-warning-text)", strong):
             assert _contrast(_resolve(rail, tokens), tint) >= 3, (theme, source, rail)
 

@@ -70,6 +70,26 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Quien no puede editar aeronaves guarda el documento, pero el seguro de la ficha queda pendiente y se avisa.
 - Con migración (`registry/0049`) y traducciones (`.mo`). Sin estáticos.
 
+### LV-604 (2026-12-28)
+
+- Barra lateral ordenada: mismos márgenes y alto en todas las filas, textos alineados, «Ayuda y administración» al pie y el fondo de la columna hasta el final de la página.
+
+### LV-603 (2026-12-28)
+
+- Las ilustraciones de fichas, listas vacías, «Cómo funciona», panel y aeronave sin foto se reemplazan por una placa con el icono de su sección, igual en todas partes. Las fotos y los logos no cambian.
+
+### LV-602 (2026-12-28)
+
+- Documentación y verificador de contraste puestos al día con el tema único.
+
+### LV-601 (2026-12-28)
+
+- Retirado el resto del tema oscuro en las hojas y scripts de cada módulo y del acceso. La aplicación se ve igual.
+
+### LV-600 (2026-12-28)
+
+- Limpieza del tema oscuro en las hojas globales: unos 17 KB menos de CSS. La aplicación y lo impreso se ven igual.
+
 ### LV-599 (2026-12-28)
 
 - Barra lateral colapsada: ya no lista todas las entradas; cada icono de sección abre un menú flotante (clic o teclado, `Escape` lo cierra), con la sección de la página actual marcada. Panel, Bandeja y Alertas quedan fijos arriba aunque la ventana sea baja, y «Enlaces oficiales» tiene icono propio.

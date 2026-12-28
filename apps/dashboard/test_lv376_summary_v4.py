@@ -364,7 +364,7 @@ def test_the_new_rules_have_no_motion_and_no_style_attributes():
     assert "prefers-reduced-motion" not in css
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize(
     "symbol",
     ["--sev-critical-text", "--sev-warning-text", "--id-cx-wait-fg", "--id-ok-text"],
@@ -377,7 +377,7 @@ def test_the_card_symbols_read_on_the_tile(theme, symbol):
     assert ratio >= 4.5, (theme, symbol, ratio)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize(
     "fill",
     [
@@ -396,7 +396,7 @@ def test_the_stack_fills_reach_3_to_1_on_the_track_and_the_card(theme, fill):
         assert ratio >= 3, (theme, fill, ground, ratio)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_card_text_reads_on_the_tile_and_its_edge_is_a_shape(theme):
     tokens = _theme_tokens(theme)
     tile = _resolve(tokens["--id-tile"], tokens)

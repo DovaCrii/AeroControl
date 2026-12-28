@@ -400,7 +400,7 @@ def _ratio(fg, bg):
     return (a + 0.05) / (b + 0.05)
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 def test_the_in_force_badge_reads_at_aa(theme):
     """La insignia «vigente» usa `--id-ok-*`. `contrast.py` lo mide mal (el bloque de
     impresión de `identity.css`, ver `diseno-ui/SKILL.md`), así que se calcula acá sobre

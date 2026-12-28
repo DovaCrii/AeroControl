@@ -28,7 +28,7 @@ _spec = importlib.util.spec_from_file_location(
 contrast_tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(contrast_tool)
 
-THEMES = {"claro": "claro", "oscuro": "oscuro"}
+THEMES = {"claro": "claro"}  # LV-600: un solo tema
 # Superficies donde aparecen los campos y el foco.
 SURFACES = ("ac-bg", "ac-surface", "ac-surface-raised", "id-tile")
 
@@ -40,7 +40,7 @@ def _tokens(theme):
 @pytest.mark.parametrize("theme", THEMES)
 @pytest.mark.parametrize("token", ["ac-control-border", "ac-focus-ring"])
 @pytest.mark.parametrize("surface", SURFACES)
-def test_token_reaches_3_to_1_in_both_themes(theme, token, surface):
+def test_token_reaches_3_to_1(theme, token, surface):
     ratio, why = contrast_tool.measure(_tokens(theme), token, surface)
     assert ratio is not None, why
     assert ratio >= 3, f"--{token} sobre --{surface} en {theme}: {ratio:.2f}:1"
@@ -101,10 +101,6 @@ def test_form_control_uses_the_control_border_token():
             declarations["base"] = body
         if ".form-check-input" in names:
             declarations["check"] = body
-        if '[data-theme="dark"] .form-control' in names:
-            declarations["dark"] = body
     assert "var(--ac-control-border)" in declarations["base"]
     assert "var(--ac-control-border)" in declarations["check"]
-    assert "var(--ac-control-border)" in declarations["dark"]
     assert "var(--ac-border)" not in declarations["base"]
-    assert "var(--ac-border)" not in declarations["dark"]

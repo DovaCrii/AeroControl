@@ -207,19 +207,13 @@ class TestTheStyles:
         assert names and all(n.startswith("--id-sky-") for n in names), names
         assert not re.search(r"--(?:ac|sev)-[\w-]+\s*:", static)
 
-    def test_every_token_is_declared_for_light_and_dark(self):
+    def test_every_token_is_declared_for_every_phase(self):
         static = _f3c()
         for token in ("top", "bot", "sun", "cloud", "ridge"):
             for phase in PHASES:
-                for dark in (False, True):
-                    prefix = re.escape('[data-theme="dark"] ') if dark else ""
-                    rule = (
-                        prefix
-                        + rf'\.wx-head\[data-sky="{phase}"\] \{{[^}}]*--id-sky-{token}:'
-                    )
-                    assert re.search(rule, static), (token, phase, dark)
+                rule = rf'\.wx-head\[data-sky="{phase}"\] \{{[^}}]*--id-sky-{token}:'
+                assert re.search(rule, static), (token, phase)
         assert "--id-sky-scrim" in static and "--id-sky-ink" in static
-        assert '[data-theme="dark"] .wx-head--sky { --id-sky-scrim' in static
 
     def test_there_is_a_single_no_preference_block_and_every_sky_animation_is_in_it(
         self,
@@ -267,19 +261,19 @@ class TestTheStyles:
         assert not re.search(r"\.sky-[\w-]+[^{]*\{[^}]*animation", static)
 
 
-def _hex_tokens(theme, phase):
+def _hex_tokens(phase):
     static = _f3c()
-    prefix = r'\[data-theme="dark"\] ' if theme == 1 else ""
     body = re.search(
-        rf'(?m)^{prefix}\.wx-head\[data-sky="{phase}"\] \{{([^}}]*)\}}', static
+        rf'(?m)^\.wx-head\[data-sky="{phase}"\] \{{([^}}]*)\}}', static
     ).group(1)
     return dict(re.findall(r"--id-sky-(\w+):\s*(#[0-9a-fA-F]{6})", body))
 
 
-def _app_token(name, theme):
-    found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", APP_CSS)
-    assert len(found) == 2, name
-    return found[theme]
+def _app_token(name):
+    screen = APP_CSS.split("LV-523 (R5): papel claro")[0]
+    found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", screen)
+    assert len(found) == 1, name
+    return found[0]
 
 
 def _over(scrim, background):
@@ -302,19 +296,13 @@ def _mix(a, b, share):
 
 
 class TestTheTextStaysReadable:
-    @pytest.mark.parametrize("theme", [0, 1], ids=["light", "dark"])
     @pytest.mark.parametrize("phase", PHASES)
-    def test_header_text_on_the_scrim_over_every_sky_colour(self, theme, phase):
+    def test_header_text_on_the_scrim_over_every_sky_colour(self, phase):
         static = _f3c()
-        base = _hex_tokens(theme, phase)
-        scrim = re.search(
-            r'(?m)^\[data-theme="dark"\] \.wx-head--sky \{ --id-sky-scrim: (#[0-9a-f]{8})'
-            if theme
-            else r"--id-sky-scrim: (#[0-9a-f]{8})",
-            static,
-        ).group(1)
+        base = _hex_tokens(phase)
+        scrim = re.search(r"--id-sky-scrim: (#[0-9a-f]{8})", static).group(1)
         moon = re.search(r"--id-sky-moon: (#[0-9a-f]{6})", static).group(1)
-        ink = _app_token("ac-text", theme)
+        ink = _app_token("ac-text")
         backgrounds = {
             **base,
             "moon": moon,
@@ -322,14 +310,12 @@ class TestTheTextStaysReadable:
         }
         for name, colour in backgrounds.items():
             ratio = _contrast(_luminance(ink), _luminance(_over(scrim, colour)))
-            assert ratio >= 4.5, (phase, theme, name, round(ratio, 2))
+            assert ratio >= 4.5, (phase, name, round(ratio, 2))
 
-    def test_the_veil_is_the_opposite_of_the_text_in_each_theme(self):
-        light_ink, dark_ink = _app_token("ac-text", 0), _app_token("ac-text", 1)
-        assert _luminance(light_ink) < 0.2 < 0.6 < _luminance(dark_ink)
+    def test_the_veil_is_the_opposite_of_the_text(self):
+        assert _luminance(_app_token("ac-text")) < 0.2
         static = _f3c()
         assert "--id-sky-scrim: #ffffffb3" in static  # velo claro bajo el texto oscuro
-        assert "--id-sky-scrim: #0b1430b3" in static  # velo oscuro bajo el texto claro
         assert "--id-sky-ink: var(--ac-text)" in static
 
 

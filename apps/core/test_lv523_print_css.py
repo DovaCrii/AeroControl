@@ -56,51 +56,18 @@ def _declared_tokens(block):
     return set(re.findall(r"(--(?:ac|sev|id)-[a-z0-9-]+)\s*:", block))
 
 
-def test_the_paper_reassigns_every_token_the_dark_theme_redefines():
-    """Un token nuevo en el tema oscuro sin su valor claro en papel deja tinta clara sobre
-    papel blanco: es el defecto (marcos negros, texto casi invisible)."""
-    dark = set()
-    for text in (APP, IDENTITY):
-        for match in re.finditer(r'\[data-theme="dark"\][^{]*\{([^}]*)\}', text):
-            if "@media print" in text[max(0, match.start() - 200) : match.start()]:
-                continue
-            dark |= _declared_tokens(match.group(1))
-    # Tokens que sólo dibujan elementos que no se imprimen o que son de una figura propia.
-    exempt = {
-        "--id-module-bg-opacity",
-        "--id-sky-scrim",
-        "--id-sky-top",
-        "--id-sky-bot",
-        "--id-sky-sun",
-        "--id-sky-cloud",
-        "--id-sky-ridge",
-        "--ac-turquoise",
-        "--ac-navy",
-        "--ac-focus-ring",
-        "--ac-upload",
-        "--ac-upload-hover",
-        "--ac-upload-soft",
-        "--ac-upload-ink",
-        "--ac-primary-rgb",
-        "--ac-primary-hover-rgb",
-        "--id-lift",
-        # Medidas y no colores (los toma la regex de un `:root` vecino) y la franja de entorno,
-        # que es del panel y no de una hoja de informe.
-        "--ac-control-height",
-        "--ac-radius",
-        "--ac-sidebar-width",
-        "--id-env-strong-bd",
-        "--id-env-strong-bg",
-        "--id-env-strong-fg",
-    }
-    paper = _declared_tokens(
-        _block(APP[APP.index("LV-523 (R5): papel claro") :], "html body {")
-    ) | _declared_tokens(
+def test_the_paper_keeps_white_surfaces_and_dark_ink():
+    """LV-600: antes exigía reasignar en papel cada token que redefinía el tema oscuro. Sin él, el
+    bloque sigue haciendo falta porque la pantalla pinta capas grises: el papel las vuelve blancas
+    y conserva tinta, severidades y colores de sección legibles."""
+    block = _block(APP[APP.index("LV-523 (R5): papel claro") :], "html body {")
+    paper = dict(re.findall(r"(--[a-z0-9-]+):\s*(#[0-9a-f]{6});", block))
+
+    for surface in ("--ac-bg", "--ac-surface", "--ac-surface-raised"):
+        assert paper[surface] == "#ffffff", surface
+    for token in ("--ac-text", "--ac-text-secondary", "--sev-critical-text"):
+        assert token in paper, token
+    assert "--id-tile" in _declared_tokens(
         _block(IDENTITY[IDENTITY.index("LV-523 (R5): papel claro") :], "html body {")
     )
-
-    missing = sorted(dark - exempt - paper)
-    assert not missing, f"el papel no reasigna: {missing}"
-    assert (
-        "html body {" in IDENTITY
-    )  # y va en `html body`, no en `html[data-theme="dark"]`
+    assert "html body {" in IDENTITY

@@ -1,23 +1,15 @@
-{% comment %}LV-302: la ilustración de un estado vacío, sobre su lámina clara.
+{% comment %}La marca de un estado vacío (`LV-603`): la placa del sistema con el glifo de la sección.
 
-Recibe `src` ya resuelto por quien incluye (con `static ... as art_src`), a propósito:
-con el nombre del archivo escrito literal en cada plantilla, un guardián
-(`apps/core/test_lv302_illustrations.py`) comprueba que el archivo existe. Armar el nombre
-aquí dentro lo volvería invisible para ese guardián.
-
-PR3 (direccion tecnica `tk-*`): con `art_file` (ruta ya resuelta con `static ... as art_file`, siempre un `tk-*.svg`) se dibuja el trazo tecnico en linea con `<use href="...#art">` sobre `.tk-plate`; `art_viewbox` por defecto `0 0 240 160` (96x96 para `tk-operator`). Sin `art_file` queda el `<img>` de siempre.
-
-Decorativa: `alt=""`. El mensaje del estado vacío va como texto debajo, no en la imagen.
+`glyph` es un símbolo de `img/icons.svg`, escrito literal en quien incluye (lo vigila
+`apps/core/test_lv302_illustrations.py`). Sin `glyph` no se dibuja la marca.
 
 LV-328: todos los parámetros son opcionales. Sin `title` esta plantilla sólo dibuja la lámina
 (las 20 inclusiones de filas vacías); con `title` suma el texto unificado: título corto, una línea
 de ayuda (`help`) y, si quien incluye pasa `action_url`, el botón primario. Quien incluye decide el
 permiso: no se pasa `action_url` a quien no puede crear. `secondary_url`/`secondary_label` es la
 salida secundaria (p. ej. gestionar).{% endcomment %}
-{% if art_file %}<div class="empty-art-wrap">
-  <div class="tk-plate empty-art" aria-hidden="true"><svg class="tk-art" viewBox="{{ art_viewbox|default:'0 0 240 160' }}" focusable="false" aria-hidden="true"><use href="{{ art_file }}#art"></use></svg></div>
-</div>{% elif src %}<div class="empty-art-wrap">
-  <div class="illus-tile empty-art"><img src="{{ src }}" alt="" width="220" height="220" loading="lazy"></div>
+{% if glyph %}<div class="empty-art-wrap">
+  {% include "generic/_glyph_plate.html" %}
 </div>{% endif %}
 {% if title %}
 <div class="empty-state__body">

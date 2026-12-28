@@ -211,7 +211,7 @@ def _token(sheet, name, theme):
     return _hex(values[0 if theme == "light" else 1])
 
 
-@pytest.mark.parametrize("theme", ["light", "dark"])
+@pytest.mark.parametrize("theme", ["light"])
 @pytest.mark.parametrize("section", SECTIONS)
 def test_text_and_strokes_read_on_the_tinted_surface(theme, section):
     """`color-mix` en sRGB, calculado: texto >= 4,5:1 y trazo >= 3:1 en los dos extremos."""

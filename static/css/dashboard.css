@@ -30,10 +30,6 @@
     --pn-sky-from: #f0f8fa; --pn-sky-to: #dcecf2; --pn-sky-edge: #aac0cf; --pn-sky-ink: #16364d;
     --pn-sky-muted: #35576c; --pn-sky-line: #507887; --pn-sky-track: #08796f; --pn-sky-drone: #16364d;
   }
-  [data-theme="dark"] .pn-head {
-    --pn-sky-from: #102b3c; --pn-sky-to: #0c1f33; --pn-sky-edge: #335366; --pn-sky-ink: #f1f8ff;
-    --pn-sky-muted: #b9d5dd; --pn-sky-line: #75a3be; --pn-sky-track: #63d8cb; --pn-sky-drone: #f1f8ff;
-  }
   #main-content .pn-head.head-box.page-header--hero {
     margin: -13px -13px -3px;
     padding: 12px !important;
@@ -342,7 +338,6 @@
 
 /* La bienvenida, al final y en una línea. */
 .start-card { margin-bottom: 0 !important; }
-.start-card .start-card-art { width: 2.5rem; }
 .start-card .flex-grow-1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; min-width: 12rem; }
 .start-card h2.mb-1 { margin-bottom: 0 !important; }
 

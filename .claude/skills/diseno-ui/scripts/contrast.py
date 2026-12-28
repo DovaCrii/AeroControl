@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Contraste WCAG 2.x de los tokens de color de un CSS (solo biblioteca estándar).
 
-Lee las variables ``--x: #hex | rgb() | var(--y)`` de los bloques de tema (``:root``,
-``:root[data-theme="dark"]``, ``[data-bs-theme="dark"]`` y los mismos dentro de
-``@media (prefers-color-scheme: dark)``), arma un tema claro y uno oscuro, y mide pares
-texto/fondo.
+Lee las variables ``--x: #hex | rgb() | var(--y)`` de los bloques de ``:root`` y mide pares
+texto/fondo en el tema claro. Si entre los CSS va el del shell (``shell.css``), mide además el
+tema «shell»: los mismos tokens con lo que redefine ``.sidebar``. No hay tema oscuro (LV-598).
 
 Uso, desde la raíz del repo:
 
@@ -26,7 +25,8 @@ import sys
 from pathlib import Path
 
 DECL = re.compile(r"--([\w-]+)\s*:\s*([^;{}]+)")
-THEME_PART = re.compile(r"^(?:html|:root)?(?:\[[^\]]+\])*(?::not\(\[[^)]*\]\))?$")
+THEME_PART = re.compile(r"^(?:html|:root)?(?:\[[^\]]+\])*$")
+SHELL_PART = re.compile(r"^(?:html(?::root)?\s+)?\.sidebar$")
 TEXT_HINT = re.compile(r"^(?!on-|px-).*(^|-)(text|ink|fg|muted|label)(-\d|-|$)", re.I)
 SURF_HINT = re.compile(r"^(bg|surface|sheet|card|paper|panel)|-(bg|surface)$", re.I)
 
@@ -46,29 +46,28 @@ def theme_blocks(css: str):
             body = css[start:i]
             sel = stack.pop() if stack else ""
             ctx = " ".join(stack + [sel])
-            if (
-                "print" in ctx
-            ):  # LV-522: el papel es siempre claro; su `[data-theme="dark"]` no es el tema oscuro
+            if "print" in ctx:  # LV-522: la reasignación del papel no es la de pantalla
                 start = i + 1
                 continue
             parts = [p.strip() for p in sel.split(",")]
-            if sel and all(THEME_PART.match(p) for p in parts) and "--" in body:
-                dark = "dark" in ctx
-                out.append(("oscuro" if dark else "claro", body))
+            if sel and "--" in body:
+                if all(THEME_PART.match(p) for p in parts):
+                    out.append(("claro", body))
+                elif all(SHELL_PART.match(p) for p in parts):
+                    out.append(("shell", body))
             start = i + 1
     return out
 
 
 def load(paths):
-    themes = {"claro": {}, "oscuro": {}}
+    themes = {"claro": {}, "shell": {}}
     for p in paths:
         css = strip_comments(Path(p).read_text(encoding="utf-8"))
         for theme, body in theme_blocks(css):
             for name, value in DECL.findall(body):
                 themes[theme][name] = value.strip()
-    merged = dict(themes["claro"])
-    merged.update(themes["oscuro"])
-    return {"claro": themes["claro"], "oscuro": merged if themes["oscuro"] else {}}
+    light, local = themes["claro"], themes["shell"]
+    return {"claro": light, "shell": {**light, **local} if local else {}}
 
 
 def resolve(tokens, value, depth=0):

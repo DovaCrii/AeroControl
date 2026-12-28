@@ -29,7 +29,7 @@
 </tr>
 {% empty %}
 <tr><td colspan="{% if can_see_details %}6{% else %}5{% endif %}" class="text-center text-muted py-4">
-    {% static 'img/illustrations/tk-operator.svg' as art_file %}{% include "generic/_empty_art.html" with art_file=art_file art_viewbox="0 0 96 96" %}
+    {% include "generic/_empty_art.html" with glyph="icon-operatorassignment-list" %}
     {% if is_filtered %}<p class="mb-1">{% translate "Nothing matches these filters." %}</p><a href="{% url 'operatorassignment-list' %}">{% translate "Clear filters" %}</a>
     {% else %}<p class="mb-1">{% translate "No assignments yet." %}</p><p class="mb-0">{% translate "Use «New» to assign people and equipment to a cost center." %}</p>{% endif %}</td></tr>
 {% endfor %}
