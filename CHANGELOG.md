@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-593 (2026-12-28)
+- Documento de diseño del tema único «Pizarra & Niebla» (`docs/rediseno/DESIGN.md`): tokens, contrastes calculados y reglas de uso. Sólo documentación.
+
 ### LV-560 (2026-12-24)
 - - **LV-560:** la importación CSV de centros de costo, aeronaves y operadores señala la línea con problemas y no crea nada del lote.
 
