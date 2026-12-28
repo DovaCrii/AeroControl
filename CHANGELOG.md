@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-602 (2026-12-28)
+
+- Documentación y verificador de contraste puestos al día con el tema único.
+
 ### LV-601 (2026-12-28)
 
 - Retirado el resto del tema oscuro en las hojas y scripts de cada módulo y del acceso. La aplicación se ve igual.

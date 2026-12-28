@@ -10,7 +10,7 @@ Política de modelos (`orquestar`): Opus planifica, Sonnet implementa y corre au
 ## Fuentes de verdad (mandan sobre cualquier skill externa)
 
 - `docs/ux-ui-plan.md`: veredicto, recorrido por pantalla, sistema de diseño objetivo (tokens en tres capas) y fases A–E.
-- `static/css/app.css`: tokens `--ac-*` y `--sev-*`, claro y oscuro. `static/css/identity.css` **solo suma**: no redefine
+- `static/css/app.css`: tokens `--ac-*` y `--sev-*`, tema único claro; `static/css/shell.css` los redefine dentro del menú (`docs/rediseno/DESIGN.md`). `static/css/identity.css` **solo suma**: no redefine
   tokens ni colores de estado, y toda animación vive dentro de `prefers-reduced-motion: no-preference`.
 - `docs/frontend-boundary.md`: Django + HTMX + Bootstrap 5; no se abre un segundo frontend.
 - **No se crea** `design-system/MASTER.md` ni otro archivo de tokens: `ui-ux-pro-max` nunca se corre con `--persist`.
@@ -23,7 +23,7 @@ Política de modelos (`orquestar`): Opus planifica, Sonnet implementa y corre au
 | Entender / Diseñar | `ui-ux-pro-max` | Solo consulta: `python .claude/skills/ui-ux-pro-max/scripts/search.py "<consulta>" --domain ux` (también `charts`, `typography`, `color`). Útil para tablas de trabajo, bandejas, formularios y dashboards. No hay stack Bootstrap en su lista: `--stack html-tailwind` es solo referencia de patrones, traducidos a Bootstrap + `--ac-*`. |
 | Diseñar | `bencium-controlled-ux-designer` | Criterio de UX para una herramienta operativa: coherencia antes que novedad, densidad, revelación progresiva, recuperación de errores. Sus referencias `ACCESSIBILITY.md` y `MOTION-SPEC.md` complementan la sección 4 del plan. Pregunta antes de decidir, como pide el repo. Leer `.claude/skills/bencium-controlled-ux-designer/SKILL.md` por ruta con Read (no se invoca con la herramienta Skill). |
 | Verificar | `web-design-guidelines` | Sobre las plantillas tocadas: `/web-design-guidelines templates/<area>/*.html`. Las reglas de React se leen en su equivalente HTML/HTMX. |
-| Verificar | `scripts/contrast.py` | Contraste WCAG de los tokens en claro y oscuro (ver abajo). |
+| Verificar | `scripts/contrast.py` | Contraste WCAG de los tokens en claro y en el shell (ver abajo). |
 
 ## Contraste: pares base
 
@@ -48,7 +48,7 @@ python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/cs
   --pair sev-advisory-text:id-cx-track --pair sev-nominal-text:id-cx-track
 ```
 
-Pares de la capa «técnica» (`LV-446`, tokens `--id-tk-*` de `tech.css`; pasar los tres CSS). Texto ≥ 4.5; formas con `--min 3`. Medidos: label/surface 7.89 · 9.08, empty/surface 5.08 · 6.79, code-ink/code-bg 14.23 · 15.54, empty/head-bg 4.73 · 7.16, line/plate 7.07 · 9.51, accent/plate 4.36 · 9.47, plate-edge/plate 3.13 · 4.38 (claro · oscuro). La retícula `--id-tk-grid` es decorativa y queda a propósito bajo 3:1.
+Pares de la capa «técnica» (`LV-446`, tokens `--id-tk-*` de `tech.css`; pasar los tres CSS). Texto ≥ 4.5; formas con `--min 3`. Medidos: label/surface 7.98, empty/surface 5.38, code-ink/code-bg 12.93, empty/head-bg 5.38, line/plate 7.49, accent/plate 5.69, plate-edge/plate 3.92. La retícula `--id-tk-grid` es decorativa y queda a propósito bajo 3:1.
 
 ```bash
 python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css \
@@ -69,7 +69,14 @@ python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/cs
   --pair sev-advisory-text:id-cx-track --pair id-edge:ac-surface
 ```
 
-`--id-ok-text` (chip «Al día») NO se mide con el script: el bloque `@media print` de `identity.css` lista `html[data-theme="dark"]` y el script lo lee como tema oscuro (3,09 falso; el real es 9,49). Lo cubre `test_lv376_permits_v4.py`, que sí lee el tema oscuro de verdad.
+Pares del shell (`LV-594`; con `shell.css` en la lista el script mide además el tema «shell», lo que se ve dentro del menú):
+
+```bash
+python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/shell.css \
+  --pair ac-text:ac-surface --pair ac-text-secondary:ac-surface --pair ac-text:ac-bg --pair ac-primary:ac-surface
+python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/shell.css --min 3 \
+  --pair ac-control-border:ac-surface --pair ac-shell-accent:ac-shell-bg --pair ac-focus-ring:ac-surface
+```
 
 Pares de «Visual v3» (`LV-367`, tokens `--id-edge` e `--id-tile`; el borde de una figura o tarjeta debe llegar a 3:1):
 
@@ -87,18 +94,18 @@ python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/cs
   --pair ac-primary:ac-surface --pair ac-primary:id-tile --pair id-edge:ac-surface
 ```
 
-Pares de identificadores (`LV-530`, tokens `--id-ref-*` de `tech.css`; texto de cada tipo ≥ 4.5; sólo el centro de costo lleva relleno y el borde de chips ≥ 3):
+Pares de identificadores (`LV-530`, tokens `--id-ref-*` de `tech.css`; texto de cada tipo ≥ 4.5; el borde de chips ≥ 3; el color del centro de costo sale de su paleta desde `LV-534` y lo miden sus pruebas):
 
 ```bash
 python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css \
   --pair id-ref-permit:ac-surface --pair id-ref-aircraft:ac-surface --pair id-ref-document:ac-surface \
-  --pair id-ref-cc:id-ref-cc-bg --pair ac-text-secondary:ac-surface --pair ac-text:ac-surface
+  --pair ac-text-secondary:ac-surface --pair ac-text:ac-surface
 python .claude/skills/diseno-ui/scripts/contrast.py static/css/app.css static/css/identity.css static/css/tech.css --min 3 \
   --pair ac-control-border:ac-surface --pair ac-control-border:ac-bg
 ```
 
-Los rellenos de gráficos usan `--sev-*-text`, nunca `--sev-*-border`. Cuidado: un bloque `@media print` que reasigne
-tokens en `html[data-theme="dark"]` hace que este script los lea como oscuros y mida mal; reasignarlos en `html body`.
+Los rellenos de gráficos usan `--sev-*-text`, nunca `--sev-*-border`. El script ignora los bloques `@media print`: el
+papel reasigna sus tokens en `html body` (`LV-523`).
 
 Umbral 4.5:1; `--min 3` para iconos y bordes de controles. Al agregar un token de texto o de fondo, se suma su par en
 el mismo PR. `--auto` explora; sus hallazgos se confirman con el uso real (p. ej. `--ac-text-muted` no se usa sobre los
@@ -115,5 +122,5 @@ fondos `--sev-*`, que llevan su propio `--sev-*-text`).
 1. Ligado a una fase o ticket de `docs/ux-ui-plan.md` / `MASTER_PLAN.md`.
 2. `contrast.py` con los pares base en verde y los nuevos agregados.
 3. `web-design-guidelines` sin hallazgos nuevos en las plantillas tocadas.
-4. Revisado a 375 px, claro y oscuro, y con movimiento reducido.
+4. Revisado a 375 px y con movimiento reducido.
 5. Gate según `AGENTS.md` § Calidad y gate (`pwsh scripts/verify.ps1` completo solo si toca migraciones, código compartido o `ci.yml`).

@@ -47,11 +47,18 @@ def _body(selector, path=APP):
 
 
 def _shell_tokens():
-    """Los tokens tal como se ven dentro del menú ."""
-    tokens = dict(_tokens())
-    local = contrast_tool.DECL.findall(_body(f"{PREFIX} .sidebar", SHELL))
-    tokens.update({name: value.strip() for name, value in local})
-    return tokens
+    """Los tokens tal como se ven dentro del menú (el tema «shell» del verificador)."""
+    return contrast_tool.load([APP, IDENTITY, SHELL])["shell"]
+
+
+def test_the_contrast_tool_knows_the_light_theme_and_the_shell_and_no_other():
+    """LV-602: sin tema oscuro; el shell sólo existe si se le pasa su hoja."""
+    themes = contrast_tool.load([APP, IDENTITY, SHELL])
+
+    assert list(themes) == ["claro", "shell"]
+    assert themes["claro"]["ac-surface"].startswith("#")
+    assert themes["shell"]["ac-surface"] == "var(--ac-shell-bg)"
+    assert contrast_tool.load([APP, IDENTITY])["shell"] == {}
 
 
 def _ratio(tokens, fg, bg):
