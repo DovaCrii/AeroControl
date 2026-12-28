@@ -54,6 +54,8 @@ def test_the_plate_has_one_size_and_radius_and_no_sheet_changes_them():
                 r"([^{}]*\.glyph-plate)\s*\{([^}]*)\}", css
             )
             if re.search(r"(?<![-\w])(width|height|border-radius)\s*:", body)
+            # La única excepción: en el marco de la ficha de aeronave crece con él.
+            and selector.strip() != ".fleet-hero-frame .glyph-plate"
         ]
     assert len(rules) == 1, rules
     for value in ("width: 3.5rem", "height: 3.5rem", "border-radius: var(--id-r-card)"):
@@ -86,3 +88,14 @@ def test_cost_center_and_operator_records_carry_the_plate_of_their_section():
         head = html.split('class="entity-head"')[1].split('class="entity-actions"')[0]
         assert "glyph-plate" in head and f"#{glyph}" in head
         assert "<img" not in head
+
+
+def test_the_plate_grows_with_the_aircraft_frame():
+    """En el marco grande de la ficha, la placa de 56 px se veía perdida (propietario, 2026-12-28)."""
+    css = (ROOT / "static" / "css" / "identity.css").read_text(encoding="utf-8")
+
+    assert (
+        ".fleet-hero-frame .glyph-plate { width: auto; height: 68%; aspect-ratio: 1; }"
+        in css
+    )
+    assert ".fleet-hero-frame .glyph-plate .nav-icon { width: 52%; height: 52%;" in css

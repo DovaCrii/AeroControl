@@ -187,6 +187,11 @@
   filter: drop-shadow(0 10px 10px rgb(0 0 0 / 22%));
 }
 
+/* LV-603: la placa es lo único del marco, así que crece con él (igual en escritorio y a 390 px). */
+.fleet-hero-frame .glyph-plate { width: auto; height: 68%; aspect-ratio: 1; }
+
+.fleet-hero-frame .glyph-plate .nav-icon { width: 52%; height: 52%; flex-basis: auto; }
+
 .fleet-hero-credit {
   margin-top: 0.35rem;
   font-size: 0.75rem;
