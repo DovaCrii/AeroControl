@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-640 (2026-12-28) — Panel del informe mensual
+
+- El estado, la acción principal y los avisos quedan en un panel junto a la hoja, que se ve desde el primer pantallazo en pantallas de 1440 px o más.
+- Las revisiones anteriores y las etapas quedan plegadas; la emisión vigente se enlaza fuera del historial cuando se mira otra.
+- El título de la pantalla es el mes; el código del informe va debajo.
+- En el teléfono la hoja se desplaza completa de lado (antes se cortaba el borde izquierdo).
+- Lo impreso no cambia. Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-628 (2026-12-28) — La resolución JAC pendiente se confirma desde la ficha
 
 - Una resolución guardada por quien no puede editar aeronaves ya no se aplica sola.
