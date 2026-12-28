@@ -99,12 +99,43 @@ ahí abajo: primero en qué estado está el trámite, después el papel.{% endco
     </div>
     {% if object.is_active %}
     <div class="d-flex gap-2 flex-wrap">
+      {% if jac_upload_url %}<a href="{{ jac_upload_url }}" hx-boost="false" class="btn btn-sm btn-upload">{% translate "Upload JAC resolution" %}</a>{% endif %}
       {% for label, url in insurance_actions %}
       <form method="post" action="{{ url }}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-primary">{{ label }}</button></form>
       {% endfor %}
     </div>
     {% endif %}
   </div>
+  {% if jac_pending %}
+  <div class="mb-3" role="status" data-jac-pending>
+    <p class="mb-1">▲ {% blocktranslate with date=jac_pending.expiry_date|date:"d-m-Y" %}A JAC resolution on file (valid until {{ date }}) has not been applied to the insurance. Someone allowed to edit aircraft must review it.{% endblocktranslate %}
+      <a href="{% url 'document-detail' jac_pending.pk %}">{{ jac_pending.title }}</a></p>
+    <p class="mb-2">{% translate "Valid until" %}: {{ object.insurance_expiry|date:"d-m-Y"|default:"—" }} → <strong>{{ jac_pending.new_expiry|date:"d-m-Y" }}</strong>{% if jac_pending.activates %} · {% translate "Status" %}: {{ object.get_insurance_status_display }} → <strong>{% translate "Policy in force" %}</strong>{% endif %}</p>
+    {% if can_apply_jac %}
+    <form method="post" action="{% url 'aircraft-jac-apply' object.pk jac_pending.pk %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-primary">{% translate "Apply this resolution to the insurance" %}</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if jac_resolution %}
+  {% comment %}LV-623: lo que autoriza la resolución vigente.{% endcomment %}
+  <dl class="row small mb-3" data-jac-resolution>
+    <dt class="col-sm-3">{% translate "Authorized activity" %}</dt>
+    <dd class="col-sm-9">{{ jac_resolution.activity|default:"—" }}</dd>
+    <dt class="col-sm-3">{% translate "Authorized flight zones" %}</dt>
+    <dd class="col-sm-9">{{ jac_resolution.authorized_zones|default:"—" }}</dd>
+    <dt class="col-sm-3">{% translate "JAC resolution" %}</dt>
+    <dd class="col-sm-9">
+      <a href="{% url 'document-detail' jac_resolution.document_id %}">{{ jac_resolution.resolution_number|default:"—" }}</a>
+      {% if jac_resolution.document.issue_date %}· {{ jac_resolution.document.issue_date|date:"d-m-Y" }}{% if jac_resolution.date_from_signature %} ({% translate "digital signature date" %}){% endif %}{% endif %}
+    </dd>
+    <dt class="col-sm-3">{% translate "Coverage" %}</dt>
+    <dd class="col-sm-9">{{ jac_resolution.valid_from|date:"d-m-Y"|default:"—" }} → {{ jac_resolution.document.expiry_date|date:"d-m-Y"|default:"—" }}</dd>
+    <dt class="col-sm-3">{% translate "Policy" %}</dt>
+    <dd class="col-sm-9">{{ jac_resolution.policy_number|default:"—" }}{% if jac_resolution.certificate_number %} · {% translate "Certificate number" %} {{ jac_resolution.certificate_number }}{% endif %}{% if jac_resolution.insurer %} · {{ jac_resolution.insurer }}{% endif %}</dd>
+    <dt class="col-sm-3">{% translate "Third-party liability insurance" %}</dt>
+    <dd class="col-sm-9">{% if jac_resolution.third_party_cover %}{% translate "Yes" %}{% elif jac_resolution.third_party_cover is False %}{% translate "No" %}{% else %}—{% endif %}</dd>
+  </dl>
+  {% endif %}
   {% translate "Filing history" as insurance_history_title %}
   {% include "generic/_traceability.html" with steps=insurance_steps history=insurance_history history_title=insurance_history_title embedded=1 %}
 </div>

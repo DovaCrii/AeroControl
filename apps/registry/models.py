@@ -2484,3 +2484,76 @@ class AircraftModelImage(BaseModel):
         return cls.objects.filter(
             tenant_id=aircraft.tenant_id, model_key=key, is_active=True
         ).first()
+
+
+class JacInsuranceHold(BaseModel):
+    """LV-628: una resolución JAC guardada por quien no puede editar aeronaves.
+
+    Mientras `confirmed_at` esté vacío, ese papel **no** mueve el seguro por ningún
+    guardado posterior ni comando: sólo lo hace la confirmación desde la ficha.
+    """
+
+    document = models.OneToOneField(
+        "compliance.Document", on_delete=models.PROTECT, related_name="jac_hold"
+    )
+    expiry_date = models.DateField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+
+class JacInsuranceResolution(BaseModel):
+    """LV-621: lo que dice la Resolución Exenta de la JAC, junto a su documento.
+
+    El documento (`compliance.Document`) sigue siendo el papel y lleva la fecha de la
+    resolución (`issue_date`) y el término de vigencia (`expiry_date`), que es el que
+    mueve el seguro de la aeronave (`insurance.py`). Acá va sólo lo que el documento no
+    tiene dónde guardar. La fila la crea la confirmación de la lectura, nunca sola.
+    """
+
+    document = models.OneToOneField(
+        "compliance.Document",
+        on_delete=models.PROTECT,
+        related_name="jac_resolution",
+        verbose_name=_("Document"),
+    )
+    resolution_number = models.CharField(
+        max_length=30, blank=True, verbose_name=_("Resolution number")
+    )
+    date_from_signature = models.BooleanField(
+        default=False, verbose_name=_("Date taken from the digital signature")
+    )
+    valid_from = models.DateField(
+        null=True, blank=True, verbose_name=_("Coverage starts")
+    )
+    certificate_number = models.CharField(
+        max_length=50, blank=True, verbose_name=_("Certificate number")
+    )
+    policy_number = models.CharField(
+        max_length=50, blank=True, verbose_name=_("Policy number")
+    )
+    insurer = models.CharField(max_length=150, blank=True, verbose_name=_("Insurer"))
+    dgac_registry = models.CharField(
+        max_length=30, blank=True, verbose_name=_("DGAC registry number")
+    )
+    activity = models.CharField(
+        max_length=150, blank=True, verbose_name=_("Authorized activity")
+    )
+    authorized_zones = models.CharField(
+        max_length=300, blank=True, verbose_name=_("Authorized flight zones")
+    )
+    third_party_cover = models.BooleanField(
+        null=True, blank=True, verbose_name=_("Third-party liability insurance")
+    )
+
+    class Meta:
+        verbose_name = _("JAC insurance resolution")
+        verbose_name_plural = _("JAC insurance resolutions")
+
+    def __str__(self):
+        return f"{self.resolution_number or '—'} · {self.document}"

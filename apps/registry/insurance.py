@@ -25,33 +25,50 @@ archivando— y pisar la fecha buena con la vieja sería peor que no hacer nada.
 
 from django.contrib.contenttypes.models import ContentType
 
+from apps.core.actor import current_actor
+
 # LV-117 lo sembró con este código. Constante con nombre y no un literal en tres
 # lugares: el día que cambie, hay uno que revisar.
 JAC_APPROVAL_CODE = "jac-insurance-approval"
 
 
+def _current_approvals(aircraft):
+    """Las resoluciones vigentes de la ficha, la que llega más lejos primero."""
+    from apps.compliance.models import Document
+
+    from .models import Aircraft
+
+    return Document.objects.filter(
+        content_type=ContentType.objects.get_for_model(Aircraft),
+        object_id=aircraft.pk,
+        doc_type__code=JAC_APPROVAL_CODE,
+        is_active=True,
+        is_current_version=True,
+        expiry_date__isnull=False,
+    ).order_by("-expiry_date", "-created_at")
+
+
+def _held_ids():
+    from .models import JacInsuranceHold
+
+    return JacInsuranceHold.objects.filter(confirmed_at__isnull=True).values(
+        "document_id"
+    )
+
+
 def jac_approval_expiry(aircraft):
     """La vigencia más lejana que declara una Resolución de la JAC en esta ficha.
+
+    Las retenidas (`JacInsuranceHold` sin confirmar, LV-628) no cuentan.
 
     `is_current_version` y la más lejana: al reemplazar una resolución por su
     versión nueva, la que manda es la vigente; y con dos resoluciones vigentes
     —pasa cuando se amplía la cobertura— la que importa es la que llega más
     lejos, que es la que de verdad tiene autorizada la aeronave.
     """
-    from apps.compliance.models import Document
-
-    from .models import Aircraft
-
     return (
-        Document.objects.filter(
-            content_type=ContentType.objects.get_for_model(Aircraft),
-            object_id=aircraft.pk,
-            doc_type__code=JAC_APPROVAL_CODE,
-            is_active=True,
-            is_current_version=True,
-            expiry_date__isnull=False,
-        )
-        .order_by("-expiry_date")
+        _current_approvals(aircraft)
+        .exclude(pk__in=_held_ids())
         .values_list("expiry_date", flat=True)
         .first()
     )
@@ -117,6 +134,8 @@ def sync_insurance_expiry(aircraft, *, user=None):
     # que el salto a "Póliza vigente" queda registrado con quién y cuándo, igual que
     # si se hubiera apretado el botón.
     aircraft._changed_by_user = user
+    if user is not None:
+        aircraft._changed_by = user.get_username()
     aircraft.save(update_fields=fields)
     return declared if moves_forward else aircraft.insurance_expiry
 
@@ -143,4 +162,84 @@ def sync_insurance_from_document(document, user=None):
     aircraft = Aircraft.objects.filter(pk=document.object_id).first()
     if aircraft is None:
         return None
+    # LV-624: el papel se guarda igual, pero quien no puede editar aeronaves no mueve
+    # su seguro: la ficha queda pendiente y lo dice (`pending_jac_document`). Sin actor
+    # (comandos, importadores) la regla de LV-159 sigue igual, salvo para lo retenido.
+    user = user or current_actor()
+    blocked = user is not None and not user.has_perm("registry.change_aircraft")
+    _hold_if_needed(document, aircraft, blocked)
+    if blocked:
+        return None
+    return sync_insurance_expiry(aircraft, user=user)
+
+
+def _hold_if_needed(document, aircraft, blocked):
+    """LV-628: retener lo que guarda quien no puede editar aeronaves.
+
+    La versión nueva de una resolución retenida sigue retenida, la guarde quien la
+    guarde: reemplazar el archivo no es confirmar la vigencia.
+    """
+    from .models import Aircraft, JacInsuranceHold
+
+    previous = getattr(document, "_supersedes", None)
+    inherited = (
+        previous is not None
+        and JacInsuranceHold.objects.filter(
+            document=previous, confirmed_at__isnull=True
+        ).exists()
+    )
+    if not blocked and not inherited:
+        return
+    hold = JacInsuranceHold.objects.filter(document=document).first()
+    if hold is None:
+        # Volver a guardar un papel que la ficha ya refleja no deja nada pendiente.
+        applied = (
+            aircraft.insurance_expiry == document.expiry_date
+            and aircraft.insurance_status == Aircraft.INSURANCE_STATUS_ACTIVE
+        )
+        if inherited or not applied:
+            JacInsuranceHold.objects.create(
+                document=document, expiry_date=document.expiry_date
+            )
+    elif hold.expiry_date != document.expiry_date:
+        hold.expiry_date = document.expiry_date
+        hold.confirmed_at = hold.confirmed_by = None
+        hold.save(
+            update_fields=["expiry_date", "confirmed_at", "confirmed_by", "updated_at"]
+        )
+
+
+def pending_jac_document(aircraft):
+    """La resolución cargada que la ficha todavía no refleja, o `None`.
+
+    Trae `new_expiry` y `activates`: lo que pasaría al confirmarla.
+    """
+    from django.utils import timezone
+
+    from .models import Aircraft
+
+    on_file = aircraft.insurance_expiry
+    held = {row["document_id"] for row in _held_ids()}
+    for document in _current_approvals(aircraft):
+        moves = on_file is None or on_file < document.expiry_date
+        activates = (
+            document.expiry_date >= timezone.localdate()
+            and aircraft.insurance_status != Aircraft.INSURANCE_STATUS_ACTIVE
+        )
+        if moves or (activates and document.pk in held):
+            document.new_expiry = document.expiry_date if moves else on_file
+            document.activates = activates
+            return document
+    return None
+
+
+def apply_jac_document(aircraft, document, *, user):
+    """LV-628: la confirmación explícita. Quien llama ya comprobó el permiso."""
+    from django.utils import timezone
+
+    from .models import JacInsuranceHold
+
+    JacInsuranceHold.objects.filter(
+        document=document, confirmed_at__isnull=True
+    ).update(confirmed_at=timezone.now(), confirmed_by=user, updated_at=timezone.now())
     return sync_insurance_expiry(aircraft, user=user)
