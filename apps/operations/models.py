@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, pgettext_lazy
 from apps.core.choices import PURPOSE_CHOICES
 from apps.core.changes import changed_fields
+from apps.core.folio import next_folio
 from apps.core.models import BaseModel, StatusFlowMixin
 from apps.core.status_history import StatusHistoryMixin
 from apps.registry.models import Operator, Aircraft, CostCenter
@@ -574,14 +575,7 @@ class FlightPermission(StatusHistoryMixin, StatusFlowMixin, BaseModel):
         that rare race into a failed save instead of a silent duplicate.
         """
         prefix = f"JEJ-{timezone.localdate().year}-"
-        last = (
-            FlightPermission.objects.select_for_update()
-            .filter(internal_folio__startswith=prefix)
-            .order_by("-internal_folio")
-            .first()
-        )
-        next_seq = int(last.internal_folio[len(prefix) :]) + 1 if last else 1
-        return f"{prefix}{next_seq:03d}"
+        return next_folio(FlightPermission.objects, "internal_folio", prefix)
 
     @classmethod
     def from_db(cls, db, field_names, values, **kwargs):
