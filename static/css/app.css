@@ -2785,6 +2785,7 @@ a.admin-metric:hover { border-color: var(--ac-text-secondary); }
 
 .sigo-field-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;

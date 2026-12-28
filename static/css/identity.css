@@ -1496,9 +1496,9 @@ summary:focus-visible {
 @media (max-width: 575.98px) {
   .badge:not(.id-chip) { white-space: normal; max-width: 100%; text-align: left; }
   .entity-head { flex-wrap: wrap; }
-  .entity-title h1 { overflow-wrap: anywhere; }
+  .entity-title h1 { overflow-wrap: break-word; }
   .page-header { flex-wrap: wrap; }
-  .page-header h1 { overflow-wrap: anywhere; }
+  .page-header h1 { overflow-wrap: break-word; }
   .page-header--module::before { display: none; }
   .empty-state { padding: 1.25rem 0.75rem; }
 }

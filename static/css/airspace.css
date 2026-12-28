@@ -37,7 +37,7 @@
   --id-air-tile: var(--id-tile, #f7f9fc);
 }
 [data-theme="dark"] {
-  --id-air-edge: var(--id-edge, #5d7090);
+  --id-air-edge: var(--id-edge, #7389ab);
   --id-air-tile: var(--id-tile, #1f2b3e);
 }
 

@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-597 (2026-12-28)
+
+- Gráficos: colores del tema claro visibles (≥3:1) sin cambiar el oscuro.
+- Fichas: las etiquetas largas ya no se montan sobre el valor.
+- Teléfono: los títulos y las casillas de datos SIGO ya no parten palabras.
+
 ### LV-596 (2026-12-28)
 
 - Acceso y bloqueo: apariencia del tema claro «Pizarra & Niebla», panel de la foto con más presencia y bordes de los campos visibles (≥3:1) en ambos temas.
