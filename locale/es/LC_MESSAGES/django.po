@@ -17739,3 +17739,7 @@ msgstr "La última sincronización con AeroLink falló: esta lista puede estar d
 
 msgid "The last synchronization received an empty feed from AeroLink: no battery was updated."
 msgstr "La última sincronización recibió una lista vacía desde AeroLink: no se actualizó ninguna batería."
+
+#: templates/core/calendar.html
+msgid "Show the month as a table"
+msgstr "Ver el mes como tabla"

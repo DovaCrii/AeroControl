@@ -635,7 +635,7 @@ def test_the_calendars_do_not_show_the_other_tenants_dates(rich):
             url = reverse(name)
         except Exception:  # noqa: BLE001 - la ruta puede no existir con ese nombre
             continue
-        body = client.get(url, {"month": month}).content.decode()
+        body = client.get(url, {"month": month, "table": "1"}).content.decode()
         assert "JEJ-2026-B" not in body and "RPA-B1" not in body
     start = (SOON - timedelta(days=40)).isoformat()
     end = (SOON + timedelta(days=40)).isoformat()

@@ -261,7 +261,9 @@ class TestCalendarSpansMultipleDays:
         permission.aircraft_fleet.add(ac)
         client = login_as("view_flightpermission")
 
-        response = client.get(reverse("ops-calendar"), {"month": "2026-07"})
+        response = client.get(
+            reverse("ops-calendar"), {"month": "2026-07", "table": "1"}
+        )
 
         events = response.context["events"]
         covered_days = {day.day for day, entries in events.items() if entries}

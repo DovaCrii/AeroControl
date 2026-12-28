@@ -8,6 +8,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-611 (2026-12-28)
+- **LV-611:** el calendario pesa mucho menos: la tabla de respaldo se pide con el enlace «Ver el mes como tabla».
+
 ### LV-610 (2026-12-28)
 - **LV-610:** el correlativo de permisos y planos geográficos se compara como número: después del folio 1000 ya no fallan las altas.
 
