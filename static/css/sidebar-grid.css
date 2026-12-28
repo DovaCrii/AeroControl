@@ -1,0 +1,77 @@
+/* LV-604: la rejilla única de la barra lateral. Sólo pantalla; se carga después de shell.css.
+   Aquí va la geometría (márgenes, alto de fila, columnas de icono y texto, filo y pie); los colores
+   siguen en shell.css. Todas las filas miden lo mismo de ancho: filo de 3 px, icono a 13 px y texto
+   a 41 px del borde de la fila. */
+html:root .sidebar {
+  --nav-row: 40px;
+  --nav-gap: 4px;
+  --nav-icon-x: 13px;
+  --nav-text-x: 41px;
+  padding: 12px 11px 12px 12px !important; /* 11 + 1 de borde: mismo margen a los dos lados */
+  border-right: 1px solid var(--ac-shell-border);
+  box-shadow: none;
+}
+
+html:root .sidebar .sidebar-toolbar { margin-bottom: 8px; padding-inline: var(--nav-icon-x) 0; }
+html:root .sidebar .sidebar-scroll { display: flex; flex-direction: column; gap: var(--nav-gap); }
+html:root .sidebar .sidebar-scroll > * { flex-shrink: 0; margin-block: 0; }
+/* Ayuda y administración al pie cuando sobra alto; si no sobra, sigue en la lista. */
+html:root .sidebar .nav-admin-zone { margin-top: auto; }
+html:root .sidebar .nav-top,
+html:root .sidebar .nav-group-items { gap: var(--nav-gap); }
+
+html:root .sidebar a.nav-item,
+html:root .sidebar .nav-group-toggle {
+  min-height: var(--nav-row);
+  border-radius: 8px;
+}
+html:root .sidebar a.nav-item { gap: 10px; padding: 0 10px 0 var(--nav-icon-x); }
+html:root .sidebar .nav-group-toggle { padding: 0 10px 0 var(--nav-text-x); border-top: 0; }
+html:root .sidebar a.nav-item.nav-shortcut { padding-left: var(--nav-text-x); }
+html:root .sidebar .nav-shortcuts-label { padding-left: var(--nav-icon-x); }
+
+/* El grupo es un bloque sin márgenes propios: su filo cae en la misma x que la marca del actual. */
+html:root .sidebar .nav-group { padding: 0; border: 0; border-radius: 8px; }
+html:root .sidebar .nav-group::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 8px 0 0 8px;
+  background: var(--nav-section, var(--ac-control-border));
+  pointer-events: none;
+}
+html:root .sidebar .nav-group a.active { position: relative; z-index: 1; }
+html:root .sidebar .nav-group > .nav-group-icon,
+html:root .sidebar .nav-group > .nav-rail-icon {
+  display: block;
+  top: 11px;
+  left: var(--nav-icon-x);
+  width: 18px;
+  height: 18px;
+}
+
+/* El contorno va hacia adentro: la zona con desplazamiento recorta lo que sobresale de la fila. */
+html:root .sidebar a:focus-visible,
+html:root .sidebar .nav-group-toggle:focus-visible { outline: 2px solid var(--ac-focus-ring); outline-offset: -2px; }
+
+@media (min-width: 769px) {
+  html:root .sidebar.is-collapsed { padding-inline: 12px 11px !important; }
+  html:root .sidebar.is-collapsed .sidebar-toolbar { padding-inline: 0; }
+  html:root .sidebar.is-collapsed .nav-top { padding-block: 0 var(--nav-gap); }
+  html:root .sidebar.is-collapsed .nav-top a.nav-item { padding: 4px 0; gap: 0; }
+  html:root .sidebar.is-collapsed .nav-group-toggle { padding: 0; }
+  html:root .sidebar.is-collapsed .nav-group > .nav-group-icon { left: calc(50% - 9px); }
+  html:root .sidebar.is-collapsed .nav-group.has-current::after { background: var(--ac-shell-accent); }
+
+  /* El fondo y el borde de la columna llegan hasta el final de la página, no sólo de la ventana
+     (una captura de página completa la mostraba cortada). */
+  body > .d-flex {
+    --nav-column: var(--ac-sidebar-width);
+    background: linear-gradient(90deg,
+      var(--ac-shell-bg) calc(var(--nav-column) - 1px),
+      var(--ac-shell-border) calc(var(--nav-column) - 1px) var(--nav-column),
+      transparent var(--nav-column));
+  }
+  body > .d-flex:has(> .sidebar.is-collapsed) { --nav-column: 72px; }
+}
