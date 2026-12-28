@@ -63,10 +63,34 @@
 
   .showcase-caption-title {
     margin: 0;
-    font-size: 1.6rem;
-    font-weight: 300;
-    line-height: 1.2;
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
     color: #fff;
+  }
+
+  /* LV-596: regla ámbar sobre el rótulo y escuadras de mira en las esquinas, sólo CSS. */
+  .showcase-caption::before {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 4px;
+    margin-bottom: 0.9rem;
+    background: var(--login-amber);
+  }
+
+  .login-showcase::after {
+    --corner: linear-gradient(var(--login-amber) 0 0) no-repeat;
+    content: "";
+    position: absolute;
+    inset: 1rem;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      var(--corner) left top / 2rem 2px, var(--corner) left top / 2px 2rem,
+      var(--corner) right top / 2rem 2px, var(--corner) right top / 2px 2rem,
+      var(--corner) left bottom / 2rem 2px, var(--corner) left bottom / 2px 2rem,
+      var(--corner) right bottom / 2rem 2px, var(--corner) right bottom / 2px 2rem;
   }
 }
 

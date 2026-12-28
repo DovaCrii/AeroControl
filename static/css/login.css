@@ -17,7 +17,8 @@
   --login-heading: #14213a;
   --login-muted: #5b6675;
   --login-label: #34425a;
-  --login-input-border: #cbd5e1;
+  --login-input-border: #6b7a88;
+  --login-amber: #d9a24d;
   /* **Una sola fuente para el color de marca.** Estaba escrito a mano como
    * `#087f78`, que es exactamente el valor de `--ac-primary` en tema claro: dos
    * declaraciones del mismo color es la deriva que este CSS ya documenta haber
@@ -43,7 +44,7 @@
   --login-heading: #edf3fb;
   --login-muted: #b5c1d1;
   --login-label: #edf3fb;
-  --login-input-border: #33435b;
+  --login-input-border: #7d93a8;
   --login-accent-ink: #0d1520;
   --login-footer: #b5c1d1;
   --login-help-bg: #1b2737;
@@ -72,11 +73,28 @@
   border-top: 4px solid var(--login-accent);
 }
 
+/* LV-596: en claro el acceso lleva la chapa Pizarra & Niebla: fondo niebla con la cuadrícula
+ * de plano, filo ámbar y el botón en el petróleo de la acción. El tema oscuro no cambia. */
+html:not([data-theme="dark"]) .login-page {
+  background:
+    radial-gradient(520px 360px at 85% 8%, rgb(18 104 120 / 16%), transparent 70%),
+    linear-gradient(rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
+    #e8edf0;
+}
+html:not([data-theme="dark"]) .login-card {
+  border-color: #c1ccd3;
+  border-top: 6px solid var(--login-amber);
+  box-shadow: 0 24px 48px -20px rgb(23 39 55 / 45%);
+}
+html:not([data-theme="dark"]) .login-card .btn-primary { background: #126878; color: #ffffff; }
+html:not([data-theme="dark"]) .login-card .btn-primary:hover { background: #0e5663; color: #ffffff; }
+
 .login-logo { text-align: center; margin-bottom: 1rem; }
 .login-logo img { width: 64px; height: 64px; }
 .login-title {
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.85rem;
   line-height: 1.2;
   color: var(--login-heading);
   text-align: center;

@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-596 (2026-12-28)
+
+- Acceso y bloqueo: apariencia del tema claro «Pizarra & Niebla», panel de la foto con más presencia y bordes de los campos visibles (≥3:1) en ambos temas.
+
 ### LV-595 (2026-12-28)
 
 - Barra lateral: ya no salta al cargar cuando está en modo icono o con ancho propio; el botón de colapsar anuncia su estado; la página actual siempre queda a la vista en el menú; el contador de alertas ya no tapa la campana.
