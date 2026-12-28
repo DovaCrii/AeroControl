@@ -1759,7 +1759,7 @@ class AlertList(ComplianceList):
         # ever rendered it -- a working filter with no way to reach it. Paired
         # with the raw model slug ("flightpermission") the select would have been
         # unreadable anyway, so the labels come from the same verbose_name the
-        # rows already show in the "Entity type" column.
+        # rows already show under the entity name.
         content_types = ContentType.objects.filter(
             pk__in=Alert.objects.values("content_type_id")
         )

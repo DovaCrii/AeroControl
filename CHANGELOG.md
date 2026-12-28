@@ -14,6 +14,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - La ficha muestra la vigencia actual y la nueva, con un botón para aplicarla (permiso de editar aeronaves).
 - Lleva migración (`registry.0050`); sin estáticos.
 
+### LV-641 (2026-12-28) — Jerarquía de la bandeja de alertas
+
+- El vencimiento es la primera columna; el tipo de entidad va bajo el nombre (ya no se ordena desde un encabezado; filtro, color y `?sort=entity_type` siguen).
+- «Resolución» sólo aparece al ver resueltas o todas.
+- «Resolver» y «Preparar aviso» van en una línea; en pantallas anchas la tabla queda centrada.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-625 a LV-627 (2026-12-28) — Base de la carga de documentos
 
 - El documento queda en la empresa del registro al que se adjunta.
