@@ -19,6 +19,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-610 (2026-12-28)
 - **LV-610:** el correlativo de permisos y planos geográficos se compara como número: después del folio 1000 ya no fallan las altas.
+### LV-594 (2026-12-28)
+- El tema claro pasa a «Pizarra & Niebla»: barra superior y menú lateral en azul pizarra, fondo gris frío, acciones en azul petróleo y aviso informativo en azul. Mejora el contraste de «Archivar», «Sistema interno», los campos y los textos en rojo y verde. El tema oscuro no cambia. Sin migraciones; lleva estáticos.
+
+### LV-593 (2026-12-28)
+- Documento de diseño del tema único «Pizarra & Niebla» (`docs/rediseno/DESIGN.md`): tokens, contrastes calculados y reglas de uso. Sólo documentación.
 
 ### LV-560 (2026-12-24)
 - - **LV-560:** la importación CSV de centros de costo, aeronaves y operadores señala la línea con problemas y no crea nada del lote.

@@ -109,6 +109,9 @@ tablas y fechas; cero con barra en folios y series si la fuente lo trae.
 
 ### Capas del tema oscuro
 
+> Desde `LV-593` (2026-12-28) el objetivo es un tema único: ver [DESIGN.md](DESIGN.md), que manda sobre esta
+> sección y sobre los colores del claro. El oscuro se retira por bloques.
+
 | Capa | Hoy | Propuesta | Contraste |
 |---|---|---|---|
 | Fondo | `#0d131d` | `#0a0f17` | — |

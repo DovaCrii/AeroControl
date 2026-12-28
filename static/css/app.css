@@ -890,29 +890,25 @@ body, .card, .form-control, .form-select, .page-link, .table,
 
   /* Brand palette. Kept apart from --ac-primary, which is the accessible
      action colour: the brand turquoise does not clear 4.5:1 on white. */
-  --ac-navy: #1B2A4A;
+  --ac-navy: #172737;
   --ac-turquoise: #2EC4B6;
-  --ac-bg: #eef2f7;
-  --ac-surface: #ffffff;
+  --ac-bg: #e8edf0;
+  --ac-surface: #f7f9fa;
   --ac-surface-raised: #ffffff;
-  --ac-border: #ccd6e3;
+  --ac-border: #c1ccd3;
   /* UX foco-y-bordes: borde de campos y casillas con >= 3:1 (WCAG 1.4.11); mismo valor que el borde de figuras de identity.css. --ac-border queda para tarjetas. */
-  --ac-control-border: #7d8aa0;
+  --ac-control-border: #6b7a88;
   /* Un solo anillo de foco: >= 3:1 contra --ac-bg, --ac-surface, --ac-surface-raised y la superficie interna de tarjetas. */
-  --ac-focus-ring: #087f78;
-  --ac-text: #172238;
-  /* LV-333: #516079 -> #44526a. El gris de las ayudas se leía débil junto al texto; ahora da >=7:1 sobre fondo y superficie. */
-  --ac-text-secondary: #44526a;
+  --ac-focus-ring: #172737;
+  --ac-text: #172b3a;
+  /* LV-333: >= 7:1 sobre fondo y superficie. */
+  --ac-text-secondary: #3b505d;
   --bs-secondary-color: var(--ac-text-secondary);
-  /* Was #748198, which measured 3.94:1 on white -- under the 4.5:1 AA floor.
-     Because it is a token, every muted label on a light surface failed at once
-     ("Navegación", the empty-column notice). #626f85 clears it at 5.09:1 and
-     still reads as muted. */
-  --ac-text-muted: #626f85;
-  /* LV-511: #087f78 -> #077a73. Con el fondo claro nuevo (#eef2f7) el anterior daba 4,33:1; éste, 4,62:1. */
-  --ac-primary: #077a73;
-  --ac-primary-hover: #06655f;
-  --ac-primary-soft: #d8f5f1;
+  /* Texto atenuado: >= 4,5:1 también sobre el fondo, la selección y los rellenos de severidad. */
+  --ac-text-muted: #56697a;
+  --ac-primary: #126878;
+  --ac-primary-hover: #0e5663;
+  --ac-primary-soft: #dcedef;
   /* LV-395: subir = azul corporativo J.E.J., distinto del turquesa de las demás acciones. */
   --ac-upload: #1E418C;
   --ac-upload-hover: #15306a;
@@ -928,12 +924,10 @@ body, .card, .form-control, .form-select, .page-link, .table,
      ya arrastró con los tokens, así que hay un test que exige que el triplete y
      el hex sean el mismo color. Sin ese guardián esto se desincroniza y nadie
      lo nota hasta que un enlace queda de otro color. */
-  --ac-primary-rgb: 7, 122, 115;
-  --ac-primary-hover-rgb: 6, 101, 95;
-  /* En claro manda el paso **oscuro**: `--ac-primary` da 4.53 sobre el fondo,
-     que cumple AA por 0,03 y no deja nada para un monitor distinto; el oscuro
-     da 6.44. Medido, no elegido a ojo. El hover invierte el par, que es lo que
-     hace que el enlace se aclare al pasar por encima. */
+  --ac-primary-rgb: 18, 104, 120;
+  --ac-primary-hover-rgb: 14, 86, 99;
+  /* En claro manda el paso **oscuro** (más margen sobre el fondo); el hover
+     invierte el par, que es lo que hace que el enlace se aclare al pasar. */
   --bs-link-color-rgb: var(--ac-primary-hover-rgb);
   --bs-link-hover-color-rgb: var(--ac-primary-rgb);
   --ac-danger: #c53b4d;
@@ -1123,7 +1117,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   background-color: var(--ac-surface-raised);
   color: var(--ac-text);
 }
-.form-control:focus, .form-select:focus { border-color: var(--ac-primary); box-shadow: 0 0 0 0.2rem rgba(8, 127, 120, 0.15); }
+.form-control:focus, .form-select:focus { border-color: var(--ac-primary); box-shadow: 0 0 0 0.2rem rgba(var(--ac-primary-rgb), 0.15); }
 .form-check-input { border-color: var(--ac-control-border); }
 .form-text, .invalid-feedback { color: var(--ac-text-secondary); }
 /* LV-386: .form-shell .form-text es flex y pisaría el atributo hidden. */
@@ -1392,9 +1386,9 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   --sev-caution-bg: #fdf1dc;
   --sev-caution-border: #ecc98a;
   --sev-caution-text: #8a5a12;
-  --sev-advisory-bg: #e0f4f8;
-  --sev-advisory-border: #9fd6e2;
-  --sev-advisory-text: #14707f;
+  --sev-advisory-bg: #e3edf8;
+  --sev-advisory-border: #a9c4e0;
+  --sev-advisory-text: #245c94;
   --sev-nominal-bg: #eceff4;
   --sev-nominal-border: #c4ccd8;
   --sev-nominal-text: #384252;
