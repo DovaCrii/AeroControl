@@ -17743,3 +17743,158 @@ msgstr "La última sincronización recibió una lista vacía desde AeroLink: no 
 #: templates/core/calendar.html
 msgid "Show the month as a table"
 msgstr "Ver el mes como tabla"
+
+# LV-620..LV-624
+msgid "Resolution number"
+msgstr "Número de resolución"
+
+msgid "Resolution date"
+msgstr "Fecha de la resolución"
+
+msgid "Coverage starts"
+msgstr "Inicio de vigencia"
+
+msgid "Coverage ends"
+msgstr "Término de vigencia"
+
+msgid "Policy number"
+msgstr "Número de póliza"
+
+msgid "Insurer"
+msgstr "Aseguradora"
+
+msgid "DGAC registry number"
+msgstr "Número de registro DGAC"
+
+msgid "Authorized activity"
+msgstr "Actividad autorizada"
+
+msgid "Authorized flight zones"
+msgstr "Zonas autorizadas de vuelo"
+
+msgid "Third-party liability insurance"
+msgstr "Seguro por daños a terceros"
+
+msgid "The review expired or is no longer valid. Upload the file again."
+msgstr "La revisión venció o ya no es válida. Vuelva a cargar el archivo."
+
+msgid "The JAC resolution document type is not configured."
+msgstr "El tipo de documento de la resolución de la JAC no está configurado."
+
+msgid "I checked the paper: link it to this aircraft even though its identifiers differ."
+msgstr "Revisé el documento: asociarlo a esta aeronave aunque sus identificadores no coincidan."
+
+msgid "Mark this aircraft's earlier JAC resolutions as replaced by this one"
+msgstr "Marcar las resoluciones de la JAC anteriores de esta aeronave como reemplazadas por esta"
+
+msgid "Review the JAC resolution"
+msgstr "Revisar la resolución de la JAC"
+
+msgid "Confirm the link or choose the aircraft the resolution names."
+msgstr "Confirme la asociación o elija la aeronave que nombra la resolución."
+
+msgid "Upload JAC insurance resolution"
+msgstr "Cargar resolución de seguro de la JAC"
+
+msgid "Resolution saved. The insurance on the aircraft file was not changed: that needs permission to edit aircraft."
+msgstr "Resolución guardada. No se cambió el seguro en la ficha de la aeronave: se necesita permiso para editar aeronaves."
+
+msgid "This resolution has already lapsed."
+msgstr "Esta resolución ya está vencida."
+
+msgid "Earlier resolutions were marked as replaced."
+msgstr "Las resoluciones anteriores quedaron marcadas como reemplazadas."
+
+msgid "The coverage cannot end before it starts."
+msgstr "La vigencia no puede terminar antes de comenzar."
+
+msgid "Choose the file to upload."
+msgstr "Elija el archivo que va a cargar."
+
+msgid "Upload the resolution as a PDF."
+msgstr "Cargue la resolución en formato PDF."
+
+#, python-format
+msgid "Resolution saved. Insurance on file is valid until %(date)s."
+msgstr "Resolución guardada. El seguro en ficha está vigente hasta el %(date)s."
+
+#, python-format
+msgid "Resolution saved. The file already had a later validity (%(date)s), so it was not moved back."
+msgstr "Resolución guardada. La ficha ya tenía una vigencia posterior (%(date)s), así que no se retrocedió."
+
+msgid "JAC insurance resolution"
+msgstr "resolución de seguro de la JAC"
+
+msgid "JAC insurance resolutions"
+msgstr "resoluciones de seguro de la JAC"
+
+msgid "Date taken from the digital signature"
+msgstr "Fecha tomada de la firma digital"
+
+msgid "A PDF of the JAC resolution is read and shown for you to confirm; the dates can be left blank."
+msgstr "Un PDF de la resolución de la JAC se lee y se muestra para su confirmación; las fechas pueden quedar en blanco."
+
+msgid "Not read from the document; fill in by hand:"
+msgstr "No se leyó del documento; complete a mano:"
+
+msgid "The document could not be read as a JAC insurance resolution; fill in the details by hand."
+msgstr "No se pudo leer el documento como resolución de seguro de la JAC; complete los datos a mano."
+
+msgid "The DGAC registry number was not read; check the aircraft against the paper."
+msgstr "No se leyó el número de registro DGAC; coteje la aeronave con el documento."
+
+msgid "The serial number on the resolution does not match the aircraft."
+msgstr "El número de serie de la resolución no coincide con la aeronave."
+
+msgid "The registration on the resolution does not match the aircraft."
+msgstr "La matrícula de la resolución no coincide con la aeronave."
+
+msgid "You can save the resolution, but the insurance on the aircraft file will stay pending: changing it needs permission to edit aircraft."
+msgstr "Puede guardar la resolución, pero el seguro en la ficha de la aeronave quedará pendiente: cambiarlo requiere permiso para editar aeronaves."
+
+msgid "Policy"
+msgstr "Póliza"
+
+msgid "Authorization"
+msgstr "Autorización"
+
+msgid "Confirm and save"
+msgstr "Confirmar y guardar"
+
+#, python-format
+msgid "The resolution names DGAC registry %(registry)s, which does not match aircraft %(registration)s."
+msgstr "La resolución nombra el registro DGAC %(registry)s, que no coincide con la aeronave %(registration)s."
+
+#, python-format
+msgid "DGAC registry read: %(registry)s. It matches the aircraft."
+msgstr "Registro DGAC leído: %(registry)s. Coincide con la aeronave."
+
+#, python-format
+msgid "DGAC registry read: %(registry)s. No single aircraft matches it; choose one."
+msgstr "Registro DGAC leído: %(registry)s. No hay una única aeronave que coincida; elija una."
+
+#, python-format
+msgid "Taken from the digital signature (%(date)s); the text of the resolution carries no date."
+msgstr "Tomada de la firma digital (%(date)s); el texto de la resolución no trae fecha."
+
+msgid "Upload the exempt resolution of the JAC that approves the RPA insurance, as a PDF. It is read and shown for you to review; nothing is saved until you confirm."
+msgstr "Cargue en PDF la resolución exenta de la JAC que aprueba el seguro RPA. Se lee y se muestra para su revisión; nada se guarda hasta que la confirme."
+
+msgid "JAC resolution (PDF)"
+msgstr "Resolución de la JAC (PDF)"
+
+msgid "Upload JAC resolution"
+msgstr "Cargar resolución JAC"
+
+msgid "JAC resolution"
+msgstr "Resolución JAC"
+
+msgid "digital signature date"
+msgstr "fecha de la firma digital"
+
+msgid "Coverage"
+msgstr "Vigencia"
+
+#, python-format
+msgid "A JAC resolution on file (valid until %(date)s) has not been applied to the insurance. Someone allowed to edit aircraft must review it."
+msgstr "Hay una resolución de la JAC cargada (vigente hasta el %(date)s) que no se ha aplicado al seguro. Debe revisarla una persona con permiso para editar aeronaves."

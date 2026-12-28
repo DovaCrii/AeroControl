@@ -197,6 +197,26 @@ def scope_form_choices(form, user):
     return form
 
 
+def tenant_id_of(record):
+    """La empresa (pk) de un registro operativo, por el camino de `FORM_CHOICE_TENANT_PATHS`.
+
+    LV-625: un documento pertenece a la empresa del registro del que cuelga, no a la por
+    omisión. La empresa misma es su propio pk; un registro sin empresa (un plan sin
+    faena) cae en la por omisión, que es donde quedaba hasta ahora.
+    """
+    label = f"{record._meta.app_label}.{record._meta.model_name}"
+    if label == "core.operationaltenant":
+        return record.pk
+    value = record
+    for step in FORM_CHOICE_TENANT_PATHS.get(label, ("tenant_id", False))[0].split(
+        "__"
+    ):
+        value = getattr(value, step, None)
+        if value is None:
+            return get_default_tenant()
+    return value
+
+
 def visible_tenant_ids(user):
     """Tenant ids a user may see, or ``None`` for "all tenants" (T3.2 Fase 1).
 
