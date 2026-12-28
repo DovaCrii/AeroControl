@@ -1648,6 +1648,27 @@ class AircraftDetail(RegistryDetail):
             ),
         }
 
+    def _jac_resolution(self):
+        """LV-623: la resolución vigente (la que llega más lejos) con lo que autoriza."""
+        from django.contrib.contenttypes.models import ContentType
+
+        from .models import JacInsuranceResolution
+
+        if not self.request.user.has_perm("compliance.view_document"):
+            return None
+        return (
+            JacInsuranceResolution.objects.filter(
+                is_active=True,
+                document__content_type=ContentType.objects.get_for_model(Aircraft),
+                document__object_id=self.object.pk,
+                document__is_current_version=True,
+                document__is_active=True,
+            )
+            .select_related("document")
+            .order_by("-document__expiry_date", "-created_at")
+            .first()
+        )
+
     def _insurance_context(self):
         """LV-81: the insurance filing as a stepper plus its trace.
 
@@ -1660,6 +1681,8 @@ class AircraftDetail(RegistryDetail):
         permission the transition views themselves require -- offering a button
         that answers 403 is worse than not offering it.
         """
+        from .insurance import pending_jac_expiry
+
         aircraft = self.object
         actions = []
         if self.request.user.has_perm("registry.change_aircraft"):
@@ -1689,7 +1712,21 @@ class AircraftDetail(RegistryDetail):
             if next_step:
                 label, route = next_step
                 actions.append((label, reverse(route, args=[aircraft.pk])))
+        can_upload = aircraft.is_active and self.request.user.has_perms(
+            ("registry.view_aircraft", "compliance.add_document")
+        )
         return {
+            "jac_resolution": self._jac_resolution(),
+            "jac_pending_expiry": (
+                pending_jac_expiry(aircraft)
+                if self.request.user.has_perm("compliance.view_document")
+                else None
+            ),
+            "jac_upload_url": (
+                f"{reverse('jac-resolution-new')}?aircraft={aircraft.pk}"
+                if can_upload
+                else ""
+            ),
             "insurance_steps": aircraft.insurance_steps(),
             "insurance_history": aircraft.insurance_history.select_related(
                 "changed_by_user"

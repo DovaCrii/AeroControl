@@ -25,6 +25,8 @@ archivando— y pisar la fecha buena con la vieja sería peor que no hacer nada.
 
 from django.contrib.contenttypes.models import ContentType
 
+from apps.core.actor import current_actor
+
 # LV-117 lo sembró con este código. Constante con nombre y no un literal en tres
 # lugares: el día que cambie, hay uno que revisar.
 JAC_APPROVAL_CODE = "jac-insurance-approval"
@@ -117,6 +119,8 @@ def sync_insurance_expiry(aircraft, *, user=None):
     # que el salto a "Póliza vigente" queda registrado con quién y cuándo, igual que
     # si se hubiera apretado el botón.
     aircraft._changed_by_user = user
+    if user is not None:
+        aircraft._changed_by = user.get_username()
     aircraft.save(update_fields=fields)
     return declared if moves_forward else aircraft.insurance_expiry
 
@@ -143,4 +147,19 @@ def sync_insurance_from_document(document, user=None):
     aircraft = Aircraft.objects.filter(pk=document.object_id).first()
     if aircraft is None:
         return None
+    # LV-624: el papel se guarda igual, pero quien no puede editar aeronaves no mueve
+    # su seguro: la ficha queda pendiente y lo dice (`pending_jac_expiry`). Sin actor
+    # (comandos, importadores) la regla de LV-159 sigue igual.
+    user = user or current_actor()
+    if user is not None and not user.has_perm("registry.change_aircraft"):
+        return None
     return sync_insurance_expiry(aircraft, user=user)
+
+
+def pending_jac_expiry(aircraft):
+    """La vigencia de una resolución cargada que la ficha todavía no tiene, o `None`."""
+    declared = jac_approval_expiry(aircraft)
+    if declared is None:
+        return None
+    on_file = aircraft.insurance_expiry
+    return declared if on_file is None or on_file < declared else None

@@ -1014,6 +1014,16 @@ class DocumentCreate(SaveAndAddAnotherMixin, ComplianceCreate):
                 if value:
                     initial[target] = value
 
+    def post(self, request, *args, **kwargs):
+        # LV-622: el PDF de la Resolución de la JAC se lee y se confirma antes de
+        # guardar; el resto de las cargas sigue igual.
+        from apps.registry.jac_views import intake_from_document_form
+
+        response = intake_from_document_form(request)
+        if response is not None:
+            return response
+        return super().post(request, *args, **kwargs)
+
     def get_success_url(self):
         return document_home_url(self.object)
 

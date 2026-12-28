@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-620 a LV-624 (2026-12-28) — Resolución de seguro de la JAC
+
+- Al cargar en PDF la Resolución Exenta de la JAC, la aplicación lee sus datos y vigencias y los muestra para confirmar antes de guardar. La fecha de la resolución se toma de la firma digital y así se indica.
+- Si el registro DGAC (o la serie o matrícula) del papel no coincide con la aeronave, se pide confirmación. Sin aeronave, se propone por el registro.
+- La ficha de la aeronave muestra la actividad y las zonas autorizadas de vuelo.
+- Quien no puede editar aeronaves guarda el documento, pero el seguro de la ficha queda pendiente y se avisa.
+- Con migración (`registry/0049`) y traducciones (`.mo`). Sin estáticos.
+
 ### LV-599 (2026-12-28)
 
 - Barra lateral colapsada: ya no lista todas las entradas; cada icono de sección abre un menú flotante (clic o teclado, `Escape` lo cierra), con la sección de la página actual marcada. Panel, Bandeja y Alertas quedan fijos arriba aunque la ventana sea baja, y «Enlaces oficiales» tiene icono propio.

@@ -660,6 +660,13 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         if raw_entity_type:
             self._populate_object_choices(raw_entity_type)
             self._suggest_document_types(raw_entity_type)
+        # LV-622: con este tipo las fechas no se teclean; se leen del PDF.
+        selected = self.selected_doc_type()
+        if selected is not None and selected.code == "jac-insurance-approval":
+            self.fields["file"].help_text = _(
+                "A PDF of the JAC resolution is read and shown for you to confirm; "
+                "the dates can be left blank."
+            )
         # LV-1: an empty catalog makes the required "Document type" field look
         # broken (nothing to pick). Point at where to fix it instead of
         # leaving the picker to speak for itself.
