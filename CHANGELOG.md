@@ -29,6 +29,20 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - El centro de costo de una aeronave u operador ya no se cambia al editar la ficha: sólo al moverlo. Al registrar o importar se crea la asignación inicial.
 - Una asignación con inicio futuro no rige hasta esa fecha; al vencer o empezar, `sync_current_assignments` (con `--dry-run`) pone al día la ficha.
 - Asignación en lote: rechaza contratos cerrados, sólo ofrece planificada o activa y dice cuántos movió.
+### LV-625 a LV-627 (2026-12-28) — Base de la carga de documentos
+
+- El documento queda en la empresa del registro al que se adjunta.
+- «Subir varios» guarda la huella de cada archivo, reutiliza el archivo idéntico y, si el lote falla, no deja archivos sueltos.
+- El aviso de archivo repetido ya no nombra ni reutiliza documentos de otra empresa.
+- Sin migraciones, estáticos ni `.mo`.
+
+### LV-620 a LV-624 (2026-12-28) — Resolución de seguro de la JAC
+
+- Al cargar en PDF la Resolución Exenta de la JAC, la aplicación lee sus datos y vigencias y los muestra para confirmar antes de guardar. La fecha de la resolución se toma de la firma digital y así se indica.
+- Si el registro DGAC (o la serie o matrícula) del papel no coincide con la aeronave, se pide confirmación. Sin aeronave, se propone por el registro.
+- La ficha de la aeronave muestra la actividad y las zonas autorizadas de vuelo.
+- Quien no puede editar aeronaves guarda el documento, pero el seguro de la ficha queda pendiente y se avisa.
+- Con migración (`registry/0049`) y traducciones (`.mo`). Sin estáticos.
 
 ### LV-599 (2026-12-28)
 

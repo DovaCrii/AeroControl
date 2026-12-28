@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags i18n %}
+{% block title %}{{ title }} - AeroControl{% endblock %}
+{% block content %}
+<div class="card p-4">
+  {% translate "Review the JAC resolution" as page_title %}
+  <div class="page-header">
+    {% include "generic/_page_header.html" %}
+    <button type="submit" form="jac-cancel-form" class="btn btn-outline-secondary" formnovalidate>{% translate "Cancel" %}</button>
+  </div>
+  <form id="jac-cancel-form" method="post" action="{% url 'jac-resolution-cancel' %}" hx-boost="false">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}">
+  </form>
+
+  {% comment %}Esta plantilla dibuja campo por campo (LV-211): un campo del formulario
+  que no esté acá llega vacío. Lo vigila `test_the_template_draws_every_field`.{% endcomment %}
+  {% if readable %}
+  <p>{% translate "The document was read. Check each value against the paper before confirming. Nothing is saved until you confirm." %}</p>
+  {% if missing %}
+  <p role="status" data-jac-missing>▲ {% translate "Not read from the document; fill in by hand:" %} {{ missing|join:", " }}.</p>
+  {% endif %}
+  {% else %}
+  <p role="status" data-jac-unreadable>▲ {% translate "The document could not be read as a JAC insurance resolution; fill in the details by hand." %}</p>
+  {% endif %}
+
+  {% if registry_state == "mismatch" %}
+  <div class="alert alert-danger" role="alert" data-jac-registry="mismatch">
+    {% blocktranslate with registry=registry registration=aircraft.registration %}The resolution names DGAC registry {{ registry }}, which does not match aircraft {{ registration }}.{% endblocktranslate %}
+  </div>
+  {% elif registry_state == "match" %}
+  <p role="status" data-jac-registry="match">ⓘ {% blocktranslate with registry=registry %}DGAC registry read: {{ registry }}. It matches the aircraft.{% endblocktranslate %}</p>
+  {% elif registry_state == "none" %}
+  <p role="status" data-jac-registry="none">▲ {% blocktranslate with registry=registry %}DGAC registry read: {{ registry }}. No single aircraft matches it; choose one.{% endblocktranslate %}</p>
+  {% else %}
+  <p role="status" data-jac-registry="unread">ⓘ {% translate "The DGAC registry number was not read; check the aircraft against the paper." %}</p>
+  {% endif %}
+
+  {% if serial_mismatch %}
+  <div class="alert alert-danger" role="alert" data-jac-serial="mismatch">{% translate "The serial number on the resolution does not match the aircraft." %}</div>
+  {% endif %}
+  {% if registration_mismatch %}
+  <div class="alert alert-danger" role="alert" data-jac-registration="mismatch">{% translate "The registration on the resolution does not match the aircraft." %}</div>
+  {% endif %}
+  {% if not can_change_aircraft %}
+  <p role="status" data-jac-no-change>▲ {% translate "You can save the resolution, but the insurance on the aircraft file will stay pending: changing it needs permission to edit aircraft." %}</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'jac-resolution-confirm' %}" novalidate hx-boost="false">
+    {% csrf_token %}
+    <input type="hidden" name="token" value="{{ token }}">
+    {% include "generic/_form_errors.html" %}
+
+    <fieldset class="mb-4">
+      <legend class="h6 section-title mb-3">{% translate "Aircraft" context "workshop intake" %}</legend>
+      {{ form.aircraft|as_crispy_field }}
+      {% if has_mismatch or form.confirm_mismatch.errors %}
+      {{ form.confirm_mismatch|as_crispy_field }}
+      {% endif %}
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6 section-title mb-3">{% translate "Resolution" %}</legend>
+      <div class="row">
+        <div class="col-md-6">{{ form.resolution_number|as_crispy_field }}</div>
+        <div class="col-md-6">
+          {{ form.issue_date|as_crispy_field }}
+          {% if signed_date %}<p class="small text-body-secondary" data-jac-signature-date>ⓘ {% blocktranslate with date=signed_date|date:"d-m-Y" %}Taken from the digital signature ({{ date }}); the text of the resolution carries no date.{% endblocktranslate %}</p>{% endif %}
+        </div>
+        <div class="col-md-6">{{ form.valid_from|as_crispy_field }}</div>
+        <div class="col-md-6">{{ form.expiry_date|as_crispy_field }}</div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6 section-title mb-3">{% translate "Policy" %}</legend>
+      <div class="row">
+        <div class="col-md-4">{{ form.certificate_number|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.policy_number|as_crispy_field }}</div>
+        <div class="col-md-4">{{ form.third_party_cover|as_crispy_field }}</div>
+        <div class="col-12">{{ form.insurer|as_crispy_field }}</div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+      <legend class="h6 section-title mb-3">{% translate "Authorization" %}</legend>
+      {{ form.dgac_registry|as_crispy_field }}
+      {{ form.activity|as_crispy_field }}
+      {{ form.authorized_zones|as_crispy_field }}
+      {{ form.notes|as_crispy_field }}
+      {% if form.replace_previous %}{{ form.replace_previous|as_crispy_field }}{% endif %}
+    </fieldset>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{% translate "Confirm and save" %}</button>
+      <button type="submit" form="jac-cancel-form" class="btn btn-outline-secondary" formnovalidate>{% translate "Cancel" %}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

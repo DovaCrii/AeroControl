@@ -3,6 +3,7 @@ from . import (
     movement_views,
     assessment_views,
     credential_views,
+    jac_views,
     model_image_views,
     operator_intake,
     report_views,
@@ -29,6 +30,27 @@ urlpatterns += [
         name="aircraft-model-image",
     ),
     # LV-405: cargar la credencial al dar de alta un operador nuevo.
+    # LV-622: la Resolución de la JAC, leída y confirmada antes de guardar.
+    path(
+        "jac-resolution/new/",
+        jac_views.JacResolutionUpload.as_view(),
+        name="jac-resolution-new",
+    ),
+    path(
+        "jac-resolution/review/",
+        jac_views.JacResolutionReview.as_view(),
+        name="jac-resolution-review",
+    ),
+    path(
+        "jac-resolution/confirm/",
+        jac_views.JacResolutionConfirm.as_view(),
+        name="jac-resolution-confirm",
+    ),
+    path(
+        "jac-resolution/cancel/",
+        jac_views.JacResolutionCancel.as_view(),
+        name="jac-resolution-cancel",
+    ),
     path(
         "operator/new/credential/",
         operator_intake.OperatorCredentialIntakeUpload.as_view(),

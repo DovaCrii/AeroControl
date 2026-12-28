@@ -62,6 +62,8 @@ MIDDLEWARE = [
     "apps.core.middleware.RequestMetricsMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # LV-624: deja a mano quién hace la petición para las reglas en señales.
+    "apps.core.actor.ActorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # django-axes must sit last so it sees the fully resolved request/user and
