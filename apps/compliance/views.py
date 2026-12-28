@@ -53,11 +53,14 @@ from apps.core.tenancy import (
     scope_queryset_for_model,
     scope_queryset_to_tenant,
     scope_queryset_to_visible_tenants,
+    tenant_id_of,
 )
 from apps.registry.models import CostCenter
 from .reports import alerts_for_cost_center, cost_centers_for_refs
 from .reuse import reusable_documents
 from .forms import (
+    file_fingerprint,
+    find_same_file,
     AlertForm,
     AlertResolveForm,
     AlertRuleForm,
@@ -150,7 +153,7 @@ def upload_cancel_url(request):
     return reverse("company-documents")
 
 
-def save_uploaded_file(document, uploaded, reuse_of=None):
+def save_uploaded_file(document, uploaded, reuse_of=None, written=None):
     """Guarda el archivo, **o reutiliza el de un documento idéntico** (`LV-200`).
 
     Pedido del usuario, repetido: *"en ocasiones una carta puede estar ligada a
@@ -192,6 +195,9 @@ def save_uploaded_file(document, uploaded, reuse_of=None):
         return None
     relative_path = document_upload_path(document, uploaded.name)
     get_document_storage().save(relative_path, uploaded)
+    # LV-626: se anota en cuanto está escrito; si lo que sigue falla, se borra.
+    if written is not None:
+        written.append(relative_path)
     document.file_path = relative_path
     document.save(update_fields=["file_path", "updated_at"])
     return relative_path
@@ -199,20 +205,20 @@ def save_uploaded_file(document, uploaded, reuse_of=None):
 
 @contextmanager
 def uploaded_file_cleanup():
-    """Delete the stored file if the surrounding transaction fails.
+    """Delete the stored files if the surrounding transaction fails.
 
     Storage is not transactional: the DB rolls back, the file stays. Yields a
-    dict; set `path` after the storage write so a later failure inside the
-    atomic block removes the orphan instead of leaving unreferenced files for
-    cleanup_documents to find.
+    dict; set `path` after a single write, or pass `state["paths"]` to `save_uploaded_file` as `written` so every file
+    is registered the moment it lands (LV-626: a batch used to remember only the
+    last one, and a file whose row failed to save was never registered at all).
     """
-    state = {"path": None}
+    state = {"path": None, "paths": []}
     try:
         yield state
     except Exception:
-        if state["path"]:
+        for path in filter(None, [state["path"], *state["paths"]]):
             with suppress(Exception):
-                get_document_storage().delete(state["path"])
+                get_document_storage().delete(path)
         raise
 
 
@@ -1042,11 +1048,14 @@ class DocumentCreate(SaveAndAddAnotherMixin, ComplianceCreate):
                 response = super().form_valid(form)
                 # LV-200 paso 2: si el archivo es byte por byte el mismo que uno
                 # ya cargado, la fila nueva apunta a **ese** archivo y no se
-                # escribe una segunda copia. `stored["path"]` queda en `None`,
+                # escribe una segunda copia. No se anota ninguna ruta,
                 # que es lo correcto: si la transacción falla, no hay que borrar
                 # un archivo que pertenece a otro documento.
-                stored["path"] = save_uploaded_file(
-                    self.object, form.cleaned_data["file"], reuse_of=duplicate
+                save_uploaded_file(
+                    self.object,
+                    form.cleaned_data["file"],
+                    reuse_of=duplicate,
+                    written=stored["paths"],
                 )
         # LV-200: avisar y no bloquear. Un archivo idéntico ya cargado es casi
         # siempre lo que el usuario describió —la misma carta cubriendo varios
@@ -1149,6 +1158,7 @@ class DocumentAttachExisting(ModelPermissionRequiredMixin, View):
             return redirect(entity)
 
         document = Document.objects.create(
+            tenant_id=tenant_id_of(entity),
             content_type=ContentType.objects.get_for_model(entity.__class__),
             object_id=entity.pk,
             doc_type=chosen.doc_type,
@@ -1340,11 +1350,21 @@ class DocumentBulkUpload(
         uploads = form.cleaned_data["files"]
         titles = form.titles_for(record)
         content_type = form.cleaned_data["entity_type"]
-        created = []
+        tenant_id = tenant_id_of(record)
+        created, duplicates = [], []
         with uploaded_file_cleanup() as stored:
             with transaction.atomic():
                 for uploaded, title in zip(uploads, titles):
+                    # LV-626/LV-627: huella de cada archivo y reutilización del
+                    # idéntico, sólo dentro de la empresa del registro (incluye
+                    # los que este mismo lote ya guardó).
+                    sha = file_fingerprint(uploaded)
+                    duplicate = find_same_file(sha, tenant_id)
+                    if duplicate is not None and duplicate not in created:
+                        duplicates.append(duplicate)
                     document = Document(
+                        tenant_id=tenant_id,
+                        content_sha256=sha,
                         title=title,
                         doc_type=form.cleaned_data["doc_type"],
                         content_type=content_type,
@@ -1354,8 +1374,23 @@ class DocumentBulkUpload(
                     )
                     set_audit_context(self.request, document)
                     document.save()
-                    stored["path"] = save_uploaded_file(document, uploaded)
+                    save_uploaded_file(
+                        document,
+                        uploaded,
+                        reuse_of=duplicate,
+                        written=stored["paths"],
+                    )
                     created.append(document)
+        for duplicate in {item.pk: item for item in duplicates}.values():
+            messages.warning(
+                self.request,
+                _(
+                    "This file is byte-for-byte the same as %(title)s, already on "
+                    "file. It was uploaded anyway: if it is the same paper covering "
+                    "both records, that is expected."
+                )
+                % {"title": duplicate.title},
+            )
         messages.success(
             self.request,
             ngettext(
@@ -1432,8 +1467,10 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
                     # LV-447: la revisión de 24 h del REG-016 pasa a la versión nueva.
                     new_document._supersedes = self.document
                     new_document.save()
-                    stored["path"] = save_uploaded_file(
-                        new_document, form.cleaned_data["file"]
+                    save_uploaded_file(
+                        new_document,
+                        form.cleaned_data["file"],
+                        written=stored["paths"],
                     )
         if new_document is None:
             messages.error(

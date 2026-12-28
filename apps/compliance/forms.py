@@ -1,3 +1,4 @@
+import hashlib
 import re
 from pathlib import Path
 from uuid import UUID
@@ -11,6 +12,7 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.forms import AeroModelForm
+from apps.core.tenancy import tenant_id_of
 from .models import (
     Alert,
     AlertRule,
@@ -124,6 +126,30 @@ def _signature_matches(uploaded, extension):
 
 
 SUGGESTED_GROUP_LABEL = _("Suggested for this record")
+
+
+def file_fingerprint(uploaded):
+    """El sha256 del archivo, por trozos; lo deja rebobinado para quien lo guarda."""
+    digest = hashlib.sha256()
+    try:
+        for chunk in uploaded.chunks():
+            digest.update(chunk)
+    finally:
+        if hasattr(uploaded, "seek"):
+            uploaded.seek(0)
+    return digest.hexdigest()
+
+
+def find_same_file(sha, tenant_id, *, exclude_pk=None):
+    """El documento de **esa empresa** que ya tiene byte por byte el mismo archivo."""
+    if not tenant_id:
+        return None
+    return (
+        Document.objects.filter(tenant_id=tenant_id, content_sha256=sha, is_active=True)
+        .exclude(pk=exclude_pk)
+        .order_by("created_at")
+        .first()
+    )
 
 
 class CategorizedDocumentTypeIterator(ModelChoiceIterator):
@@ -754,6 +780,8 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
                 self.add_error("object_id", _("Select an active existing record."))
             else:
                 self._take_dates_from_permit(cleaned, record)
+                # LV-625: la empresa del documento es la de su registro.
+                self.tenant_id = tenant_id_of(record)
             if record is not None and not cleaned.get("title"):
                 cleaned["title"] = self._autogenerate_title(
                     record, cleaned.get("doc_type"), cleaned.get("issue_date")
@@ -873,23 +901,13 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         hasta que se calcule la de los existentes — una corrida de datos aparte,
         que hay que medir antes porque lee todos los archivos del almacenamiento.
         """
-        import hashlib
-
-        digest = hashlib.sha256()
-        try:
-            for chunk in uploaded.chunks():
-                digest.update(chunk)
-        finally:
-            # `seek(0)` y no `open()`: el archivo ya está abierto y quien lo
-            # guarda espera encontrarlo al principio.
-            if hasattr(uploaded, "seek"):
-                uploaded.seek(0)
-        self.content_sha256 = digest.hexdigest()
-        self.duplicate_of = (
-            Document.objects.filter(content_sha256=self.content_sha256, is_active=True)
-            .exclude(pk=self.instance.pk)
-            .order_by("created_at")
-            .first()
+        self.content_sha256 = file_fingerprint(uploaded)
+        # LV-627: sólo se busca entre los de la empresa del registro; sin registro
+        # resuelto no hay contra qué comparar. Ni se nombra ni se reutiliza el de otra.
+        self.duplicate_of = find_same_file(
+            self.content_sha256,
+            getattr(self, "tenant_id", None),
+            exclude_pk=self.instance.pk,
         )
 
     @staticmethod
@@ -908,6 +926,8 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         # que es justo el estado que esta fila vino a cambiar.
         if getattr(self, "content_sha256", ""):
             document.content_sha256 = self.content_sha256
+        if getattr(self, "tenant_id", None):
+            document.tenant_id = self.tenant_id
         if commit:
             document.save()
         return document
