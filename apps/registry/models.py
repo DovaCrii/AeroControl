@@ -679,6 +679,34 @@ class Aircraft(StatusHistoryMixin, BaseModel):
             }
         return steps
 
+    def set_location(self, location, site=None, user=None):
+        """LV-631: say where the equipment is, leaving its cost center alone.
+
+        The change is logged by `track_aircraft_location`. Returns True when
+        something changed.
+        """
+        if location not in dict(self.LOCATION_CHOICES):
+            raise ValidationError({"current_location": _("Unknown location.")})
+        if location != "on_site":
+            site = None
+        elif site is None:
+            raise ValidationError(
+                {"current_site": _("Select the site the aircraft is deployed to.")}
+            )
+        fields = ["current_location", "current_site", "updated_at"]
+        with transaction.atomic():
+            row = type(self).objects.select_for_update().get(pk=self.pk)
+            if row.current_location == location and row.current_site_id == (
+                site.pk if site else None
+            ):
+                return False
+            row.current_location = location
+            row.current_site = site
+            row._changed_by_user = user
+            row.save(update_fields=fields)
+        self.current_location, self.current_site = location, site
+        return True
+
     @property
     def is_in_maintenance(self):
         return self.status == "maintenance" or self.current_location == "maintenance"
@@ -2201,6 +2229,27 @@ class ResourceAssignment(BaseModel):
 
     class Meta:
         abstract = True
+
+    SITUATION_CHOICES = [
+        ("current", _("Current")),
+        ("future", _("Upcoming")),
+        ("ended", _("Finished")),
+        ("cancelled", _("Cancelled")),
+    ]
+
+    @property
+    def situation(self):
+        """Where the assignment stands today, from its status **and** its dates."""
+        today = timezone.localdate()
+        if self.status == "cancelled":
+            return "cancelled"
+        if self.status == "ended" or (self.end_date and self.end_date < today):
+            return "ended"
+        return "future" if self.start_date > today else "current"
+
+    @property
+    def situation_label(self):
+        return dict(self.SITUATION_CHOICES)[self.situation]
 
     def _resource_id(self):
         return getattr(self, f"{self.resource_field}_id")

@@ -606,3 +606,78 @@ def aircraft_series(aircraft):
     first = (_plain(getattr(aircraft, "model", "")).split() or [""])[0]
     first = "".join(c for c in first if c.isalpha())
     return first if len(first) >= 3 else ""
+
+
+# ---------------------------------------------------------------- LV-631 ----
+
+
+def situation_filter(situation, today):
+    """The `Q` behind the «situation» filter; mirrors `ResourceAssignment.situation`."""
+    open_states = Q(status__in=("planned", "active"))
+    not_over = Q(end_date__isnull=True) | Q(end_date__gte=today)
+    return {
+        "current": open_states & not_over & Q(start_date__lte=today),
+        "future": open_states & not_over & Q(start_date__gt=today),
+        "ended": Q(status="ended") | (open_states & Q(end_date__lt=today)),
+        "cancelled": Q(status="cancelled"),
+    }.get(situation)
+
+
+def _validity(date, today):
+    return {"date": date, "lapsed": bool(date and date < today)}
+
+
+def resource_situation(kind, resources, user):
+    """What the side panel of the assignment forms says about each resource.
+
+    Each detail needs the view permission of the data it comes from.
+    """
+    from .models import AircraftAssignment, OperatorAssignment, ResourceMovementLog
+    from .signals import current_assignment
+
+    today = timezone.localdate()
+    model = AircraftAssignment if kind == "aircraft" else OperatorAssignment
+    details = user.has_perm(f"registry.view_{kind}")
+    rows = []
+    for resource in resources:
+        current = current_assignment(model, kind, resource.pk, today)
+        upcoming = (
+            model.objects.filter(
+                situation_filter("future", today),
+                is_active=True,
+                **{kind: resource},
+            )
+            .select_related("cost_center")
+            .order_by("start_date")
+            .first()
+        )
+        row = {
+            "label": resource.selector_label if kind == "aircraft" else str(resource),
+            "center": resource.cost_center,
+            "since": current.start_date if current else None,
+            "upcoming": upcoming,
+        }
+        if details and kind == "aircraft":
+            moved = (
+                ResourceMovementLog.objects.filter(
+                    resource_kind="aircraft",
+                    resource_id=resource.pk,
+                    movement="location_changed",
+                )
+                .order_by("-created_at")
+                .first()
+            )
+            row.update(
+                location=resource.get_current_location_display(),
+                location_site=resource.current_site,
+                location_since=moved.created_at if moved else None,
+                status=resource.get_status_display(),
+                insurance=_validity(resource.insurance_expiry, today),
+                hold=resource.workshop_hold()
+                if user.has_perm("maintenance.view_maintenancerecord")
+                else None,
+            )
+        elif details:
+            row["credential"] = _validity(resource.credential_expiry, today)
+        rows.append(row)
+    return rows

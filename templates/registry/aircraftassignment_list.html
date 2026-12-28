@@ -1,12 +1,40 @@
 {% extends "generic/list.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/assignments.css' %}">{% endblock %}
+
+{% block list_intro %}
+{% comment %}LV-631: vigentes por faena (cada una filtra la lista) y quién no tiene ninguna.{% endcomment %}
+{% if faena_counts %}
+<nav class="as-overview" aria-label="{% translate 'In force by cost center' %}">
+  <span class="text-body-secondary">{% translate "In force by cost center" %}:</span>
+  {% for center, total in faena_counts %}<a href="?cost_center={{ center.pk }}&amp;situation=current">{% include "generic/_id_ref.html" with kind="cc" value=center.code tone=center.color_tone title=center extra="cc-chip" only %} <strong>{{ total }}</strong></a>{% endfor %}
+</nav>
+{% endif %}
+{% if unassigned %}
+<details class="as-unassigned">
+  <summary>▲ {% translate "Aircraft without a cost center" %}: <strong>{{ unassigned|length }}</strong></summary>
+  <ul>
+    {% for resource in unassigned %}<li>{{ resource }}{% if can_move %} · <a href="{% url "aircraftassignment-move" %}?resource={{ resource.pk }}">{% translate "Move" %}</a>{% endif %}</li>{% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}
+
+{% block list_filters %}
+  <div class="id-filter id-filter--grow"><label class="id-filter-label" for="id-filter-q">{% translate "Search" %}</label>{% include "generic/_search_input.html" with search_url=request.path input_id="id-filter-q" %}<span id="search-spinner" class="htmx-indicator small text-muted">{% translate "Searching…" %}</span></div>
+  <div class="id-filter"><label class="id-filter-label" for="id-filter-center">{% translate "Cost center" %}</label><select class="form-select" id="id-filter-center" name="cost_center"><option value="">{% translate "All cost centers" %}</option>{% for center in center_options %}<option value="{{ center.pk }}" {% if selected_center == center.pk|stringformat:"s" %}selected{% endif %}>{{ center.code }} · {{ center.name }}</option>{% endfor %}</select></div>
+  <div class="id-filter"><label class="id-filter-label" for="id-filter-situation">{% translate "Situation" %}</label><select class="form-select" id="id-filter-situation" name="situation"><option value="">{% translate "Any situation" %}</option>{% for value, label in situation_choices %}<option value="{{ value }}" {% if selected_situation == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="id-filter"><label class="id-filter-label" for="id-filter-location">{% translate "Location" %}</label><select class="form-select" id="id-filter-location" name="location"><option value="">{% translate "Any location" %}</option>{% for value, label in location_choices %}<option value="{{ value }}" {% if selected_location == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="id-filter"><label class="id-filter-label" for="id-filter-status">{% translate "Status" %}</label><select class="form-select" id="id-filter-status" name="is_active"><option value="">{% translate "All statuses" %}</option><option value="active" {% if request.GET.is_active == 'active' %}selected{% endif %}>{% translate "Active" %}</option><option value="archived" {% if request.GET.is_active == 'archived' %}selected{% endif %}>{% translate "Archived" %}</option></select></div>
+  <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Search" %}</button></div>
+{% endblock %}
 
 {% block list_header %}
 {% worktable_th _("Aircraft") "aircraft" %}
 {% worktable_th _("Cost center") "cost_center" %}
-{% worktable_th _("Status") "status" %}
-<th scope="col">{% translate "Purpose" %}</th>
-{% worktable_th _("Since") "since" %}
+{% worktable_th _("Situation") "status" %}
+{% worktable_th _("Period") "since" %}
+<th scope="col">{% translate "Location" %}</th>
 {% endblock %}
 
 {% block table_body %}{% include "registry/_aircraftassignment_rows.html" %}{% endblock %}

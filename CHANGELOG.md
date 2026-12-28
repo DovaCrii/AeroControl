@@ -8,6 +8,18 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-631 (2026-12-28)
+
+- Las asignaciones de aeronave y de operador muestran qué equipo o persona es, en qué faena
+  (con su color), si está vigente, futura o terminada, y dónde está físicamente la aeronave.
+  Se filtra por faena, situación y ubicación, y arriba se resume cuántos hay por faena y quién
+  no tiene ninguna.
+- Acciones nuevas: «Mover» (destino, fecha y motivo; una o varias filas, o desde la ficha),
+  «Liberar» y «Actualizar ubicación» (sin cambiar de faena). El alta y la edición de una
+  asignación también preguntan «¿Dónde está el equipo?».
+- El formulario pasa a dos columnas con la situación actual al lado. Los formularios ya no
+  dibujan la ilustración del módulo detrás del título.
+
 ### LV-630 (2026-12-28)
 
 - El centro de costo de una aeronave u operador ya no se cambia al editar la ficha: sólo al moverlo. Al registrar o importar se crea la asignación inicial.

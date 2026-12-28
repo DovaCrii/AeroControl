@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.choices import PURPOSE_CHOICES
@@ -768,7 +769,166 @@ class AssignmentForm(AeroModelForm):
         return cleaned
 
 
-class OperatorAssignmentForm(AeroModelForm):
+LOCATION_KEEP = "keep"
+
+
+class SectionedFormMixin:
+    """Group the fields under headings without ever leaving one undrawn."""
+
+    section_layout = ()
+
+    def sections(self):
+        left = [bound.name for bound in self.visible_fields()]
+        grouped = []
+        for heading, names in self.section_layout:
+            chosen = [self[name] for name in names if name in left]
+            left = [name for name in left if name not in names]
+            if chosen:
+                grouped.append((heading, chosen))
+        if left:
+            grouped.append((_("Other data"), [self[name] for name in left]))
+        return grouped
+
+
+def add_location_fields(form, aircraft=None, *, with_destination=True):
+    """«Where is the equipment?», prefilled with where it is now.
+
+    Without one aircraft (a batch) the first choice leaves each one as it is.
+    """
+    choices = [] if aircraft else [(LOCATION_KEEP, _("Do not change it"))]
+    choices.append(("headquarters", _("Headquarters")))
+    if with_destination:
+        choices.append(("destination", _("At the destination cost center")))
+    choices += [
+        ("site", _("At a cost center (choose below)")),
+        ("maintenance", _("In maintenance or workshop")),
+    ]
+    site_id = aircraft.current_site_id if aircraft else None
+    if aircraft is None:
+        initial = LOCATION_KEEP
+    elif aircraft.current_location == "on_site":
+        initial = "site"
+    else:
+        initial = aircraft.current_location
+    form.fields["location"] = forms.ChoiceField(
+        choices=choices,
+        required=False,
+        initial=initial,
+        label=_("Where is the equipment?"),
+        help_text=_(
+            "It applies as soon as you save, even for a move with a later date."
+        ),
+    )
+    form.fields["location_site"] = forms.ModelChoiceField(
+        queryset=CostCenter.objects.filter(
+            models.Q(is_active=True) | models.Q(pk=site_id)
+        ).order_by("code"),
+        required=False,
+        initial=site_id,
+        label=_("Cost center where it is"),
+        help_text=_("Only when it is at a cost center."),
+    )
+
+
+def check_location_fields(form, cleaned):
+    if cleaned.get("location") == "site" and not cleaned.get("location_site"):
+        form.add_error("location_site", _("Choose the cost center where it is."))
+
+
+def apply_location(form, resource, destination, user):
+    """Write the chosen location through the model; only what the person changed."""
+    data = form.cleaned_data
+    choice = data.get("location")
+    if not choice or choice == LOCATION_KEEP or not isinstance(resource, Aircraft):
+        return False
+    if not {"location", "location_site"} & set(form.changed_data):
+        return False
+    if choice == "destination":
+        return resource.set_location("on_site", destination, user)
+    if choice == "site":
+        return resource.set_location("on_site", data["location_site"], user)
+    return resource.set_location(choice, None, user)
+
+
+class AircraftLocationForm(SectionedFormMixin, forms.Form):
+    section_layout = ((_("Location"), ("location", "location_site")),)
+
+    def __init__(self, *args, aircraft, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_location_fields(self, aircraft, with_destination=False)
+
+    def clean(self):
+        cleaned = super().clean()
+        check_location_fields(self, cleaned)
+        return cleaned
+
+
+class MoveForm(SectionedFormMixin, forms.Form):
+    """LV-631: destination, date and reason of a move."""
+
+    section_layout = (
+        (_("Destination"), ("cost_center", "date", "reason")),
+        (_("Location"), ("location", "location_site")),
+    )
+    cost_center = forms.ModelChoiceField(
+        queryset=CostCenter.objects.filter(is_active=True)
+        .exclude(contract_status=CostCenter.CONTRACT_CLOSED)
+        .order_by("code"),
+        label=_("Destination cost center"),
+    )
+    date = forms.DateField(
+        label=_("Moves on"),
+        initial=timezone.localdate,
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        help_text=_(
+            "With a later date, the current assignment stays in force until the "
+            "day before."
+        ),
+    )
+    reason = forms.CharField(
+        label=_("Reason"),
+        max_length=250,
+        required=False,
+        help_text=_("Optional. It is kept in the movement history."),
+    )
+
+    def __init__(self, *args, resources, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.resources = resources
+
+    def clean(self):
+        cleaned = super().clean()
+        center = cleaned.get("cost_center")
+        if center and any(r.tenant_id != center.tenant_id for r in self.resources):
+            self.add_error(
+                "cost_center", _("That cost center belongs to another organization.")
+            )
+        return cleaned
+
+
+class OperatorMoveForm(MoveForm):
+    pass
+
+
+class AircraftMoveForm(MoveForm):
+    def __init__(self, *args, resources, show_location=False, **kwargs):
+        super().__init__(*args, resources=resources, **kwargs)
+        if show_location:
+            add_location_fields(self, resources[0] if len(resources) == 1 else None)
+
+    def clean(self):
+        cleaned = super().clean()
+        check_location_fields(self, cleaned)
+        return cleaned
+
+
+ASSIGNMENT_STATUS_HELP = _(
+    "Planned: it starts to count on its start date. Active: in force. "
+    "Finished: it is over. Cancelled: it never happened."
+)
+
+
+class OperatorAssignmentForm(SectionedFormMixin, AeroModelForm):
     """OPS-1 per-resource assignment: an operator anchored to a cost center.
 
     LV-17: the dates are not what the user tracks here -- the cost center and
@@ -797,8 +957,15 @@ class OperatorAssignmentForm(AeroModelForm):
             "purpose_detail": _("Purpose detail"),
         }
         help_texts = {
+            "status": ASSIGNMENT_STATUS_HELP,
             "purpose_detail": _("Required when purpose is 'Other'."),
         }
+
+    section_layout = (
+        (_("Assignment"), ("operator", "cost_center")),
+        (_("Status"), ("status",)),
+        (_("Purpose"), ("purpose", "purpose_detail")),
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -821,7 +988,11 @@ def open_status_choices(model):
     ]
 
 
-class OperatorBulkAssignForm(forms.Form):
+def label_with_center(label, center):
+    return f"{label} · {center.code}" if center else label
+
+
+class OperatorBulkAssignForm(SectionedFormMixin, forms.Form):
     """LV-18: assign several operators to one cost center at once.
 
     Only the cost center, the operators and the status matter (no dates, per
@@ -829,6 +1000,10 @@ class OperatorBulkAssignForm(forms.Form):
     apps.registry.services.bulk_assign_operators.
     """
 
+    section_layout = (
+        (_("Assignment"), ("operators", "cost_center", "status")),
+        (_("Purpose"), ("purpose", "purpose_detail")),
+    )
     cost_center = forms.ModelChoiceField(
         queryset=CostCenter.objects.filter(is_active=True).order_by("code"),
         label=_("Cost center"),
@@ -862,6 +1037,19 @@ class OperatorBulkAssignForm(forms.Form):
         help_text=_("Required when purpose is 'Other'."),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["operators"].queryset = Operator.objects.filter(
+            is_active=True, left_company_on__isnull=True
+        ).select_related("cost_center")
+        self.fields["operators"].queryset = self.fields["operators"].queryset.order_by(
+            "full_name"
+        )
+        # LV-631: each option says where the person is now.
+        self.fields["operators"].label_from_instance = lambda obj: label_with_center(
+            str(obj), obj.cost_center
+        )
+
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("purpose") == "other" and not cleaned.get("purpose_detail"):
@@ -872,12 +1060,17 @@ class OperatorBulkAssignForm(forms.Form):
         return cleaned
 
 
-class AircraftBulkAssignForm(forms.Form):
+class AircraftBulkAssignForm(SectionedFormMixin, forms.Form):
     """R5.6: assign several aircraft to one cost center at once -- the same
     pattern as OperatorBulkAssignForm above (LV-18), which had no aircraft
     equivalent. See apps.registry.services.bulk_assign_aircraft.
     """
 
+    section_layout = (
+        (_("Assignment"), ("aircraft", "cost_center", "status")),
+        (_("Location"), ("location", "location_site")),
+        (_("Purpose"), ("purpose", "purpose_detail")),
+    )
     cost_center = forms.ModelChoiceField(
         queryset=CostCenter.objects.filter(is_active=True).order_by("code"),
         label=_("Cost center"),
@@ -910,10 +1103,16 @@ class AircraftBulkAssignForm(forms.Form):
         help_text=_("Required when purpose is 'Other'."),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, show_location=False, **kwargs):
         super().__init__(*args, **kwargs)
-        # R5.5: same reasoning as AssignmentForm.
-        self.fields["aircraft"].label_from_instance = lambda obj: obj.selector_label
+        field = self.fields["aircraft"]
+        field.queryset = field.queryset.select_related("cost_center")
+        # R5.5 / LV-631: which airframe, and where it is assigned now.
+        field.label_from_instance = lambda obj: label_with_center(
+            obj.selector_label, obj.cost_center
+        )
+        if show_location:
+            add_location_fields(self)
 
     def clean(self):
         cleaned = super().clean()
@@ -922,10 +1121,11 @@ class AircraftBulkAssignForm(forms.Form):
                 "purpose_detail", _("Describe the purpose when 'Other' is selected.")
             )
         check_open_contract(self, cleaned.get("cost_center"))
+        check_location_fields(self, cleaned)
         return cleaned
 
 
-class AircraftAssignmentForm(AeroModelForm):
+class AircraftAssignmentForm(SectionedFormMixin, AeroModelForm):
     """OPS-1 per-resource assignment: an aircraft anchored to a cost center."""
 
     class Meta:
@@ -949,13 +1149,30 @@ class AircraftAssignmentForm(AeroModelForm):
             "purpose_detail": _("Purpose detail"),
         }
         help_texts = {
+            "start_date": _("From this day the assignment counts."),
+            "end_date": _("Leave it blank while there is no known end."),
+            "status": ASSIGNMENT_STATUS_HELP,
             "purpose_detail": _("Required when purpose is 'Other'."),
         }
 
-    def __init__(self, *args, **kwargs):
+    section_layout = (
+        (_("Assignment"), ("aircraft", "cost_center")),
+        (_("Dates and status"), ("start_date", "end_date", "status")),
+        (_("Location"), ("location", "location_site")),
+        (_("Purpose"), ("purpose", "purpose_detail")),
+    )
+
+    def __init__(self, *args, show_location=False, **kwargs):
         super().__init__(*args, **kwargs)
         # R5.5: same reasoning as AssignmentForm above.
         self.fields["aircraft"].label_from_instance = lambda obj: obj.selector_label
+        if show_location and not self.instance._state.adding:
+            add_location_fields(self, self.instance.aircraft)
+
+    def clean(self):
+        cleaned = super().clean()
+        check_location_fields(self, cleaned)
+        return cleaned
 
 
 class QualificationForm(AeroModelForm):

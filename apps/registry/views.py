@@ -29,6 +29,7 @@ from apps.core.views import (
     StatusTransitionView,
     TenantScopedQuerysetMixin,
     _CsvEchoBuffer,
+    lookup_by_pk,
 )
 from .models import (
     CostCenter,
@@ -52,6 +53,7 @@ from .forms import (
     OperatorForm,
     AssignmentForm,
     OperatorAssignmentForm,
+    apply_location,
     OperatorBulkAssignForm,
     OperatorDepartureForm,
     AircraftAssignmentForm,
@@ -66,6 +68,8 @@ from .selectors import (
     filter_by_insurance,
     is_operating,
 )
+from .movement_views import report_moves
+from .selectors import resource_situation, situation_filter
 from .services import (
     bulk_assign_aircraft,
     bulk_assign_operators,
@@ -1966,12 +1970,101 @@ AssignmentDetail, AssignmentCreate, AssignmentUpdate = (
 )
 
 
-class OperatorAssignmentList(RegistryList):
+class AssignmentListMixin:
+    """LV-631: what the two assignment lists share: filters, order and summary."""
+
+    resource_field = ""
+    resource_model = None
+    LOCATION_FILTER = ""
+
+    def movable_resources(self):
+        return self.resource_model.objects.filter(is_active=True)
+
+    def get_queryset(self):
+        queryset = super().get_queryset().select_related("cost_center")
+        params = self.request.GET
+        center = params.get("cost_center")
+        if center:
+            chosen = lookup_by_pk(CostCenter.objects.all(), center)
+            queryset = (
+                queryset.filter(cost_center=chosen) if chosen else queryset.none()
+            )
+        condition = situation_filter(params.get("situation"), timezone.localdate())
+        if condition is not None:
+            queryset = queryset.filter(condition)
+        location = params.get("location")
+        if self.LOCATION_FILTER and location in dict(Aircraft.LOCATION_CHOICES):
+            queryset = queryset.filter(**{self.LOCATION_FILTER: location})
+        if not params.get("sort"):
+            # Grouped by cost center, newest first inside each resource.
+            queryset = queryset.order_by(
+                "cost_center__code", *self.resource_order, "-start_date", "pk"
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        params = self.request.GET
+        name = self.model._meta.model_name
+        today = timezone.localdate()
+        assignments = self.scope_by_tenant(
+            self.model.objects.filter(is_active=True), "cost_center__tenant_id"
+        )
+        current = assignments.filter(situation_filter("current", today))
+        counts = dict(
+            current.values_list("cost_center_id").annotate(
+                total=Count(f"{self.resource_field}_id", distinct=True)
+            )
+        )
+        centers = list(
+            CostCenter.objects.filter(
+                pk__in=assignments.values("cost_center_id")
+            ).order_by("code")
+        )
+        unassigned = []
+        if user.has_perm(f"registry.view_{self.resource_field}"):
+            unassigned = list(
+                self.scope_by_tenant(self.movable_resources())
+                .exclude(pk__in=current.values(f"{self.resource_field}_id"))
+                .order_by(*self.unassigned_order)
+            )
+        can_move = user.has_perm(f"registry.add_{name}") and user.has_perm(
+            f"registry.change_{name}"
+        )
+        context.update(
+            faena_counts=[(c, counts[c.pk]) for c in centers if c.pk in counts],
+            center_options=centers,
+            unassigned=unassigned,
+            situation_choices=self.model.SITUATION_CHOICES,
+            location_choices=Aircraft.LOCATION_CHOICES,
+            selected_center=params.get("cost_center", ""),
+            selected_situation=params.get("situation", ""),
+            selected_location=params.get("location", ""),
+            is_filtered=any(
+                params.get(key)
+                for key in ("q", "is_active", "cost_center", "situation", "location")
+            ),
+            can_move=can_move,
+            can_change=user.has_perm(f"registry.change_{name}"),
+            can_see_details=user.has_perm(f"registry.view_{self.resource_field}"),
+            can_locate=user.has_perm("registry.change_aircraft"),
+            today=today,
+        )
+        if can_move:
+            context["bulk_move_url"] = reverse(f"{name}-move")
+        return context
+
+
+class OperatorAssignmentList(AssignmentListMixin, RegistryList):
     """OPS-1 / LV-31: an operator anchored to a cost center over a period, with
-    its own columns (Operator / Cost center / Status / Purpose / Since) instead
-    of the generic Name/Created/Status table."""
+    its own columns instead of the generic Name/Created/Status table."""
 
     model = OperatorAssignment
+    resource_field = "operator"
+    resource_model = Operator
+    resource_order = ("operator__full_name",)
+    unassigned_order = ("full_name",)
     template_name = "registry/operatorassignment_list.html"
     htmx_template_name = "registry/_operatorassignment_rows.html"
     # LV-280. «Propósito» es una elección con texto libre cuando es «otro»: ordenar
@@ -1986,17 +2079,26 @@ class OperatorAssignmentList(RegistryList):
         "operator__full_name",
         "operator__employee_id",
         "cost_center__code",
+        "cost_center__name",
     ]
 
+    def movable_resources(self):
+        return super().movable_resources().filter(left_company_on__isnull=True)
+
     def get_queryset(self):
-        return super().get_queryset().select_related("operator", "cost_center")
+        return super().get_queryset().select_related("operator")
 
 
-class AircraftAssignmentList(RegistryList):
+class AircraftAssignmentList(AssignmentListMixin, RegistryList):
     """OPS-1 / LV-31: an aircraft anchored to a cost center over a period, with
     its own columns (mirror of the operator-assignment list)."""
 
     model = AircraftAssignment
+    resource_field = "aircraft"
+    resource_model = Aircraft
+    resource_order = ("aircraft__registration",)
+    unassigned_order = ("registration",)
+    LOCATION_FILTER = "aircraft__current_location"
     template_name = "registry/aircraftassignment_list.html"
     htmx_template_name = "registry/_aircraftassignment_rows.html"
     # LV-280: el espejo de la lista de operadores.
@@ -2006,22 +2108,82 @@ class AircraftAssignmentList(RegistryList):
         "status": "status",
         "since": "start_date",
     }
-    search_fields = ["aircraft__registration", "aircraft__model", "cost_center__code"]
+    search_fields = [
+        "aircraft__registration",
+        "aircraft__model",
+        "aircraft__serial_number",
+        "cost_center__code",
+        "cost_center__name",
+    ]
+
+    def movable_resources(self):
+        return super().movable_resources().exclude(status="retired")
 
     def get_queryset(self):
-        return super().get_queryset().select_related("aircraft", "cost_center")
+        return (
+            super().get_queryset().select_related("aircraft", "aircraft__current_site")
+        )
 
 
-def report_moves(request, moved, chosen):
-    """Say how many moved: the rest were already in that cost center."""
-    messages.success(
-        request,
-        _("Moved: %(moved)d. Already in that cost center: %(kept)d.")
-        % {"moved": moved, "kept": chosen - moved},
-    )
+class AssignmentFormPageMixin:
+    """LV-631: the two-column page of the assignment forms."""
+
+    template_name = "registry/assignment_form.html"
+    htmx_template_name = "registry/assignment_form.html"
+
+    def form_is_long(self, form):
+        return True
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["cancel_url"] = reverse(f"{self.model._meta.model_name}-list")
+        return context
 
 
-class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
+class AssignmentEditMixin(AssignmentFormPageMixin):
+    resource_field = ""
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["submit_label"] = _("Save changes")
+        context["summary"] = resource_situation(
+            self.resource_field,
+            [getattr(self.object, self.resource_field)],
+            self.request.user,
+        )
+        return context
+
+
+class OperatorAssignmentEdit(AssignmentEditMixin, RegistryUpdate):
+    model = OperatorAssignment
+    form_class = OperatorAssignmentForm
+    tenant_path = "cost_center__tenant_id"
+    resource_field = "operator"
+
+
+class AircraftAssignmentEdit(AssignmentEditMixin, RegistryUpdate):
+    model = AircraftAssignment
+    form_class = AircraftAssignmentForm
+    tenant_path = "cost_center__tenant_id"
+    resource_field = "aircraft"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["show_location"] = self.request.user.has_perm("registry.change_aircraft")
+        return kwargs
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            response = super().form_valid(form)
+            apply_location(
+                form, self.object.aircraft, self.object.cost_center, self.request.user
+            )
+        return response
+
+
+class OperatorBulkAssign(
+    AssignmentFormPageMixin, HtmxFormMixin, ModelPermissionRequiredMixin, FormView
+):
     """LV-18: assign many operators to one cost center in a single submit.
 
     Takes over the operator-assignment "+ New" entry point so the common case
@@ -2031,7 +2193,6 @@ class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
 
     model = OperatorAssignment
     permission_action = "add"
-    template_name = "generic/form.html"
     form_class = OperatorBulkAssignForm
     resources_field = "operators"
 
@@ -2041,6 +2202,7 @@ class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = _("Assign operators to a cost center")
+        context["submit_label"] = _("Assign")
         return context
 
     def form_valid(self, form):
@@ -2063,19 +2225,13 @@ OperatorAssignmentDetail, OperatorAssignmentCreate, OperatorAssignmentUpdate = (
         {"model": OperatorAssignment, "tenant_path": _CC_TENANT_PATH},
     ),
     OperatorBulkAssign,
-    type(
-        "OperatorAssignmentUpdate",
-        (RegistryUpdate,),
-        {
-            "model": OperatorAssignment,
-            "form_class": OperatorAssignmentForm,
-            "tenant_path": _CC_TENANT_PATH,
-        },
-    ),
+    OperatorAssignmentEdit,
 )
 
 
-class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
+class AircraftBulkAssign(
+    AssignmentFormPageMixin, HtmxFormMixin, ModelPermissionRequiredMixin, FormView
+):
     """R5.6: assign many aircraft to one cost center in a single submit --
     the same pattern as OperatorBulkAssign above (LV-18), which had no
     aircraft equivalent. Takes over the aircraft-assignment "+ New" entry
@@ -2085,7 +2241,6 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
 
     model = AircraftAssignment
     permission_action = "add"
-    template_name = "generic/form.html"
     form_class = AircraftBulkAssignForm
     resources_field = "aircraft"
 
@@ -2095,7 +2250,13 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["title"] = _("Assign aircraft to a cost center")
+        context["submit_label"] = _("Assign")
         return context
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["show_location"] = self.request.user.has_perm("registry.change_aircraft")
+        return kwargs
 
     def form_valid(self, form):
         moved = bulk_assign_aircraft(
@@ -2106,6 +2267,11 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
             purpose_detail=form.cleaned_data["purpose_detail"],
             user=self.request.user,
         )
+        for aircraft in form.cleaned_data["aircraft"]:
+            aircraft.refresh_from_db()
+            apply_location(
+                form, aircraft, form.cleaned_data["cost_center"], self.request.user
+            )
         report_moves(self.request, moved, len(form.cleaned_data[self.resources_field]))
         return super().form_valid(form)
 
@@ -2117,15 +2283,7 @@ AircraftAssignmentDetail, AircraftAssignmentCreate, AircraftAssignmentUpdate = (
         {"model": AircraftAssignment, "tenant_path": _CC_TENANT_PATH},
     ),
     AircraftBulkAssign,
-    type(
-        "AircraftAssignmentUpdate",
-        (RegistryUpdate,),
-        {
-            "model": AircraftAssignment,
-            "form_class": AircraftAssignmentForm,
-            "tenant_path": _CC_TENANT_PATH,
-        },
-    ),
+    AircraftAssignmentEdit,
 )
 
 

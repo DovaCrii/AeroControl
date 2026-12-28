@@ -1838,7 +1838,8 @@ summary:focus-visible {
 .page-header--module[data-module="registry"]::before { -webkit-mask-image: url("../img/modules/registry-bg.svg"); mask-image: url("../img/modules/registry-bg.svg"); }
 .page-header--module[data-module="inventory"]::before { -webkit-mask-image: url("../img/modules/inventory-bg.svg"); mask-image: url("../img/modules/inventory-bg.svg"); }
 
-.form-shell .page-header--module::before { inset-inline-end: 0; }
+/* LV-631: en un formulario el dibujo del módulo quedaba detrás del título. */
+.form-shell .page-header--module::before { display: none; }
 
 @media (max-width: 767.98px) {
   .page-header--module::before { display: none; }

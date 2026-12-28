@@ -85,6 +85,21 @@ def move_resources(
     return moved
 
 
+@transaction.atomic
+def release_assignment(assignment, *, user=None):
+    """End an open assignment today; one that had not started is cancelled.
+
+    It never ends before its own start.
+    """
+    today = timezone.localdate()
+    if assignment.start_date > today:
+        assignment.status, assignment.end_date = "cancelled", assignment.start_date
+    else:
+        assignment.status, assignment.end_date = "ended", today
+    assignment._changed_by_user = user
+    assignment.save(update_fields=["status", "end_date", "updated_at"])
+
+
 def create_initial_assignment(resource, cost_center, user=None):
     """The first assignment of a record that is being registered or imported.
 

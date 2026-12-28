@@ -17750,3 +17750,147 @@ msgstr "Cambia sólo al moverlo, lo que conserva el historial."
 #, python-format
 msgid "Moved: %(moved)d. Already in that cost center: %(kept)d."
 msgstr "Movidos: %(moved)d. Ya estaban en ese centro de costo: %(kept)d."
+
+msgid "Do not change it"
+msgstr "No cambiarla"
+
+msgid "At the destination cost center"
+msgstr "En el centro de costo de destino"
+
+msgid "At a cost center (choose below)"
+msgstr "En una faena (elegir abajo)"
+
+msgid "In maintenance or workshop"
+msgstr "En mantención o taller"
+
+msgid "Where is the equipment?"
+msgstr "¿Dónde está el equipo?"
+
+msgid "It applies as soon as you save, even for a move with a later date."
+msgstr "Se aplica al guardar, aunque el movimiento tenga una fecha posterior."
+
+msgid "Cost center where it is"
+msgstr "Faena donde está"
+
+msgid "Only when it is at a cost center."
+msgstr "Solo cuando está en una faena."
+
+msgid "Choose the cost center where it is."
+msgstr "Elija la faena donde está."
+
+msgid "Destination"
+msgstr "Destino"
+
+msgid "Destination cost center"
+msgstr "Centro de costo de destino"
+
+msgid "Moves on"
+msgstr "Se mueve el"
+
+msgid "With a later date, the current assignment stays in force until the day before."
+msgstr "Con una fecha posterior, la asignación actual sigue vigente hasta el día anterior."
+
+msgid "Optional. It is kept in the movement history."
+msgstr "Opcional. Queda en el historial de movimientos."
+
+msgid "That cost center belongs to another organization."
+msgstr "Ese centro de costo pertenece a otra organización."
+
+msgid "Planned: it starts to count on its start date. Active: in force. Finished: it is over. Cancelled: it never happened."
+msgstr "Planificado: empieza a contar en su fecha de inicio. Activo: está vigente. Terminado: ya concluyó. Cancelado: nunca ocurrió."
+
+msgid "From this day the assignment counts."
+msgstr "Desde este día cuenta la asignación."
+
+msgid "Leave it blank while there is no known end."
+msgstr "Déjela en blanco mientras no haya un término conocido."
+
+msgid "Dates and status"
+msgstr "Fechas y estado"
+
+msgid "Unknown location."
+msgstr "Ubicación desconocida."
+
+msgid "Upcoming"
+msgstr "Futura"
+
+msgid "Finished"
+msgstr "Terminada"
+
+msgid "Move"
+msgstr "Mover"
+
+msgid "Move aircraft"
+msgstr "Mover aeronaves"
+
+msgid "Move operators"
+msgstr "Mover operadores"
+
+msgid "The assignment was released."
+msgstr "La asignación quedó liberada."
+
+msgid "Update location"
+msgstr "Actualizar ubicación"
+
+msgid "Location updated."
+msgstr "Ubicación actualizada."
+
+msgid "The location was already that one."
+msgstr "La ubicación ya era esa."
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Assign"
+msgstr "Asignar"
+
+msgid "In force by cost center"
+msgstr "Vigentes por faena"
+
+msgid "Aircraft without a cost center"
+msgstr "Aeronaves sin centro de costo"
+
+msgid "Operators without a cost center"
+msgstr "Operadores sin centro de costo"
+
+msgid "Any situation"
+msgstr "Cualquier situación"
+
+msgid "Any location"
+msgstr "Cualquier ubicación"
+
+msgid "Current situation"
+msgstr "Situación actual"
+
+msgid "open-ended"
+msgstr "sin término"
+
+msgid "Not at this cost center"
+msgstr "No está en esta faena"
+
+msgid "Release this assignment? It will end today."
+msgstr "¿Liberar esta asignación? Terminará hoy."
+
+msgid "Nothing matches these filters."
+msgstr "Nada coincide con estos filtros."
+
+msgid "No assignments yet."
+msgstr "Aún no hay asignaciones."
+
+msgid "Use «New» to assign people and equipment to a cost center."
+msgstr "Use «Nuevo» para asignar personas y equipos a un centro de costo."
+
+msgid "Open maintenance record"
+msgstr "Orden de mantención abierta"
+
+#, python-format
+msgid "Lapsed on %(date)s"
+msgstr "Vencida el %(date)s"
+
+#, python-format
+msgid "Valid to %(date)s"
+msgstr "Vigente hasta el %(date)s"
+
+#, python-format
+msgid "since %(date)s"
+msgstr "desde el %(date)s"
