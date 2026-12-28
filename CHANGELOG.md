@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-642 (2026-12-28) — Filtros de asignaciones
+
+- «Todos los centros de costo» y el resto de los filtros se leen completos en las asignaciones de aeronave y de operador.
+- Sin migraciones ni `.mo`; con estáticos.
+
 ### LV-640 (2026-12-28) — Panel del informe mensual
 
 - El estado, la acción principal y los avisos quedan en un panel junto a la hoja, que se ve desde el primer pantallazo en pantallas de 1440 px o más.

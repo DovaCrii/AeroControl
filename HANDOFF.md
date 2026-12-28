@@ -4,7 +4,7 @@
 
 **Producción (`p340`) corre `7fae4c7`** (desplegada 2026-12-23). **Pendiente de desplegar, en un solo recorrido y antes del 2027-01-01** (`LV-544` corrige la portada del informe y diciembre se congela entre el 1 y el 5 de enero): `LV-544` a `LV-547` y `LV-550` a `LV-554`. **Sin migraciones del proyecto; cambian dependencias** (django-axes 9.1.1; requiere `uv sync`) **y estáticos**. En este despliegue usar `bash scripts/deploy.sh --backup`: el respaldo por cambio de dependencias (`LV-554`) rige desde el siguiente. **Abierto:** `LV-548`; `LV-549` (puente de baterías, operación del usuario); gunicorn 27 sin tomar (probar antes en Linux); PR nuevos de Dependabot (#372, #375, #376) sin revisar. Las entradas de abajo quedan como historial.
 
-Además, por fusionar y desplegar: `LV-640` (panel del informe mensual) y `LV-641` (bandeja de alertas). **Sin migración; con estáticos.**
+Además, por fusionar y desplegar: `LV-640` (panel del informe mensual), `LV-641` (bandeja de alertas) y `LV-642` (filtros de asignaciones). **Sin migración; con estáticos.**
 
 ## ✅ 2026-12-23 — producción en `0ef9b2e`
 
