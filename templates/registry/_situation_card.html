@@ -1,0 +1,14 @@
+{% load i18n %}
+<section class="card p-3 as-card">
+  <p class="fw-semibold mb-2">{{ row.label }}</p>
+  <dl class="as-facts mb-0">
+    <div><dt>{% translate "Cost center" %}</dt><dd>{% if row.center %}{% include "generic/_id_ref.html" with kind="cc" value=row.center.code tone=row.center.color_tone title=row.center.code extra="cc-chip" only %} {{ row.center.name }}{% else %}{% translate "Unassigned" %}{% endif %}</dd></div>
+    {% if row.since %}<div><dt>{% translate "Since" %}</dt><dd>{{ row.since|date:"d-m-Y" }}</dd></div>{% endif %}
+    {% if row.upcoming %}<div><dt>{% translate "Upcoming" %}</dt><dd>{{ row.upcoming.cost_center.code }} · {{ row.upcoming.start_date|date:"d-m-Y" }}</dd></div>{% endif %}
+    {% if row.location %}<div><dt>{% translate "Location" %}</dt><dd>{{ row.location }}{% if row.location_site %} · {{ row.location_site.code }}{% endif %}{% if row.location_since %} <span class="text-body-secondary">({% blocktranslate with date=row.location_since|date:"d-m-Y" %}since {{ date }}{% endblocktranslate %})</span>{% endif %}</dd></div>{% endif %}
+    {% if row.status %}<div><dt>{% translate "Condition" %}</dt><dd>{{ row.status }}</dd></div>{% endif %}
+    {% if row.insurance %}<div><dt>{% translate "JAC insurance" %}</dt><dd>{% include "registry/_validity.html" with validity=row.insurance only %}</dd></div>{% endif %}
+    {% if row.hold %}<div><dt>{% translate "Maintenance" %}</dt><dd><a href="{% url 'maintenance-detail' row.hold.pk %}">▲ {% translate "Open maintenance record" %}</a></dd></div>{% endif %}
+    {% if row.credential %}<div><dt>{% translate "DGAC credential" %}</dt><dd>{% include "registry/_validity.html" with validity=row.credential only %}</dd></div>{% endif %}
+  </dl>
+</section>

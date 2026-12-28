@@ -16,6 +16,27 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - En el teléfono la hoja se desplaza completa de lado (antes se cortaba el borde izquierdo).
 - Lo impreso no cambia. Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
 
+### LV-631 (2026-12-28)
+
+- Las asignaciones de aeronave y de operador muestran qué equipo o persona es, en qué faena
+  (con su color), si está vigente, futura o terminada, y dónde está físicamente la aeronave.
+  Se filtra por faena, situación y ubicación, y arriba se resume cuántos hay por faena y quién
+  no tiene ninguna.
+- Acciones nuevas: «Mover» (destino, fecha y motivo; una o varias filas, o desde la ficha),
+  «Liberar» y «Actualizar ubicación» (sin cambiar de faena). El alta y la edición de una
+  asignación también preguntan «¿Dónde está el equipo?».
+- El formulario pasa a dos columnas con la situación actual al lado. Los formularios ya no
+  dibujan la ilustración del módulo detrás del título.
+- En las filas queda «Mover» a la vista y el resto («Liberar», «Ubicación», «Editar») en un menú;
+  «Buscar» va en la línea de los filtros.
+- Con una orden de mantención abierta, la aeronave no puede salir de «mantención» desde ningún
+  formulario; el mensaje lo explica y enlaza la orden. Cerrarla o anularla la libera como antes.
+
+### LV-630 (2026-12-28)
+
+- El centro de costo de una aeronave u operador ya no se cambia al editar la ficha: sólo al moverlo. Al registrar o importar se crea la asignación inicial.
+- Una asignación con inicio futuro no rige hasta esa fecha; al vencer o empezar, `sync_current_assignments` (con `--dry-run`) pone al día la ficha.
+- Asignación en lote: rechaza contratos cerrados, sólo ofrece planificada o activa y dice cuántos movió.
 ### LV-628 (2026-12-28) — La resolución JAC pendiente se confirma desde la ficha
 
 - Una resolución guardada por quien no puede editar aeronaves ya no se aplica sola.

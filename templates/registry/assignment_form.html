@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags i18n static %}
+{% block title %}{{ title }} - AeroControl{% endblock %}
+{% block extrahead %}<link rel="stylesheet" href="{% static 'css/assignments.css' %}">{% endblock %}
+{% block content %}
+{% comment %}LV-631: el formulario de asignaciones (alta, edición, mover y ubicación). Dos
+columnas en escritorio: los campos y, al lado, la situación actual del equipo o la persona.
+`form.sections` entrega **todos** los campos: uno que no esté en una sección se dibuja igual
+(un campo declarado y no dibujado se borra al guardar).{% endcomment %}
+<div class="page-header">
+  {% include "generic/_page_header.html" with page_title=title %}
+</div>
+<div class="as-layout{% if not summary %} as-layout--single{% endif %}">
+  <form method="post" class="form-shell card p-4 as-form">
+    {% csrf_token %}
+    {% for resource in resources %}<input type="hidden" name="resource" value="{{ resource.pk }}">{% endfor %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "generic/_form_errors.html" %}
+    {% for heading, fields in form.sections %}
+    <fieldset class="as-section">
+      <legend class="h6 section-title mb-3">{{ heading }}</legend>
+      <div class="as-grid">
+        {% for field in fields %}<div class="as-cell as-cell--{{ field.name }}">{{ field|as_crispy_field }}</div>{% endfor %}
+      </div>
+    </fieldset>
+    {% endfor %}
+    <div class="form-actions d-flex gap-2 flex-wrap align-items-center">
+      <button type="submit" class="btn btn-primary">{% if submit_label %}{{ submit_label }}{% else %}{% translate "Save" %}{% endif %}</button>
+      <a href="{{ cancel_url }}" class="btn btn-link">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+  {% if summary %}
+  <aside class="as-summary" aria-labelledby="as-summary-title">
+    <h2 class="h6 mb-2" id="as-summary-title">{% translate "Current situation" %}</h2>
+    {% for row in summary %}{% include "registry/_situation_card.html" %}{% endfor %}
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

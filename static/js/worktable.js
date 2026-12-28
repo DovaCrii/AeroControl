@@ -107,6 +107,15 @@
       });
       notice.setAttribute("href", notice.dataset.base + "?" + query.toString());
     }
+    // LV-631: «Mover» las asignaciones marcadas; el servidor revalida los ids.
+    var move = strip.querySelector("#bulk-move");
+    if (move) {
+      var chosen = new URLSearchParams();
+      ids.forEach(function (id) {
+        chosen.append("ids", id);
+      });
+      move.setAttribute("href", move.dataset.base + "?" + chosen.toString());
+    }
   }
 
   function box(checked) {

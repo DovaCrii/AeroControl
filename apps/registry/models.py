@@ -584,6 +584,13 @@ class Aircraft(StatusHistoryMixin, BaseModel):
                 errors["year"] = _("Enter a year between 1950 and %(year)s.") % {
                     "year": latest
                 }
+        hold = self.workshop_block(self.current_location, self.status)
+        if hold is not None:
+            stored = type(self).objects.values_list("current_location", flat=True)
+            moved = stored.get(pk=self.pk) != self.current_location
+            errors["current_location" if moved else "status"] = ValidationError(
+                self.workshop_block_message(hold), code="workshop_hold"
+            )
         if errors:
             raise ValidationError(errors)
         self._normalize_insurance_status()
@@ -679,9 +686,74 @@ class Aircraft(StatusHistoryMixin, BaseModel):
             }
         return steps
 
+    def set_location(self, location, site=None, user=None):
+        """LV-631: say where the equipment is, leaving its cost center alone.
+
+        The change is logged by `track_aircraft_location`. Returns True when
+        something changed.
+        """
+        if location not in dict(self.LOCATION_CHOICES):
+            raise ValidationError({"current_location": _("Unknown location.")})
+        if location != "on_site":
+            site = None
+        elif site is None:
+            raise ValidationError(
+                {"current_site": _("Select the site the aircraft is deployed to.")}
+            )
+        fields = ["current_location", "current_site", "updated_at"]
+        with transaction.atomic():
+            row = type(self).objects.select_for_update().get(pk=self.pk)
+            if row.current_location == location and row.current_site_id == (
+                site.pk if site else None
+            ):
+                return False
+            hold = row.workshop_block(location, row.status)
+            if hold is not None:
+                raise ValidationError(
+                    {"current_location": row.workshop_block_message(hold)}
+                )
+            row.current_location = location
+            row.current_site = site
+            row._changed_by_user = user
+            row.save(update_fields=fields)
+        self.current_location, self.current_site = location, site
+        return True
+
     @property
     def is_in_maintenance(self):
         return self.status == "maintenance" or self.current_location == "maintenance"
+
+    def workshop_block(self, location, status):
+        """LV-631: the open maintenance record that stops this change, or None.
+
+        Compares with the stored row: leaving the «maintenance» location, or going
+        from «maintenance» back to «active», needs the record closed or voided.
+        Writing off the aircraft (a terminal status) is still allowed. Closing and
+        voiding release it with `save()`, which does not run this.
+        """
+        if self._state.adding:
+            return None
+        before = (
+            type(self)
+            .objects.filter(pk=self.pk)
+            .values("current_location", "status")
+            .first()
+        )
+        if before is None or status in self.TERMINAL_STATUSES:
+            return None
+        leaves_place = (
+            before["current_location"] == "maintenance" and location != "maintenance"
+        )
+        back_to_active = before["status"] == "maintenance" and status == "active"
+        if not (leaves_place or back_to_active):
+            return None
+        return self.workshop_hold()
+
+    def workshop_block_message(self, hold):
+        return _(
+            "%(aircraft)s cannot leave maintenance while a maintenance record is "
+            "open (%(record)s). Close or void that record first."
+        ) % {"aircraft": self, "record": hold}
 
     def workshop_hold(self):
         """LV-454: la mantención activa en taller que retiene a esta aeronave, o None."""
@@ -2202,6 +2274,27 @@ class ResourceAssignment(BaseModel):
     class Meta:
         abstract = True
 
+    SITUATION_CHOICES = [
+        ("current", _("Current")),
+        ("future", _("Upcoming")),
+        ("ended", _("Finished")),
+        ("cancelled", _("Cancelled")),
+    ]
+
+    @property
+    def situation(self):
+        """Where the assignment stands today, from its status **and** its dates."""
+        today = timezone.localdate()
+        if self.status == "cancelled":
+            return "cancelled"
+        if self.status == "ended" or (self.end_date and self.end_date < today):
+            return "ended"
+        return "future" if self.start_date > today else "current"
+
+    @property
+    def situation_label(self):
+        return dict(self.SITUATION_CHOICES)[self.situation]
+
     def _resource_id(self):
         return getattr(self, f"{self.resource_field}_id")
 
@@ -2243,6 +2336,13 @@ class ResourceAssignment(BaseModel):
             errors[self.resource_field] = _(
                 "This resource already has an overlapping active assignment."
             )
+        if (
+            self.status in self.ACTIVE_STATUSES
+            and self.cost_center_id
+            and changed_fields(self, "cost_center", self.resource_field, "status")
+            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
+        ):
+            errors["cost_center"] = _("The contract of this cost center is closed.")
         if errors:
             raise ValidationError(errors)
 
@@ -2289,16 +2389,8 @@ class AircraftAssignment(ResourceAssignment):
             self, "cost_center", "aircraft", "status"
         ):
             return
-        errors = {}
-        if (
-            self.cost_center_id
-            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
-        ):
-            errors["cost_center"] = _("The contract of this cost center is closed.")
         if self.aircraft_id and self.aircraft.status == "retired":
-            errors["aircraft"] = _("The aircraft is retired.")
-        if errors:
-            raise ValidationError(errors)
+            raise ValidationError({"aircraft": _("The aircraft is retired.")})
 
     aircraft = models.ForeignKey(
         Aircraft, on_delete=models.PROTECT, related_name="cc_assignments"

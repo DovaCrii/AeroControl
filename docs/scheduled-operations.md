@@ -15,6 +15,7 @@ resumen corto), así que después se puede comprobar si realmente corrieron.
 | `check_monthly_records` (LV-30) | El último día del mes, crea la **revisión de cumplimiento** pendiente por cada centro de costo que voló y avisa al grupo Dirección (vuelos vs registros del mes) | Diario (actúa solo el último día 28/29/30/31) |
 | `check_monthly_review_deadline` (R6.5) | El día 15, revisa las revisiones del mes anterior que sigan **pendientes** (nadie las marcó) y las escala al grupo Dirección en un segundo correo. No crea ni cambia ninguna revisión, solo persigue lo que quedó sin firmar | Diario (actúa solo el día 15) |
 | `sync_batteries` (X.4b, programado desde LV-294) | Espeja el inventario de baterías de AeroLink en `registry.Battery` (ciclos, salud, firmware) para la evidencia ISO 7.1.3. El endpoint existe y está desplegado en `p340` desde el 2026-10-08; falta el timer y las variables `AEROLINK_*` (ver «Baterías de AeroLink» abajo). Nunca borra: una batería ausente del feed se reporta, no se elimina. **Si AeroLink no responde falla con ruido y deja un `JobRun` en error con el motivo**, que `check_scheduled_jobs` reporta en su siguiente pasada: un inventario vacío y una pasarela caída no se parecen en el registro | Diario, **antes** de `generate_alerts` (05:45) |
+| `sync_current_assignments` (LV-630, **sin timer instalado**) | Recalcula el centro de costo vigente de operadores y aeronaves desde sus asignaciones: las que terminan o empiezan por fecha no guardan nada ese día. Idempotente; `--dry-run` informa sin escribir (sólo identificadores y códigos de centro, sin nombres). Ver «Asignaciones vigentes» abajo | Diario, **antes** de `generate_alerts` (05:15) |
 | `check_flight_duty_limit` (R7.5) | Reporta al grupo Dirección los pilotos cuya **jornada de vuelo del día anterior** superó las **8 horas** (control de fatiga, ISO 45001 6.1.2). Sólo reporta: nunca edita ni rechaza un registro de vuelo | Diario |
 | `check_alert_effectiveness` (R7.6) | Escala al grupo Dirección las acciones correctivas resueltas hace **30 días** cuya eficacia **nadie confirmó**. Nunca resuelve, reabre ni verifica por su cuenta: una máquina declarando que una acción correctiva fue eficaz es lo contrario de la evidencia que pide ISO 10.2 | Diario |
 | `expire_permissions` (LV-83) | Marca como **Caducado** todo permiso de vuelo cuya vigencia terminó y que sigue en *Solicitado* o *Aprobado*. **No completa nada**: completar exige el PDF firmado de la DGAC (R2.4) y un permiso puede caducar sin haber volado nunca. No toca los denegados ni los completados. Cada cierre queda en el historial del permiso con `expire_permissions` como autor | Diario, temprano (antes de `generate_alerts`, para que un permiso ya cerrado no genere alerta ese mismo día) |
@@ -522,3 +523,31 @@ Sin `EMAIL_HOST` configurado se usa el backend de consola: el correo se imprime
 en lugar de enviarse (útil en desarrollo, y evita que un despliegue a medio
 configurar pierda avisos en silencio). Las variables están documentadas en
 `.env.example`; nunca se versionan credenciales reales.
+
+## Asignaciones vigentes (`sync_current_assignments`, LV-630)
+
+**El timer no está instalado.** Antes de instalarlo, la persona dueña revisa la salida en seco
+en la VM y decide. La primera pasada puede corregir datos antiguos que quedaron desalineados (una
+ficha editada a mano que dice otra faena que su asignación abierta): el comando hace mandar a
+la asignación.
+
+```bash
+cd /opt/aerocontrol
+sudo systemd-run --pty -p User=example -p EnvironmentFile=/etc/aerocontrol.env \
+     -p WorkingDirectory=/opt/aerocontrol \
+     /home/example/.local/bin/uv run python manage.py sync_current_assignments --dry-run
+```
+
+Cada línea es `tipo identificador: faena actual -> faena calculada` (`-` = sin faena). Los
+registros sin ninguna asignación no se tocan. Con la salida revisada, el timer se instala con la
+misma función `mkjob` de arriba:
+
+```bash
+mkjob sync-assignments "sync_current_assignments" "*-*-* 05:15:00"
+systemctl daemon-reload
+systemctl enable --now aerocontrol-sync-assignments.timer
+```
+
+Pendiente al instalarlo: sumar el comando a `WATCHED_JOBS` (`apps/core/jobs.py`) para que el
+vigilante avise si deja de correr. No está ahí todavía porque avisaría «nunca corrió» a
+Dirección mientras el timer no exista.

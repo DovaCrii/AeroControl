@@ -17,36 +17,59 @@ from .models import (
 )
 
 
-def _current_cost_center(model, resource_field, resource_id):
-    """The cost center a resource currently belongs to, or None.
+def current_assignment(model, resource_field, resource_id, today=None):
+    """The assignment in force today, or None.
 
-    Current = an active, non-archived assignment whose period includes today
-    (open-ended assignments count); the most recently started one wins.
+    In force = active or planned, not archived, already started and not past its
+    term (open-ended counts). The most recently started one wins.
     """
-    today = timezone.localdate()
-    assignment = (
+    today = today or timezone.localdate()
+    return (
         model.objects.filter(
             is_active=True,
             status__in=model.ACTIVE_STATUSES,
+            start_date__lte=today,
             **{f"{resource_field}_id": resource_id},
         )
         .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
-        .order_by("-start_date")
+        .select_related("cost_center")
+        .order_by("-start_date", "-created_at")
         .first()
     )
-    return assignment.cost_center if assignment else None
 
 
-def _sync(model, resource_field, kind, instance):
-    resource = getattr(instance, resource_field)
-    new_cc = _current_cost_center(model, resource_field, resource.pk)
-    old_cc_id = resource.cost_center_id
-    new_cc_id = new_cc.pk if new_cc else None
-    if old_cc_id == new_cc_id:
-        return
-    if new_cc_id is None:
+def cost_center_change(model, resource_field, resource, today=None):
+    """`(old_id, new_center, assignment)` when the resource is out of date, else None.
+
+    A center is only released when an assignment put it there (one that already
+    started, whatever its status now). A value that no assignment backs -- data
+    imported before the assignments existed -- is never erased, only replaced by
+    an assignment in force.
+    """
+    today = today or timezone.localdate()
+    assignment = current_assignment(model, resource_field, resource.pk, today)
+    old_id = resource.cost_center_id
+    new_cc = assignment.cost_center if assignment else None
+    if old_id == (new_cc.pk if new_cc else None):
+        return None
+    if (
+        new_cc is None
+        and not model.objects.filter(
+            cost_center_id=old_id,
+            start_date__lte=today,
+            **{f"{resource_field}_id": resource.pk},
+        ).exists()
+    ):
+        return None
+    return old_id, new_cc, assignment
+
+
+def apply_cost_center_change(kind, resource, change, *, user=None, detail=""):
+    """Log the movement and write the denormalized field. The only writer."""
+    old_id, new_cc, _assignment = change
+    if new_cc is None:
         movement = "released"
-    elif old_cc_id is None:
+    elif old_id is None:
         movement = "assigned"
     else:
         movement = "reassigned"
@@ -54,14 +77,30 @@ def _sync(model, resource_field, kind, instance):
         resource_kind=kind,
         resource_id=resource.pk,
         movement=movement,
-        from_cost_center_id=old_cc_id,
+        from_cost_center_id=old_id,
         to_cost_center=new_cc,
-        # The view sets these on the assignment instance when it has a request.
-        changed_by_user=getattr(instance, "_changed_by_user", None),
-        detail=getattr(instance, "_movement_detail", ""),
+        changed_by_user=user,
+        detail=detail,
     )
     resource.cost_center = new_cc
     resource.save(update_fields=["cost_center", "updated_at"])
+
+
+def _sync(model, resource_field, kind, instance):
+    resource = getattr(instance, resource_field)
+    # The cached object may predate other writes: compare with the stored value.
+    resource.refresh_from_db(fields=["cost_center"])
+    change = cost_center_change(model, resource_field, resource)
+    if change is None:
+        return
+    apply_cost_center_change(
+        kind,
+        resource,
+        change,
+        # The view sets these on the assignment instance when it has a request.
+        user=getattr(instance, "_changed_by_user", None),
+        detail=getattr(instance, "_movement_detail", ""),
+    )
 
 
 def sync_operator_assignment(sender, instance, **kwargs):
