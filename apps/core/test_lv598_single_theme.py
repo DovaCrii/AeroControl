@@ -2,7 +2,7 @@
 
 El propietario decidió que nadie conserva el tema oscuro: se retira el botón, la carga es
 siempre clara (aunque el sistema operativo pida oscuro) y la preferencia guardada se borra.
-El CSS oscuro se retira después (`LV-600` en las hojas globales).
+El CSS oscuro se retira después (`LV-600` en las hojas globales, `LV-601` en los módulos).
 """
 
 import json
@@ -70,12 +70,24 @@ def test_the_shell_has_no_button_and_declares_the_petrol_browser_bar():
 DARK_RULE = re.compile(r'\[data(?:-bs)?-theme="dark"\]|prefers-color-scheme:\s*dark')
 
 
-@pytest.mark.parametrize("name", ["app", "identity", "tech", "imagery"])
-def test_the_global_sheets_carry_no_dark_theme_rule(name):
-    """LV-600: nada en las hojas globales espera ya un tema oscuro (los comentarios no cuentan)."""
-    css = _text(ROOT / "static" / "css" / f"{name}.css")
+SHEETS = sorted((ROOT / "static" / "css").glob("*.css"))
 
-    assert not DARK_RULE.search(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+
+@pytest.mark.parametrize("sheet", SHEETS, ids=lambda p: p.name)
+def test_no_sheet_carries_a_dark_theme_rule(sheet):
+    """LV-600/LV-601: ninguna hoja espera ya un tema oscuro (los comentarios no cuentan)."""
+    assert not DARK_RULE.search(re.sub(r"/\*.*?\*/", "", _text(sheet), flags=re.S))
+
+
+def test_no_script_watches_for_a_theme_change():
+    for script in (ROOT / "static" / "js").rglob("*.js"):
+        code = _code(script)
+        for gone in (
+            "aero:themechange",
+            'attributeFilter: ["data-theme"]',
+            "dataset.theme",
+        ):
+            assert gone not in code, (script.name, gone)
 
 
 def test_no_dead_rules_are_left_for_the_button():

@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-601 (2026-12-28)
+
+- Retirado el resto del tema oscuro en las hojas y scripts de cada módulo y del acceso. La aplicación se ve igual.
+
 ### LV-600 (2026-12-28)
 
 - Limpieza del tema oscuro en las hojas globales: unos 17 KB menos de CSS. La aplicación y lo impreso se ven igual.

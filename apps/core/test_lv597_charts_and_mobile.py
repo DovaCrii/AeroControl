@@ -27,7 +27,7 @@ def _css(name):
 
 
 def _light_palette():
-    line = re.search(r"light: \[([^\]]+)\]", _read("js/dashboard.js")).group(1)
+    line = re.search(r"var palette = \[([^\]]+)\]", _read("js/dashboard.js")).group(1)
     return re.findall(r"#[0-9A-Fa-f]{6}", line)
 
 
@@ -40,14 +40,13 @@ def test_every_light_chart_colour_can_be_seen(surface):
         assert _ratio(_tokens(), colour, surface) >= 3, colour
 
 
-def test_the_flights_line_takes_its_colour_from_the_palette_of_the_theme():
+def test_the_flights_line_takes_its_colour_from_the_palette():
     js = _read("js/dashboard.js")
 
     assert "borderColor: palette[1]" in js
     assert "pointBackgroundColor: palette[1]" in js
-    # Al cambiar de tema la línea se vuelve a pintar; el oscuro conserva su turquesa.
-    assert "dataset.borderColor = palette[1]" in js
-    assert re.search(r"dark: \['#[0-9A-F]{6}', '#42D4C6'", js)
+    # LV-601: un solo tema, una sola paleta y nada que repintar.
+    assert "aero:themechange" not in js and "dark" not in js
 
 
 def test_a_long_fact_label_wraps_inside_its_own_column():
@@ -73,8 +72,8 @@ def test_headings_and_copy_boxes_do_not_cut_words_in_half():
     assert "flex-wrap: wrap" in row
 
 
-def test_the_airspace_fallback_is_the_current_dark_edge():
-    edge = re.findall(r"--id-edge: (#[0-9a-f]{6});", _read("css/identity.css"))[1]
+def test_the_airspace_fallback_is_the_current_edge():
+    edge = re.findall(r"--id-edge: (#[0-9a-f]{6});", _read("css/identity.css"))[0]
 
     assert f"var(--id-edge, {edge})" in _read("css/airspace.css")
 

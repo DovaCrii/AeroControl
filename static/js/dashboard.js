@@ -34,14 +34,7 @@
     return el ? el.dataset.label || '' : '';
   }
 
-  // The navy first slot was invisible in dark mode (1.16:1 against the card),
-  // so the palette is picked per theme and re-applied on theme change.
-  var palettes = {
-    light: ['#172737', '#126878', '#B4471F', '#9A5B12', '#1F7A6E', '#5B3FD0', '#C22835', '#3A6A8C'],
-    dark: ['#5B8FD9', '#42D4C6', '#F08A6B', '#F4B266', '#4FBFAE', '#A184F0', '#F2606D', '#6FA8CF'],
-  };
-  var isDark = function () { return document.documentElement.dataset.theme === 'dark'; };
-  var palette = isDark() ? palettes.dark : palettes.light;
+  var palette = ['#172737', '#126878', '#B4471F', '#9A5B12', '#1F7A6E', '#5B3FD0', '#C22835', '#3A6A8C'];
   var textColor = getComputedStyle(document.body).color;
   var charts = [];
   // LV-109: a chart is built only when **both** halves are there -- its data and
@@ -94,31 +87,5 @@
         plugins: { legend: { labels: { color: textColor } } },
         scales: { y: { beginAtZero: true, ticks: { color: textColor } }, x: { ticks: { color: textColor } } }
       }
-  });
-
-  // Recolour on theme change: base.html already emits aero:themechange, but
-  // nothing listened, so axes/legends kept the previous theme's colours until
-  // a reload.
-  document.addEventListener('aero:themechange', function () {
-    palette = isDark() ? palettes.dark : palettes.light;
-    var color = getComputedStyle(document.body).color;
-    charts.forEach(function (chart) {
-      chart.data.datasets.forEach(function (dataset) {
-        if (dataset.borderColor) {
-          dataset.borderColor = palette[1];
-          dataset.pointBackgroundColor = palette[1];
-          dataset.backgroundColor = palette[1] + '26';
-        }
-        if (Array.isArray(dataset.backgroundColor)) {
-          dataset.backgroundColor = palette.slice(0, dataset.backgroundColor.length);
-        }
-      });
-      var legend = chart.options.plugins && chart.options.plugins.legend;
-      if (legend && legend.labels) legend.labels.color = color;
-      Object.values(chart.options.scales || {}).forEach(function (scale) {
-        if (scale && scale.ticks) scale.ticks.color = color;
-      });
-      chart.update();
-    });
   });
 })();

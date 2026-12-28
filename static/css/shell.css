@@ -1,5 +1,5 @@
 /* LV-594 «Pizarra & Niebla» (docs/rediseno/DESIGN.md). Sólo pantalla; se carga después de identity.css.
-   Todo lo que sigue a `:root` vale sólo en claro: el oscuro conserva sus reglas hasta que se retire.
+   `html:root` da a cada regla la especificidad con que se impone a `app.css` e `identity.css`.
    Dentro del menú los `--ac-*` y `--id-*` apuntan al shell, así cada regla existente se pinta sola;
    la acción (petróleo) no se usa ahí: las filas van en gris claro y el ámbar marca sólo la actual. */
 :root {
@@ -14,11 +14,11 @@
   --ac-shell-focus: #f0f5f8;
 }
 
-html:not([data-theme="dark"]) .navbar.navy { background: var(--ac-shell-bg); }
-html:not([data-theme="dark"]) .navbar.navy { --ac-focus-ring: var(--ac-shell-focus); }
+html:root .navbar.navy { background: var(--ac-shell-bg); }
+html:root .navbar.navy { --ac-focus-ring: var(--ac-shell-focus); }
 /* El menú de la cuenta es una caja clara colgada de la barra: foco del área de trabajo. */
-html:not([data-theme="dark"]) .navbar.navy .dropdown-menu { --ac-focus-ring: var(--ac-navy); }
-html:not([data-theme="dark"]) .sidebar {
+html:root .navbar.navy .dropdown-menu { --ac-focus-ring: var(--ac-navy); }
+html:root .sidebar {
   --ac-bg: var(--ac-shell-raised);
   --ac-surface: var(--ac-shell-bg);
   --ac-surface-raised: var(--ac-shell-raised);
@@ -37,23 +37,23 @@ html:not([data-theme="dark"]) .sidebar {
   color: var(--ac-shell-text);
 }
 /* La fila actual: el fondo solo no basta (1,53:1), lleva marca de acento y negrita. */
-html:not([data-theme="dark"]) .sidebar a.active {
+html:root .sidebar a.active {
   background: var(--ac-shell-selected);
   color: var(--ac-shell-text);
   box-shadow: inset 3px 0 0 var(--ac-shell-accent);
 }
-html:not([data-theme="dark"]) .sidebar a.active .nav-icon { color: var(--ac-shell-accent); }
+html:root .sidebar a.active .nav-icon { color: var(--ac-shell-accent); }
 
 /* El rojo y el verde de Bootstrap, como texto, bajan de 4,5:1 sobre las capas grises. */
-html:not([data-theme="dark"]) .text-danger { color: var(--sev-critical-text) !important; }
-html:not([data-theme="dark"]) .text-success { color: var(--id-ok-text) !important; }
-html:not([data-theme="dark"]) .btn-outline-danger {
+html:root .text-danger { color: var(--sev-critical-text) !important; }
+html:root .text-success { color: var(--id-ok-text) !important; }
+html:root .btn-outline-danger {
   --bs-btn-color: var(--sev-critical-text); --bs-btn-border-color: var(--sev-critical-text);
   --bs-btn-hover-bg: var(--sev-critical-text); --bs-btn-hover-border-color: var(--sev-critical-text);
   --bs-btn-active-bg: var(--sev-critical-text); --bs-btn-active-border-color: var(--sev-critical-text);
   --bs-btn-disabled-color: var(--sev-critical-text); --bs-btn-disabled-border-color: var(--sev-critical-text);
 }
-html:not([data-theme="dark"]) .btn-outline-success {
+html:root .btn-outline-success {
   --bs-btn-color: var(--id-ok-text); --bs-btn-border-color: var(--id-ok-text);
   --bs-btn-hover-bg: var(--id-ok-text); --bs-btn-hover-border-color: var(--id-ok-text);
   --bs-btn-active-bg: var(--id-ok-text); --bs-btn-active-border-color: var(--id-ok-text);
@@ -61,7 +61,7 @@ html:not([data-theme="dark"]) .btn-outline-success {
 }
 
 /* Lo que Bootstrap y el asterisco pintan como texto y baja de 4,5:1 sobre las capas grises. */
-html:not([data-theme="dark"]) :is(.requiredField .asteriskField, .kanban-due.is-overdue, .readiness-pct.is-below) {
+html:root :is(.requiredField .asteriskField, .kanban-due.is-overdue, .readiness-pct.is-below) {
   color: var(--sev-critical-text);
 }
-html:not([data-theme="dark"]) code { color: var(--ac-primary-hover); }
+html:root code { color: var(--ac-primary-hover); }

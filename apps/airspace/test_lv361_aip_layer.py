@@ -584,10 +584,10 @@ def contrast(a, b):
 
 
 def _app_tokens(name):
-    """[light, dark] hex of a base token (the file defines it once per theme, light first)."""
+    """Screen hex of a base token, as a one-item list (single theme since LV-598; paper comes last)."""
     found = re.findall(rf"--{name}:\s*(#[0-9a-fA-F]{{6}})", APP)
-    assert len(found) >= 2, name
-    return found[0], found[-1]
+    assert found, name
+    return found[:1]
 
 
 def test_the_reference_line_reads_against_the_halo_and_against_black():
@@ -600,9 +600,7 @@ def test_the_reference_line_reads_against_the_halo_and_against_black():
 @pytest.mark.parametrize(
     "tone", ["advisory", "nominal", "warning"], ids=["aip", "google", "discrepancy"]
 )
-def test_the_source_chips_and_the_discrepancy_text_are_readable_in_both_themes(
-    tone, theme
-):
+def test_the_source_chips_and_the_discrepancy_text_are_readable(tone, theme):
     text = _app_tokens(f"sev-{tone}-text")[theme]
     background = _app_tokens(f"sev-{tone}-bg")[theme]
     assert contrast(text, background) >= 4.5

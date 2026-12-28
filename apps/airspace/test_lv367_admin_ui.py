@@ -135,7 +135,7 @@ process.stdin.on('end', async () => {
     new Function('window', 'document', 'L', 'fetch', 'MutationObserver', 'getComputedStyle', 'console', code)(
       window, document, L, fetch, MutationObserver,
       () => ({ getPropertyValue: name => state.css[name] || '' }), window.console);
-    return { state, log, nodes, document, map, handlers, onMap, all, observer: () => observerCallback() };
+    return { state, log, nodes, document, map, handlers, onMap, all, observed: () => observerCallback !== null };
   }
 
   const summary = (layerObj) => ({ kind: layerObj.kind, role: layerObj.airRole || null,
@@ -185,12 +185,12 @@ process.stdin.on('end', async () => {
   box.checked = false; box.listeners.change[0](); await tick();
   out.off2 = withOn(env, env.log.layers).filter(l => (/^admin(Halo|Line)$/.test(String(l.role)) || l.cls === 'air-admin-tag-wrap') && l.on).length;
 
-  // C. el tema cambia: los colores se releen.
-  env = makeEnv({ zoom: 5, css: { '--id-air-admin-line': '#ffffff', '--id-air-admin-halo': '#0b1220',
+  // C. un solo tema (LV-601): los colores salen del CSS al dibujar y nadie observa cambios de tema.
+  env = makeEnv({ zoom: 5, css: { '--id-air-admin-line': '#101010', '--id-air-admin-halo': '#0b1220',
     '--id-air-admin-region': '#ffd166' } }); await tick();
   const boxC = adminBox(env); boxC.checked = true; boxC.listeners.change[0](); await tick();
-  env.state.css['--id-air-admin-line'] = '#101010'; env.observer();
-  out.theme = env.log.layers.filter(l => l.restyle && l.role === 'adminLine').map(l => l.style.color);
+  out.theme = env.log.layers.filter(l => !l.restyle && l.airRole === 'adminLine').map(l => l.options.color);
+  out.observed = env.observed();
 
   // D. elegir una comuna y una región.
   for (const [key, query] of [['commune', input.queries.commune], ['region', input.queries.region]]) {
@@ -370,8 +370,9 @@ def test_region_names_show_from_zoom_five_and_commune_names_from_nine(run):
     assert {layer_["minZoom"] for layer_ in nine if layer_["on"]} == {5, 9}
 
 
-def test_the_colours_are_read_from_css_and_read_again_when_the_theme_changes(run):
+def test_the_colours_are_read_from_css(run):
     assert run["theme"] and set(run["theme"]) == {"#101010"}
+    assert run["observed"] is False
     assert (
         "--id-air-admin-line" in JS
         and "--id-air-admin-halo" in JS

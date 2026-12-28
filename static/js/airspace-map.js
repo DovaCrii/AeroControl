@@ -1356,22 +1356,6 @@
     });
   }
 
-  function restyleAdmin() {
-    var colors = adminColors();
-    Object.keys(admin.levels).forEach(function (lod) {
-      admin.levels[lod].halo.setStyle({ color: colors.halo });
-      admin.levels[lod].line.setStyle({ color: colors.line });
-    });
-    admin.highlight.forEach(function (layer) {
-      if (layer.airRole === "adminHighlightHalo") {
-        layer.setStyle({ color: colors.halo });
-      } else if (admin.selected && admin.selected.kind === "region") {
-        layer.setStyle({ fillColor: colors.region });
-      } else {
-        layer.setStyle({ color: colors.region, fillColor: colors.region });
-      }
-    });
-  }
 
   function adminSection(title, items) {
     var section = el("section", "air-near-sec");
@@ -2085,22 +2069,6 @@
         setTool("");
       }
     });
-    new MutationObserver(function () {
-      var color = airstripColor();
-      var halo = haloColor();
-      features.forEach(function (entry) {
-        entry.layers.forEach(function (layer) {
-          if (layer.options && layer.options.airstrip) {
-            layer.setStyle({ fillColor: color });
-          } else if (layer.options && layer.options.airHalo) {
-            layer.setStyle({ fillColor: halo });
-          }
-        });
-      });
-      if (map) {
-        restyleAdmin();
-      }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   /* Carga con estado de error claro: el motivo va a la consola y la persona tiene «Reintentar». Si el

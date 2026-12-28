@@ -196,4 +196,5 @@ class TestCharts:
         assert 'class="fa-area"' in svg
         assert svg.index("fa-area") < svg.index("fa-line")
         assert "stroke: var(--fa-line)" in css
-        assert "--fa-line: #1E418C" in css and "--fa-line: #60C4F5" in css
+        # LV-601: un solo tema, una sola tinta.
+        assert "--fa-line: #1E418C" in css
