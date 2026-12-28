@@ -38,7 +38,35 @@
 .wt-register .form-select { width: 12rem; }
 .wt-alerts :is(th, td) { padding-inline: 0.35rem !important; }
 #table-wrapper .wt-alerts .alert-actions { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; gap: 0.25rem; }
-#table-wrapper .wt-alerts .alert-actions .btn { padding-block: 0; min-height: 24px; font-size: var(--id-fs-xs); }
+/* El ancho mínimo común de `.alert-actions` (LV-110) no cabe con los dos botones en una línea. */
+#table-wrapper .wt-alerts .alert-actions .btn { min-width: 0; padding-block: 0; min-height: 28px; font-size: var(--id-fs-xs); }
+/* LV-641 */
+/* A 1366 un reparto a medias deja el tipo debajo del código: «Entidad» toma lo que necesita. */
+@media screen and (min-width: 1366px) and (max-width: 1439.98px) {
+  .wt-alerts:not(.has-resolution) th[data-col="entity"] { width: 192px; }
+}
+/* Con «Resolución» a la vista y sin ancho de sobra, las acciones se apilan para dejar aire al
+   texto. Apiladas bajan a 24 px (mínimo de WCAG 2.5.8) para que la fila no pase de 56. */
+@media screen and (min-width: 1366px) and (max-width: 1679.98px) {
+  #table-wrapper .wt-alerts.has-resolution thead th:last-child { width: 108px; }
+  #table-wrapper .wt-alerts.has-resolution .alert-actions { flex-direction: column; align-items: flex-end; gap: 2px; min-height: 0; }
+  #table-wrapper .wt-alerts.has-resolution .alert-actions .btn { min-height: 24px; line-height: 1.25rem; }
+}
+.wt-alerts td.wt-c-number { font-size: 0.875rem; }
+.wt-alerts td.wt-c-number strong { font-weight: 700; }
+.wt-alerts .al-kind { display: inline-block; margin-left: 0.35rem; vertical-align: middle; }
+.wt-alerts td.wt-c-centre { font-size: 0.875rem; }
+.wt-alerts td.wt-extra > .text-nowrap { color: var(--ac-text-secondary); font-size: var(--id-fs-sm); }
+.wt-alerts .al-owner { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.wt-alerts .al-owner > .ac-glyph-control { flex: none; }
+/* «Sin asignar» sigue con símbolo, texto y color, sin competir con el vencimiento. */
+.wt-alerts .al-flag { padding: 0; border: 0; background: none; font-size: var(--id-fs-sm); }
+@media screen {
+  #main-content:has(.wt-alerts) > * { max-width: 90rem; margin-inline: auto; }
+}
+@media screen and (max-width: 767.98px) {
+  #table-wrapper .wt-alerts .alert-actions .btn, #table-wrapper .wt-alerts .al-owner > .btn { min-height: 44px; }
+}
 #main-content .page-header > .d-flex .btn { font-size: var(--id-fs-sm); padding: 0.3rem 0.6rem; }
 
 /* Fila cómoda de 48 px (compacta de 40): primero más «+N» y acciones discretas. */
@@ -91,20 +119,19 @@
   #table-wrapper .wt-logs colgroup > col:nth-last-child(1) { width: 112px; }
   #table-wrapper .wt-logs :is(th, td) { padding-inline: 0.35rem; }
   #table-wrapper .wt-logs > tbody > tr > td { padding-block: 0.1rem; }
-  /* Alertas: nueve columnas sin colgroup; ancho fijo por nombre de columna. */
+  /* Alertas (LV-641): sin colgroup; ancho por nombre de columna. «Entidad» y «Regla» no lo
+     llevan: se reparten a partes iguales lo que sobra. */
   #table-wrapper .wt-alerts { table-layout: fixed; }
-  #table-wrapper .wt-alerts > thead > tr > th { white-space: normal; }
+  #table-wrapper .wt-alerts > thead > tr > th { white-space: normal; font-size: var(--id-fs-sm); font-weight: 600; }
   #table-wrapper .wt-alerts > tbody > tr > td { padding-block: 0.1rem; overflow-wrap: anywhere; }
   .wt-alerts :is(.badge, .id-chip, .al-flag, .al-sev span) { white-space: normal; text-align: center; }
-  .wt-alerts th[data-col="entity_type"] { width: 100px; }
-  .wt-alerts th[data-col="entity"] { width: 146px; }
+  .wt-alerts th[data-col="expiry"] { width: 150px; }
   .wt-alerts th[data-col="cost_centre"] { width: 92px; }
-  .wt-alerts th[data-col="owner"] { width: 126px; }
+  .wt-alerts th[data-col="owner"] { width: 150px; }
   .wt-alerts th[data-col="triggered"] { width: 92px; }
-  .wt-alerts th[data-col="expiry"] { width: 124px; }
-  .wt-alerts th[data-col="resolution"] { width: 80px; }
+  .wt-alerts th[data-col="resolution"] { width: 190px; }
   .wt-alerts thead th:first-child:not([data-col]) { width: 34px; }
-  .wt-alerts thead th:last-child { width: 108px; }
+  .wt-alerts thead th:last-child { width: 196px; }
   /* La casilla injertada: una fila de filtros activos no la ensancha. */
   #table-wrapper colgroup > col.col-select { width: 36px; }
 }
