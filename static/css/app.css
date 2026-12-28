@@ -247,7 +247,7 @@ body.is-resizing-sidebar {
    brand or the account controls (it is hidden below md via d-none d-md-flex). */
 .navbar .global-search {
   max-width: 22rem;
-  flex: 0 1 22rem;
+  flex: 1 1 10rem;
 }
 
 /* == UX-24 / UX-25 · la paleta de comandos =================================
@@ -1015,7 +1015,7 @@ main {
   .sidebar.is-collapsed .sidebar-toolbar { justify-content: center; padding-inline: 0; }
   .sidebar.is-collapsed .sidebar-toolbar-title { display: none; }
   .sidebar.is-collapsed .sidebar-collapse svg { transform: rotate(180deg); }
-  .sidebar.is-collapsed .nav-item { position: relative; justify-content: center; padding-inline: 0; font-size: 0; }
+  .sidebar.is-collapsed .nav-item { flex-direction: column; justify-content: center; padding-inline: 0; font-size: 0; gap: 0; }
   .sidebar.is-collapsed .nav-icon { margin: 0; }
   /* LV-170: con la barra en modo icono el rótulo del grupo no se dibuja (regla
      de arriba), así que no habría con qué volver a desplegarlo y las filas de un
@@ -1035,12 +1035,10 @@ main {
   }
 
   /* Keep the pending-alert count visible while collapsed: it is the one piece
-     of live state in the nav, so hiding it removed the reason to glance at
-     it. Rendered as a compact dot-badge pinned to the icon. */
+     of live state in the nav. Under the icon: pinned on top it covered the
+     bell (LV-595). `.ms-auto` already sets the left margin. */
   .sidebar.is-collapsed .nav-item .badge {
-    position: absolute;
-    top: 4px;
-    right: 8px;
+    margin-right: auto;
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
@@ -2787,6 +2785,7 @@ a.admin-metric:hover { border-color: var(--ac-text-secondary); }
 
 .sigo-field-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;

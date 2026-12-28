@@ -4,11 +4,16 @@
 .ac-facts { --bs-table-bg: transparent; }
 .ac-facts > tbody > tr > * { border: solid var(--ac-border); border-width: 0 0 1px; }
 .ac-facts > tbody > tr > th { width: 28%; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); font-weight: 600; white-space: normal; }
+/* LV-597: la regla global `th:first-child { white-space: nowrap }` de las listas ganaba aquí. */
+.table.ac-facts > tbody > tr > th:first-child { white-space: normal; }
 
 @container (min-width: 46rem) {
   .ac-facts--2 > tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
   .ac-facts--2 > tbody > tr { display: grid; grid-template-columns: minmax(8rem, 38%) minmax(0, 1fr); border-bottom: 1px solid var(--ac-border); }
-  .ac-facts--2 > tbody > tr > * { width: auto; border: 0; overflow-wrap: anywhere; }
+  .ac-facts--2 > tbody > tr > * { border: 0; overflow-wrap: anywhere; }
+  /* El 28 % de la etiqueta se medía sobre su propia columna y la dejaba en 41 px. */
+  .ac-facts--2 > tbody > tr > th,
+  .ac-facts--2 > tbody > tr > td { width: auto; }
 }
 
 /* En el DOM el costado va primero (en el teléfono «Qué falta» es lo primero); desde 1200 px, a la derecha. */

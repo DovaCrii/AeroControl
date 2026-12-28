@@ -37,7 +37,7 @@
   // The navy first slot was invisible in dark mode (1.16:1 against the card),
   // so the palette is picked per theme and re-applied on theme change.
   var palettes = {
-    light: ['#1B2A4A', '#2EC4B6', '#E76F51', '#F4A261', '#2A9D8F', '#6B4CE6', '#E63946', '#457B9D'],
+    light: ['#172737', '#126878', '#B4471F', '#9A5B12', '#1F7A6E', '#5B3FD0', '#C22835', '#3A6A8C'],
     dark: ['#5B8FD9', '#42D4C6', '#F08A6B', '#F4B266', '#4FBFAE', '#A184F0', '#F2606D', '#6FA8CF'],
   };
   var isDark = function () { return document.documentElement.dataset.theme === 'dark'; };
@@ -82,11 +82,11 @@
         datasets: [{
           label: labelFor('chart-monthly-flights'),
           data: flightData.map(function (d) { return d.count; }),
-          borderColor: '#2EC4B6',
-          backgroundColor: 'rgba(46,196,182,0.15)',
+          borderColor: palette[1],
+          backgroundColor: palette[1] + '26',
           fill: true,
           tension: 0.3,
-          pointBackgroundColor: '#2EC4B6',
+          pointBackgroundColor: palette[1],
         }]
       },
       options: {
@@ -104,6 +104,11 @@
     var color = getComputedStyle(document.body).color;
     charts.forEach(function (chart) {
       chart.data.datasets.forEach(function (dataset) {
+        if (dataset.borderColor) {
+          dataset.borderColor = palette[1];
+          dataset.pointBackgroundColor = palette[1];
+          dataset.backgroundColor = palette[1] + '26';
+        }
         if (Array.isArray(dataset.backgroundColor)) {
           dataset.backgroundColor = palette.slice(0, dataset.backgroundColor.length);
         }

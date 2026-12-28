@@ -26,6 +26,7 @@ from django.utils import translation
 
 from apps.core.lockout import cooloff_minutes, lockout_response
 from apps.core.test_lv207_one_colour_per_section import contrast
+from apps.core.test_pizarra_tokens import contrast_tool
 
 CSS = Path(settings.BASE_DIR) / "static" / "css" / "login.css"
 TEMPLATE = Path(settings.BASE_DIR) / "templates" / "registration" / "login.html"
@@ -204,17 +205,25 @@ class TestTheButtonKeepsItsContrastInBothThemes:
         match = re.search(rf"{name}:\s*([^;]+);", css)
         return match.group(1).strip()
 
+    @staticmethod
+    def _primary(theme):
+        """`--ac-primary` leído de las hojas globales, no escrito aquí."""
+        tokens = contrast_tool.load(
+            [CSS.parent / "app.css", CSS.parent / "identity.css"]
+        )[theme]
+        return contrast_tool.resolve(tokens, tokens["ac-primary"])
+
     def test_light_theme_clears_aa(self):
-        # `--login-accent` apunta al token de la app; el valor de respaldo es el
-        # mismo `#087f78` que `--ac-primary` declara en claro.
-        assert contrast("#ffffff", "#087f78") >= 4.5
+        ink = self._token("--login-accent-ink")
+        assert contrast(ink, self._primary("claro")) >= 4.5
 
     def test_dark_theme_clears_aa(self):
-        assert contrast("#0d1520", "#42d4c6") >= 4.5
+        ink = self._token("--login-accent-ink", dark=True)
+        assert contrast(ink, self._primary("oscuro")) >= 4.5
 
     def test_white_on_the_dark_accent_would_have_failed(self):
         """El error que este diseño evita, escrito para que no se reintroduzca."""
-        assert contrast("#ffffff", "#42d4c6") < 4.5
+        assert contrast("#ffffff", self._primary("oscuro")) < 4.5
 
     def test_the_foreground_flips_with_the_theme(self):
         assert self._token("--login-accent-ink") == "#ffffff"
@@ -227,3 +236,39 @@ class TestTheCacheBusterIsGone:
         `?v=20260724-legibility` no hacía nada — y sugería una política de cache
         que no existe."""
         assert "?v=" not in TEMPLATE.read_text(encoding="utf-8")
+
+
+class TestTheAccessScreenInPizarra:
+    """LV-596: el borde de los campos llegaba a 1,48:1 (claro) y 1,65:1 (oscuro), y las
+    pruebas de contraste medían colores escritos a mano. Aquí se leen del CSS."""
+
+    TOKENS = TestTheButtonKeepsItsContrastInBothThemes
+
+    @pytest.mark.parametrize("dark", [False, True])
+    def test_a_field_border_can_be_seen(self, dark):
+        border = self.TOKENS._token("--login-input-border", dark)
+        card = self.TOKENS._token("--login-card-bg", dark)
+        field = "#1b2737" if dark else "#ffffff"
+
+        assert contrast(border, card) >= 3
+        assert contrast(border, field) >= 3
+
+    def test_in_light_the_button_is_the_action_colour_and_dark_keeps_its_own(self):
+        css = CSS.read_text(encoding="utf-8")
+        rule = re.search(
+            r'html:not\(\[data-theme="dark"\]\) \.login-card \.btn-primary '
+            r"\{([^}]*)\}",
+            css,
+        )
+        fill = re.search(r"background:\s*(#[0-9a-f]{6})", rule.group(1)).group(1)
+        ink = re.search(r"[^-]color:\s*(#[0-9a-f]{6})", rule.group(1)).group(1)
+
+        app = (CSS.parent / "app.css").read_text(encoding="utf-8")
+        assert fill == re.search(r"--ac-primary:\s*(#[0-9a-f]{6})", app).group(1)
+        assert contrast(ink, fill) >= 4.5
+
+    def test_the_hero_photo_is_requested_early_and_only_where_it_is_shown(self):
+        html = TEMPLATE.read_text(encoding="utf-8")
+
+        assert 'rel="preload" as="image"' in html
+        assert 'media="(min-width: 992px)"' in html
