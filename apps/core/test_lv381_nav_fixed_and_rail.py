@@ -13,10 +13,8 @@ Cuatro defectos medidos en el navegador sobre `origin/main 21ba8fc`:
 - V4: `.sidebar-label:first-of-type` calzaba con cada titulo de grupo y borraba la
   linea que separa los grupos.
 
-La prueba de V2 **ejecuta** la cascada en vez de buscar texto: lee la declaracion
-`!important` de Bootstrap y exige que la regla del rail tambien lo sea y tenga mas
-especificidad. Una regla igual de sensata sin `!important` es exactamente la que
-fallaba.
+V2 se resuelve desde `LV-599` de otra forma: el rail ya no lista las filas; el botón
+de cada sección abre su menú flotante (ver `test_lv599_rail_flyout.py`).
 """
 
 import re
@@ -27,9 +25,6 @@ from django.conf import settings
 
 ROOT = Path(settings.BASE_DIR)
 APP_CSS = (ROOT / "static" / "css" / "app.css").read_text(encoding="utf-8")
-BOOTSTRAP = (ROOT / "static" / "vendor" / "bootstrap" / "bootstrap.min.css").read_text(
-    encoding="utf-8"
-)
 SIDEBAR = (ROOT / "templates" / "core" / "_sidebar.html").read_text(encoding="utf-8")
 _COMMENT = re.compile(r"\{%\s*comment\s*%\}.*?\{%\s*endcomment\s*%\}", re.DOTALL)
 MARKUP = _COMMENT.sub("", SIDEBAR)
@@ -43,15 +38,6 @@ def _rule_body(css: str, selector: str) -> str:
     match = pattern.search(css)
     assert match, f"no hay una regla con el selector {selector!r}"
     return match.group(1)
-
-
-def _specificity(selector: str) -> tuple[int, int, int]:
-    """(ids, clases/atributos/pseudoclases, elementos) de un selector simple."""
-    ids = len(re.findall(r"#[\w-]+", selector))
-    classes = len(re.findall(r"\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+", selector))
-    stripped = re.sub(r"#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+", " ", selector)
-    elements = len(re.findall(r"(?<![\w-])[a-zA-Z][\w-]*", stripped))
-    return ids, classes, elements
 
 
 def test_the_sidebar_has_room_to_stick_and_scrolls_on_its_own():
@@ -94,31 +80,26 @@ def test_the_top_bar_is_fixed_too():
     assert "top: var(--ac-banner-h, 0px)" in body
 
 
-def test_the_icon_rail_rule_beats_the_bootstrap_hidden_rule():
-    """V2, ejecutado: la regla del rail tiene que ganar la cascada de verdad."""
-    bootstrap_hidden = re.search(
-        r"\[hidden\]\s*\{\s*display:\s*none\s*!important", BOOTSTRAP
-    )
-    assert bootstrap_hidden, "Bootstrap ya no declara [hidden] con !important: revisar"
+def test_the_rail_leaves_the_rows_to_the_flyout():
+    """`LV-599` cambia el mecanismo de V2, no su propósito (todo destino alcanzable).
 
-    selector = ".sidebar.is-collapsed .nav-group-items[hidden]"
-    declaration = _rule_body(APP_CSS, selector)
-    ours = re.search(r"display:\s*flex\s*(!important)?", declaration)
-
-    assert ours, "la regla del rail ya no fija display:flex"
-    # Ambas importantes: decide la especificidad, y la nuestra es mayor.
-    assert ours.group(1) == "!important", (
-        "sin !important pierde contra [hidden]{display:none!important}: "
-        "en modo icono faltan 17 de 24 destinos"
+    Antes la barra listaba todas las filas y había que ganarle a
+    `[hidden]{display:none!important}` de Bootstrap. Ahora las filas se ocultan y el botón
+    de cada sección abre un panel: `app.js` quita `hidden` al abrirlo, así que no hay
+    cascada que forzar y el único `!important` de la barra desaparece.
+    """
+    assert "display: flex !important" not in APP_CSS
+    panel = _rule_body(
+        APP_CSS, ".sidebar.is-collapsed .nav-group.is-flyout > .nav-group-items"
     )
-    assert _specificity(selector) > _specificity("[hidden]")
+    assert "display: flex" in panel and "position: fixed" in panel
 
 
 @pytest.mark.parametrize("name", ["costcenter-list", "operator-list", "battery-list"])
 def test_every_group_keeps_its_rows_in_the_rail(name):
     """Las filas de cada grupo se dibujan dentro de un `.nav-group-items` del menú
-    real (el que el rail muestra aunque el grupo esté plegado). No es redundante
-    con la prueba de la cascada: aquélla mira la regla, ésta mira el HTML."""
+    real, que en modo icono es el panel flotante del grupo (`LV-599`). La prueba de
+    arriba mira la regla; ésta mira el HTML."""
     from django.urls import reverse
 
     from apps.core.testing import full_sidebar_html
@@ -133,7 +114,6 @@ def test_every_group_keeps_its_rows_in_the_rail(name):
 
     assert blocks, "el menu ya no dibuja .nav-group-items"
     assert any(href in block for block in blocks), f"{name} no esta en ningun grupo"
-    assert ".sidebar.is-collapsed .nav-group-items[hidden]" in APP_CSS
 
 
 def test_the_bulk_bar_sticks_below_the_fixed_top_bar():

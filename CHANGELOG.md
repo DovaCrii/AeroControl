@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-599 (2026-12-28)
+
+- Barra lateral colapsada: ya no lista todas las entradas; cada icono de sección abre un menú flotante (clic o teclado, `Escape` lo cierra), con la sección de la página actual marcada. Panel, Bandeja y Alertas quedan fijos arriba aunque la ventana sea baja, y «Enlaces oficiales» tiene icono propio.
+
 ### LV-598 (2026-12-28)
 
 - Un solo tema claro: se retira el botón de tema; la aplicación se ve clara aunque el equipo use modo oscuro, y la preferencia guardada se borra.
