@@ -1,7 +1,10 @@
-// Set the colour theme before first paint to avoid a flash of the wrong theme.
+// Fija el tema y las preferencias de vista antes de pintar.
 // Extracted from an inline <script> so the page needs no 'unsafe-inline' in the
 // Content-Security-Policy (MASTER_PLAN V.10). Must stay render-blocking in the
 // document <head>.
+//
+// LV-598: un solo tema, el claro, pida lo que pida el sistema operativo. La clave
+// `theme` que dejó el botón retirado se borra; densidad y barra no se tocan.
 //
 // `UX-08` suma acá la densidad de las tablas, por lo mismo que el tema: es un
 // atributo en `<html>` que decide el alto de cada fila, y ponerlo después de
@@ -26,12 +29,13 @@
 
   var h = document.documentElement;
 
-  var t = stored('theme');
-  if (!t) {
-    t = window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  try {
+    localStorage.removeItem('theme');
+  } catch (error) {
+    /* sin almacenamiento no hay nada que borrar */
   }
-  h.setAttribute('data-theme', t);
-  h.setAttribute('data-bs-theme', t);
+  h.setAttribute('data-theme', 'light');
+  h.setAttribute('data-bs-theme', 'light');
 
   // Sin preferencia guardada, cómoda: es la densidad que la aplicación ha
   // tenido siempre, y estrenar a alguien en compacta sería cambiarle la

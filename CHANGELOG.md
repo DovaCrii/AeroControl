@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-598 (2026-12-28)
+
+- Un solo tema claro: se retira el botón de tema; la aplicación se ve clara aunque el equipo use modo oscuro, y la preferencia guardada se borra.
+- Páginas de error (403, 404, 500): mismo aspecto que el acceso, con la marca.
+- Alertas sin filas: la columna «Regla» ya no desaparece. Administración en teléfono: la fecha de los trabajos programados ya no se parte en cuatro líneas.
+
 ### LV-597 (2026-12-28)
 
 - Gráficos: colores del tema claro visibles (≥3:1) sin cambiar el oscuro.

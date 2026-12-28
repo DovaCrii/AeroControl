@@ -944,15 +944,14 @@ class TestChapter1DocxImport:
         content = auth_client.get(reverse("dashboard")).content.decode()
         assert reverse("password_change") in content
 
-    def test_base_template_has_dark_mode_toggle(self, auth_client):
+    def test_base_template_has_no_theme_toggle(self, auth_client):
         response = auth_client.get(reverse("dashboard"))
         content = response.content.decode()
 
         assert response.status_code == 200
-        # V.10: theme behaviour moved to static/js; the HTML keeps the toggle
-        # hook and the pre-paint theme-init script reference, no inline JS.
-        assert 'id="theme-toggle"' in content
-        assert "data-label-dark=" in content
+        # LV-598: un solo tema, sin botón. Queda el guion previo al pintado.
+        assert 'id="theme-toggle"' not in content
+        assert "data-label-dark=" not in content
         assert "js/theme-init.js" in content
         assert "js/app.js" in content
         assert "AeroControl" in content

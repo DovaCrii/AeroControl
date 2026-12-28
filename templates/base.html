@@ -26,7 +26,7 @@
   la raíz — su alcance es el directorio del que se descarga, y desde `/static/`
   no podría interceptar nada de lo que importa.{% endcomment %}
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
-  <meta name="theme-color" content="#1B2A4A">
+  <meta name="theme-color" content="#172737">
   <script src="{% static 'js/theme-init.js' %}"></script>
   {% block extrahead %}{% endblock %}
 </head>
@@ -77,13 +77,9 @@
             aria-label="{% translate 'Search in AeroControl' %}" title="{% translate 'Search in AeroControl' %}">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
     </button>
-    {% comment %}`LV-516` (P8): a la vista quedan la búsqueda, el tema y la persona. Idioma, densidad de
+    {% comment %}`LV-516` (P8): a la vista quedan la búsqueda y la persona. Idioma, densidad de
     las tablas, contraseña y salida son de uso raro y van en su menú.{% endcomment %}
     <div class="navbar-account d-flex align-items-center gap-2">
-      <button class="btn btn-sm btn-outline-light theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="{% translate 'Toggle theme' %}" title="{% translate 'Toggle theme' %}" data-label-light="{% translate 'Use light theme' %}" data-label-dark="{% translate 'Use dark theme' %}">
-        <svg class="theme-icon theme-icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 10.4A6.1 6.1 0 0 1 5.6 2.4a6.5 6.5 0 1 0 8 8z"/></svg>
-        <svg class="theme-icon theme-icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.5M8 13.3v1.5M1.2 8h1.5M13.3 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1"/></svg>
-      </button>
       <div class="dropdown">
         <button class="btn btn-sm btn-outline-light dropdown-toggle account-toggle" type="button" id="account-menu" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="{% translate 'Account and preferences' %}">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
