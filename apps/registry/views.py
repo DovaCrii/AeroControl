@@ -66,7 +66,11 @@ from .selectors import (
     filter_by_insurance,
     is_operating,
 )
-from .services import bulk_assign_aircraft, bulk_assign_operators
+from .services import (
+    bulk_assign_aircraft,
+    bulk_assign_operators,
+    create_initial_assignment,
+)
 
 
 # LV-372 (F-08): ruta al tenant de los modelos del padrón que **no** lo llevan directo. Los que sí
@@ -209,7 +213,15 @@ class RegistryCreate(HtmxFormMixin, ModelPermissionRequiredMixin, CreateView):
         # every plain CRUD save through this base view left it blank, so a
         # movement created or edited from the ordinary form had no author.
         form.instance._changed_by_user = self.request.user
-        return super().form_valid(form)
+        center = None
+        if self.model in (Aircraft, Operator):
+            # LV-630: the cost center of a new record is its first assignment.
+            center, form.instance.cost_center = form.instance.cost_center, None
+        with transaction.atomic():
+            response = super().form_valid(form)
+            if center is not None:
+                create_initial_assignment(self.object, center, self.request.user)
+        return response
 
 
 class RegistryUpdate(
@@ -2000,6 +2012,15 @@ class AircraftAssignmentList(RegistryList):
         return super().get_queryset().select_related("aircraft", "cost_center")
 
 
+def report_moves(request, moved, chosen):
+    """Say how many moved: the rest were already in that cost center."""
+    messages.success(
+        request,
+        _("Moved: %(moved)d. Already in that cost center: %(kept)d.")
+        % {"moved": moved, "kept": chosen - moved},
+    )
+
+
 class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
     """LV-18: assign many operators to one cost center in a single submit.
 
@@ -2012,6 +2033,7 @@ class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
     permission_action = "add"
     template_name = "generic/form.html"
     form_class = OperatorBulkAssignForm
+    resources_field = "operators"
 
     def get_success_url(self):
         return reverse("operatorassignment-list")
@@ -2022,7 +2044,7 @@ class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
         return context
 
     def form_valid(self, form):
-        bulk_assign_operators(
+        moved = bulk_assign_operators(
             operators=form.cleaned_data["operators"],
             cost_center=form.cleaned_data["cost_center"],
             status=form.cleaned_data["status"],
@@ -2030,6 +2052,7 @@ class OperatorBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
             purpose_detail=form.cleaned_data["purpose_detail"],
             user=self.request.user,
         )
+        report_moves(self.request, moved, len(form.cleaned_data[self.resources_field]))
         return super().form_valid(form)
 
 
@@ -2064,6 +2087,7 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
     permission_action = "add"
     template_name = "generic/form.html"
     form_class = AircraftBulkAssignForm
+    resources_field = "aircraft"
 
     def get_success_url(self):
         return reverse("aircraftassignment-list")
@@ -2074,7 +2098,7 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
         return context
 
     def form_valid(self, form):
-        bulk_assign_aircraft(
+        moved = bulk_assign_aircraft(
             aircraft=form.cleaned_data["aircraft"],
             cost_center=form.cleaned_data["cost_center"],
             status=form.cleaned_data["status"],
@@ -2082,6 +2106,7 @@ class AircraftBulkAssign(HtmxFormMixin, ModelPermissionRequiredMixin, FormView):
             purpose_detail=form.cleaned_data["purpose_detail"],
             user=self.request.user,
         )
+        report_moves(self.request, moved, len(form.cleaned_data[self.resources_field]))
         return super().form_valid(form)
 
 
@@ -2614,6 +2639,16 @@ class CostCenterImportRevertView(ModelPermissionRequiredMixin, View):
                 raise Http404
             model = IMPORT_ENTITY_MODELS[batch.entity]
             model.objects.filter(pk__in=batch.created_ids).update(is_active=False)
+            # LV-630: the assignments the import opened are archived with them.
+            opened = {
+                Aircraft: (AircraftAssignment, "aircraft_id__in"),
+                Operator: (OperatorAssignment, "operator_id__in"),
+            }.get(model)
+            if opened:
+                assignment_model, lookup = opened
+                assignment_model.objects.filter(**{lookup: batch.created_ids}).update(
+                    is_active=False, updated_at=timezone.now()
+                )
             batch.status = "reverted"
             batch.reverted_at = timezone.now()
             batch.save(update_fields=["status", "reverted_at", "updated_at"])
@@ -2635,6 +2670,35 @@ class CostCenterImportRevertView(ModelPermissionRequiredMixin, View):
         ):
             return redirect(referer)
         return redirect("costcenter-list")
+
+
+def import_centers(tenant_id):
+    """`{code: (pk, contract_status)}` of the cost centers an import may name."""
+    return {
+        code: (pk, contract)
+        for code, pk, contract in CostCenter.objects.filter(
+            is_active=True, tenant_id=tenant_id
+        ).values_list("code", "pk", "contract_status")
+    }
+
+
+def import_center(centers, code):
+    """`(pk, None)`, or `(None, error)` for the row."""
+    pk, contract = centers.get(code.strip(), (None, None))
+    if pk is None:
+        return None, "centro de costo inexistente."
+    if contract == CostCenter.CONTRACT_CLOSED:
+        return None, _("The contract of this cost center is closed.")
+    return pk, None
+
+
+def create_imported(model, tenant_id, row, user):
+    """LV-630: an imported record gets its first assignment, not a bare value."""
+    values = dict(row)
+    center = CostCenter.objects.get(pk=values.pop("cost_center_id"))
+    obj = model.objects.create(tenant_id=tenant_id, **values)
+    create_initial_assignment(obj, center, user)
+    return obj
 
 
 class AircraftImportView(CostCenterImportView):
@@ -2679,16 +2743,12 @@ class AircraftImportView(CostCenterImportView):
         )
         # La matrícula es única en toda la base (no por empresa): se mira en todas.
         existing = set(Aircraft.objects.values_list("registration", flat=True))
-        centers = dict(
-            CostCenter.objects.filter(is_active=True, tenant_id=tenant_id).values_list(
-                "code", "pk"
-            )
-        )
+        centers = import_centers(tenant_id)
 
         def build(raw, _line):
-            center = centers.get(raw["cost_center"].strip())
-            if not center:
-                return "centro de costo inexistente."
+            center, refusal = import_center(centers, raw["cost_center"])
+            if refusal:
+                return refusal
             year = raw["year"].strip()
             if year and not year.isdecimal():
                 return _("year: enter a whole number.")
@@ -2724,7 +2784,7 @@ class AircraftImportView(CostCenterImportView):
                 actor=request.user, entity="registry.aircraft", rows=rows
             )
             created = [
-                Aircraft.objects.create(tenant_id=tenant_id, **row) for row in rows
+                create_imported(Aircraft, tenant_id, row, request.user) for row in rows
             ]
             batch.created_ids = [str(obj.pk) for obj in created]
             batch.save(update_fields=["created_ids", "updated_at"])
@@ -2769,18 +2829,14 @@ class OperatorImportView(CostCenterImportView):
                 "employee_id", flat=True
             )
         )
-        centers = dict(
-            CostCenter.objects.filter(is_active=True, tenant_id=tenant_id).values_list(
-                "code", "pk"
-            )
-        )
+        centers = import_centers(tenant_id)
 
         def build(raw, _line):
             if not raw["full_name"].strip():
                 return "full_name es obligatorio."
-            center = centers.get(raw["cost_center"].strip())
-            if not center:
-                return "centro de costo inexistente."
+            center, refusal = import_center(centers, raw["cost_center"])
+            if refusal:
+                return refusal
             return checked_row(
                 Operator,
                 tenant_id,
@@ -2811,7 +2867,7 @@ class OperatorImportView(CostCenterImportView):
                 actor=request.user, entity="registry.operator", rows=rows
             )
             created = [
-                Operator.objects.create(tenant_id=tenant_id, **row) for row in rows
+                create_imported(Operator, tenant_id, row, request.user) for row in rows
             ]
             batch.created_ids = [str(obj.pk) for obj in created]
             batch.save(update_fields=["created_ids", "updated_at"])

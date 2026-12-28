@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-630 (2026-12-28)
+
+- El centro de costo de una aeronave u operador ya no se cambia al editar la ficha: sólo al moverlo. Al registrar o importar se crea la asignación inicial.
+- Una asignación con inicio futuro no rige hasta esa fecha; al vencer o empezar, `sync_current_assignments` (con `--dry-run`) pone al día la ficha.
+- Asignación en lote: rechaza contratos cerrados, sólo ofrece planificada o activa y dice cuántos movió.
+
 ### LV-599 (2026-12-28)
 
 - Barra lateral colapsada: ya no lista todas las entradas; cada icono de sección abre un menú flotante (clic o teclado, `Escape` lo cierra), con la sección de la página actual marcada. Panel, Bandeja y Alertas quedan fijos arriba aunque la ventana sea baja, y «Enlaces oficiales» tiene icono propio.

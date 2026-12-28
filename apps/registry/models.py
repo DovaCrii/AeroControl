@@ -2243,6 +2243,13 @@ class ResourceAssignment(BaseModel):
             errors[self.resource_field] = _(
                 "This resource already has an overlapping active assignment."
             )
+        if (
+            self.status in self.ACTIVE_STATUSES
+            and self.cost_center_id
+            and changed_fields(self, "cost_center", self.resource_field, "status")
+            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
+        ):
+            errors["cost_center"] = _("The contract of this cost center is closed.")
         if errors:
             raise ValidationError(errors)
 
@@ -2289,16 +2296,8 @@ class AircraftAssignment(ResourceAssignment):
             self, "cost_center", "aircraft", "status"
         ):
             return
-        errors = {}
-        if (
-            self.cost_center_id
-            and self.cost_center.contract_status == CostCenter.CONTRACT_CLOSED
-        ):
-            errors["cost_center"] = _("The contract of this cost center is closed.")
         if self.aircraft_id and self.aircraft.status == "retired":
-            errors["aircraft"] = _("The aircraft is retired.")
-        if errors:
-            raise ValidationError(errors)
+            raise ValidationError({"aircraft": _("The aircraft is retired.")})
 
     aircraft = models.ForeignKey(
         Aircraft, on_delete=models.PROTECT, related_name="cc_assignments"

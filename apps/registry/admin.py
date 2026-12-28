@@ -12,11 +12,18 @@ from .models import (
     ResourceMovementLog,
 )
 
+
+@admin.register(Aircraft, Operator)
+class ResourceAdmin(admin.ModelAdmin):
+    """LV-630: the cost center of an existing record changes only by moving it."""
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("cost_center",) if obj else ()
+
+
 admin.site.register(
     [
         CostCenter,
-        Aircraft,
-        Operator,
         Assignment,
         OperatorAssignment,
         AircraftAssignment,

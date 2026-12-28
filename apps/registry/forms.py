@@ -282,6 +282,24 @@ class CostCenterForm(AeroModelForm):
         return code
 
 
+def check_open_contract(form, center):
+    if center and center.contract_status == CostCenter.CONTRACT_CLOSED:
+        form.add_error("cost_center", _("The contract of this cost center is closed."))
+
+
+def lock_cost_center_on_edit(form):
+    """LV-630: after registration the cost center changes only by moving.
+
+    A disabled field ignores what is posted and keeps the stored value, so it
+    shows as data and cannot be blanked.
+    """
+    if form.instance._state.adding:
+        return
+    field = form.fields["cost_center"]
+    field.disabled = True
+    field.help_text = _("It changes only by moving it, which keeps the history.")
+
+
 class AircraftForm(AeroModelForm):
     class Meta:
         model = Aircraft
@@ -334,6 +352,7 @@ class AircraftForm(AeroModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        lock_cost_center_on_edit(self)
         self._make_choice_field("vlos", self.VLOS_DEFAULTS, _("VLOS"))
         self._make_choice_field("parachute", self.PARACHUTE_DEFAULTS, _("Parachute"))
 
@@ -406,6 +425,8 @@ class AircraftForm(AeroModelForm):
         # picks Headquarters/Maintenance and the still-selected site blocks the
         # save. Clear it silently instead -- the location field is what they set.
         cleaned = super().clean()
+        if self.instance._state.adding:
+            check_open_contract(self, cleaned.get("cost_center"))
         if cleaned.get("current_location") != "on_site":
             cleaned["current_site"] = None
         return cleaned
@@ -493,6 +514,7 @@ class OperatorForm(AeroModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        lock_cost_center_on_edit(self)
         self.fields["user"].required = False
         self.fields["user"].queryset = get_user_model().objects.order_by("username")
         # LV-169: deja de ser obligatorio en la pantalla porque `Operator.clean()`
@@ -516,6 +538,8 @@ class OperatorForm(AeroModelForm):
         `Meta.fields`, y `employee_id` va antes que `rut`.
         """
         cleaned = super().clean()
+        if self.instance._state.adding:
+            check_open_contract(self, cleaned.get("cost_center"))
         if cleaned.get("employee_id") or self.errors.get("rut"):
             return cleaned
         derived = employee_id_from_rut(cleaned.get("rut"))
@@ -788,6 +812,15 @@ class OperatorAssignmentForm(AeroModelForm):
             self.instance.start_date = timezone.localdate()
 
 
+def open_status_choices(model):
+    """A batch move offers only the states that leave the resource assigned."""
+    return [
+        (value, label)
+        for value, label in model.STATUS_CHOICES
+        if value in model.ACTIVE_STATUSES
+    ]
+
+
 class OperatorBulkAssignForm(forms.Form):
     """LV-18: assign several operators to one cost center at once.
 
@@ -810,7 +843,7 @@ class OperatorBulkAssignForm(forms.Form):
         ),
     )
     status = forms.ChoiceField(
-        choices=OperatorAssignment.STATUS_CHOICES,
+        choices=open_status_choices(OperatorAssignment),
         initial="active",
         label=_("Status"),
     )
@@ -835,6 +868,7 @@ class OperatorBulkAssignForm(forms.Form):
             self.add_error(
                 "purpose_detail", _("Describe the purpose when 'Other' is selected.")
             )
+        check_open_contract(self, cleaned.get("cost_center"))
         return cleaned
 
 
@@ -860,7 +894,7 @@ class AircraftBulkAssignForm(forms.Form):
         ),
     )
     status = forms.ChoiceField(
-        choices=AircraftAssignment.STATUS_CHOICES,
+        choices=open_status_choices(AircraftAssignment),
         initial="active",
         label=_("Status"),
     )
@@ -887,15 +921,7 @@ class AircraftBulkAssignForm(forms.Form):
             self.add_error(
                 "purpose_detail", _("Describe the purpose when 'Other' is selected.")
             )
-        center = cleaned.get("cost_center")
-        if (
-            center
-            and center.contract_status == CostCenter.CONTRACT_CLOSED
-            and cleaned.get("status") in AircraftAssignment.ACTIVE_STATUSES
-        ):
-            self.add_error(
-                "cost_center", _("The contract of this cost center is closed.")
-            )
+        check_open_contract(self, cleaned.get("cost_center"))
         return cleaned
 
 
