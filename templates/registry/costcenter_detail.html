@@ -4,8 +4,7 @@
 {% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="card p-4 head-box">
-  {% static 'img/illustrations/survey.svg' as head_art %}
-  {% include "generic/_entity_head.html" with art=head_art chip_label=object.get_contract_status_display chip_tone=object.contract_status|status_tone head_cc=object %}
+  {% include "generic/_entity_head.html" with head_glyph="icon-costcenter-list" chip_label=object.get_contract_status_display chip_tone=object.contract_status|status_tone head_cc=object %}
 
   <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab">{% translate "Summary" %}</button></li>

@@ -1,6 +1,5 @@
 /* LV-302 · capa de identidad: relieve y personalidad sobre `app.css`, después de ella y sólo
- * sumando (no redefine tokens ni colores de estado). Los dibujos de trazo oscuro van sobre lámina
- * clara (`.illus-tile`); toda `animation` va dentro de `prefers-reduced-motion:
+ * sumando (no redefine tokens ni colores de estado). Las marcas de ficha y de estado vacío son `.glyph-plate` (`LV-603`); toda `animation` va dentro de `prefers-reduced-motion:
  * no-preference` (`test_lv302_illustrations.py`); sin fuentes web ni imágenes externas. */
 
 :root {
@@ -101,32 +100,24 @@
   border-color: var(--sev-nominal-border);
   color: var(--sev-nominal-text);
 }
-/* ── Lámina con ilustración ─────────────────────────────────────────────── */
-.illus-tile {
+/* ── Placa con glifo (`LV-603`): la única marca de fichas, estados vacíos y portada ── */
+.glyph-plate {
   display: inline-grid;
   place-items: center;
-  padding: 0.75rem;
-  background: var(--id-paper);
-  color: var(--id-ink);
-  border: 1px solid var(--id-paper-edge);
-  border-radius: 20px;
-  box-shadow: var(--id-lift);
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--id-tile);
+  border: 1px solid var(--id-edge);
+  border-radius: var(--id-r-card);
+  color: var(--ac-primary);
 }
 
-.illus-tile img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
+.glyph-plate .nav-icon { width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem; }
 
 .empty-art-wrap {
   padding: 1.25rem 0 0.5rem;
   text-align: center;
-}
-
-.empty-art {
-  width: min(210px, 70%);
-  margin: 0 auto 0.75rem;
 }
 
 /* ── Ficha de una entidad: su ilustración junto al título ───────────────── */
@@ -135,13 +126,6 @@
   align-items: flex-start;
   gap: 1rem;
   min-width: 0;
-}
-
-.illus-sm {
-  flex: none;
-  width: 92px;
-  padding: 0.4rem;
-  border-radius: 16px;
 }
 
 /* ── Ficha de la aeronave: el equipo a lo grande ────────────────────────── */
@@ -244,14 +228,6 @@
 @media (max-width: 767.98px) {
   .fleet-hero { grid-template-columns: 1fr; }
   .fleet-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Una foto real (si la persona la aporta) llena la lámina en vez de flotar en ella. */
-.illus-tile img.is-photo {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 10px;
 }
 
 /* ── Indicadores del panel con relieve ──────────────────────────────────── */
@@ -1039,7 +1015,7 @@ tr.row-critical > td {
 main .entity-title h1[class] { overflow-wrap: anywhere; }
 
 /* `LV-516`: la lámina de la ficha va después del nombre, que queda en el lugar de todo título. */
-.entity-head > .illus-tile { order: 1; }
+.entity-head > .glyph-plate { order: 1; }
 
 .entity-subtitle {
   margin-top: 0.15rem;

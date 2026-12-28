@@ -43,8 +43,6 @@
 .entity-title { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 .entity-title > .entity-subtitle { order: 1; flex-basis: 100%; }
 .entity-title > .entity-chips { margin-top: 0; }
-.entity-head > .illus-sm { width: 3.5rem; height: 3.5rem; }
-.entity-head > .illus-sm img { max-width: 100%; max-height: 100%; }
 /* Cuatro acciones caben en la línea del título: la fila propia empujaba los datos. */
 .entity-actions .btn { min-height: 34px; padding: 0.25rem 0.6rem; font-size: var(--id-fs-sm); }
 /* Un nombre largo se parte en dos líneas antes que mandar las acciones a una fila propia. */

@@ -89,7 +89,7 @@ def test_only_the_error_message_uses_role_alert():
 
 
 def test_the_empty_art_partial_keeps_working_without_the_new_parameters():
-    html = render_to_string("generic/_empty_art.html", {"src": "/x.svg"})
+    html = render_to_string("generic/_empty_art.html", {"glyph": "icon-alert-list"})
     assert "empty-art-wrap" in html
     assert "empty-state__body" not in html
 

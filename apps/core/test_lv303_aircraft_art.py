@@ -151,7 +151,7 @@ class TestAPhotoWinsWhenProvided:
 
 @pytest.mark.django_db
 class TestTheDetailPageShowsIt:
-    def test_the_aircraft_page_shows_the_drawing_of_its_series(self):
+    def test_the_aircraft_page_shows_the_aircraft_plate_and_its_facts(self):
         from apps.core.testing import login_as
         from apps.registry.models import Aircraft, CostCenter
 
@@ -171,7 +171,9 @@ class TestTheDetailPageShowsIt:
             .content.decode()
         )
 
-        assert "img/aircraft/matrice" in html
+        # LV-603: sin foto, la placa; la silueta de la serie ya no se dibuja.
+        assert "glyph-plate" in html and "#icon-aircraft-list" in html
+        assert "img/aircraft/" not in html
         # La aeronave se muestra a lo grande con sus datos clave, no como una miniatura.
         hero = html.split('class="fleet-hero"')[1].split("</dl>")[0]
         assert "Matrice 300 RTK" in hero

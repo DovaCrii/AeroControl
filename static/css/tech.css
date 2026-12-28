@@ -33,29 +33,6 @@
   white-space: nowrap;
 }
 
-/* Placa de plano: lámina técnica. */
-.tk-plate {
-  border: 1px solid var(--id-tk-plate-edge);
-  border-radius: var(--id-r-card);
-  background: var(--id-tk-plate);
-  color: var(--id-tk-line);
-}
-
-/* Ilustración de trazo técnico: toma el color del tema vía currentColor. */
-.tk-art {
-  color: var(--id-tk-line);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* Trazo técnico `tk-*` (LV-451): lo que el SVG no pinta con `currentColor` es acento y lo hereda del `<use>`. */
-.tk-plate .tk-art {
-  stroke: var(--id-tk-accent);
-  fill: var(--id-tk-accent);
-}
-
 /* LV-530: chips e identificadores. Sólo pantalla; lo impreso no cambia. Todo borde llega a 3:1 (`--ac-control-border`). */
 :root {
   --id-ref-permit: #2f3f99; --id-ref-aircraft: #24415e; --id-ref-document: #5c4424;

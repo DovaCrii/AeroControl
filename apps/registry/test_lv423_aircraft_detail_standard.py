@@ -166,7 +166,7 @@ class TestHeroAndTable:
         aircraft = _aircraft(today)
         content = _detail(aircraft).content.decode()
         header = _between(content, '<header class="entity-bar">', "</header>")
-        assert "illus-tile" not in header
+        assert "glyph-plate" not in header
         assert "fleet-hero-art" in content
 
 

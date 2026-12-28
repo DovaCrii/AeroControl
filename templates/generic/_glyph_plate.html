@@ -1,0 +1,3 @@
+{% load static %}{% comment %}LV-603: la única marca gráfica de fichas, estados vacíos y portada: un glifo del
+sprite de línea (`glyph`, un símbolo de `img/icons.svg`) sobre la placa del sistema. Un solo tamaño y radio
+(`.glyph-plate`, identity.css). Decorativa: el texto de al lado dice lo que es.{% endcomment %}<span class="glyph-plate" aria-hidden="true"><svg class="nav-icon" focusable="false"><use href="{% static 'img/icons.svg' %}#{{ glyph }}"/></svg></span>

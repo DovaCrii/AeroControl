@@ -4,8 +4,7 @@
 {% block extrahead %}<link rel="stylesheet" href="{% static 'css/record.css' %}">{% endblock %}
 {% block content %}
 <div class="card p-4 head-box">
-  {% static 'img/illustrations/team.svg' as head_art %}
-  {% include "generic/_entity_head.html" with art=head_art %}
+  {% include "generic/_entity_head.html" with head_glyph="icon-operator-list" %}
 
   {% comment %}LV-175: `authorizations` **vuelve** a la ficha. R5.8 lo había
   sacado porque el bloque estructurado de abajo lo reemplazaba; en producción

@@ -51,11 +51,11 @@ class TestFraming:
         assert "<figcaption" in figure
         assert gettext("Image: %(credit)s") % {"credit": "DJI"} in figure
 
-    def test_the_silhouette_uses_the_same_frame(self):
+    def test_the_plate_uses_the_same_frame(self):
         html = _detail(_aircraft())
         figure = html.split("<figure")[1].split("</figure>")[0]
         assert "fleet-hero-frame" in figure
-        assert "img/aircraft/" in figure
+        assert "glyph-plate" in figure
 
     def test_the_upload_link_is_under_the_image_not_among_the_facts(
         self, documents_root

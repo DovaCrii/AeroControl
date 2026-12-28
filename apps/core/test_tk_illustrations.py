@@ -61,37 +61,31 @@ class TestEachTechnicalIllustration:
         assert not HEX.search(body), path.name
 
 
-class TestTheTemplatesDrawThemSafely:
-    def test_the_shared_partial_draws_art_inside_an_aria_hidden_svg(self):
+class TestTheTemplatesDrawMarksSafely:
+    """LV-603: las `tk-*` ya no se dibujan; las listas llevan la placa con el glifo de su sección."""
+
+    def test_the_shared_partial_draws_the_plate_and_no_picture(self):
         html = (TEMPLATES / "generic" / "_empty_art.html").read_text(encoding="utf-8")
-        match = re.search(r"<svg\b[^>]*>\s*<use href=\"\{\{ art_file \}\}#art\"", html)
-        assert match, "el parcial debe dibujar `art_file` con `<use ...#art>`"
-        assert 'aria-hidden="true"' in match.group(0)
-        assert "tk-plate" in html
+        assert 'include "generic/_glyph_plate.html"' in html
+        assert "<img" not in html and "#art" not in html
 
-    def test_every_template_using_a_tk_file_hands_it_to_the_partial(self):
-        users = {}
-        for template in TEMPLATES.rglob("*.html"):
-            text = template.read_text(encoding="utf-8")
-            for name in TK_REFERENCE.findall(text):
-                users.setdefault(template, []).append((name, text))
-        assert users, "ninguna plantilla usa aún un tk-*.svg"
-        for template, found in users.items():
-            for name, text in found:
-                assert (ILLUSTRATIONS / name).exists(), (template, name)
-                assert "art_file=art_file" in text or "#art" in text, template
+    def test_no_template_uses_a_tk_file(self):
+        used = [
+            t.name
+            for t in TEMPLATES.rglob("*.html")
+            if TK_REFERENCE.search(t.read_text(encoding="utf-8"))
+        ]
+        assert used == []
 
-    def test_the_operator_lists_use_the_operator_emblem_and_not_the_old_doodles(self):
-        for name in (
-            "_operator_rows.html",
-            "_operatorassignment_rows.html",
-            "_qualification_rows.html",
+    def test_the_operator_lists_use_the_operator_glyphs(self):
+        for name, glyph in (
+            ("_operator_rows.html", "icon-operator-list"),
+            ("_operatorassignment_rows.html", "icon-operatorassignment-list"),
+            ("_qualification_rows.html", "icon-qualification-list"),
         ):
             text = (TEMPLATES / "registry" / name).read_text(encoding="utf-8")
-            assert "tk-operator.svg" in text, name
-            assert "team.svg" not in text and "certificates.svg" not in text, name
+            assert f'glyph="{glyph}"' in text, name
 
-    def test_the_generic_empty_list_uses_the_top_view_drone(self):
+    def test_the_generic_empty_list_uses_a_neutral_glyph(self):
         text = (TEMPLATES / "generic" / "_table_body.html").read_text(encoding="utf-8")
-        assert "tk-quad-top.svg" in text
-        assert "drone-scan.svg" not in text
+        assert 'glyph="icon-work-tray"' in text

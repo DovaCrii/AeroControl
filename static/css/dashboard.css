@@ -338,7 +338,6 @@
 
 /* La bienvenida, al final y en una línea. */
 .start-card { margin-bottom: 0 !important; }
-.start-card .start-card-art { width: 2.5rem; }
 .start-card .flex-grow-1 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; min-width: 12rem; }
 .start-card h2.mb-1 { margin-bottom: 0 !important; }
 

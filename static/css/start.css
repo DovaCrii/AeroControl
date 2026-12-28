@@ -59,8 +59,6 @@
 
 .st-jump a:hover { background: var(--ac-primary-soft); }
 
-.st-hero-art { flex: none; width: 15rem; }
-
 /* ── Secciones ─────────────────────────────────────────────────────────────── */
 .st-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
 
@@ -90,7 +88,7 @@
 }
 
 .st-card p { margin: 0; color: var(--ac-text-secondary); }
-.st-card-art { width: 4.75rem; padding: 0.35rem; margin-bottom: 0.75rem; border-radius: 14px; }
+.st-card .glyph-plate { margin-bottom: 0.75rem; }
 
 .st-role { border-top: 4px solid var(--ac-primary); }
 .st-role ul { margin: 0; padding-left: 1.1rem; color: var(--ac-text-secondary); }
@@ -170,8 +168,6 @@
   border-bottom: 2px solid var(--ac-primary);
   transform: rotate(45deg);
 }
-
-.st-req-art { flex: none; width: 13rem; }
 
 /* ── Procesos: pestañas hechas con radios ──────────────────────────────────── */
 .st-tab-input {
@@ -356,7 +352,6 @@
 
 .st-note--art { display: flex; align-items: center; gap: 1rem; }
 .st-note--art p { margin: 0; }
-.st-note--art .illus-tile { flex: none; width: 4.5rem; padding: 0.3rem; border-radius: 12px; }
 
 /* Incidente: un reloj de cuatro tiempos. */
 .st-clock {
@@ -442,7 +437,6 @@
 .st-light--off .st-shape { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
 
 .st-cadence-wrap { display: flex; gap: 1.5rem; align-items: flex-start; }
-.st-cadence-art { flex: none; width: 10rem; }
 .st-cadence { margin: 0; }
 
 .st-cadence > div {
@@ -509,10 +503,6 @@
       url("../img/photos/aerial-orthophoto.webp") center / cover no-repeat,
       var(--ac-surface);
   }
-
-  .st-hero-art,
-  .st-req-art,
-  .st-cadence-art { display: none; }
 
   .st-brand img { width: 120px; }
   .st-panels { padding: 1rem; }
