@@ -81,6 +81,9 @@ def _alerts(user):
             "alert_rule__tenant_id",
         )
         .select_related("alert_rule", "assigned_to")
+        # LV-612: the subject is a generic relation; without this it costs one
+        # query per alert.
+        .prefetch_related("content_object")
         # Por `triggered_at` y no por `triggering_date`: esa segunda es una
         # **propiedad** que lee el valor congelado (`watched_value`, `LV-118`),
         # así que la base no puede ordenar por ella. La bandeja reordena después
