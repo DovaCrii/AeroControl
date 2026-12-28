@@ -623,15 +623,14 @@
   pointer-events: none;
 }
 .sidebar .nav-group-icon + .nav-group-toggle { padding-left: calc(0.45rem + 16px + 0.4rem); }
+.sidebar .nav-group > .nav-rail-icon { display: none; }
 
 @media (min-width: 769px) {
-  /* Con la barra estrecha el rótulo no se dibuja y el icono nombra el bloque. */
+  /* Con la barra estrecha el icono va centrado sobre el botón de la sección (LV-599). */
   .sidebar.is-collapsed .nav-group > .nav-group-icon {
-    position: static;
     display: block;
-    width: 14px;
-    height: 14px;
-    margin: 0 auto var(--id-sp-1);
+    top: 16px;
+    left: calc(50% - 8px);
   }
 
   /* En modo icono la flecha de enlace externo descentraba el icono dentro del bloque. */

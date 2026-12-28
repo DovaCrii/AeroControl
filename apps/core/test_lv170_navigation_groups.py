@@ -188,8 +188,10 @@ def test_the_group_label_is_a_button_and_not_a_span(markup):
 
 
 def test_a_folded_group_stays_reachable_with_the_bar_in_icon_mode():
-    """Ahí el rótulo no se dibuja, así que no habría con qué desplegarlo."""
-    assert ".sidebar.is-collapsed .nav-group-items[hidden]" in CSS.read_text("utf-8")
+    """`LV-599`: en modo icono el botón del grupo sigue visible y abre su panel."""
+    css = CSS.read_text("utf-8")
+    assert ".sidebar.is-collapsed .sidebar-label:not(.nav-group-toggle)" in css
+    assert ".sidebar.is-collapsed .nav-group.is-flyout > .nav-group-items" in css
 
 
 def test_the_sidebar_is_wide_enough_for_its_longest_row():

@@ -112,6 +112,8 @@
     var zone = document.querySelector('.sidebar-scroll');
     var item = zone && zone.querySelector('.nav-item.active');
     if (!item) return;
+    // En modo icono la fila está en el panel: se muestra el botón de su sección.
+    if (!item.getClientRects().length) item = item.closest('.nav-group') || item;
     var box = item.getBoundingClientRect();
     var view = zone.getBoundingClientRect();
     if (box.top < view.top || box.bottom > view.bottom) {
@@ -153,6 +155,7 @@
     var toggle = document.getElementById('sidebar-toggle');
     if (toggle && window.innerWidth >= 769) toggle.setAttribute('aria-expanded', String(!collapsed));
     syncToolbarLabel();
+    syncRail();
     revealActive();
   }
 
@@ -200,6 +203,111 @@
     }
   }
   var navToggles = document.querySelectorAll('.nav-group-toggle');
+  var activeName = null;  // el grupo de la página actual
+
+  // LV-599: en modo icono cada sección es un botón que abre su menú flotante; las
+  // filas no se listan en la barra. El botón y su `aria-controls` son los mismos.
+  var rail = document.getElementById('sidebar');
+  var railOn = false;
+  function inRail() {
+    return !!rail && !isNarrow() && rail.classList.contains('is-collapsed');
+  }
+  function itemsOf(toggle) {
+    return document.getElementById(toggle.getAttribute('aria-controls'));
+  }
+  function openToggle() {
+    return rail && rail.querySelector('.nav-group.is-flyout > .nav-group-toggle');
+  }
+  // Junto a su botón, sin pasar bajo la barra superior ni salirse por abajo.
+  function placeFlyout(toggle) {
+    var items = itemsOf(toggle);
+    var lowest = window.innerHeight - items.offsetHeight - 8;
+    var y = Math.max(rail.getBoundingClientRect().top,
+      Math.min(toggle.getBoundingClientRect().top, lowest));
+    items.style.setProperty('--fly-y', Math.round(y) + 'px');
+  }
+  function closeFlyout(giveFocusBack) {
+    var toggle = openToggle();
+    if (!toggle) return;
+    toggle.parentNode.classList.remove('is-flyout');
+    setGroup(toggle, false, false);
+    if (giveFocusBack) toggle.focus();
+  }
+  function openFlyout(toggle) {
+    closeFlyout(false);
+    toggle.parentNode.classList.add('is-flyout');
+    setGroup(toggle, true, false);
+    placeFlyout(toggle);
+  }
+  // Al entrar en modo icono se cierran todos; al salir vuelve lo que había.
+  function syncRail() {
+    var on = inRail();
+    if (on === railOn) {
+      if (on && openToggle()) placeFlyout(openToggle());
+      return;
+    }
+    closeFlyout(false);
+    railOn = on;
+    navToggles.forEach(function (toggle) {
+      var current = toggle.dataset.navGroup === activeName;
+      if (on) {
+        toggle.dataset.wide = toggle.getAttribute('aria-expanded');
+        setGroup(toggle, false, false);
+        toggle.removeAttribute('aria-disabled');
+        toggle.title = toggle.textContent.trim();
+        if (current) toggle.setAttribute('aria-current', 'true');
+      } else {
+        setGroup(toggle, toggle.dataset.wide === 'true', false);
+        if (current) toggle.setAttribute('aria-disabled', 'true');
+        toggle.removeAttribute('title');
+        toggle.removeAttribute('aria-current');
+      }
+    });
+  }
+  if (rail) {
+    rail.addEventListener('keydown', function (event) {
+      var group = inRail() && event.target.closest('.nav-group');
+      if (!group) return;
+      var toggle = group.querySelector('.nav-group-toggle');
+      var links = Array.prototype.slice.call(itemsOf(toggle).querySelectorAll('a.nav-item'));
+      var key = event.key;
+      if (event.target === toggle && (key === 'ArrowRight' || key === 'ArrowDown')) {
+        event.preventDefault();
+        openFlyout(toggle);
+        links[0].focus();
+        return;
+      }
+      if (!group.classList.contains('is-flyout')) return;
+      if (key === 'Escape' || key === 'ArrowLeft') {
+        event.preventDefault();
+        closeFlyout(true);
+        return;
+      }
+      var at = links.indexOf(event.target);
+      if (at === -1) return;
+      var next = null;
+      if (key === 'ArrowDown') next = at + 1;
+      else if (key === 'ArrowUp') next = at - 1;
+      else if (key === 'Home') next = 0;
+      else if (key === 'End') next = links.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      links[(next + links.length) % links.length].focus();
+    });
+    rail.addEventListener('focusout', function (event) {
+      var group = rail.querySelector('.nav-group.is-flyout');
+      if (group && event.relatedTarget && !group.contains(event.relatedTarget)) closeFlyout(false);
+    });
+    document.addEventListener('click', function (event) {
+      var group = rail.querySelector('.nav-group.is-flyout');
+      if (group && !group.contains(event.target)) closeFlyout(false);
+    });
+    var scroller = rail.querySelector('.sidebar-scroll');
+    if (scroller) scroller.addEventListener('scroll', function () {
+      if (openToggle()) placeFlyout(openToggle());
+    });
+    window.addEventListener('resize', syncRail);
+  }
   // LV-508: icono de cada grupo (`icon-group-<clave>` del sprite). Se inserta
   // aqui y no en la plantilla: el HTML del menu forma parte de los informes
   // congelados. Es decorativo (sin JS no hay icono y nada se pierde) y va como
@@ -235,7 +343,17 @@
     markSection(spriteUrl);
     navToggles.forEach(function (toggle) {
       var key = toggle.dataset.navGroup;
-      if (NAV_GROUP_ICONS.indexOf(key) === -1) return;
+      var items = itemsOf(toggle);
+      items.dataset.title = toggle.textContent.trim();
+      if (NAV_GROUP_ICONS.indexOf(key) === -1) {
+        // Sin símbolo de grupo: en modo icono usa el de su primera entrada.
+        var use = items.querySelector('.nav-icon use');
+        if (!use) return;
+        var only = groupIcon(spriteUrl, key, 'nav-icon nav-group-icon nav-rail-icon');
+        only.firstChild.setAttribute('href', use.getAttribute('href'));
+        toggle.parentNode.insertBefore(only, toggle.nextSibling);
+        return;
+      }
       var icon = groupIcon(spriteUrl, key, 'nav-icon nav-group-icon');
       // `nav-<clave>` en el contenedor: toma el color de seccion (`LV-207`).
       toggle.parentNode.classList.add('nav-' + key);
@@ -248,12 +366,24 @@
     // menu y el menu contradice a la pagina.
     var active = document.querySelector('.nav-group-items .nav-item.active');
     var activeOwner = active ? active.closest('.nav-group').querySelector('.nav-group-toggle') : null;
-    var activeName = activeOwner ? activeOwner.dataset.navGroup : null;
+    activeName = activeOwner ? activeOwner.dataset.navGroup : null;
+    if (activeOwner) activeOwner.parentNode.classList.add('has-current');
     navToggles.forEach(function (toggle) {
       var locked = toggle.dataset.navGroup === activeName;
       setGroup(toggle, locked, false);
       if (locked) toggle.setAttribute('aria-disabled', 'true');
-      toggle.addEventListener('click', function () {
+      toggle.addEventListener('click', function (event) {
+        if (inRail()) {
+          if (toggle.parentNode.classList.contains('is-flyout')) {
+            closeFlyout(false);
+            return;
+          }
+          openFlyout(toggle);
+          // `detail` 0 = activado con el teclado: el foco entra al panel.
+          var first = event.detail === 0 && itemsOf(toggle).querySelector('a.nav-item');
+          if (first) first.focus();
+          return;
+        }
         if (locked) return;
         setGroup(toggle, toggle.getAttribute('aria-expanded') !== 'true', true);
       });
@@ -289,6 +419,7 @@
     if (savedRail === 'true') setSidebarCollapsed(true);
     else if (savedRail === null && window.innerWidth < 1200) setSidebarCollapsed(true, false);
   }
+  syncRail();
   syncToolbarLabel();
   revealActive();
   window.addEventListener('load', revealActive);  // con las tipografias ya puestas
@@ -320,6 +451,7 @@
   document.addEventListener('keydown', function (event) {
     var palette = document.getElementById('command-palette');
     if (palette && !palette.hidden) return;
+    if (event.key === 'Escape') { closeFlyout(false); }
     if (event.key === 'Escape') { setSidebar(false); }
   });
   document.body.addEventListener('click', function (event) {
