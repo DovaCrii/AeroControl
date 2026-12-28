@@ -136,17 +136,21 @@ def test_section_edges_read_on_the_menu_block(section):
     assert _ratio(_shell_tokens(), f"id-sec-{section}", "ac-bg") >= 3
 
 
-def test_the_menu_uses_the_accent_and_never_the_action():
+def test_menu_rows_are_grey_and_the_amber_marks_only_the_current_one():
+    """Pedido del propietario: iconos de fila en gris claro; ámbar sólo en la fila actual."""
     shell, light = _shell_tokens(), _tokens()
 
-    accent = contrast_tool.resolve(shell, shell["ac-primary"])
-    assert accent == light["ac-shell-accent"]
-    assert _ratio(light, "ac-primary", "ac-shell-bg") < 3, "por eso no va en el shell"
-    assert _ratio(light, "ac-shell-accent", "ac-surface") < 3, "ni el acento fuera"
+    # `.sidebar .nav-icon`, el tinte al apuntar y el resto leen `--ac-primary`.
+    assert contrast_tool.resolve(shell, shell["ac-primary"]) == light["ac-shell-muted"]
+    icon = _body(f"{LIGHT_ONLY} .sidebar a.active .nav-icon", SHELL)
+    assert "color: var(--ac-shell-accent)" in icon
     active = _body(f"{LIGHT_ONLY} .sidebar a.active", SHELL)
     assert "var(--ac-shell-selected)" in active
     assert "inset 3px 0 0 var(--ac-shell-accent)" in active
     assert "var(--ac-primary)" not in active
+    assert _css(SHELL).count("var(--ac-shell-accent)") == 2
+    assert _ratio(light, "ac-primary", "ac-shell-bg") < 3, "la acción no va en el shell"
+    assert _ratio(light, "ac-shell-accent", "ac-surface") < 3, "ni el acento fuera"
 
 
 def test_the_top_bar_is_shell_coloured():

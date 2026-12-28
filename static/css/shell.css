@@ -1,7 +1,7 @@
 /* LV-594 «Pizarra & Niebla» (docs/rediseno/DESIGN.md). Sólo pantalla; se carga después de identity.css.
    Todo lo que sigue a `:root` vale sólo en claro: el oscuro conserva sus reglas hasta que se retire.
    Dentro del menú los `--ac-*` y `--id-*` apuntan al shell, así cada regla existente se pinta sola;
-   la acción (petróleo) no se usa ahí, el acento es ámbar. */
+   la acción (petróleo) no se usa ahí: las filas van en gris claro y el ámbar marca sólo la actual. */
 :root {
   --ac-shell-bg: #172737;
   --ac-shell-raised: #22384b;
@@ -29,7 +29,7 @@ html:not([data-theme="dark"]) .sidebar {
   --ac-border: var(--ac-shell-border);
   --ac-control-border: var(--ac-shell-edge);
   --ac-focus-ring: var(--ac-shell-focus);
-  --ac-primary: var(--ac-shell-accent);
+  --ac-primary: var(--ac-shell-muted);
   --ac-primary-soft: var(--ac-shell-selected);
   --id-sec-flight: #9cc8ff; --id-sec-compliance: #c3b5ff; --id-sec-fleet: #e3a9f2; --id-sec-sites: #ffa6d2; --id-sec-reports: #b9c5d6;
   color-scheme: dark;
@@ -42,6 +42,7 @@ html:not([data-theme="dark"]) .sidebar a.active {
   color: var(--ac-shell-text);
   box-shadow: inset 3px 0 0 var(--ac-shell-accent);
 }
+html:not([data-theme="dark"]) .sidebar a.active .nav-icon { color: var(--ac-shell-accent); }
 
 /* El rojo y el verde de Bootstrap, como texto, bajan de 4,5:1 sobre las capas grises. */
 html:not([data-theme="dark"]) .text-danger { color: var(--sev-critical-text) !important; }

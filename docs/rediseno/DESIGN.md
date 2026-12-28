@@ -18,7 +18,8 @@ informes no cambian. Los cocientes son WCAG 2.1 calculados (texto ≥ 4,5:1; fig
 - **La acción `#126878` nunca se usa en el shell** (sobre pizarra da 2,37:1).
 - **Foco:** pizarra `#172737` en el área de trabajo y `#F0F5F8` en el shell.
 - **Selección:** fondo `#DCEDEF` más barra de 3 px de acción (y casilla si la hay); el fondo solo no basta (1,14:1).
-- **En el shell,** la fila actual lleva fondo `#2B4658`, marca lateral de acento y negrita (el fondo solo da 1,53:1).
+- **En el shell,** la fila actual lleva fondo `#2B4658`, marca lateral e icono de acento y negrita (el fondo solo da 1,53:1).
+- **Los iconos de las demás filas van en gris claro** (`--ac-shell-muted`); el ámbar queda para la fila actual.
 - **El estado siempre lleva texto o símbolo,** nunca sólo color.
 - **Los colores de sección sobre el área de trabajo son figura, no texto** (3,62 a 4,52:1).
 
