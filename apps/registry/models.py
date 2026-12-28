@@ -2486,6 +2486,27 @@ class AircraftModelImage(BaseModel):
         ).first()
 
 
+class JacInsuranceHold(BaseModel):
+    """LV-628: una resolución JAC guardada por quien no puede editar aeronaves.
+
+    Mientras `confirmed_at` esté vacío, ese papel **no** mueve el seguro por ningún
+    guardado posterior ni comando: sólo lo hace la confirmación desde la ficha.
+    """
+
+    document = models.OneToOneField(
+        "compliance.Document", on_delete=models.PROTECT, related_name="jac_hold"
+    )
+    expiry_date = models.DateField()
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+
 class JacInsuranceResolution(BaseModel):
     """LV-621: lo que dice la Resolución Exenta de la JAC, junto a su documento.
 
