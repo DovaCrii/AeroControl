@@ -1,5 +1,6 @@
 from .base import *
 from django.core.exceptions import ImproperlyConfigured
+from config.static_headers import add_static_cache_headers
 
 DEBUG = False
 ALLOWED_HOSTS = [
@@ -42,3 +43,6 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "config.static_storage.AeroControlStaticFilesStorage"},
 }
+
+# LV-613: fonts and images referenced from CSS keep their unhashed names.
+WHITENOISE_ADD_HEADERS_FUNCTION = add_static_cache_headers
