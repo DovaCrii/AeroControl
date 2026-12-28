@@ -39,4 +39,23 @@
   if (stored('density') === 'compact') {
     h.setAttribute('data-density', 'compact');
   }
+
+  // LV-595: el ancho y el modo icono se aplican antes de pintar. `app.js` corre
+  // al final de la página y llegaba tarde: la barra se dibujaba abierta y
+  // saltaba. Los límites del ancho son los de `sidebar-resize.js`.
+  if (window.innerWidth >= 769) {
+    var width = parseInt(stored('sidebar-width'), 10);
+    if (width) {
+      h.style.setProperty('--ac-sidebar-width-user', Math.min(420, Math.max(240, width)) + 'px');
+    }
+    var rail = stored('sidebar-collapsed');
+    if (rail === 'true' || (rail === null && window.innerWidth < 1200)) {
+      new MutationObserver(function (changes, observer) {
+        var sidebar = document.getElementById('sidebar');
+        if (!sidebar) return;
+        sidebar.classList.add('is-collapsed');
+        observer.disconnect();
+      }).observe(h, { childList: true, subtree: true });
+    }
+  }
 })();

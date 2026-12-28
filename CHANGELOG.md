@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-595 (2026-12-28)
+
+- Barra lateral: ya no salta al cargar cuando está en modo icono o con ancho propio; el botón de colapsar anuncia su estado; la página actual siempre queda a la vista en el menú; el contador de alertas ya no tapa la campana.
+- Barra superior: el buscador se encoge en vez de partirla en dos filas en ventanas de 768-769 px.
+
 ### LV-594 (2026-12-28)
 - El tema claro pasa a «Pizarra & Niebla»: barra superior y menú lateral en azul pizarra, fondo gris frío, acciones en azul petróleo y aviso informativo en azul. Mejora el contraste de «Archivar», «Sistema interno», los campos y los textos en rojo y verde. El tema oscuro no cambia. Sin migraciones; lleva estáticos.
 

@@ -118,11 +118,24 @@
     if (backdrop) backdrop.hidden = !modal;
     document.body.classList.toggle('drawer-open', modal);
     setPageInert(modal);
+    syncToolbarLabel();
     if (narrow && open && !wasOpen) {
       var first = sidebar.querySelector('nav a[href]');
       if (first) first.focus();
     } else if (narrow && !open && wasOpen && toggle) {
       toggle.focus();
+    }
+  }
+  // LV-595: en las secciones del final la entrada actual quedaba bajo el borde.
+  // Se mueve sólo la zona de grupos; `scrollIntoView` movería también la página.
+  function revealActive() {
+    var zone = document.querySelector('.sidebar-scroll');
+    var item = zone && zone.querySelector('.nav-item.active');
+    if (!item) return;
+    var box = item.getBoundingClientRect();
+    var view = zone.getBoundingClientRect();
+    if (box.top < view.top || box.bottom > view.bottom) {
+      zone.scrollTop += box.top - view.top - (view.height - box.height) / 2;
     }
   }
   // El boton de la cabecera de la barra colapsa a modo icono en escritorio y
@@ -138,6 +151,10 @@
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
     }
+    var expanded = isNarrow()
+      ? sidebar.classList.contains('is-open')
+      : !sidebar.classList.contains('is-collapsed');
+    button.setAttribute('aria-expanded', String(expanded));
   }
   // Si se agranda la ventana con el cajon abierto, deja de ser cajon: sin esto el
   // contenido quedaria inerte en escritorio sin forma de cerrarlo.
@@ -154,15 +171,9 @@
     // preferencia de la persona y no debe quedar guardado como si lo fuera.
     if (persist !== false) remember('sidebar-collapsed', String(collapsed));
     var toggle = document.getElementById('sidebar-toggle');
-    var innerToggle = document.getElementById('sidebar-collapse');
     if (toggle && window.innerWidth >= 769) toggle.setAttribute('aria-expanded', String(!collapsed));
-    if (innerToggle) {
-      var label = collapsed ? innerToggle.dataset.labelExpand : innerToggle.dataset.labelCollapse;
-      if (label) {
-        innerToggle.setAttribute('aria-label', label);
-        innerToggle.setAttribute('title', label);
-      }
-    }
+    syncToolbarLabel();
+    revealActive();
   }
 
   // `LV-516`: sólo se abre el grupo en uso, y no se recuerda entre páginas: el
@@ -302,6 +313,8 @@
     else if (savedRail === null && window.innerWidth < 1200) setSidebarCollapsed(true, false);
   }
   syncToolbarLabel();
+  revealActive();
+  window.addEventListener('load', revealActive);  // con las tipografias ya puestas
   // LV-381 F0: en modo icono el rotulo de cada enlace es una burbuja. Dentro del
   // contenedor con scroll (y del `overflow:hidden` del propio enlace) quedaba
   // recortada, asi que el rail mostraba 24 iconos sin nombre. La burbuja pasa a
