@@ -11,13 +11,15 @@ permisos y los contadores, y una página de error que falla al dibujarse deja ot
   <title>{% block heading_title %}{% endblock %} - AeroControl</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
   <script src="{% static 'js/theme-init.js' %}"></script>
 </head>
-<body class="d-flex align-items-center justify-content-center vh-100 p-3">
-  <main class="card p-4 p-md-5 col-12 col-md-8 col-lg-5">
-    <h1 class="h4 mb-3">{% block heading %}{% endblock %}</h1>
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-logo"><img src="{% static 'img/aerocontrol-line-on-light.svg' %}" alt="AeroControl"></div>
+    <h1 class="h4 mb-3 text-center">{% block heading %}{% endblock %}</h1>
     <p class="mb-4">{% block explanation %}{% endblock %}</p>
-    <div class="d-flex flex-wrap gap-2">{% block actions %}<a class="btn btn-primary" href="/">{% translate "Go to the dashboard" %}</a>{% endblock %}</div>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">{% block actions %}<a class="btn btn-primary" href="/">{% translate "Go to the dashboard" %}</a>{% endblock %}</div>
   </main>
 </body>
 </html>

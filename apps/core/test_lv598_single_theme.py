@@ -1,0 +1,100 @@
+"""LV-598 · Un solo tema (bloque B3), páginas de error y dos defectos de teléfono y lista vacía.
+
+El propietario decidió que nadie conserva el tema oscuro: se retira el botón, la carga es
+siempre clara (aunque el sistema operativo pida oscuro) y la preferencia guardada se borra.
+El CSS oscuro sigue en las hojas hasta el bloque B4; aquí sólo deja de usarse.
+"""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+from django.conf import settings
+from django.template.loader import render_to_string
+
+ROOT = Path(settings.BASE_DIR)
+THEME_INIT = ROOT / "static" / "js" / "theme-init.js"
+APP_JS = ROOT / "static" / "js" / "app.js"
+BASE = ROOT / "templates" / "base.html"
+
+
+def _text(path):
+    return path.read_text(encoding="utf-8")
+
+
+def _code(path):
+    """El JavaScript sin sus comentarios `//`."""
+    return re.sub(r"(?m)^\s*//.*$", "", _text(path))
+
+
+def test_the_page_always_loads_light_and_forgets_the_saved_theme():
+    code = _code(THEME_INIT)
+
+    assert "prefers-color-scheme" not in code
+    assert "h.setAttribute('data-theme', 'light')" in code
+    assert "h.setAttribute('data-bs-theme', 'light')" in code
+    # Se borra sólo esa clave, y dentro de un `try` (ventana privada).
+    assert re.findall(r"localStorage\.removeItem\('([^']+)'\)", code) == ["theme"]
+    assert re.search(r"try \{\s*localStorage\.removeItem\('theme'\)", code)
+
+
+def test_the_other_preferences_stay():
+    code = _code(THEME_INIT)
+
+    for key in ("density", "sidebar-width", "sidebar-collapsed"):
+        assert f"stored('{key}')" in code
+
+
+def test_the_app_no_longer_switches_themes():
+    code = _code(APP_JS)
+
+    for gone in ("applyTheme", "toggleTheme", "theme-toggle", "aero:themechange"):
+        assert gone not in code, gone
+
+
+def test_the_shell_has_no_button_and_declares_the_petrol_browser_bar():
+    html = _text(BASE)
+
+    # El tema lo pone `theme-init.js`: fijarlo además en `<html>` cambiaría la huella
+    # de los informes ya emitidos (`apps/reporting/printed_sheets.py`).
+    assert "js/theme-init.js" in html.split("</head>")[0]
+    assert "theme-toggle" not in html
+    assert '<meta name="theme-color" content="#172737">' in html
+
+    manifest = json.loads(_text(ROOT / "static" / "manifest.webmanifest"))
+    assert manifest["theme_color"] == "#172737"
+    assert manifest["background_color"] == "#e8edf0"
+
+
+def test_no_dead_rules_are_left_for_the_button():
+    assert ".theme-toggle" not in _text(ROOT / "static" / "css" / "app.css")
+
+
+@pytest.mark.parametrize("name", ["403.html", "404.html", "500.html"])
+def test_the_error_pages_carry_the_access_look_and_the_brand(name):
+    html = render_to_string(name)
+
+    assert "css/login" in html
+    assert 'class="login-card' in html
+    assert "aerocontrol-line-on-light" in html
+
+
+def test_the_empty_alert_list_spans_exactly_its_columns():
+    """`colspan="99"` dejaba la columna «Regla» en 3 px (ver `rules/frontend.md`)."""
+    folder = ROOT / "templates" / "compliance"
+    head = _text(folder / "alert_list.html").split("block worktable_header")[1]
+    head = head.split("endblock")[0]
+    head = re.sub(r"\{% comment %\}.*?\{% endcomment %\}", "", head, flags=re.S)
+    columns = len(re.findall(r"worktable_th |<th ", head))
+
+    [span] = re.findall(r'colspan="(\d+)"', _text(folder / "_alert_rows.html"))
+    assert int(span) == columns == 9
+
+
+def test_the_date_of_a_scheduled_job_does_not_stack():
+    html = _text(ROOT / "templates" / "core" / "administration.html")
+
+    # Fecha y hora no se parten por dentro; entre ambas sí, para que quepa a 390 px.
+    for part in ('"d-m-Y"', '"H:i"'):
+        assert f'<span class="text-nowrap">{{{{ j.when|date:{part} }}}}</span>' in html

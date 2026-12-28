@@ -133,7 +133,7 @@ def test_only_the_group_in_use_opens_and_nothing_is_remembered():
     assert "nav-groups-open" not in APP_JS
 
 
-def test_the_top_bar_keeps_search_theme_and_the_person(client, db):
+def test_the_top_bar_keeps_search_and_the_person(client, db):
     _sign_in(client, "lv516top")
 
     body = client.get(reverse("dashboard")).content.decode()
@@ -141,7 +141,7 @@ def test_the_top_bar_keeps_search_theme_and_the_person(client, db):
     bar = bar[: bar.index("</nav>")]
     visible, menu = bar.split('class="dropdown-menu', 1)
 
-    assert 'class="global-search' in visible and 'id="theme-toggle"' in visible
+    assert 'class="global-search' in visible
     assert 'id="account-menu"' in visible and "lv516top" in visible
     for piece in (
         'name="language"',

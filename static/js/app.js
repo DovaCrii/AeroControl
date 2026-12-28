@@ -1,4 +1,4 @@
-// Base layout behaviour: theme toggle, sidebar, and generic modal wiring.
+// Base layout behaviour: sidebar and generic modal wiring.
 // Extracted from an inline <script> in base.html so the page carries no inline
 // JavaScript and the CSP needs no 'unsafe-inline' for scripts (MASTER_PLAN
 // V.10). Loads at the end of <body>, after the Bootstrap bundle (uses the
@@ -24,8 +24,7 @@
   // su comentario y todo— y los otros dos no, que es la forma en que este tipo
   // de defecto sobrevive: el patrón correcto está a la vista unas líneas más
   // abajo. Una excepción acá no deja un ajuste sin recordar, **corta la función
-  // entera**. En `applyTheme` habría dejado el tema
-  // aplicado a medias (los atributos ya escritos, el botón sin actualizar); en
+  // entera**. En
   // `setSidebarCollapsed`, el `classList.toggle` ya ejecutado y el botón sin
   // rotular — o sea, el menú colapsado y su botón diciendo lo contrario.
   //
@@ -71,25 +70,6 @@
     });
   }
 
-  function applyTheme(theme) {
-    var html = document.documentElement;
-    html.setAttribute('data-theme', theme);
-    html.setAttribute('data-bs-theme', theme);
-    remember('theme', theme);
-    var toggle = document.getElementById('theme-toggle');
-    if (toggle) {
-      toggle.setAttribute('aria-pressed', String(theme === 'dark'));
-      var label = theme === 'dark' ? toggle.dataset.labelLight : toggle.dataset.labelDark;
-      if (label) {
-        toggle.setAttribute('title', label);
-        toggle.setAttribute('aria-label', label);
-      }
-    }
-    document.dispatchEvent(new CustomEvent('aero:themechange', { detail: { theme: theme } }));
-  }
-  function toggleTheme() {
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  }
   // LV-381 F5 (V10): bajo 769 px la barra es un cajon. Un cajon abierto es modal:
   // fondo oscuro que cierra al tocar fuera, el foco entra al primer enlace y
   // vuelve al boton que lo abrio, y el resto de la pagina queda `inert` (ni se
@@ -280,8 +260,6 @@
     });
   }
 
-  var themeToggle = document.getElementById('theme-toggle');
-  if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
   // Selects that submit their form on change (former inline onchange handlers).
   document.querySelectorAll('[data-autosubmit]').forEach(function (select) {
     select.addEventListener('change', function () { this.form.submit(); });
@@ -303,7 +281,6 @@
   });
   var drawerBackdrop = document.getElementById('sidebar-backdrop');
   if (drawerBackdrop) drawerBackdrop.addEventListener('click', function () { setSidebar(false); });
-  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
   // LV-381 F5 (D5): una preferencia guardada manda; sin ella, la tableta
   // (769-1199 px) arranca en modo icono para no quitarle un tercio al contenido, y
   // eso **no se guarda**: no es una eleccion de la persona.
