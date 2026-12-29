@@ -246,60 +246,8 @@
   border-color: color-mix(in srgb, var(--ac-primary) 45%, var(--ac-border));
 }
 
-/* ── Cabecera del panel: curvas de nivel y ruta (LV-312, LV-507) ─────────
-   El dibujo es decoración: cielo (degradado con el color primario), curvas de nivel tenues y una
-   ruta corta, todo en `currentColor`/tokens para que siga al tema. Lo que manda es el título, las
-   alertas y los datos; por eso el dibujo vive a la derecha, se desvanece hacia el texto y deja
-   libre la columna del botón. */
-.page-header--hero {
-  position: relative;
-  overflow: hidden;
-  padding: 1.15rem 1.35rem;
-  border: 1px solid var(--ac-border);
-  border-radius: 20px;
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--ac-primary) 14%, var(--ac-surface)),
-    var(--ac-surface) 78%
-  );
-  box-shadow: var(--id-lift);
-}
-
-.page-header--hero > *:not(.hero-sky) {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-sky {
-  position: absolute;
-  top: 0;
-  right: 11rem;
-  /* Deja libres la columna del título (18rem) y la del botón (11rem). */
-  width: min(640px, 100% - 29rem);
-  height: 100%;
-  color: var(--ac-text-secondary);
-  pointer-events: none;
-}
-
-.hero-sky .hero-contours { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: 0.25; }
-.hero-sky .route-base { fill: none; stroke: var(--ac-primary); stroke-width: 1.25; stroke-dasharray: 3 6; opacity: 0.55; }
-.hero-sky .route-draw { fill: none; stroke: var(--ac-primary); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.82; }
-.hero-sky .route-stops { fill: var(--ac-surface); stroke: var(--ac-primary); stroke-width: 1.6; }
-.hero-sky .route-target { fill: none; stroke: var(--ac-primary); stroke-width: 1; opacity: 0.5; }
-
-.hero-greeting {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ac-text);
-}
-
-/* Sobre el fondo con cordillera el gris secundario queda en 4,495:1 en claro (peor caso medido en
-   test_lv312_hero); la descripción de la cabecera usa el color de texto principal. */
+/* ── Cabecera del panel (LV-650: plana, sin dibujo ni caja) ───────────── */
 .page-header--hero .page-description { color: var(--ac-text); }
-
-@media (max-width: 767.98px) {
-  .hero-sky { display: none; }
-}
 
 /* ── Recorrido del permiso (cabecera de la ficha) ───────────────────────── */
 .permit-journey {
@@ -651,7 +599,8 @@
 /* ── Tipografía de pantalla: IBM Plex Sans (LV-510) ──────────────────────────
  * Pesos 400/500/600, subconjunto latino (ES/EN), servida desde este servidor, licencia OFL 1.1
  * (`static/fonts/IBMPlexSans-LICENSE.txt`). Reemplaza a Archivo y a JetBrains Mono **en pantalla**;
- * Archivo queda sólo para la marca (`.login-title`, `.showcase-brand`) y el papel (`@media print`).
+ * Archivo queda para la marca (`.login-title`, `.showcase-brand`), los títulos y cifras del panel
+ * (`dashboard.css`, LV-650) y el papel (`@media print`).
  * Las cifras de esta fuente ya son tabulares; `zero` da el cero con barra, para folios y series.
  * No trae → ✓ ● ◆ ▲ ✕: esos glifos caen al respaldo, y está bien. Si no carga, `system-ui`. */
 @font-face {
@@ -1707,7 +1656,6 @@ summary:focus-visible {
 
 /* F1: plano técnico. Trazos con currentColor: el color lo da el contenedor (`.showcase-route`). */
 .bp-blades { transform-box: fill-box; transform-origin: center; }
-.hero-sky { -webkit-mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); }
 .showcase-route { color: #9fd8f5; }
 
 /* Portada: topografía y telemetría. Capas estáticas bajo el texto en <= 0,2 de opacidad para que el
@@ -2080,12 +2028,6 @@ summary:focus-visible {
     to { opacity: 1; transform: none; }
   }
 
-  /* La ruta de la cabecera se dibuja UNA vez (nada permanente). */
-  @keyframes ac-draw {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-
   /* El dron recorre la ruta (puntos calculados sobre la propia curva) y entra y sale con
      un desvanecido para que el salto de vuelta al inicio no se vea. */
   @keyframes ac-fly {
@@ -2179,8 +2121,6 @@ summary:focus-visible {
   .readiness-strip .summary-card:nth-child(3) { animation-delay: 0.12s; }
   .kpi-grid .summary-card:nth-child(4),
   .readiness-strip .summary-card:nth-child(4) { animation-delay: 0.18s; }
-
-  .hero-sky--enter .route-draw { animation: ac-draw 950ms cubic-bezier(0.35, 0.05, 0.4, 1) both; }
 
   /* Movimiento: sólo si la persona no pidió reducirlo. Con `reduce` el grupo se abre de golpe y la
    * burbuja aparece sin fundido. */

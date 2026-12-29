@@ -1,7 +1,6 @@
 """LV-321: dibujos y movimiento ambiental (OLA F, PR 1); la cabecera del panel cambió en LV-507.
 
-Garantías: los dibujos son SVG en línea y livianos, sin recursos externos; la cabecera del panel no
-lleva movimiento continuo; nada parpadea (`steps(` en bucle); y el script que pausa el movimiento
+Garantías: la cabecera del panel no lleva movimiento continuo (LV-650 le quitó el dibujo); nada parpadea (`steps(` en bucle); y el script que pausa el movimiento
 ambiental no hace llamadas de red. LV-502: la portada ya no lleva dibujo animado (ahora es una foto).
 """
 
@@ -17,18 +16,6 @@ SCRIPT = (ROOT / "static/js/ambient-motion.js").read_text(encoding="utf-8")
 AIRCRAFT = sorted((ROOT / "static/img/aircraft").glob("*.svg"))
 
 
-def _svg(html, css_class):
-    match = re.search(rf'<svg class="{css_class}".*?</svg>', html, re.S)
-    assert match, css_class
-    return match.group(0)
-
-
-def _panel_svg():
-    match = re.search(r'<svg class="hero-sky.*?</svg>', DASHBOARD, re.S)
-    assert match, "hero-sky"
-    return match.group(0)
-
-
 def _motion_block():
     marker = "@media (prefers-reduced-motion: no-preference) {"
     start = CSS.index(marker)
@@ -38,20 +25,6 @@ def _motion_block():
         if depth == 0:
             return CSS[start:index]
     raise AssertionError("bloque sin cerrar")
-
-
-class TestTheDrawings:
-    def test_inline_svg_within_the_size_cap(self):
-        assert len(_panel_svg().encode()) <= 12 * 1024
-
-    def test_no_external_resources(self):
-        svg = _panel_svg()
-        assert not re.search(r"href=|<image|<use|<script|https?:|on\w+=", svg, re.I)
-
-    def test_the_panel_drawing_has_no_blueprint_left(self):
-        """LV-507: el panel lleva topografía y ruta; el detalle lo cuida test_lv312_hero."""
-        svg = _panel_svg()
-        assert "bp-" not in svg and "hero-contours" in svg
 
 
 class TestAmbientMotion:
