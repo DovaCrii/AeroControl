@@ -38,7 +38,7 @@
   --id-tile: #eef2f5;
   /* LV-550: matiz por fuente de «Entorno hoy». */
   --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
-  --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
+  --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #1f7a6e;
 
   --id-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --id-t-fast: 120ms;
@@ -484,11 +484,6 @@
   font-weight: 600;
   padding: 0.4rem 0.45rem;
 }
-
-.nav-admin-zone .nav-item { opacity: 0.82; }
-.nav-admin-zone .nav-item:hover,
-.nav-admin-zone .nav-item:focus-visible,
-.nav-admin-zone .nav-item.active { opacity: 1; }
 
 /* Modo icono: el texto de cada enlace pasa a una burbuja a la derecha del icono, visible al
  * apuntar o al llegar con el teclado. Sustituye al `title` que ponía el JS (duplicaba el texto). */

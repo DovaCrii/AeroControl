@@ -731,8 +731,8 @@ body, .card, .form-control, .form-select, .page-link, .table,
   --bs-secondary-color: var(--ac-text-secondary);
   /* Texto atenuado: >= 4,5:1 también sobre el fondo, la selección y los rellenos de severidad. */
   --ac-text-muted: #56697a;
-  --ac-primary: #126878;
-  --ac-primary-hover: #0e5663;
+  --ac-primary: #00708a;
+  --ac-primary-hover: #005a70;
   --ac-primary-soft: #dcedef;
   /* LV-395: subir = azul corporativo J.E.J., distinto del turquesa de las demás acciones. */
   --ac-upload: #1E418C;
@@ -749,8 +749,8 @@ body, .card, .form-control, .form-select, .page-link, .table,
      ya arrastró con los tokens, así que hay un test que exige que el triplete y
      el hex sean el mismo color. Sin ese guardián esto se desincroniza y nadie
      lo nota hasta que un enlace queda de otro color. */
-  --ac-primary-rgb: 18, 104, 120;
-  --ac-primary-hover-rgb: 14, 86, 99;
+  --ac-primary-rgb: 0, 112, 138;
+  --ac-primary-hover-rgb: 0, 90, 112;
   /* En claro manda el paso **oscuro** (más margen sobre el fondo); el hover
      invierte el par, que es lo que hace que el enlace se aclare al pasar. */
   --bs-link-color-rgb: var(--ac-primary-hover-rgb);
@@ -806,7 +806,7 @@ main {
 .sidebar a:hover { background: var(--ac-primary-soft); color: var(--ac-text); }
 .sidebar a.active { background: var(--ac-primary-soft); color: var(--ac-text); box-shadow: inset 3px 0 0 var(--ac-primary); }
 .sidebar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 34px; margin-bottom: 0.35rem; padding-inline: 0.45rem; }
-.sidebar-toolbar-title { color: var(--ac-text-secondary); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.sidebar-toolbar-title { color: var(--ac-text-secondary); font-size: var(--id-fs-xs); font-weight: 600; }
 .sidebar-collapse { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--ac-border); border-radius: 8px; background: var(--ac-surface-raised); color: var(--ac-text-secondary); }
 .sidebar-collapse:hover, .sidebar-collapse:focus-visible { color: var(--ac-text); border-color: var(--ac-primary); background: var(--ac-primary-soft); }
 /* LV-381 F0 (V4): `.sidebar-label:first-of-type` calzaba con **cada** titulo de

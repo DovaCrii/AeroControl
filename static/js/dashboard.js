@@ -34,7 +34,7 @@
     return el ? el.dataset.label || '' : '';
   }
 
-  var palette = ['#172737', '#126878', '#B4471F', '#9A5B12', '#1F7A6E', '#5B3FD0', '#C22835', '#3A6A8C'];
+  var palette = ['#172737', '#00708a', '#B4471F', '#9A5B12', '#1F7A6E', '#5B3FD0', '#C22835', '#3A6A8C'];
   var textColor = getComputedStyle(document.body).color;
   var charts = [];
   // LV-109: a chart is built only when **both** halves are there -- its data and

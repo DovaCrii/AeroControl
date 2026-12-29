@@ -24,9 +24,20 @@ html:root .sidebar a.nav-item,
 html:root .sidebar .nav-group-toggle {
   min-height: var(--nav-row);
   border-radius: 8px;
+  font-size: 0.875rem; /* LV-643: 14/20 */
+  line-height: 1.25rem;
 }
-html:root .sidebar a.nav-item { gap: 10px; padding: 0 10px 0 var(--nav-icon-x); }
-html:root .sidebar .nav-group-toggle { padding: 0 10px 0 var(--nav-text-x); border-top: 0; }
+/* LV-643: un solo grupo con color de fondo a la vez. El de la página actual lleva el de su sección;
+   otro abierto a mano, una franja azul neutra. En modo icono no hay franjas. */
+html:root .sidebar:not(.is-collapsed) .nav-group-toggle[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ac-shell-selected) 60%, var(--ac-shell-raised));
+}
+html:root .sidebar:not(.is-collapsed) .nav-group.has-current > .nav-group-toggle[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--nav-section, var(--ac-control-border)) 16%, var(--ac-shell-raised));
+}
+html:root .sidebar a.nav-item { gap: 10px; padding: 0 10px 0 var(--nav-icon-x); font-weight: 400; }
+html:root .sidebar .nav-group-toggle { padding: 0 10px 0 var(--nav-text-x); border-top: 0; font-weight: 600; }
+html:root .sidebar a.nav-item.active { font-weight: 600; }
 html:root .sidebar a.nav-item.nav-shortcut { padding-left: var(--nav-text-x); }
 html:root .sidebar .nav-shortcuts-label { padding-left: var(--nav-icon-x); }
 
@@ -38,9 +49,12 @@ html:root .sidebar .nav-group::after {
   inset: 0 auto 0 0;
   width: 3px;
   border-radius: 8px 0 0 8px;
-  background: var(--nav-section, var(--ac-control-border));
+  background: transparent;
   pointer-events: none;
 }
+html:root .sidebar .nav-group.has-current::after { background: var(--nav-section, var(--ac-control-border)); }
+/* Las filas no llevan el relieve del icono, ni al apuntar ni al enfocar. */
+html:root .sidebar a.nav-item .nav-icon { border-color: transparent; background: none; box-shadow: none; }
 html:root .sidebar .nav-group a.active { position: relative; z-index: 1; }
 html:root .sidebar .nav-group > .nav-group-icon,
 html:root .sidebar .nav-group > .nav-rail-icon {
@@ -61,6 +75,10 @@ html:root .sidebar .nav-group-toggle:focus-visible { outline: 2px solid var(--ac
   html:root .sidebar.is-collapsed .nav-top { padding-block: 0 var(--nav-gap); }
   html:root .sidebar.is-collapsed .nav-top a.nav-item { padding: 4px 0; gap: 0; }
   html:root .sidebar.is-collapsed .nav-group-toggle { padding: 0; }
+  /* Modo icono: la etiqueta sigue oculta; el menú flotante conserva la letra de las filas. */
+  html:root .sidebar.is-collapsed a.nav-item,
+  html:root .sidebar.is-collapsed .nav-group-toggle { font-size: 0; }
+  html:root .sidebar.is-collapsed .nav-group-items a.nav-item { font-size: 0.875rem; }
   html:root .sidebar.is-collapsed .nav-group > .nav-group-icon { left: calc(50% - 9px); }
   html:root .sidebar.is-collapsed .nav-group.has-current::after { background: var(--ac-shell-accent); }
 

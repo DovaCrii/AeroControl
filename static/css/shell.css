@@ -3,14 +3,14 @@
    Dentro del menú los `--ac-*` y `--id-*` apuntan al shell, así cada regla existente se pinta sola;
    la acción (petróleo) no se usa ahí: las filas van en gris claro y el ámbar marca sólo la actual. */
 :root {
-  --ac-shell-bg: #172737;
-  --ac-shell-raised: #22384b;
-  --ac-shell-selected: #2b4658;
+  --ac-shell-bg: #0f2740;
+  --ac-shell-raised: #183a5a;
+  --ac-shell-selected: #1f5278;
   --ac-shell-text: #f0f5f8;
-  --ac-shell-muted: #b4c3cf;
-  --ac-shell-accent: #d9a24d;
-  --ac-shell-edge: #7d93a8;
-  --ac-shell-border: #34495c;
+  --ac-shell-muted: #c3d3e2;
+  --ac-shell-accent: #ffb938;
+  --ac-shell-edge: #8fa9c2;
+  --ac-shell-border: #2a4d6e;
   --ac-shell-focus: #f0f5f8;
 }
 
@@ -31,7 +31,7 @@ html:root .sidebar {
   --ac-focus-ring: var(--ac-shell-focus);
   --ac-primary: var(--ac-shell-muted);
   --ac-primary-soft: var(--ac-shell-selected);
-  --id-sec-flight: #9cc8ff; --id-sec-compliance: #c3b5ff; --id-sec-fleet: #e3a9f2; --id-sec-sites: #ffa6d2; --id-sec-reports: #b9c5d6;
+  --id-sec-flight: #4db5ff; --id-sec-compliance: #a18bff; --id-sec-fleet: #db7dff; --id-sec-sites: #ff6fb5; --id-sec-reports: #3fd6b8;
   color-scheme: dark;
   background: var(--ac-shell-bg);
   color: var(--ac-shell-text);

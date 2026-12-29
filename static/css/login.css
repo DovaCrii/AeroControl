@@ -55,7 +55,7 @@
  * botón en el petróleo de la acción. */
 html:root .login-page {
   background:
-    radial-gradient(520px 360px at 85% 8%, rgb(18 104 120 / 16%), transparent 70%),
+    radial-gradient(520px 360px at 85% 8%, rgb(0 112 138 / 16%), transparent 70%),
     linear-gradient(rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
     linear-gradient(90deg, rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
     #e8edf0;
@@ -65,8 +65,8 @@ html:root .login-card {
   border-top: 6px solid var(--login-amber);
   box-shadow: 0 24px 48px -20px rgb(23 39 55 / 45%);
 }
-html:root .login-card .btn-primary { background: #126878; color: #ffffff; }
-html:root .login-card .btn-primary:hover { background: #0e5663; color: #ffffff; }
+html:root .login-card .btn-primary { background: #00708a; color: #ffffff; }
+html:root .login-card .btn-primary:hover { background: #005a70; color: #ffffff; }
 
 .login-logo { text-align: center; margin-bottom: 1rem; }
 .login-logo img { width: 64px; height: 64px; }
