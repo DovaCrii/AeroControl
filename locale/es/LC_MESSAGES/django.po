@@ -16912,6 +16912,19 @@ msgid_plural "Critical only · %(counter)s informational alerts not shown"
 msgstr[0] "Solo críticas · %(counter)s informativa sin mostrar"
 msgstr[1] "Solo críticas · %(counter)s informativas sin mostrar"
 
+#: templates/registry/_expiry_badge.html templates/registry/operator_detail.html
+msgctxt "feminine item status"
+msgid "Expired"
+msgstr "Vencida"
+
+#: templates/compliance/_alert_rows.html
+msgid "No open critical alerts."
+msgstr "No hay alertas críticas abiertas."
+
+#: templates/compliance/_alert_rows.html
+msgid "See the informational ones"
+msgstr "Ver las informativas"
+
 #: templates/compliance/alert_list.html
 msgid "Show all levels"
 msgstr "Ver todos los niveles"
@@ -18081,6 +18094,12 @@ msgstr "Use «Nuevo» para asignar personas y equipos a un centro de costo."
 msgid "Open maintenance record"
 msgstr "Orden de mantención abierta"
 
+#, python-format
+msgctxt "insurance"
+msgid "Lapsed on %(date)s"
+msgstr "Vencido el %(date)s"
+
+#: templates/registry/_validity.html
 #, python-format
 msgid "Lapsed on %(date)s"
 msgstr "Vencida el %(date)s"

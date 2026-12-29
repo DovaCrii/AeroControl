@@ -1,8 +1,10 @@
 """LV-644..648: los estados en pantalla dicen la verdad. Datos ficticios."""
 
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -11,7 +13,13 @@ from django.utils import timezone, translation
 from apps.compliance.models import Alert, AlertRule, Document, DocumentType
 from apps.core.testing import login_as
 from apps.maintenance.models import MaintenanceRecord
-from apps.registry.models import Aircraft, CostCenter
+from apps.registry.models import (
+    Aircraft,
+    CostCenter,
+    Operator,
+    Qualification,
+    QualificationType,
+)
 from apps.workboard.models import KanbanTask
 
 TODAY = date(2026, 3, 10)
@@ -112,6 +120,16 @@ class TestPendingMaintenance:
         assert "data-overdue-badge" in rows
         assert "Atrasada 1 día<" in rows
 
+    def test_in_progress_and_late_is_flagged_too(self, admin_client, fixed_today):
+        assert self._record(2, "in_progress").days_overdue == 2
+        assert "Atrasada 2 días<" in self._rows(admin_client)
+
+    def test_a_voided_record_is_not_late(self, fixed_today):
+        record = self._record(5)
+        record.is_active = False
+
+        assert record.days_overdue == 0
+
     def test_several_days_are_plural(self, admin_client, fixed_today):
         self._record(3)
 
@@ -185,3 +203,143 @@ def test_the_kanban_card_writes_the_date_in_full():
     card = render_to_string("workboard/_card.html", {"task": task, "today": TODAY})
 
     assert "05-03-2026" in card
+
+
+@pytest.mark.django_db
+class TestGenderAgreement:
+    """Credencial, habilitación y evaluación: «Vencida»; seguro y documento: «Vencido»."""
+
+    @pytest.fixture
+    def operator(self):
+        site = CostCenter.objects.create(code="CC645", name="Faena ficticia")
+        operator = Operator.objects.create(
+            employee_id="OP-645",
+            full_name="Persona Ficticia",
+            cost_center=site,
+            credential_expiry=timezone.localdate() - timedelta(days=3),
+        )
+        Qualification.objects.create(
+            operator=operator,
+            qualification_type=QualificationType.objects.create(
+                code="Q645", name="Habilitación ficticia"
+            ),
+            issue_date=timezone.localdate() - timedelta(days=400),
+            expiry_date=timezone.localdate() - timedelta(days=3),
+        )
+        return operator
+
+    def test_the_aircraft_record_says_the_insurance_in_masculine(self, admin_client):
+        aircraft = _aircraft(insurance_expiry=timezone.localdate() - timedelta(days=3))
+
+        url = reverse("aircraft-detail", args=[aircraft.pk])
+        content = admin_client.get(url).content.decode()
+
+        assert "⚠ Vencido</span>" in content
+        assert "Vencida" not in content.split("<main")[-1]
+
+    @pytest.mark.parametrize(
+        ("context", "word"), [({"insurance": True}, "Vencido"), ({}, "Vencida")]
+    )
+    def test_the_validity_sentence(self, context, word):
+        validity = {"date": date(2026, 3, 5), "lapsed": True}
+
+        html = render_to_string(
+            "registry/_validity.html", {"validity": validity, **context}
+        )
+
+        assert f"{word} el 05-03-2026" in html
+
+    def test_the_credential_badge(self, admin_client, operator):
+        rows = _rows(admin_client.get(reverse("operator-list")))
+
+        assert "⚠ Vencida ·" in rows
+
+    def test_the_qualification_rows(self, admin_client, operator):
+        rows = _rows(admin_client.get(reverse("qualification-list")))
+
+        assert "⚠ Vencida ·" in rows
+        assert "Habilitación ficticia · Vencida" in rows
+
+    @pytest.mark.parametrize(
+        "template",
+        [
+            "registry/assessment_detail.html",
+            "registry/costcenter_detail.html",
+            "registry/operator_detail.html",
+        ],
+    )
+    def test_the_other_records_use_the_feminine(self, template):
+        source = (Path(settings.BASE_DIR) / "templates" / template).read_text(
+            encoding="utf-8"
+        )
+
+        assert 'context "feminine item status"' in source
+        assert 'context "item status"' not in source
+
+
+@pytest.mark.django_db
+class TestASupersededDocumentIsNeverInForce:
+    def _old(self, **extra):
+        return _document(_aircraft(), is_current_version=False, **extra)
+
+    def _assert_previous(self, html):
+        assert ">Anterior</span>" in html
+        assert ">Vigente</span>" not in html
+
+    @pytest.mark.parametrize("days", [30, None])
+    def test_the_record(self, admin_client, days):
+        expiry = timezone.localdate() + timedelta(days=days) if days else None
+        document = self._old(expiry_date=expiry)
+
+        response = admin_client.get(reverse("document-detail", args=[document.pk]))
+
+        self._assert_previous(response.content.decode())
+
+    @pytest.mark.parametrize("days", [30, None])
+    def test_the_documents_section(self, days):
+        expiry = timezone.localdate() + timedelta(days=days) if days else None
+        document = self._old(expiry_date=expiry)
+
+        html = render_to_string(
+            "compliance/_documents_section.html",
+            {"documents": [document], "perms": {}},
+        )
+
+        self._assert_previous(html)
+
+
+@pytest.mark.django_db
+class TestNoCriticalButInformational:
+    def _alert(self, level):
+        site = CostCenter.objects.create(code="CC646", name="Faena ficticia")
+        rule = AlertRule.objects.create(
+            name="Regla ficticia",
+            days_before_expiry=30,
+            entity_type="registry.costcenter",
+            field_to_watch="name",
+        )
+        Alert.objects.create(
+            alert_rule=rule,
+            content_type=ContentType.objects.get_for_model(CostCenter),
+            object_id=site.pk,
+            message="Aviso ficticio",
+            level=level,
+        )
+
+    def _content(self):
+        return login_as("view_alert").get(reverse("alert-list")).content.decode()
+
+    def test_it_does_not_claim_nothing_is_open(self):
+        self._alert(Alert.LEVEL_INFO)
+
+        content = self._content()
+
+        assert "No hay alertas críticas abiertas." in content
+        assert "No hay alertas abiertas en este momento" not in content
+        assert 'href="?level=info"' in content.split('id="table-body"')[-1]
+
+    def test_with_nothing_open_it_still_says_so(self):
+        content = self._content()
+
+        assert "No hay alertas abiertas en este momento" in content
+        assert "No hay alertas críticas abiertas." not in content

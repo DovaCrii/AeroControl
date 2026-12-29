@@ -255,9 +255,15 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
 
     @property
     def days_overdue(self):
-        """LV-647: days a still-pending, active record is past its scheduled date
-        (local date). 0 when it is due today or later, undated, started or archived."""
-        if not self.is_active or self.status != "pending" or not self.scheduled_date:
+        """LV-647: days a pending or in-progress record is past its scheduled date
+        (local date). 0 when it is due today or later, undated, at any other stage
+        or archived (a voided record is archived)."""
+        open_statuses = ("pending", "in_progress")
+        if (
+            not self.is_active
+            or self.status not in open_statuses
+            or not self.scheduled_date
+        ):
             return 0
         return max((timezone.localdate() - self.scheduled_date).days, 0)
 

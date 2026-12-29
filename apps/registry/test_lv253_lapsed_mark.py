@@ -70,7 +70,7 @@ class TestTheListsUseTheSameMark:
         content = admin_client.get(reverse("operator-list")).content.decode()
         rows = content.split('id="table-body"')[-1]
 
-        assert LAPSED_BADGE + pgettext("item status", "Expired") in rows
+        assert LAPSED_BADGE + pgettext("feminine item status", "Expired") in rows
 
     def test_the_aircraft_row(self, admin_client):
         Aircraft.objects.create(

@@ -10,10 +10,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ### LV-644 a LV-648 (2026-12-29) — Estados veraces
 
-- Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde.
-- Seguros, credenciales y evaluaciones vencidos dicen «Vencido» en vez de «Atrasada».
-- La bandeja de alertas avisa cuántas informativas quedan sin mostrar y enlaza a todos los niveles.
-- Una mantención pendiente con fecha pasada muestra «Atrasada N días».
+- Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde. Una versión reemplazada ya no muestra «Vigente» en la ficha ni en la sección de documentos.
+- Los vencidos dicen «Vencido» (seguro, documento) o «Vencida» (credencial, habilitación, evaluación) en vez de «Atrasada».
+- La bandeja de alertas avisa cuántas informativas quedan sin mostrar y enlaza a todos los niveles; sin críticas, ya no dice que no hay alertas abiertas.
+- Una mantención pendiente o en curso con fecha pasada muestra «Atrasada N días».
 - La tarjeta de tareas escribe la fecha como día-mes-año.
 - Sin migraciones; con `.mo`.
 

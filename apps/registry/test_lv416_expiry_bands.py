@@ -146,7 +146,7 @@ class TestQualificationsList:
     def test_a_lapsed_credential_keeps_its_word_and_icon(self):
         self._operator(-5)
         rows = _rows(login_as("view_qualification").get(self.URL))
-        assert "⚠ " + pgettext("item status", "Expired") in rows
+        assert "⚠ " + pgettext("feminine item status", "Expired") in rows
 
     def test_403_without_view_qualification(self):
         assert login_as().get(self.URL).status_code == 403
