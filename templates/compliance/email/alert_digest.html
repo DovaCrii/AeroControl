@@ -3,11 +3,12 @@
 <body style="margin:0;padding:24px;background:#f4f6f9;font-family:Segoe UI,Arial,sans-serif;color:#1b2a4a;">
   <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #dde3ec;border-radius:10px;overflow:hidden;">
     <div style="padding:20px 24px;background:#1b2a4a;color:#ffffff;">
-      <h1 style="margin:0;font-size:18px;">{% blocktranslate with center=cost_center.name %}Expiry summary for {{ center }}{% endblocktranslate %}</h1>
-      <p style="margin:6px 0 0;font-size:13px;opacity:.85;">{{ cost_center.code }} · {% translate "Total items" %}: {{ item_count }}</p>
+      <h1 style="margin:0;font-size:18px;">{% if cost_center %}{% blocktranslate with center=cost_center.name %}Expiry summary for {{ center }}{% endblocktranslate %}{% else %}{% translate "Expiries without a cost center" %}{% endif %}</h1>
+      <p style="margin:6px 0 0;font-size:13px;opacity:.85;">{% if cost_center %}{{ cost_center.code }} · {% endif %}{% translate "Total items" %}: {{ item_count }}</p>
     </div>
     <div style="padding:8px 24px 24px;">
       {% if unassigned %}<p style="margin:16px 0 0;padding:10px 12px;background:#fff7e0;border:1px solid #e8d49a;border-radius:6px;font-size:13px;">{% translate "This cost center has no responsible person assigned, so you receive its notice as a fallback. Assign a responsible operator or an external contact in the cost center record." %}</p>{% endif %}
+      {% if not cost_center %}<p style="margin:16px 0 0;padding:10px 12px;background:#fff7e0;border:1px solid #e8d49a;border-radius:6px;font-size:13px;">{% translate "These aircraft and operators have no cost center, so no cost center summary includes them. Assign one in their record." %}</p>{% endif %}
       {% for group in groups %}{% if group.items %}
       <h2 style="margin:22px 0 8px;font-size:14px;color:{{ group.color }};">{{ group.title }} ({{ group.items|length }})</h2>
       <table role="presentation" style="width:100%;border-collapse:collapse;font-size:13px;">

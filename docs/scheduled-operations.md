@@ -7,7 +7,7 @@ resumen corto), así que después se puede comprobar si realmente corrieron.
 | Comando | Qué hace | Frecuencia sugerida |
 | --- | --- | --- |
 | `generate_alerts` | Genera alertas de vencimiento y sus tareas de seguimiento en el tablero | Diario, temprano |
-| `send_alert_digest` | Envía por correo el resumen de vencimientos a cada responsable de centro de costo | Diario, después de las alertas |
+| `send_alert_digest` | Envía por correo el resumen de vencimientos a cada responsable de centro de costo; a Dirección, lo de aeronaves y operadores sin centro de costo y, el día 4, el recordatorio del informe mensual sin aprobar (LV-658) | Diario, después de las alertas |
 | `backup` | Crea un respaldo de la base con manifiesto y checksum | Diario, fuera de horario |
 | `backup_documents` (LV-401) | Crea un `tar.gz` completo de los **PDF de `DOCUMENTS_DIR`** con manifiesto (archivos, bytes, `sha256`); excluye `workshop-intake-pending/`. Aplica la retención: conserva los **14** últimos (`--keep N` / `BACKUP_KEEP`), por cantidad, sin borrar el más reciente ni respaldos sin manifiesto válido. `backup` aplica la misma retención a las bases. Timer `aerocontrol-docbackup`; instalarlo con `mkjob docbackup "backup_documents" "*-*-* 22:15:00"` | Diario, después de `backup` |
 | `send_executive_report` | Envía el informe ejecutivo con KPIs del período vs el anterior y el XLSX adjunto | Semanal (lunes) |
@@ -375,15 +375,23 @@ uv run python manage.py generate_monthly_report --dry-run
 systemctl list-timers aerocontrol-monthly-report.timer
 ```
 
-**Si llegan datos del mes después del día 1** —una bitácora cargada tarde, un
-permiso que se regularizó—, el borrador ya congelado no los ve: sus cifras son las
-del momento en que se congeló, que es justamente lo que lo vuelve un documento. Se
-emite la revisión siguiente con `generate_monthly_report --force`: la anterior
-queda como *reemplazada*, no se borra, y la narrativa ya escrita viaja a la nueva
-(`LV-247`).
+**Aviso por correo (LV-658).** Cuando el trabajo congela un borrador, escribe a
+los correos del grupo *Dirección* con el enlace al informe. El **día 4**, si la
+última revisión del mes cerrado sigue en borrador, lo recuerda; ese recordatorio
+no tiene timer propio: va dentro de `send_alert_digest` (diario). Si la VM no
+corrió el resumen el día 4, no hay recordatorio ese mes.
 
-`check_scheduled_jobs` lo vigila con **35 días** de holgura: pasado el mes y medio
-sin corrida, avisa a Dirección.
+**Lo cargado después del cierre no entra solo.** El borrador congelado no cambia.
+`generate_monthly_report --period YYYY-MM --force` emite otra revisión (la
+anterior queda *reemplazada* y la narrativa viaja a la nueva, `LV-247`), pero con
+**el mismo corte**, el último día del mes: lo que se cuenta por fecha de carga
+(permisos, solicitudes SIGO y lo demás que filtra por `created_at`) y se cargó en
+el mes siguiente **tampoco entra en la revisión**. Lo que se cuenta por fecha del
+hecho (por ejemplo, incidentes) sí puede entrar.
+
+`check_scheduled_jobs` lo vigila **por mes calendario** (`LV-658`): desde el día 2
+tiene que haber una corrida correcta y real en el mes (las `--dry-run` no
+cuentan); si no, avisa a Dirección.
 
 ### Baterías de AeroLink (X.4b, LV-294)
 
