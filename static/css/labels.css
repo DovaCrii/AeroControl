@@ -21,6 +21,8 @@
   --ac-text-muted: #4d5f6f;
 
   --label-ok: #17703a;
+  /* LV-659: relleno ámbar de las barras del panel (no es color de letra). */
+  --label-warn-fill: #c77700;
   --label-permit: #1b4f9c;
   --label-person: #0b5f59;
   --label-aircraft: #6a2c91;
