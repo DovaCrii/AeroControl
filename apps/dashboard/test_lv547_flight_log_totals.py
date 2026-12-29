@@ -1,10 +1,11 @@
 """LV-547: la tarjeta del panel «según logs subidos» y su selector. Datos sintéticos."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.compliance.models import Document, DocumentType
 from apps.core.models import OperationalTenant
@@ -59,7 +60,7 @@ def _log(site, day, sha, duration=1800, distance=2000, status="ok", **extra):
             summary["duration_s"] = duration
         summary["distance_m"] = distance
         result = {"summary": summary}
-    return FlightLogAnalysis.objects.create(
+    log = FlightLogAnalysis.objects.create(
         document=document,
         cost_center=centre,
         aircraft=aircraft,
@@ -67,6 +68,11 @@ def _log(site, day, sha, duration=1800, distance=2000, status="ok", **extra):
         result=result,
         **extra,
     )
+    # `auto_now_add` sella la carga con el día real: sin fijarla, un log con error (que se
+    # cuenta por su fecha de carga) cae fuera de la ventana del 29 al 31.
+    log.created_at = timezone.make_aware(datetime.combine(day, time(12)))
+    FlightLogAnalysis.objects.filter(pk=log.pk).update(created_at=log.created_at)
+    return log
 
 
 def _totals(user, today, centre=None):
@@ -141,7 +147,7 @@ def test_without_a_log_date_the_upload_day_decides(site, user, today):
     log = _log(site, today, "undated")
     log.result = {"summary": {"duration_s": 60}}
     log.save(update_fields=["result"])
-    uploaded = log.created_at.date()  # hora real: `auto_now_add`
+    uploaded = log.created_at.date()
 
     assert flight_log_totals(user, uploaded - timedelta(1), uploaded + timedelta(1))[
         "total"
