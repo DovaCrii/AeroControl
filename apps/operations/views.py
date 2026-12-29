@@ -352,7 +352,7 @@ class FlightPermissionList(
                 (
                     "is_active",
                     _("Show"),
-                    (("archived", _("Archived")), ("active", _("In force only"))),
+                    (("archived", _("Archived")), ("active", _("Not archived"))),
                 ),
             ),
             more=("date_from", "date_to"),

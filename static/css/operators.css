@@ -85,3 +85,6 @@ a.credential-file {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* LV-657: un nombre largo salta de línea en vez de montarse sobre la credencial. */
+.table-normalized.wt-operators .table-primary-value { white-space: normal; overflow-wrap: break-word; }

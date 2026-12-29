@@ -53,7 +53,7 @@ inglés sin que ningún test lo notara. Las llaves pasan intactas.{% endcomment 
     {% for option in field %}
     <div class="form-check roster-option" data-roster-item data-roster-text="{{ option.choice_label }}">
       {{ option.tag }}
-      <label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}</label>
+      <label class="form-check-label" for="{{ option.id_for_label }}">{{ option.choice_label }}{% if option.data.expired_mark %} <span class="badge sev-critical"><span aria-hidden="true">⚠</span> {{ option.data.expired_mark }}</span>{% endif %}</label>
     </div>
     {% empty %}
     <p class="text-muted small mb-0">{% translate "Nothing to choose from yet." %}</p>

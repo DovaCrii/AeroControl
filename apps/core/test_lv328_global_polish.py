@@ -96,7 +96,7 @@ def test_the_empty_art_partial_keeps_working_without_the_new_parameters():
 
 def test_the_empty_state_action_is_drawn_only_when_the_includer_passes_it():
     context = {
-        "title": "Nothing",
+        "heading": "Nothing",
         "help": "Help line",
         "action_url": "/new/",
         "action_label": "Create",

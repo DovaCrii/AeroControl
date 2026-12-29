@@ -3,17 +3,18 @@
 `glyph` es un símbolo de `img/icons.svg`, escrito literal en quien incluye (lo vigila
 `apps/core/test_lv302_illustrations.py`). Sin `glyph` no se dibuja la marca.
 
-LV-328: todos los parámetros son opcionales. Sin `title` esta plantilla sólo dibuja la lámina
-(las 20 inclusiones de filas vacías); con `title` suma el texto unificado: título corto, una línea
+LV-328: todos los parámetros son opcionales. El título se llama `heading` y no `title` (LV-657):
+`title` ya está en el contexto de las listas y el include lo heredaba, repitiendo el de la página. Sin `heading` esta plantilla sólo dibuja la lámina
+(las 20 inclusiones de filas vacías); con `heading` suma el texto unificado: título corto, una línea
 de ayuda (`help`) y, si quien incluye pasa `action_url`, el botón primario. Quien incluye decide el
 permiso: no se pasa `action_url` a quien no puede crear. `secondary_url`/`secondary_label` es la
 salida secundaria (p. ej. gestionar).{% endcomment %}
 {% if glyph %}<div class="empty-art-wrap">
   {% include "generic/_glyph_plate.html" %}
 </div>{% endif %}
-{% if title %}
+{% if heading %}
 <div class="empty-state__body">
-  <h2 class="empty-state__title h5">{{ title }}</h2>
+  <h2 class="empty-state__title h5">{{ heading }}</h2>
   {% if help %}<p class="empty-state__help">{{ help }}</p>{% endif %}
   {% if action_url or secondary_url %}<div class="empty-state__actions">
     {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary">{{ action_label }}</a>{% endif %}

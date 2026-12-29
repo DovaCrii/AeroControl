@@ -295,7 +295,7 @@ class TestItIsSaidBeforeItIsBroken:
         form = FlightPermissionForm()
         labels = [str(label) for _value, label in form.fields["aircraft_fleet"].choices]
 
-        assert any("RPA-9002" in label and "2026-12-21" in label for label in labels)
+        assert any("RPA-9002" in label and "21-12-2026" in label for label in labels)
 
     def test_an_aircraft_without_a_date_shows_no_insurance_text(self, centre, operator):
         _aircraft("RPA-NODATE", None)
