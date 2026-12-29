@@ -140,7 +140,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
   <div class="p-3 border-bottom"><h2 class="h5 mb-0">{% translate "Operational indicators" %}</h2></div>
   <div class="table-responsive">
     <table class="table mb-0">
-      <thead><tr><th scope="col">{% translate "Indicator" %}</th><th scope="col" class="text-end">{% translate "Value" %}</th><th scope="col" class="text-end">{% translate "Target" %}</th><th scope="col" class="text-end">{% translate "Status" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Indicator" %}</th><th scope="col" class="text-end">{% translate "Value" %}</th><th scope="col" class="text-end">{% translate "Target" %}</th><th scope="col" class="cell-center">{% translate "Status" %}</th></tr></thead>
       <tbody>{% for kpi in report.operational_kpis %}<tr>
         <td><strong>{{ kpi.label }}</strong><div class="small text-muted">{{ kpi.help }}</div></td>
         {% comment %}Not every indicator is a percentage: the incident-free
@@ -149,7 +149,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
         a bare "0/0" for a percentage that simply had nothing to measure.{% endcomment %}
         <td class="text-end">{% if kpi.unit == 'duration' %}{{ kpi.detail }}{% elif kpi.value is not None %}{{ kpi.value }}%<div class="small text-muted">{{ kpi.detail }}</div>{% else %}<span class="text-muted">—</span>{% endif %}</td>
         <td class="text-end">{% if kpi.target %}{{ kpi.target }}%{% else %}<span class="text-muted">—</span>{% endif %}</td>
-        <td class="text-end">{% if kpi.met is None %}<span class="text-muted">—</span>{% elif kpi.met %}<span class="id-chip id-chip--ok">{% translate "Met" %}</span>{% else %}<span class="id-chip id-chip--critical">⚠ {% translate "Below target" %}</span>{% endif %}</td>
+        <td class="cell-center">{% if kpi.met is None %}<span class="text-muted">—</span>{% elif kpi.met %}<span class="id-chip id-chip--ok">{% translate "Met" %}</span>{% else %}<span class="id-chip id-chip--critical">⚠ {% translate "Below target" %}</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table>
   </div>
@@ -208,7 +208,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
       <thead><tr>
         <th scope="col">{% translate "Entity" %}</th>
         <th scope="col">{% translate "Rule" %}</th>
-        <th scope="col">{% translate "Triggered" %}</th>
+        <th class="cell-center" scope="col">{% translate "Triggered" %}</th>
         <th scope="col" class="text-end">{% translate "Age" %}</th>
       </tr></thead>
       <tbody>
@@ -216,7 +216,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
         <tr>
           <td><strong>{{ alert.entity }}</strong> <span class="id-chip id-chip--neutral">{{ alert.entity_type }}</span></td>
           <td>{{ alert.rule }}</td>
-          <td>{{ alert.triggered_at|date:"d-m-Y" }}</td>
+          <td class="cell-center">{{ alert.triggered_at|date:"d-m-Y" }}</td>
           <td class="text-end">{% blocktranslate count days=alert.age_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</td>
         </tr>
         {% empty %}

@@ -31,9 +31,9 @@
 
 {% block list_header %}
 {% worktable_th _("Aircraft") "aircraft" %}
-{% worktable_th _("Cost center") "cost_center" %}
-{% worktable_th _("Situation") "status" %}
-{% worktable_th _("Period") "since" %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
+{% worktable_th _("Situation") "status" "" "cell-center" %}
+{% worktable_th _("Period") "since" "" "cell-center" %}
 <th scope="col">{% translate "Location" %}</th>
 {% endblock %}
 

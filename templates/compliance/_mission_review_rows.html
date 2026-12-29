@@ -2,16 +2,16 @@
 {% comment %}`LV-447`: las filas salen a su propio parcial (el HTMX las reemplaza). Siete columnas,
 y la fila vacía lleva ese `colspan` exacto.{% endcomment %}
 {% for object in objects %}<tr data-pk="{{ object.pk }}"{% if object.is_overdue %} data-sev="critical"{% endif %}>
-  <td>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}<span class="d-block small text-body-secondary">{{ object.cost_center.name }}</span></td>
-  <td><span class="text-nowrap">{{ object.mission_date|date:"d-m-Y" }}</span></td>
-  <td><span class="text-nowrap">{{ object.due_on|date:"d-m-Y" }}</span></td>
-  <td>
+  <td class="wt-c-number">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}<span class="d-block small text-body-secondary">{{ object.cost_center.name }}</span></td>
+  <td class="cell-center"><span class="text-nowrap">{{ object.mission_date|date:"d-m-Y" }}</span></td>
+  <td class="cell-center"><span class="text-nowrap">{{ object.due_on|date:"d-m-Y" }}</span></td>
+  <td class="cell-center">
     {% if object.status == "pending" %}<span class="id-chip id-chip--{% if object.is_overdue %}critical{% else %}warning{% endif %}"><span class="d-print-none" aria-hidden="true">{% if object.is_overdue %}⚠{% else %}●{% endif %}</span> {{ object.get_status_display }}</span>{% if object.is_overdue %} <span class="small text-danger">{% translate "Overdue" %}</span>{% endif %}
     {% else %}<span class="id-chip id-chip--{% if object.status == 'reviewed' %}ok{% else %}info{% endif %}"><span class="d-print-none" aria-hidden="true">{% if object.status == 'reviewed' %}✓{% else %}◆{% endif %}</span> {{ object.get_status_display }}</span>{% if object.reviewed_on_time is False %} <span class="small text-danger">{% translate "Late" %}</span>{% endif %}{% endif %}
   </td>
   <td>{% if object.document_id %}<a href="{% url 'document-detail' object.document_id %}">{{ object.document.title }}</a>{% else %}<span class="text-body-secondary">{% translate "Flight record" %}</span>{% endif %}</td>
   <td>{% if object.reviewed_at %}{{ object.reviewed_by.get_username|default:"—" }}<span class="d-block small text-body-secondary">{{ object.reviewed_at|date:"d-m-Y H:i" }}</span>{% else %}<span class="text-body-secondary">—</span>{% endif %}</td>
-  <td class="text-end">
+  <td class="cell-center">
     {% if can_review and object.status == "pending" %}
     <form method="post" action="{% url 'mission-review-mark' object.pk %}" class="d-inline-flex gap-1" hx-boost="false">
       {% csrf_token %}

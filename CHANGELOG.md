@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-654 (2026-12-29) — Tablas alineadas
+
+- Encabezado y celda llevan la misma alineación en listas, fichas, reporte, catastro, auditoría y administración: nombres y texto a la izquierda; estados, centro de costo, fechas, conteos y acciones al centro; medidas y totales a la derecha.
+- Nueva hoja `static/css/tables.css`, sólo en pantalla: fondo de tabla, encabezado y centrado desde 768 px; las tarjetas móviles y lo impreso no cambian.
+- En Aeronaves, «Sin asignar» ya no se corta y el trámite del seguro va como texto bajo la insignia de fecha.
+- En Documentos y Mantenciones las acciones de fila son «Ver» más un menú; «Eliminar» sigue exigiendo su permiso.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-653 (2026-12-29) — Etiquetas únicas
 
 - Nueva hoja `static/css/labels.css`, sólo en pantalla: un tamaño (12/16, 24 px), caja sólo para estados de excepción y vencimiento, y tonos medidos a 4,5:1 o más. Lo impreso conserva sus colores.

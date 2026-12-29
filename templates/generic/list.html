@@ -44,9 +44,9 @@ only bind where a colgroup exists.{% endcomment %}
 {% block worktable_header %}
           {% block list_header %}
           {% worktable_th _("Name") "name" %}
-          {% worktable_th _("Created") "created" %}
-          {% worktable_th _("Status") "status" %}
+          {% worktable_th _("Created") "created" "" "cell-center" %}
+          {% worktable_th _("Status") "status" "" "cell-center" %}
           {% endblock %}
-          <th scope="col" class="text-end">{% translate "Actions" %}</th>
+          <th scope="col" class="cell-center">{% translate "Actions" %}</th>
 {% endblock %}
 {% block worktable_rows %}{% block table_body %}{% include "generic/_table_body.html" %}{% endblock %}{% endblock %}

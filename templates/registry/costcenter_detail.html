@@ -24,14 +24,14 @@
     {% if operator_assignments is not None %}
     <div class="tab-pane fade" id="tab-team" role="tabpanel">
       <table class="table table-hover">
-        <thead><tr><th scope="col">{% translate "Operator" %}</th><th scope="col">{% translate "Since" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Credentials" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Operator" %}</th><th class="cell-center" scope="col">{% translate "Since" %}</th><th class="cell-center" scope="col">{% translate "Status" %}</th><th class="cell-center" scope="col">{% translate "Credentials" %}</th></tr></thead>
         <tbody>
           {% for a in operator_assignments %}
           <tr>
             <td>{% if perms.registry.view_operator %}<a href="{% url 'operator-detail' a.operator.pk %}">{{ a.operator.full_name }}</a>{% else %}{{ a.operator.full_name }}{% endif %}</td>
-            <td>{{ a.start_date|date:'d-m-Y' }}</td>
-            <td>{{ a.get_status_display }}</td>
-            <td>
+            <td class="cell-center">{{ a.start_date|date:'d-m-Y' }}</td>
+            <td class="cell-center">{{ a.get_status_display }}</td>
+            <td class="cell-center">
               {% if a.operator.pk in expired_operator_ids %}
                 <span class="badge sev-critical">⚠ {% translate "Expired" context "feminine item status" %}</span>
               {% else %}
@@ -57,16 +57,16 @@
         de aeronaves, y por la misma razón: la matrícula la ponemos nosotros, el
         serial lo pone el fabricante y es con el que la aeronave aparece en el
         registro de la DGAC y en las carpetas del repositorio.{% endcomment %}
-        <thead><tr><th scope="col">{% translate "Aircraft" %}</th><th scope="col">{% translate "Model" %}</th><th scope="col">{% translate "Serial number" %}</th><th scope="col">{% translate "Since" %}</th><th scope="col">{% translate "Assignment status" %}</th><th scope="col">{% translate "Condition" %}</th><th scope="col">{% translate "Location" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Aircraft" %}</th><th scope="col">{% translate "Model" %}</th><th scope="col">{% translate "Serial number" %}</th><th class="cell-center" scope="col">{% translate "Since" %}</th><th class="cell-center" scope="col">{% translate "Assignment status" %}</th><th class="cell-center" scope="col">{% translate "Condition" %}</th><th scope="col">{% translate "Location" %}</th></tr></thead>
         <tbody>
           {% for a in aircraft_assignments %}
           <tr>
             <td>{% if perms.registry.view_aircraft %}<a href="{% url 'aircraft-detail' a.aircraft.pk %}">{{ a.aircraft.registration }}</a>{% else %}{{ a.aircraft.registration }}{% endif %}</td>
             <td>{{ a.aircraft.manufacturer }} {{ a.aircraft.model }}</td>
             <td><span class="font-monospace small">{{ a.aircraft.serial_number|default:"—" }}</span></td>
-            <td>{{ a.start_date|date:'d-m-Y' }}</td>
-            <td>{{ a.get_status_display }}</td>
-            <td>
+            <td class="cell-center">{{ a.start_date|date:'d-m-Y' }}</td>
+            <td class="cell-center">{{ a.get_status_display }}</td>
+            <td class="cell-center">
               {% if a.aircraft.status == "active" %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>
               {% elif a.aircraft.status == "maintenance" %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "Maintenance" %}</span>
               {% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Retired" %}</span>{% endif %}
@@ -88,13 +88,13 @@
     {% if flight_permissions is not None %}
     <div class="tab-pane fade" id="tab-permissions" role="tabpanel">
       <table class="table table-hover">
-        <thead><tr><th scope="col">{% translate "Permission" %}</th><th scope="col">{% translate "Validity" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Permission" %}</th><th class="cell-center" scope="col">{% translate "Validity" %}</th><th class="cell-center" scope="col">{% translate "Status" %}</th></tr></thead>
         <tbody>
           {% for permission in flight_permissions %}
           <tr>
             <td>{% if perms.operations.view_flightpermission %}<a href="{% url 'permission-detail' permission.pk %}">{{ permission }}</a>{% else %}{{ permission }}{% endif %}</td>
-            <td>{{ permission.valid_from|date:'d-m-Y' }} – {{ permission.valid_until|date:'d-m-Y' }}</td>
-            <td>{{ permission.get_status_display }}</td>
+            <td class="cell-center">{{ permission.valid_from|date:'d-m-Y' }} – {{ permission.valid_until|date:'d-m-Y' }}</td>
+            <td class="cell-center">{{ permission.get_status_display }}</td>
           </tr>
           {% empty %}
           <tr><td colspan="99" class="text-center text-muted py-3">{% translate "No flight permissions for this cost center." %}</td></tr>
@@ -116,15 +116,15 @@
     {% if movements is not None %}
     <div class="tab-pane fade" id="tab-history" role="tabpanel">
       <table class="table table-hover">
-        <thead><tr><th scope="col">{% translate "Resource" %}</th><th scope="col">{% translate "Movement" %}</th><th scope="col">{% translate "From" %}</th><th scope="col">{% translate "To" %}</th><th scope="col">{% translate "Created" %}</th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Resource" %}</th><th class="cell-center" scope="col">{% translate "Movement" %}</th><th class="cell-center" scope="col">{% translate "From" %}</th><th class="cell-center" scope="col">{% translate "To" %}</th><th class="cell-center" scope="col">{% translate "Created" %}</th></tr></thead>
         <tbody>
           {% for entry in movements %}
           <tr>
             <td>{{ entry.get_resource_kind_display }}: {{ entry.resource_label }}</td>
-            <td>{{ entry.get_movement_display }}</td>
-            <td>{% if entry.from_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.from_cost_center.code tone=entry.from_cost_center.color_tone title=entry.from_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
-            <td>{% if entry.to_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.to_cost_center.code tone=entry.to_cost_center.color_tone title=entry.to_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
-            <td><span class="text-nowrap">{{ entry.created_at|date:'d-m-Y H:i' }}</span></td>
+            <td class="cell-center">{{ entry.get_movement_display }}</td>
+            <td class="cell-center">{% if entry.from_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.from_cost_center.code tone=entry.from_cost_center.color_tone title=entry.from_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
+            <td class="cell-center">{% if entry.to_cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=entry.to_cost_center.code tone=entry.to_cost_center.color_tone title=entry.to_cost_center extra="cc-chip" only %}{% else %}—{% endif %}</td>
+            <td class="cell-center"><span class="text-nowrap">{{ entry.created_at|date:'d-m-Y H:i' }}</span></td>
           </tr>
           {% empty %}
           <tr><td colspan="99" class="text-center text-muted py-3">{% translate "No movements recorded for this cost center." %}</td></tr>

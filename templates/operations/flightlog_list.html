@@ -47,14 +47,14 @@ acciones. El `<colgroup>` lleva un `<col>` más que encabezados: el de Acciones.
 
 {% block list_header %}
 {% worktable_th _("Flight date") "date" %}
-{% worktable_th _("Cost center") "cost_center" %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
 {% worktable_th _("Aircraft") "aircraft" %}
 <th scope="col" class="text-end">{% translate "Duration" %}</th>
 <th scope="col" class="text-end">{% translate "Distance" %}</th>
 <th scope="col" class="text-end">{% translate "Max. height" %}</th>
 <th scope="col" class="text-end">{% translate "Final battery" %}</th>
-{% worktable_th _("Status") "status" "" "cell-status" %}
-<th scope="col" class="text-end">{% translate "Warnings" %}</th>
+{% worktable_th _("Status") "status" "" "cell-center" %}
+<th scope="col" class="cell-center">{% translate "Warnings" %}</th>
 {% endblock %}
 
 {% block table_body %}{% include "operations/_flightlog_rows.html" %}{% endblock %}

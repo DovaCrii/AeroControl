@@ -71,10 +71,10 @@ partían en dos líneas.{% endcomment %}
           {% comment %}LV-149: la columna dejó de ser el título completo y pasó a
           ser el nombre del KMZ, así que el encabezado tiene que decirlo.{% endcomment %}
           {% worktable_th _("File") "file" %}
-          {% worktable_th _("Cost center") "cost_center" %}
-          {% worktable_th _("Status") "status" %}
-          {% worktable_th _("Version") "version" %}
-          {% worktable_th _("Created") "created" %}
-          <th scope="col"></th>
+          {% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
+          {% worktable_th _("Status") "status" "" "cell-center" %}
+          {% worktable_th _("Version") "version" "" "cell-center" %}
+          {% worktable_th _("Created") "created" "" "cell-center" %}
+          <th class="cell-center" scope="col"></th>
 {% endblock %}
 {% block worktable_rows %}{% include "geo/_plan_rows.html" %}{% endblock %}

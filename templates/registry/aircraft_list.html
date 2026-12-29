@@ -49,10 +49,10 @@ registration -- this list already had the two-line block, it just sat in the
 second column; now it is the pattern the other three follow.{% endcomment %}
 {% block list_header %}
 {% worktable_th _("Registration") "registration" %}
-{% worktable_th _("Status") "status" "" "cell-status" %}
-{% worktable_th _("Insurance") "insurance" "" "cell-status" %}
+{% worktable_th _("Status") "status" "" "cell-center" %}
+{% worktable_th _("Insurance") "insurance" "" "cell-center" %}
 {% worktable_th _("Location") "location" %}
-{% worktable_th _("Cost center") "cost_center" %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
 {% endblock %}
 
 {% block table_body %}{% include "registry/_aircraft_rows.html" %}{% endblock %}

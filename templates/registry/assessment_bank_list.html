@@ -16,11 +16,11 @@ la lista muestra enunciados y opciones, no cuál es la correcta.{% endcomment %}
   <thead><tr>
     <th scope="col">{% translate "Assessment type" %}</th>
     <th scope="col">{% translate "RPA model" %}</th>
-    <th scope="col">{% translate "Questions" %}</th>
+    <th class="cell-center" scope="col">{% translate "Questions" %}</th>
   </tr></thead>
   <tbody>
     {% for row in totals %}
-    <tr><td>{{ row.kind }}</td><td>{{ row.family|default:"—" }}</td><td>{{ row.count }}</td></tr>
+    <tr><td>{{ row.kind }}</td><td>{{ row.family|default:"—" }}</td><td class="cell-center">{{ row.count }}</td></tr>
     {% endfor %}
   </tbody>
 </table>

@@ -42,10 +42,10 @@ propia, sin título repetido y sin un segundo id igual en la página.{% endcomme
     <table class="table table-sm align-middle mb-0">
       <thead><tr>
         <th scope="col">{% translate "Title" %}</th>
-        <th scope="col">{% translate "Type" %}</th>
-        <th scope="col">{% translate "Issued" %}</th>
-        <th scope="col">{% translate "Expiry" %}</th>
-        <th scope="col" class="text-end">{% translate "Actions" %}</th>
+        <th class="cell-center" scope="col">{% translate "Type" %}</th>
+        <th class="cell-center" scope="col">{% translate "Issued" %}</th>
+        <th class="cell-center" scope="col">{% translate "Expiry" %}</th>
+        <th scope="col" class="cell-center">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
         {% for document in documents %}
@@ -73,14 +73,14 @@ propia, sin título repetido y sin un segundo id igual en la página.{% endcomme
           lector creería que puede aparecer. Las versiones previas se ven en la
           ficha del documento.{% endcomment %}
           <td><a href="{% url 'document-detail' document.pk %}">{{ document.title }}</a></td>
-          <td>{{ document.doc_type }}</td>
-          <td class="text-nowrap">{{ document.issue_date|date:"d-m-Y"|default:"—" }}</td>
+          <td class="cell-center">{{ document.doc_type }}</td>
+          <td class="cell-center text-nowrap">{{ document.issue_date|date:"d-m-Y"|default:"—" }}</td>
           {% comment %}La fecha por sí sola no dice si está vencida; la insignia
           usa la misma escala de urgencia que el resto de la app.{% endcomment %}
-          <td class="text-nowrap">
+          <td class="cell-center text-nowrap">
             {% if document.expiry_date %}{{ document.expiry_date|date:"d-m-Y" }}{% if document.is_expired %} <span class="badge sev-critical">⚠ {% translate "Expired" context "item status" %}</span>{% elif document.is_current_version %} <span class="id-chip id-chip--ok">{% translate "Current" %}</span>{% endif %}{% else %}—{% endif %}{% if not document.is_current_version %} <span class="text-muted">{% translate "Previous" context "document version" %}</span>{% endif %}
           </td>
-          <td class="text-end text-nowrap">
+          <td class="cell-center text-nowrap">
             {% comment %}LV-92: abre sobre la ficha, sin perder la lista. El
             `href` sigue siendo el visor directo, así que sin JS —o con el enlace
             abierto en otra pestaña a propósito— se comporta como antes.

@@ -1,0 +1,41 @@
+/* LV-654: tablas alineadas. Sólo pantalla (`media="screen"` en base.html): lo impreso no cambia.
+   Regla: encabezado y celda llevan la misma alineación. Izquierda (sin clase): identificador, nombre,
+   persona, regla, ruta, archivo, ubicación, motivo, habilitación y texto libre. Centro
+   (`.cell-center`): chips, estado, tipo, centro de costo, fechas, versión, sí/no, conteos y
+   acciones. Derecha (`.text-end`, `.cell-numeric`): medidas que se comparan y totales. */
+
+/* Encabezado discreto. Las tablas de datos de una ficha (`.ac-facts`) quedan fuera. */
+html .table:not(.ac-facts) > thead > tr > th {
+  background-color: var(--id-tile);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+/* La bandeja de alertas fija 13 px con un id (`work-table.css`). */
+html #table-wrapper .wt-alerts > thead > tr > th { font-size: 0.75rem; }
+
+/* Desde 768 px. Más angosto la fila es una tarjeta (UX-10) y no se toca. */
+@media (min-width: 768px) {
+  /* Fondo blanco: también sólo acá, o la tarjeta móvil queda en dos tonos. */
+  html .table:not(.ac-facts) { --bs-table-bg: var(--ac-surface-raised); }
+  html .table th.cell-center,
+  html .table td.cell-center,
+  html .table .cell-status { text-align: center; }
+
+  /* Lo que es `flex` no obedece a `text-align`. */
+  html .table td.cell-center .alert-actions,
+  html #table-wrapper td.cell-center .alert-actions { justify-content: center; align-items: center; }
+  html #table-wrapper .wt-alerts.has-resolution td.cell-center .alert-actions { align-items: center; }
+  html .table td.cell-center :is(.wt-roster, .al-owner, .as-actions, .close-actions) { justify-content: center; }
+  html .table td.cell-center .id-rowactions { justify-content: center; }
+}
+
+/* El trámite del seguro es texto secundario bajo la insignia de la fecha: sin caja. */
+html .wt-insurance-filing { display: block; }
+html .wt-insurance-filing .id-chip.id-chip {
+  padding: 0;
+  border: 0;
+  background: none !important; /* labels.css pinta los chips con !important */
+  color: var(--ac-text-secondary);
+  font-size: var(--id-fs-xs);
+  font-weight: 400;
+}

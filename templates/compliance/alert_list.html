@@ -54,7 +54,7 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   entidad» dejó de ser columna y va al lado del nombre (conserva color, filtro y `?sort=`).
   El orden de estos encabezados y el de las celdas de `_alert_rows.html` van juntos:
   `worktable.js` los asocia por posición.{% endcomment %}
-  {% worktable_th _("Expiry") "expiry" %}
+  {% worktable_th _("Expiry") "expiry" "" "cell-center" %}
   {% worktable_th _("Entity") "entity" %}
   {% worktable_th _("Rule") "rule" %}
   {% comment %}`UX-09b`: la faena es **columna**, ocultable con `UX-09` y sin apilado bajo
@@ -64,14 +64,14 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   `cost_centers_for_refs` —la alerta cuelga de una relación genérica— así que no
   hay columna por la cual ordenar. Tiene nombre igual, que es lo que la vuelve
   ocultable: son dos capacidades distintas.{% endcomment %}
-  {% worktable_th _("Cost center") "cost_centre" %}
+  {% worktable_th _("Cost center") "cost_centre" "" "cell-center" %}
   {% comment %}`UX-14`: el dueño. Es lo que convierte una lista en trabajo — sin
   esta columna, una bandeja de veinte filas es de todos y de nadie.{% endcomment %}
   {% worktable_th _("Owner") "owner" %}
-  {% worktable_th _("Triggered") "triggered" %}
+  {% worktable_th _("Triggered") "triggered" "" "cell-center" %}
   {% comment %}LV-110: la resolución y su motivo tienen columna propia. LV-641: sólo al
   ver resueltas; en «Sin resolver» eran puros guiones.{% endcomment %}
   {% if selected_is_resolved != "false" %}{% worktable_th _("Resolution") "resolution" %}{% endif %}
-  <th scope="col" class="text-end">{% translate "Actions" %}</th>
+  <th scope="col" class="cell-center">{% translate "Actions" %}</th>
 {% endblock %}
 {% block worktable_rows %}{% include "compliance/_alert_rows.html" %}{% endblock %}

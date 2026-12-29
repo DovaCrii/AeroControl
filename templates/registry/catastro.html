@@ -93,11 +93,11 @@ models -- so the second sentence exists to say how much.{% endcomment %}
   </div>
   <div class="table-responsive">
     <table class="table mb-0">
-      <thead><tr>{% for header in aircraft_headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <thead><tr>{% for header in aircraft_headers %}<th scope="col"{% if forloop.counter0 in aircraft_centred %} class="cell-center"{% endif %}>{{ header }}</th>{% endfor %}</tr></thead>
       <tbody>
       {% for aircraft, row in aircraft_table %}<tr>
         <th scope="row" class="fw-semibold"><a href="{% url 'aircraft-detail' aircraft.pk %}">{{ row.0 }}</a></th>
-        {% for cell in row|slice:"1:" %}<td>{{ cell }}</td>{% endfor %}
+        {% for cell in row|slice:"1:" %}<td{% if forloop.counter in aircraft_centred %} class="cell-center"{% endif %}>{{ cell }}</td>{% endfor %}
       </tr>{% empty %}<tr><td colspan="{{ aircraft_headers|length }}" class="text-muted">{% translate "No aircraft registered." %}</td></tr>{% endfor %}
       </tbody>
     </table>
@@ -113,7 +113,7 @@ models -- so the second sentence exists to say how much.{% endcomment %}
   </div>
   <div class="table-responsive">
     <table class="table mb-0">
-      <thead><tr>{% for header in operator_headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <thead><tr>{% for header in operator_headers %}<th scope="col"{% if forloop.counter0 in operator_centred %} class="cell-center"{% endif %}>{{ header }}</th>{% endfor %}</tr></thead>
       <tbody>
       {% comment %}LV-167: la primera columna es el **nombre** desde que se fue el
       ID de empleado, así que el enlace a la ficha va ahí. Antes el nombre era
@@ -121,7 +121,7 @@ models -- so the second sentence exists to say how much.{% endcomment %}
       enlazando el RUT y con el nombre suelto.{% endcomment %}
       {% for operator, row in operator_table %}<tr>
         <th scope="row" class="fw-semibold"><a href="{% url 'operator-detail' operator.pk %}">{{ row.0 }}</a></th>
-        {% for cell in row|slice:"1:" %}<td>{{ cell }}</td>{% endfor %}
+        {% for cell in row|slice:"1:" %}<td{% if forloop.counter in operator_centred %} class="cell-center"{% endif %}>{{ cell }}</td>{% endfor %}
       </tr>{% empty %}<tr><td colspan="{{ operator_headers|length }}" class="text-muted">{% translate "No operators registered." %}</td></tr>{% endfor %}
       </tbody>
     </table>

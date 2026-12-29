@@ -1,20 +1,20 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><span class="table-primary-value">{{ object.serial_number }}</span>
+  <td class="wt-c-number"><span class="table-primary-value">{{ object.serial_number }}</span>
     {% if object.model or object.manufacturer %}<span class="table-primary-sub cell-truncate">{{ object.manufacturer }} {{ object.model }}</span>{% endif %}
   </td>
-  <td class="text-end">{{ object.cycle_count }}</td>
+  <td class="cell-center">{{ object.cycle_count }}</td>
   <td class="text-end">{% if object.health_percent is not None %}{{ object.health_percent }}%{% else %}<span class="text-muted">—</span>{% endif %}</td>
   <td class="cell-truncate">{% if object.aircraft %}{{ object.aircraft.registration }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
-  <td class="cell-truncate">{{ object.firmware_version|default:"—" }}</td>
-  <td class="cell-status">
+  <td class="cell-center cell-truncate">{{ object.firmware_version|default:"—" }}</td>
+  <td class="cell-center cell-status">
     {% if object.status == "retired" %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {{ object.get_status_display }}</span>
     {% else %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {{ object.get_status_display }}</span>{% endif %}
   </td>
   {% comment %}R7.2: a cycle count with no sync date is ambiguous -- a new
   battery, or a sync that never ran? The provenance is shown, not inferred.{% endcomment %}
-  <td class="cell-truncate">
+  <td class="cell-center cell-truncate">
     {% if object.synced_at %}{{ object.synced_at|date:'d-m-Y H:i' }}
     {% else %}<span class="text-muted" title="{% translate 'Never synced from AeroLink' %}">{{ object.get_source_display }}</span>{% endif %}
   </td>

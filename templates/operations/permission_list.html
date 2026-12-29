@@ -139,11 +139,11 @@ fila, y moverlo del borde izquierdo rompería la lectura de las otras cuatro
 listas. Va antes de Operadores por la razón de `LV-146` —los códigos son de
 ancho casi uniforme (`CC738`) y los nombres no, así que el chip cae en la misma
 x en todas las filas y se puede barrer con la vista.{% endcomment %}
-{% worktable_th _("Cost center") "cost_center" %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
 <th scope="col">{% translate "Operators" %}</th>
 <th scope="col">{% translate "Aircraft" %}</th>
-{% worktable_th _("Validity") "validity" %}
-{% worktable_th _("Status") "status" %}
+{% worktable_th _("Validity") "validity" "" "cell-center" %}
+{% worktable_th _("Status") "status" "" "cell-center" %}
 {% endblock %}
 
 {% block table_body %}{% include "operations/_permission_rows.html" %}{% endblock %}

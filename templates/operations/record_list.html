@@ -20,10 +20,10 @@ ancho casi uniforme. La flexible es la del piloto, el texto más largo de la fil
 
 {% block list_header %}
 {% worktable_th _("Date") "date" %}
-{% worktable_th _("Flight permission") "permission" %}
+{% worktable_th _("Flight permission") "permission" "" "cell-center" %}
 {% worktable_th _("Pilot") "pilot" %}
 {% worktable_th _("Aircraft") "aircraft" %}
-<th scope="col" class="cell-numeric">{% translate "Duration" %}</th>
+<th scope="col" class="text-end">{% translate "Duration" %}</th>
 {% endblock %}
 
 {% comment %}LV-292: «Vuelos» es la entrada principal del registro de operaciones. Cada

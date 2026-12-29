@@ -32,6 +32,7 @@ cada mañana. Entra por los bloques `list_*` con sus mismas columnas.{% endcomme
 <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 {% endblock %}
 
+{% block extrascripts %}<script defer src="{% static 'js/row-menu.js' %}"></script>{% endblock %}
 {% block list_table_class %}table-normalized wt-maintenance{% endblock %}
 {% comment %}La flexible es el estado: sus rótulos son los más largos de la fila
 («Terminada en taller», «En tránsito de vuelta») y pueden llevar al lado la marca
@@ -49,9 +50,9 @@ ancla.{% endcomment %}
 
 {% block list_header %}
 {% worktable_th _("Aircraft") "aircraft" %}
-{% worktable_th _("Type") "type" %}
-{% worktable_th _("Scheduled") "scheduled" %}
-{% worktable_th _("Status") "status" %}
+{% worktable_th _("Type") "type" "" "cell-center" %}
+{% worktable_th _("Scheduled") "scheduled" "" "cell-center" %}
+{% worktable_th _("Status") "status" "" "cell-center" %}
 {% endblock %}
 
 {% block table_body %}{% include "maintenance/_record_rows.html" %}{% endblock %}

@@ -166,13 +166,13 @@ que va a fallar es peor que no ofrecerlo.{% endcomment %}
   <h2 class="h5 mb-3">{% translate "Work area / objective pairs" %}</h2>
   {% if work_items %}
   <table class="table table-sm align-middle">
-    <thead><tr><th scope="col">{% translate "Work area" %}</th><th scope="col">{% translate "Objective" %}</th><th scope="col" class="text-end">{% translate "Actions" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Work area" %}</th><th scope="col">{% translate "Objective" %}</th><th scope="col" class="cell-center">{% translate "Actions" %}</th></tr></thead>
     <tbody>
       {% for item in work_items %}
       <tr>
         <td>{{ item.work_area }}</td>
         <td>{{ item.objective }}</td>
-        <td class="text-end">
+        <td class="cell-center">
           {% if perms.operations.change_flightrequest %}
           <form method="post" action="{% url 'flight-request-remove-work-item' request_obj.pk item.pk %}">{% csrf_token %}
             <button class="btn btn-sm btn-outline-secondary">{% translate "Remove" %}</button>

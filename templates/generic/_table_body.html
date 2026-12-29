@@ -15,10 +15,10 @@ habría dejado la función alcanzando **una** lista. Los catorce parciales lleva
 ahora el mismo atributo.{% endcomment %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td>{% if has_detail_url %}<a href="{{ object.pk }}/">{{ object }}</a>{% else %}{{ object }}{% endif %}</td>
-  <td>{{ object.created_at|date:'d-m-Y' }}</td>
-  <td>{% if object.is_active %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>{% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
-  <td class="text-end">
+  <td class="wt-c-number">{% if has_detail_url %}<a href="{{ object.pk }}/">{{ object }}</a>{% else %}{{ object }}{% endif %}</td>
+  <td class="cell-center">{{ object.created_at|date:'d-m-Y' }}</td>
+  <td class="cell-center">{% if object.is_active %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>{% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
+  <td class="cell-center">
     {% if has_detail_url %}<a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>{% endif %}
     {% if object.is_active %}
       {% if has_update_url %}<a href="{{ object.pk }}/edit/" hx-get="{{ object.pk }}/edit/" hx-target="#modal-content" data-bs-toggle="modal" data-bs-target="#generic-modal" class="btn btn-sm btn-outline-primary">{% translate "Edit" %}</a>{% endif %}

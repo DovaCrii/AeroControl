@@ -139,7 +139,7 @@ escribe nada.{% endcomment %}
         hecho ocho y la tabla ya no cabría en pantalla.{% endcomment %}
         <th scope="col">{% translate "Commune" %}</th>
         <th scope="col">{% translate "Centre point" %}</th>
-        <th scope="col">{% translate "Radius (m)" %}</th>
+        <th class="text-end" scope="col">{% translate "Radius (m)" %}</th>
         <th scope="col">{% translate "Nearest aerodrome (AMC)" %}</th>
         <th scope="col" class="text-end">{% translate "Distance (km)" %}</th>
       </tr></thead>
@@ -189,7 +189,7 @@ escribe nada.{% endcomment %}
             <br><span class="text-body-secondary">{% translate "Lon" %}</span> {{ row.lon_readable }}
             {% include "geo/_sigo_copy_button.html" with value=row.lon_readable label=lon_axis_label %}
           </span></td>
-          <td>{{ row.radius_m|default:"—" }}</td>
+          <td class="text-end">{{ row.radius_m|default:"—" }}</td>
           <td>{% if row.amc %}{{ row.amc }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
           <td class="text-end">{{ row.amc_distance_km|default:"—" }}</td>
         </tr>
@@ -284,14 +284,14 @@ the provider did not answer -- a forecast is context, never a blocker.{% endcomm
   <p class="text-muted small mb-3">{% translate "Append-only: each row is what the forecast said at the moment it was reviewed." %}</p>
   <div class="table-responsive">
     <table class="table table-sm mb-0">
-      <thead><tr><th scope="col">{% translate "Reviewed" %}</th><th scope="col">{% translate "For" %}</th><th scope="col">{% translate "Max wind" %}</th><th scope="col">{% translate "Max gusts" %}</th><th scope="col">{% translate "Precipitation" %}</th><th scope="col">{% translate "Chance of rain" %}</th><th scope="col">{% translate "By" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Reviewed" %}</th><th class="cell-center" scope="col">{% translate "For" %}</th><th class="text-end" scope="col">{% translate "Max wind" %}</th><th class="text-end" scope="col">{% translate "Max gusts" %}</th><th class="text-end" scope="col">{% translate "Precipitation" %}</th><th class="text-end" scope="col">{% translate "Chance of rain" %}</th><th scope="col">{% translate "By" %}</th></tr></thead>
       <tbody>{% for review in weather_reviews %}<tr>
         <td class="text-nowrap">{{ review.created_at|date:"d-m-Y H:i" }}</td>
-        <td class="text-nowrap">{{ review.target_date|date:"d-m-Y" }}</td>
-        <td>{% if review.wind_speed_max is not None %}{{ review.wind_speed_max }} {{ review.units.wind_speed_10m_max|default:"" }}{% else %}—{% endif %}</td>
-        <td>{% if review.wind_gusts_max is not None %}{{ review.wind_gusts_max }} {{ review.units.wind_gusts_10m_max|default:"" }}{% else %}—{% endif %}</td>
-        <td>{% if review.precipitation_sum is not None %}{{ review.precipitation_sum }} {{ review.units.precipitation_sum|default:"" }}{% else %}—{% endif %}</td>
-        <td>{% if review.precipitation_probability_max is not None %}{{ review.precipitation_probability_max }}%{% else %}—{% endif %}</td>
+        <td class="cell-center text-nowrap">{{ review.target_date|date:"d-m-Y" }}</td>
+        <td class="text-end">{% if review.wind_speed_max is not None %}{{ review.wind_speed_max }} {{ review.units.wind_speed_10m_max|default:"" }}{% else %}—{% endif %}</td>
+        <td class="text-end">{% if review.wind_gusts_max is not None %}{{ review.wind_gusts_max }} {{ review.units.wind_gusts_10m_max|default:"" }}{% else %}—{% endif %}</td>
+        <td class="text-end">{% if review.precipitation_sum is not None %}{{ review.precipitation_sum }} {{ review.units.precipitation_sum|default:"" }}{% else %}—{% endif %}</td>
+        <td class="text-end">{% if review.precipitation_probability_max is not None %}{{ review.precipitation_probability_max }}%{% else %}—{% endif %}</td>
         <td>{{ review.reviewed_by|default:"—" }}</td>
       </tr>{% endfor %}</tbody>
     </table>
@@ -322,21 +322,21 @@ the provider did not answer -- a forecast is context, never a blocker.{% endcomm
           <thead>
             <tr>
               <th scope="col">{% translate "Version" %}</th>
-              <th scope="col">{% translate "Source" %}</th>
-              <th scope="col">{% translate "Features" %}</th>
-              <th scope="col">{% translate "Created" %}</th>
-              {% if can_restore %}<th scope="col"></th>{% endif %}
+              <th class="cell-center" scope="col">{% translate "Source" %}</th>
+              <th class="cell-center" scope="col">{% translate "Features" %}</th>
+              <th class="cell-center" scope="col">{% translate "Created" %}</th>
+              {% if can_restore %}<th class="cell-center" scope="col"></th>{% endif %}
             </tr>
           </thead>
           <tbody>
             {% for version in versions %}
             <tr>
               <td>v{{ version.version_number }}{% if plan.current_version_id == version.id %} <span class="id-chip id-chip--neutral">{% translate "Current" %}</span>{% endif %}</td>
-              <td>{{ version.get_source_display }}</td>
-              <td>{{ version.feature_count }}</td>
-              <td><span class="text-nowrap">{{ version.created_at|date:'d-m-Y H:i' }}</span></td>
+              <td class="cell-center">{{ version.get_source_display }}</td>
+              <td class="cell-center">{{ version.feature_count }}</td>
+              <td class="cell-center"><span class="text-nowrap">{{ version.created_at|date:'d-m-Y H:i' }}</span></td>
               {% if can_restore %}
-              <td class="text-end">
+              <td class="cell-center">
                 {% if plan.current_version_id != version.id %}
                 <form method="post" action="{% url 'api-v1-geo-plan-version-restore' plan.pk version.version_number %}" style="display:inline">
                   {% csrf_token %}
@@ -403,13 +403,13 @@ the provider did not answer -- a forecast is context, never a blocker.{% endcomm
       <div class="card-body">
         <h2 class="admin-section-title mb-2">{% translate "Flight permission link history" %}</h2>
         <table class="table table-sm mb-0">
-          <thead><tr><th scope="col">{% translate "From" %}</th><th scope="col">{% translate "To" %}</th><th scope="col">{% translate "Created" %}</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "From" %}</th><th scope="col">{% translate "To" %}</th><th class="cell-center" scope="col">{% translate "Created" %}</th></tr></thead>
           <tbody>
             {% for link in permission_links %}
             <tr>
               <td>{{ link.previous_permission|default:"—" }}</td>
               <td>{{ link.new_permission|default:"—" }}</td>
-              <td><span class="text-nowrap">{{ link.created_at|date:'d-m-Y H:i' }}</span></td>
+              <td class="cell-center"><span class="text-nowrap">{{ link.created_at|date:'d-m-Y H:i' }}</span></td>
             </tr>
             {% endfor %}
           </tbody>

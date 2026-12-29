@@ -40,11 +40,11 @@ tabla de trabajo compartida; el muestreo del mes va arriba como una franja.{% en
 {% endblock %}
 {% block worktable_header %}
   {% worktable_th _("Cost center") "cost_center" %}
-  {% worktable_th _("Mission date") "mission_date" %}
-  {% worktable_th _("Review due on") "due_on" %}
-  {% worktable_th _("Status") "status" %}
+  {% worktable_th _("Mission date") "mission_date" "" "cell-center" %}
+  {% worktable_th _("Review due on") "due_on" "" "cell-center" %}
+  {% worktable_th _("Status") "status" "" "cell-center" %}
   <th scope="col">{% translate "Record" %}</th>
   <th scope="col">{% translate "Reviewed by" %}</th>
-  <th scope="col" class="text-end">{% translate "Actions" %}</th>
+  <th scope="col" class="cell-center">{% translate "Actions" %}</th>
 {% endblock %}
 {% block worktable_rows %}{% include "compliance/_mission_review_rows.html" %}{% endblock %}

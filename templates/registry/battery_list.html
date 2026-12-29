@@ -29,7 +29,7 @@ la tabla, no la barra de acciones.{% endcomment %}
 {% endblock %}
 {% block worktable_header %}
           {% worktable_th _("Serial number") "serial" %}
-          {% worktable_th _("Cycles") "cycles" "end" %}
+          {% worktable_th _("Cycles") "cycles" "" "cell-center" %}
           {% comment %}"Health" reuses the msgid already in the catalog; a
           literal "Health (%)" here would become a second, python-format msgid
           ("Health (%%)") for the same concept. La unidad se pega afuera, por eso
@@ -37,8 +37,8 @@ la tabla, no la barra de acciones.{% endcomment %}
           {% translate "Health" as health_word %}
           {% with health_label=health_word|add:" (%)" %}{% worktable_th health_label "health" "end" %}{% endwith %}
           {% worktable_th _("Last seen on aircraft") "aircraft" %}
-          {% worktable_th _("Firmware") "firmware" %}
-          {% worktable_th _("Status") "status" "" "cell-status" %}
-          {% worktable_th _("Last synced") "synced" %}
+          {% worktable_th _("Firmware") "firmware" "" "cell-center" %}
+          {% worktable_th _("Status") "status" "" "cell-center" %}
+          {% worktable_th _("Last synced") "synced" "" "cell-center" %}
 {% endblock %}
 {% block worktable_rows %}{% include "registry/_battery_rows.html" %}{% endblock %}
