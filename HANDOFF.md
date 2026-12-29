@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ✅ 2026-12-29 — producción en `c89b191a`
+
+RESUMEN pegado: `DEPLOY OK b46dd32 -> c89b191a` (7 commits, sin migraciones ni dependencias, 5 estáticos, health 200, 17 timers). Lleva `LV-656` y `LV-657`. **Pendiente de desplegar, después de enviar el informe de diciembre:** `LV-658` (avisos; sin migraciones ni estáticos, con `.mo`). **Falta:** salida de `systemctl list-timers` para sumar trabajos a la vigilancia y confirmar el timer de asignaciones.
+
 ## ⏳ 2026-12-29 — desplegar `LV-656` y `LV-657` antes del 2026-12-31
 
 Producción corre `b46dd32b`. Pendiente: `LV-656` (PR #409) y `LV-657` (brechas del cierre de diciembre). **Sin migraciones ni dependencias; con estáticos y `.mo`.** `LV-658` (avisos, rama local `codex/avisos-operativos`) se fusiona **después** de este despliegue.
