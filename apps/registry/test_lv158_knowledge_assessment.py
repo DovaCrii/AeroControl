@@ -164,7 +164,8 @@ class TestReadingTheResult:
             reverse("assessment-detail", args=[assessment.pk])
         ).content.decode()
 
-        assert "bg-danger" in content
+        main = content.split('id="main-content"')[-1]
+        assert 'class="id-chip id-chip--critical"' in main
 
     def test_an_operator_cannot_read_another_persons_result(self):
         client, _mine = _client_for_operator("view_knowledgeassessment")

@@ -43,13 +43,8 @@ PAIRS = [
     ("ac-text", "ac-primary-soft"),
 ]
 
-# Las pruebas LV-444 (banco), LV-158 (resultado) y LV-8 (habilitación vencida)
-# piden esas clases; `labels.css` las dibuja igual que los demás estados.
-BOOTSTRAP_ALLOWED = {
-    "registry/_qualification_rows.html": 1,
-    "registry/assessment_bank_list.html": 1,
-    "registry/assessment_detail.html": 2,
-}
+# LV-656: ya no queda ninguna.
+BOOTSTRAP_ALLOWED = {}
 
 
 def _contrast():
