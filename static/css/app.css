@@ -1166,8 +1166,16 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 /* Ni se parte el texto de cada botón («No cumple» salía en dos renglones). */
 .monthly-close .close-actions .btn { white-space: nowrap; }
 .monthly-close .close-note { width: 9rem; }
-/* LV-574: en el teléfono sí envuelve; si no, «Cargar» quedaba fuera. */
-@media (max-width: 767.98px) { .monthly-close .close-actions { flex-wrap: wrap; } }
+/* LV-574 y LV-657: bajo 1680 px la nota va en su propio renglón y los botones debajo; en una sola
+   línea «Cumple» y «No cumple» quedaban fuera de la vista a 1366. El nombre de la faena también
+   envuelve, o un nombre largo vuelve a empujar las acciones. */
+@media (max-width: 1679.98px) {
+  .monthly-close .close-actions,
+  .monthly-close .close-actions form { flex-wrap: wrap; }
+  .monthly-close .close-actions form { justify-content: inherit; }
+  .monthly-close .close-note { flex: 1 0 100%; }
+  .table.monthly-close tbody td:first-child { white-space: normal; }
+}
 
 /* == LV-259 · Contraste de los colores de Bootstrap que la app usa sueltos ====
  *
@@ -1297,6 +1305,8 @@ time,
 .table:not(.table-normalized) th:first-child {
   white-space: nowrap;
 }
+/* LV-657: la fila de «no hay nada» es una frase, no un código: envuelve. */
+.table:not(.table-normalized) td[colspan]:first-child { white-space: normal; }
 .table > :not(caption) > * > * {
   padding-block: 0.55rem;
 }
@@ -3004,6 +3014,10 @@ tr[data-sev="advisory"] > td:first-child { box-shadow: inset 3px 0 0 0 var(--sev
     justify-content: flex-end;
     padding-top: var(--sp-3);
   }
+
+  /* LV-657: la frase del estado vacío es texto corrido, no dato y rótulo: en `flex` el enlace la
+   * partía en tres columnas. */
+  .table-responsive tbody td[colspan] { display: block; text-align: center; }
 
   /* Las filas de agrupación y la de "sin resultados" abarcan varias columnas:
    * no son tarjetas, son separadores. */

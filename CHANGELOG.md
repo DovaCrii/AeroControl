@@ -8,6 +8,16 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-657 (2026-12-29) — Brechas de cierre
+
+- Cierre mensual: bajo 1680 px la nota va en su renglón y «Cumple» / «No cumple» quedan a la vista.
+- Operadores: un nombre largo salta de línea en vez de montarse sobre la credencial.
+- Los estados vacíos ya no repiten el título de la página ni cortan la frase.
+- Nuevo permiso: seguro en dd-mm-aaaa y marcas «Vencido» / «Credencial vencida»; no cambia lo que se puede elegir. La ficha dice «Comienza el 31-12-2026».
+- «¿Puedo volar?»: el botón dice «Comprobar». En Permisos, «Mostrar» dice «No archivados», que es lo que filtra.
+- Textos en español unificados en trato de usted.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
+
 ### LV-655 (2026-12-29) — Ajustes de tablas
 
 - En Documentos, la columna Tipo es más ancha y deja de partirse en tres líneas.

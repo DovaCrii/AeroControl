@@ -1305,7 +1305,7 @@ msgstr "Organizaciones operativas"
 
 #: .\apps\core\views.py:957
 msgid "Manage organizations and their data boundaries."
-msgstr "Gestiona organizaciones y sus límites de datos."
+msgstr "Gestione organizaciones y sus límites de datos."
 
 #: .\apps\core\views.py:963
 msgid "Tenant memberships"
@@ -1330,7 +1330,7 @@ msgstr "Configuración de cumplimiento"
 
 #: .\apps\core\views.py:982
 msgid "Prepare document and alert rules before loading records."
-msgstr "Prepara documentos y reglas de alerta antes de cargar registros."
+msgstr "Prepare documentos y reglas de alerta antes de cargar registros."
 
 #: .\apps\core\views.py:986
 msgid "Document types"
@@ -1338,7 +1338,7 @@ msgstr "Tipos de documento"
 
 #: .\apps\core\views.py:987
 msgid "Control expiry requirements and document categories."
-msgstr "Controla requisitos de vencimiento y categorías documentales."
+msgstr "Controle requisitos de vencimiento y categorías documentales."
 
 #: .\apps\core\views.py:993
 msgid "Alert rules"
@@ -2255,10 +2255,7 @@ msgid ""
 "On save, the boxes you leave empty are filled from that plan's KMZ: centre "
 "point, radius, commune, region and nearest aerodrome. Nothing you typed is "
 "overwritten."
-msgstr ""
-"Al guardar, las casillas que dejes en blanco se llenan con lo que dice el "
-"KMZ de ese plan: punto centro, radio, comuna, región y aeródromo más "
-"cercano. Nada de lo que hayas escrito se sobrescribe."
+msgstr "Al guardar, las casillas que deje en blanco se llenan con lo que dice el KMZ de ese plan: punto centro, radio, comuna, región y aeródromo más cercano. Nada de lo que haya escrito se sobrescribe."
 
 #: .\apps\operations\forms.py:72 .\apps\registry\forms.py:279
 #: .\apps\registry\forms.py:579 .\apps\registry\forms.py:669
@@ -3309,9 +3306,7 @@ msgstr ""
 msgid ""
 "Employee ID %(value)s belongs to %(name)s, an archived record. Restore that "
 "record instead of creating a second one."
-msgstr ""
-"El ID de empleado %(value)s es de %(name)s, un registro archivado. Restaura "
-"ese registro en vez de crear un segundo."
+msgstr "El ID de empleado %(value)s es de %(name)s, un registro archivado. Restaure ese registro en vez de crear un segundo."
 
 #: .\apps\registry\forms.py:507
 #, python-format
@@ -5319,7 +5314,7 @@ msgstr "Configuración"
 
 #: .\templates\core\administration.html:25
 msgid "Configure the operational workspace from one clear place."
-msgstr "Configura el espacio operativo desde un solo lugar claro."
+msgstr "Configure el espacio operativo desde un solo lugar claro."
 
 #: .\templates\core\administration.html:27
 msgid "Advanced technical administration"
@@ -5439,9 +5434,7 @@ msgstr "Operaciones"
 msgid ""
 "Coordinate resources, operations, maintenance, compliance and action items "
 "in one agenda."
-msgstr ""
-"Coordina recursos, operaciones, mantenimiento, cumplimiento y acciones en "
-"una sola agenda."
+msgstr "Coordine recursos, operaciones, mantenimiento, cumplimiento y acciones en una sola agenda."
 
 #: .\templates\core\calendar.html:31
 msgid "Event types"
@@ -5547,7 +5540,7 @@ msgstr "Qué hacer, en este orden:"
 
 #: .\templates\core\email\backup_verification.txt:12
 msgid "Run a new backup now:"
-msgstr "Corre un respaldo nuevo ahora:"
+msgstr "Ejecute un respaldo nuevo ahora:"
 
 #: .\templates\core\email\backup_verification.txt:13
 msgid "Verify it:"
@@ -5555,7 +5548,7 @@ msgstr "Verifíquelo:"
 
 #: .\templates\core\email\backup_verification.txt:14
 msgid "Keep the older backups until the new one verifies."
-msgstr "Conserva los respaldos anteriores hasta que el nuevo verifique."
+msgstr "Conserve los respaldos anteriores hasta que el nuevo verifique."
 
 #: .\templates\core\email\backup_verification.txt:16
 msgid "Full restore drill (still a human task):"
@@ -5677,7 +5670,7 @@ msgstr "Cree un centro de costo"
 
 #: .\templates\dashboard\index.html:50
 msgid "Register an aircraft and an operator"
-msgstr "Registra una aeronave y un operador"
+msgstr "Registre una aeronave y un operador"
 
 #: .\templates\dashboard\index.html:51
 msgid "Create a flight permission to begin tracking operations"
@@ -6058,7 +6051,7 @@ msgstr "Límpielo"
 
 #: .\templates\geo\_plan_rows.html:43
 msgid "No plans yet. Import a KMZ or KML to create the first one."
-msgstr "Aún no hay planes. Importa un KMZ o KML para crear el primero."
+msgstr "Aún no hay planes. Importe un KMZ o KML para crear el primero."
 
 #: .\templates\geo\_sigo_copy_button.html:20
 #, python-format
@@ -6240,9 +6233,7 @@ msgstr "¿Cerrar también sus permisos ligados?"
 msgid ""
 "Whatever you leave unticked stays open. Each permit you tick is archived on "
 "its own record, with its own audit entry."
-msgstr ""
-"Lo que dejes sin marcar sigue abierto. Cada permiso que marques se archiva "
-"en su propio registro, con su propia entrada de auditoría."
+msgstr "Lo que deje sin marcar sigue abierto. Cada permiso que marque se archiva en su propio registro, con su propia entrada de auditoría."
 
 #: .\templates\geo\plan_archive_confirm.html:79
 #: .\templates\operations\permission_archive_confirm.html:53
@@ -6519,14 +6510,6 @@ msgstr "Todavía no hay solicitudes de vuelo."
 #: .\templates\operations\_flight_request_rows.html:34
 msgid "Open a geospatial plan"
 msgstr "Abra un plan geoespacial"
-
-#: .\templates\operations\_flight_request_rows.html:34
-msgid ""
-"and split it into requests -- only needed when its KMZ has more than one "
-"circle."
-msgstr ""
-"y sepárelo en solicitudes -- sólo hace falta cuando su KMZ trae más de una "
-"circunferencia."
 
 #: .\templates\operations\_permission_rows.html:4
 msgid "DGAC"
@@ -7306,7 +7289,7 @@ msgstr[1] "%(counter)s preguntas para reforzar"
 
 #: .\templates\registry\assessment_detail.html:48
 msgid "You answered"
-msgstr "Respondiste"
+msgstr "Usted respondió"
 
 #: .\templates\registry\assessment_detail.html:50
 msgid "not answered"
@@ -18115,3 +18098,16 @@ msgstr "desde el %(date)s"
 #, python-format
 msgid "%(aircraft)s cannot leave maintenance while a maintenance record is open (%(record)s). Close or void that record first."
 msgstr "%(aircraft)s no puede salir de mantención mientras haya una orden de mantención abierta (%(record)s). Primero cierre o anule esa orden."
+
+msgid "and split it into requests. This is only needed when its KMZ has more than one circle."
+msgstr "y sepárelo en solicitudes. Sólo hace falta cuando su KMZ trae más de una circunferencia."
+
+msgid "Credential expired"
+msgstr "Credencial vencida"
+
+msgid "Not archived"
+msgstr "No archivados"
+
+msgctxt "can I fly button"
+msgid "Check"
+msgstr "Comprobar"

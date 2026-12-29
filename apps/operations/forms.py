@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext
 
 from apps.core.forms import AeroModelForm
 from apps.core.tenancy import scope_queryset_to_tenant
@@ -31,10 +32,13 @@ class CostCenterRosterWidget(forms.CheckboxSelectMultiple):
     """
 
     cost_centers = None
+    # LV-657: `{pk: rótulo}` de lo vencido. Sólo se muestra: no impide elegirlo.
+    expired_marks = None
 
     def create_option(self, name, value, *args, **kwargs):
         option = super().create_option(name, value, *args, **kwargs)
         key = str(getattr(value, "value", value))
+        option["expired_mark"] = (self.expired_marks or {}).get(key, "")
         if self.cost_centers is not None and key:
             option["attrs"]["data-roster-cc"] = self.cost_centers.get(key, "")
         return option
@@ -328,6 +332,22 @@ class FlightPermissionForm(AeroModelForm):
             "aircraft_fleet",
         ).order_by("registration")
         self._mark_roster_cost_centers()
+        self._mark_roster_expired()
+
+    def _mark_roster_expired(self):
+        """LV-657: la credencial o el seguro vencidos se ven en la casilla."""
+        operators = self.fields["operators"]
+        operators.widget.expired_marks = {
+            str(person.pk): gettext("Credential expired")
+            for person in operators.queryset
+            if person.credential_is_overdue
+        }
+        fleet = self.fields["aircraft_fleet"]
+        fleet.widget.expired_marks = {
+            str(aircraft.pk): pgettext("item status", "Expired")
+            for aircraft in fleet.queryset
+            if aircraft.insurance_is_overdue
+        }
 
     def _mark_roster_cost_centers(self):
         """LV-453: el centro de costo va primero y acota los dos rosters.
@@ -351,7 +371,7 @@ class FlightPermissionForm(AeroModelForm):
             return aircraft.selector_label
         return gettext("%(label)s · insurance until %(date)s") % {
             "label": aircraft.selector_label,
-            "date": aircraft.insurance_expiry.isoformat(),
+            "date": aircraft.insurance_expiry.strftime("%d-%m-%Y"),
         }
 
     def _wire_plan_preview(self):

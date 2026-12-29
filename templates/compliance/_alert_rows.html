@@ -106,11 +106,11 @@ distinción que `generic/_table_body.html` hace desde que existe.{% endcomment %
 {% translate "No alerts match the current filters." as empty_title %}{% translate "Clear filters" as clear_label %}{% translate "Nothing pending." as ok_title %}{% translate "No open alerts right now." as ok_help %}{% translate "See the resolved ones" as resolved_label %}{% translate "No open critical alerts." as no_critical_title %}{% translate "See the informational ones" as info_label %}
 <tr><td colspan="{% if selected_is_resolved != "false" %}8{% else %}7{% endif %}" class="text-center py-5">
   {% if request.GET.q or request.GET.entity_type or request.GET.cost_center or request.GET.owner %}
-  {% include "generic/_empty_art.html" with glyph="icon-alert-list" title=empty_title action_url=request.path action_label=clear_label %}
+  {% include "generic/_empty_art.html" with glyph="icon-alert-list" heading=empty_title action_url=request.path action_label=clear_label %}
   {% elif hidden_info_count and selected_is_resolved == "false" %}
   {% comment %}LV-646: «nada abierto» sería falso habiendo informativas.{% endcomment %}
-  {% include "generic/_empty_art.html" with glyph="icon-alert-list" title=no_critical_title action_url="?level=info" action_label=info_label secondary_url="?is_resolved=true" secondary_label=resolved_label %}
+  {% include "generic/_empty_art.html" with glyph="icon-alert-list" heading=no_critical_title action_url="?level=info" action_label=info_label secondary_url="?is_resolved=true" secondary_label=resolved_label %}
   {% else %}
-  {% include "generic/_empty_art.html" with glyph="icon-alert-list" title=ok_title help=ok_help secondary_url="?is_resolved=true" secondary_label=resolved_label %}
+  {% include "generic/_empty_art.html" with glyph="icon-alert-list" heading=ok_title help=ok_help secondary_url="?is_resolved=true" secondary_label=resolved_label %}
   {% endif %}
 </td></tr>{% endfor %}

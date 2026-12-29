@@ -185,10 +185,9 @@ def test_the_attention_card_stacks_until_its_columns_leave_room_for_the_name():
 
 
 def test_the_monthly_close_actions_wrap_on_a_phone():
-    assert (
-        "@media (max-width: 767.98px) { .monthly-close .close-actions "
-        "{ flex-wrap: wrap; } }" in _read("static/css/app.css")
-    )
+    # LV-657: el corte subió a 1679.98 px, que incluye el teléfono.
+    block = _read("static/css/app.css").split("@media (max-width: 1679.98px) {", 1)[1]
+    assert ".monthly-close .close-actions form { flex-wrap: wrap; }" in block[:600]
 
 
 def test_the_bars_that_overflowed_a_phone_wrap_or_scroll():

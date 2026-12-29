@@ -41,7 +41,7 @@
   {% else %}
   {% translate "No board configured." as empty_title %}{% translate "Create a board to organize tasks, owners and deadlines." as empty_help %}{% translate "Create board" as create_label %}{% translate "Manage boards" as manage_label %}{% url 'board-create' as create_url %}{% url 'board-list' as manage_url %}
   <div class="empty-state card p-5">
-    {% if perms.workboard.add_kanbanboard %}{% include "generic/_empty_art.html" with title=empty_title help=empty_help action_url=create_url action_label=create_label secondary_url=manage_url secondary_label=manage_label %}{% else %}{% include "generic/_empty_art.html" with title=empty_title help=empty_help secondary_url=manage_url secondary_label=manage_label %}{% endif %}
+    {% if perms.workboard.add_kanbanboard %}{% include "generic/_empty_art.html" with heading=empty_title help=empty_help action_url=create_url action_label=create_label secondary_url=manage_url secondary_label=manage_label %}{% else %}{% include "generic/_empty_art.html" with heading=empty_title help=empty_help secondary_url=manage_url secondary_label=manage_label %}{% endif %}
   </div>
   {% endif %}
 </div>
