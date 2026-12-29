@@ -34,7 +34,7 @@ la lista muestra enunciados y opciones, no cuál es la correcta.{% endcomment %}
     <p class="mb-1">{% for line in question.text|enumerated_lines %}<span class="quiz-text-line">{{ line }}</span>{% endfor %}</p>
     <ul class="small mb-0 list-unstyled">
       {% for option in question.options %}
-      <li>{{ option.key|upper }}) {{ option.text }}{% if show_answers and option.key == question.answer %} <span class="badge bg-success">{% translate "Correct answer" %}</span>{% endif %}</li>
+      <li>{{ option.key|upper }}) {{ option.text }}{% if show_answers and option.key == question.answer %} <span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Correct answer" %}</span>{% endif %}</li>
       {% endfor %}
     </ul>
   </div>

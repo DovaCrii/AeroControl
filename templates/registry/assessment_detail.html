@@ -16,9 +16,9 @@ solo: "72%" no dice nada sin saber que el corte es 80.{% endcomment %}
 <div class="card p-3 mb-3">
   <div class="d-flex flex-wrap align-items-center gap-3">
     {% if assessment.passed %}
-    <span class="badge bg-success fs-6">{% translate "Passed" %}</span>
+    <span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Passed" %}</span>
     {% else %}
-    <span class="badge bg-danger fs-6">{% translate "Insufficient" %}</span>
+    <span class="id-chip id-chip--critical"><span class="d-print-none" aria-hidden="true">⚠</span> {% translate "Insufficient" %}</span>
     {% endif %}
     <strong class="h4 mb-0">{{ assessment.score_percent }}%</strong>
     <span class="text-body-secondary">

@@ -157,10 +157,10 @@ def validity_line(permission, today=None):
     days = (end - today).days
     if today < start:
         state, tone = "pending", "nominal"
-        text = _("Starts on %(date)s.") % {"date": start.isoformat()}
+        text = _("Starts on %(date)s.") % {"date": start.strftime("%d-%m-%Y")}
     elif days < 0:
         state, tone = "ended", "critical"
-        text = _("The window ended on %(date)s.") % {"date": end.isoformat()}
+        text = _("The window ended on %(date)s.") % {"date": end.strftime("%d-%m-%Y")}
     else:
         state = "running"
         tone = "warning" if days <= VALIDITY_OPEN_DAYS else "nominal"

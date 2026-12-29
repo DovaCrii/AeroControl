@@ -1,5 +1,13 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-29 — desplegar `LV-656` y `LV-657` antes del 2026-12-31
+
+Producción corre `b46dd32b`. Pendiente: `LV-656` (PR #409) y `LV-657` (brechas del cierre de diciembre). **Sin migraciones ni dependencias; con estáticos y `.mo`.** `LV-658` (avisos, rama local `codex/avisos-operativos`) se fusiona **después** de este despliegue.
+
+## ✅ 2026-12-29 — producción en `b46dd32b`; nada pendiente de desplegar
+
+RESUMEN pegado: `DEPLOY OK 203fe90 -> b46dd32b` (37 commits), 0 migraciones, respaldo restorable, `uv sync` (boto3), 15 estáticos, `active`, health 200, 17 timers, HEAD == origin/main. Lleva `LV-643` a `LV-655` y los PR #372, #375, #376, #400. **Falta:** revisión visual en la aplicación (incluida la impresión de habilitaciones); confirmar el timer `aerocontrol-sync-assignments` y la copia `aerocontrol-copia-externa`. La entrada siguiente queda como historial.
+
 ## 2026-12-29 — producción en `203fe90`; rediseño visual pendiente de desplegar
 
 **Producción (`p340`) corre `203fe904`** (RESUMEN pegado 2026-12-29: `DEPLOY OK ad51f16 -> 203fe904`, 2 migraciones `registry 0049` y `0050` con respaldo restorable, 26 estáticos, health 200). Después se ejecutó `sync_current_assignments` (1 cambio aplicado) y se entregaron los comandos del timer `aerocontrol-sync-assignments` (**sin confirmar instalado**; si lo está, agregarlo a `WATCHED_JOBS`).
