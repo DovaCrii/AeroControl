@@ -91,7 +91,31 @@ def test_the_column_labels_are_only_visual_and_hide_when_stacked():
 @pytest.mark.parametrize("state", ["ok", "warn", "crit"])
 def test_the_icon_plate_takes_the_worst_state_of_the_bar(state):
     """El orden importa: a igual especificidad gana la última, y rojo manda sobre ámbar y verde."""
-    order = re.findall(r":has\(\.kpi-seg--(\w+)\) \.kpi-ico", CSS)
+    order = re.findall(r":has\(\.kpi-seg--(\w+)[^)]*\) \.kpi-ico", CSS)
 
     assert order == ["ok", "warn", "crit"]
     assert state in order
+
+
+@pytest.mark.django_db
+def test_below_target_the_plate_is_not_green():
+    """Flota 8/9 (89 % con meta 90 %), sin vencidos: la barra sólo tiene tramo «ok» y gris."""
+    for number in range(9):
+        Aircraft.objects.create(
+            registration=f"RPA-66{number}",
+            type="RPA",
+            model="M4E",
+            manufacturer="DJI",
+            status="damaged" if number == 0 else "active",
+        )
+
+    html = login_as("view_aircraft").get(reverse("dashboard")).content.decode()
+
+    card = html.split("kpi-fleet")[1].split("</a>")[0]
+    assert "readiness-pct is-below" in card and "kpi-seg--ok" in card
+    assert "kpi-seg--crit" not in card
+    amber = re.search(r":has\(([^)]*)\) \.kpi-ico \{[^}]*--sev-warning-bg", CSS)
+    assert ".is-below" in amber.group(1)
+    # A igual especificidad, ámbar va después del verde y antes del rojo.
+    plates = CSS.index
+    assert plates("--id-ok-bg") < amber.start() < plates("--sev-critical-bg); color")
