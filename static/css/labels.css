@@ -1,0 +1,193 @@
+/* LV-653: una sola forma para las etiquetas. Sólo pantalla (`media="screen"` en base.html): lo impreso
+   conserva sus colores. Va después de section-heads.css; las hojas de página (dashboard, operators,
+   work-table...) cargan más tarde, por eso los selectores llevan `html` y suben de especificidad.
+
+   Excepción y vencimiento: caja de 6 px con relleno, borde del color del texto y símbolo.
+   Correcto, archivado y neutro: símbolo y texto, sin caja. Única píldora: el Centro de Costo (tech.css).
+   Tipo: icono y texto de color. Contador: cifra sola; sólo el de alertas va relleno. */
+
+:root {
+  --sev-critical-text: #b3152a;
+  --sev-critical-bg: #fbd5d8;
+  --sev-warning-text: #7a4a00;
+  --sev-warning-bg: #fde6b3;
+  --sev-caution-text: #7a4a00;
+  --sev-caution-bg: #fde6b3;
+  --sev-advisory-text: #17528f;
+  --sev-advisory-bg: #d3e6fb;
+  --sev-nominal-text: #384252;
+  --id-ok-text: #17703a;
+  /* El gris apagado (#56697a) quedaba en 4,22 sobre el rojo nuevo de una fila: se oscurece la letra. */
+  --ac-text-muted: #4d5f6f;
+
+  --label-ok: #17703a;
+  --label-permit: #1b4f9c;
+  --label-person: #0b5f59;
+  --label-aircraft: #6a2c91;
+  --label-document: #384252;
+  --label-count-bg: #b3152a;
+  --label-count-fg: #ffffff;
+  --label-filter-edge: #6b7a88;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+html .badge.badge,
+html .id-chip.id-chip,
+html .pn-st.pn-st,
+html .al-flag.al-flag,
+html .id-cx-state.id-cx-state,
+html .kind-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-family: var(--id-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  box-shadow: none;
+}
+
+html .badge .id-signal-icon,
+html .id-chip .id-signal-icon,
+html .al-flag .id-signal-icon,
+html .kind-tag__ico { flex: none; width: 12px; height: 12px; margin: 0; }
+
+/* ── Estados de excepción y vencimiento: caja ─────────────────────────────── */
+html .badge.sev-critical,
+html .id-chip.id-chip--critical,
+html .pn-st.sev-critical,
+html .id-cx-state.id-cx-state--none,
+html .badge.bg-danger,
+html .badge.text-bg-danger {
+  background-color: var(--sev-critical-bg) !important;
+  border-color: var(--sev-critical-text) !important;
+  color: var(--sev-critical-text) !important;
+}
+
+html .badge.sev-warning,
+html .badge.sev-caution,
+html .id-chip.id-chip--warning,
+html .pn-st.sev-warning,
+html .pn-st.sev-caution,
+html .al-flag.al-flag,
+html .id-cx-state.id-cx-state--warning,
+html .badge.bg-warning,
+html .badge.text-bg-warning {
+  background-color: var(--sev-warning-bg) !important;
+  border-color: var(--sev-warning-text) !important;
+  color: var(--sev-warning-text) !important;
+}
+
+html .badge.sev-advisory,
+html .id-chip.id-chip--info,
+html .pn-st.sev-advisory,
+html .id-cx-state.id-cx-state--wait,
+html .badge.bg-info,
+html .badge.text-bg-info {
+  background-color: var(--sev-advisory-bg) !important;
+  border-color: var(--sev-advisory-text) !important;
+  color: var(--sev-advisory-text) !important;
+}
+
+/* ── Correcto, archivado y neutro: sin caja ───────────────────────────────── */
+html .id-chip.id-chip--ok,
+html .badge.expiry-band-ok,
+html .id-cx-state.id-cx-state--ok,
+html .badge.bg-success,
+html .badge.text-bg-success {
+  padding-inline: 0;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--label-ok) !important;
+}
+
+html .id-chip.id-chip--neutral,
+html .badge.sev-nominal,
+html .badge.expiry-band-none,
+html .pn-st.sev-nominal,
+html .badge.bg-secondary,
+html .badge.text-bg-secondary {
+  padding-inline: 0;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: var(--sev-nominal-text) !important;
+}
+
+/* ── Tipo y habilitación: icono y texto de color, sin caja ────────────────── */
+html .kind-tag,
+html .badge.bg-primary-subtle,
+html .badge.bg-secondary-subtle,
+html .badge.bg-dark-subtle {
+  padding-inline: 0;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html .kind-tag--permit,
+html .badge.bg-primary-subtle { color: var(--label-permit) !important; }
+html .kind-tag--person { color: var(--label-person); }
+html .kind-tag--aircraft,
+html .badge.bg-dark-subtle { color: var(--label-aircraft) !important; }
+html .kind-tag--document,
+html .badge.bg-secondary-subtle { color: var(--label-document) !important; }
+
+/* ── Contadores ───────────────────────────────────────────────────────────── */
+html .op-quick-count,
+html .wt-more-count,
+html .id-cx-count,
+html .count-figure {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+html .badge.alert-count {
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--label-count-bg);
+  color: var(--label-count-fg);
+}
+
+/* ── Filtros ──────────────────────────────────────────────────────────────── */
+html .op-quick-chip,
+html .wt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--label-filter-edge);
+  border-radius: 8px;
+  background: var(--ac-surface);
+  color: var(--ac-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+}
+
+html .op-quick-chip:hover { border-color: var(--ac-primary); }
+
+html .op-quick-chip.is-active,
+html .wt-chip {
+  border-color: var(--ac-primary);
+  background: var(--ac-primary-soft);
+}

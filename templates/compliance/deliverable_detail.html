@@ -15,7 +15,7 @@
 
 <div class="card mb-3 p-4">
   <table class="table ac-facts mb-0"><tbody>
-    <tr><th scope="row">{% translate "Status" %}</th><td><span class="badge bg-{% if deliverable.status == 'released' %}success{% elif deliverable.status == 'rejected' %}danger{% elif deliverable.status == 'validated' %}info{% else %}secondary{% endif %}">{{ deliverable.get_status_display }}</span></td></tr>
+    <tr><th scope="row">{% translate "Status" %}</th><td><span class="id-chip id-chip--{% if deliverable.status == 'released' %}ok{% elif deliverable.status == 'rejected' %}critical{% elif deliverable.status == 'validated' %}info{% else %}neutral{% endif %}">{% if deliverable.status == 'released' %}<span class="d-print-none" aria-hidden="true">✓</span> {% elif deliverable.status == 'rejected' %}<span class="d-print-none" aria-hidden="true">✕</span> {% elif deliverable.status == 'validated' %}<span class="d-print-none" aria-hidden="true">◆</span> {% endif %}{{ deliverable.get_status_display }}</span></td></tr>
     <tr><th scope="row">{% translate "Flight permissions" %}</th><td>{% for permission in deliverable.flight_permissions.all %}{{ permission }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted">—</span>{% endfor %}</td></tr>
     <tr><th scope="row">{% translate "Control points" %}</th><td>{{ deliverable.gcp_count|default:"—" }}</td></tr>
     {% comment %}Kept next to the control points on purpose: an RMSE computed
@@ -47,7 +47,7 @@ are different statements.{% endcomment %}
         <td>{{ label }}</td>
         <td class="text-end">{{ achieved }}</td>
         <td class="text-end">{{ threshold }}</td>
-        <td class="text-end">{% if passed %}<span class="badge bg-success">{% translate "Meets criteria" %}</span>{% else %}<span class="badge bg-danger">{% translate "Below criteria" %}</span>{% endif %}</td>
+        <td class="text-end">{% if passed %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Meets criteria" %}</span>{% else %}<span class="id-chip id-chip--critical"><span class="d-print-none" aria-hidden="true">⚠</span> {% translate "Below criteria" %}</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table>
   </div>

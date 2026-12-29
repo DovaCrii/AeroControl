@@ -1074,23 +1074,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
   border: 1px solid transparent;
   vertical-align: baseline;
 }
-/* LV-D10: own pill palette. Bootstrap's *-subtle utilities ship with !important
-   and colours that do NOT follow our data-theme, so contrast failed in one mode
-   or the other. Each family gets an explicit fill/border/text per theme, all
-   picked for AA text-on-fill contrast, overriding Bootstrap with a two-class
-   selector + !important. The 1px transparent border from .badge above is what
-   these border-colours paint. */
-.badge[class*="-subtle"] {
-  font-weight: 700;
-}
-/* Light theme */
-.badge.bg-primary-subtle   { background-color: #e7efff !important; border-color: #a9c7f5; color: #1b4f9c !important; }
-.badge.bg-success-subtle   { background-color: var(--id-ok-bg) !important; border-color: var(--id-ok-border); color: var(--id-ok-text) !important; }
-.badge.bg-info-subtle      { background-color: var(--sev-advisory-bg) !important; border-color: var(--sev-advisory-border); color: var(--sev-advisory-text) !important; }
-.badge.bg-warning-subtle   { background-color: var(--sev-warning-bg) !important; border-color: var(--sev-warning-border); color: var(--sev-warning-text) !important; }
-.badge.bg-danger-subtle    { background-color: var(--sev-critical-bg) !important; border-color: var(--sev-critical-border); color: var(--sev-critical-text) !important; }
-.badge.bg-secondary-subtle { background-color: var(--sev-nominal-bg) !important; border-color: var(--sev-nominal-border); color: var(--sev-nominal-text) !important; }
-.badge.bg-dark-subtle      { background-color: #e9ebee !important; border-color: #c2c7cf; color: #343a42 !important; }
+/* LV-653: la forma y los tonos de las etiquetas en pantalla viven en `labels.css`. */
 /* The sidebar alert count keeps its own compact sizing (set earlier); don't let
    the generic bump enlarge it. */
 .sidebar a .badge { font-size: var(--id-fs-xs); padding: 0.2em 0.5em; }
@@ -1472,26 +1456,6 @@ time,
 }
 .roster-search { max-width: 22rem; }
 .roster-empty { margin-top: 0.4rem; }
-
-/* ── LV-217: el tercer color de tipo, el que Bootstrap no da ───────────────
-   La píldora del tipo usa cuatro tonos (ver `digest.SUBJECT_TONE_CSS`), y tres
-   salen de pares `-subtle`/`-emphasis` de Bootstrap. Éste no puede: de las ocho
-   familias, tres están reservadas a la escala de urgencia (`danger`, `warning`,
-   `info`) y de las cinco restantes sólo dos son cromáticas — las otras tres son
-   grises que, medidos en el navegador, quedan a tres puntos de canal unos de
-   otros. `bg-dark-subtle` daba `rgb(233,235,238)` contra el `rgb(236,239,244)` de
-   `secondary`: el mismo gris a la vista, y dos de los cuatro tipos sin distinguir.
-
-   Púrpura y no el turquesa de marca: el turquesa está demasiado cerca del verde
-   de `success`, que ya se usa para los vencimientos de personas.
-
-   Los cuatro valores están medidos, no elegidos a ojo — ver el registro de la
-   fila. El mínimo que tienen que cumplir es 4.5:1 de texto sobre su propio fondo
-   (AA para texto pequeño), en los dos temas. */
-.badge-kind-aircraft {
-  background-color: #ece5f8;
-  color: #4a2c8f;
-}
 
 /* ── LV-146: la faena como chip de identidad ───────────────────────────────
    Contorno sin relleno a propósito: en la fila del panel el chip convive con el

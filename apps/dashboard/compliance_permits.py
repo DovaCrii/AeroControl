@@ -49,7 +49,7 @@ QUERY_MAX_LENGTH = 60
 # Símbolo + texto además del color. Aquí rige la escala de PERMISOS (30/60 días), no la de
 # documentos (7/15/30): la guía lo explica. `BAND_*` queda por compatibilidad con quien lee el tramo.
 BAND_SYMBOL = {
-    PERMIT_BAND_CRITICAL: "✕",
+    PERMIT_BAND_CRITICAL: "⚠",
     PERMIT_BAND_WARNING: "▲",
     PERMIT_BAND_NOMINAL: "●",
 }
@@ -65,11 +65,11 @@ KINDS = ("none", "not_started", "awaiting", "renew_now", "renew_soon", "ok")
 KIND_URGENCY = {kind: rank for rank, kind in enumerate(KINDS)}
 # LV-412: el chip de un permiso vigente sale del tramo de `permit_band` (el mismo dato que colorea la barra
 # de días): tramo -> (símbolo, tono, suave). Tres colores, los del semáforo: rojo (sin permiso), ámbar y
-# verde. Los dos tramos ámbar se distinguen por forma (▲ / ◆), palabra y peso (sólido / suave), nunca
+# verde. Los dos tramos ámbar se distinguen por forma (▲ / ◷), palabra y peso (sólido / suave), nunca
 # sólo por el color. El cian de «Renovar pronto» se retiró: no era un nivel del semáforo y competía con verde.
 BAND_CHIP = {
     PERMIT_BAND_CRITICAL: ("▲", "warning", False),
-    PERMIT_BAND_WARNING: ("◆", "warning", True),
+    PERMIT_BAND_WARNING: ("◷", "warning", True),
     PERMIT_BAND_NOMINAL: ("●", "ok", False),
 }
 KIND_BAND = {
@@ -79,7 +79,7 @@ KIND_BAND = {
 }
 # kind -> (símbolo, tono de `.id-cx-state--*`, suave). La espera no es un nivel del semáforo: lleva su tono.
 KIND_CHIP = {
-    "none": ("✕", "none", False),
+    "none": ("⚠", "none", False),
     "not_started": ("◐", "wait", False),
     "awaiting": ("◐", "wait", False),
     **{kind: BAND_CHIP[band] for kind, band in KIND_BAND.items()},
@@ -452,7 +452,7 @@ def _tally_label(key):
     }[key]
 
 
-TALLY_SYMBOL = {"none": "✕", "waiting": "◐", "renew": "▲", "ok": "●"}
+TALLY_SYMBOL = {"none": "⚠", "waiting": "◐", "renew": "▲", "ok": "●"}
 TALLY_TONE = {"none": "none", "waiting": "wait", "renew": "warning", "ok": "ok"}
 
 

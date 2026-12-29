@@ -15,7 +15,7 @@
 
 <div class="card mb-3 p-4">
   <table class="table ac-facts mb-0"><tbody>
-    <tr><th scope="row">{% translate "Status" %}</th><td><span class="badge bg-{% if finding.status == 'closed' %}success{% else %}warning text-dark{% endif %}">{{ finding.get_status_display }}</span></td></tr>
+    <tr><th scope="row">{% translate "Status" %}</th><td><span class="id-chip id-chip--{% if finding.status == 'closed' %}ok{% else %}warning{% endif %}"><span class="d-print-none" aria-hidden="true">{% if finding.status == 'closed' %}✓{% else %}●{% endif %}</span> {{ finding.get_status_display }}</span></td></tr>
     <tr><th scope="row">{% translate "Detected on" %}</th><td>{{ finding.detected_on|date:"d-m-Y" }}</td></tr>
     {% if finding.source == 'incident' %}
     {% comment %}LV-461: los hechos del incidente. Nulo es «Pendiente» (no se sabe), no «No».{% endcomment %}
@@ -23,8 +23,8 @@
     <tr><th scope="row">{% translate "Location" %}</th><td>{% if finding.location %}{{ finding.location }}{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
     <tr><th scope="row">{% translate "Injuries" %}</th><td>{% if finding.injuries is None %}<span class="text-muted">{% translate "Pending" %}</span>{% elif finding.injuries %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td></tr>
     <tr><th scope="row">{% translate "Property damage" %}</th><td>{% if finding.property_damage is None %}<span class="text-muted">{% translate "Pending" %}</span>{% elif finding.property_damage %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td></tr>
-    <tr><th scope="row">{% translate "Aircraft involved" %}</th><td>{% if finding.aircraft %}{{ finding.aircraft }}{% elif finding.external_aircraft %}{{ finding.external_aircraft }} <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Not on the fleet" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
-    <tr><th scope="row">{% translate "Pilot involved" %}</th><td>{% if finding.pilot %}{{ finding.pilot }}{% elif finding.external_pilot %}{{ finding.external_pilot }} <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Not on the roster" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Aircraft involved" %}</th><td>{% if finding.aircraft %}{{ finding.aircraft }}{% elif finding.external_aircraft %}{{ finding.external_aircraft }} <span class="id-chip id-chip--neutral">{% translate "Not on the fleet" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Pilot involved" %}</th><td>{% if finding.pilot %}{{ finding.pilot }}{% elif finding.external_pilot %}{{ finding.external_pilot }} <span class="id-chip id-chip--neutral">{% translate "Not on the roster" %}</span>{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
     <tr><th scope="row">{% translate "Written report on" %}</th><td>{% if finding.written_report_on %}{{ finding.written_report_on|date:"d-m-Y" }}{% else %}<span class="text-muted">{% translate "Pending" %}</span>{% endif %}</td></tr>
     {% endif %}
     {% if finding.content_object %}<tr><th scope="row">{% translate "Origin" %}</th><td>{{ finding.content_object }}</td></tr>{% endif %}
@@ -35,7 +35,7 @@
     {% comment %}La categoría va junto al texto, no en otra fila lejos: son la
     misma respuesta dicha de dos maneras —una para contar, otra para leer— y
     separarlas invita a llenar una y olvidar la otra.{% endcomment %}
-    <tr><th scope="row">{% translate "Root cause" %}</th><td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ finding.get_root_cause_category_display }}</span> {% if finding.root_cause %}{{ finding.root_cause|linebreaksbr }}{% else %}<span class="text-muted">{% translate "Not investigated yet" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Root cause" %}</th><td><span class="id-chip id-chip--neutral">{{ finding.get_root_cause_category_display }}</span> {% if finding.root_cause %}{{ finding.root_cause|linebreaksbr }}{% else %}<span class="text-muted">{% translate "Not investigated yet" %}</span>{% endif %}</td></tr>
     <tr><th scope="row">{% translate "Corrective action" %}</th><td>{% if finding.corrective_action %}{{ finding.corrective_action|linebreaksbr }}{% else %}<span class="text-muted">{% translate "Not defined yet" %}</span>{% endif %}</td></tr>
     {% if finding.closed_at %}<tr><th scope="row">{% translate "Closed" %}</th><td>{{ finding.closed_at|date:"d-m-Y H:i" }} · {{ finding.closed_by|default:"—" }}</td></tr>{% endif %}
     {% if finding.reported_to_dgac_at %}<tr><th scope="row">{% translate "Reported to DGAC" %}</th><td>{{ finding.reported_to_dgac_at|date:"d-m-Y" }}{% if finding.dgac_report_reference %} · {{ finding.dgac_report_reference }}{% endif %}</td></tr>{% endif %}
@@ -48,7 +48,7 @@
   <h2 class="h5 mb-1">{% translate "Effectiveness verification" %}</h2>
   <p class="text-muted small mb-3">{% translate "ISO 10.2 asks whether the corrective action worked, not only that it was taken." %}</p>
   {% if finding.effectiveness_verified_at %}
-    <p class="mb-0"><span class="badge bg-primary-subtle text-primary-emphasis">{% translate "Verified" %}</span>
+    <p class="mb-0"><span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Verified" %}</span>
     <span class="text-muted small ms-2">{{ finding.effectiveness_verified_at|date:"d-m-Y" }} · {{ finding.effectiveness_verified_by|default:"—" }}</span></p>
     {% if finding.effectiveness_note %}<p class="small text-muted mt-2 mb-0">{{ finding.effectiveness_note }}</p>{% endif %}
   {% elif perms.compliance.change_nonconformity %}

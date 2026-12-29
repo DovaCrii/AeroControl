@@ -23,7 +23,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <p class="id-cx-legend">{% translate "✕ non-compliant · ▲ pending review · ● compliant · ○ not reviewed yet. The figure is the number of sites that fly; each month opens its close." %}</p>
+  <p class="id-cx-legend">{% translate "⚠ non-compliant · ▲ pending review · ● compliant · ○ not reviewed yet. The figure is the number of sites that fly; each month opens its close." %}</p>
   {% else %}
   {% translate "No site flies, so there is nothing to close." as no_sites %}{% include "generic/_signal.html" with kind="ok" text=no_sites %}
   {% endif %}

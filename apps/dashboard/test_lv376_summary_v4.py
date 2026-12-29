@@ -130,7 +130,7 @@ def test_a_zero_is_said_with_words_and_a_tick_and_never_in_red(db):
         "Nothing is waiting",
     ):
         assert text in block
-    assert "✕" not in block and "▲" not in block and "◐" not in block
+    assert "⚠" not in block and "▲" not in block and "◐" not in block
     assert block.count("✓") == 4 and block.count("id-cx-card--zero") == 4
 
 
@@ -139,7 +139,7 @@ def test_a_non_zero_card_shows_its_symbol_and_the_explanation(mix, sites):
     html = login_as(*ALL_SOURCES).get(reverse(URL)).content.decode()
     block = html.split("data-cx-cards")[1].split("</ul>")[0]
     assert "They cannot fly today" in block and "Worth renewing now" in block
-    for key, symbol in (("no_permit", "✕"), ("overdue", "✕"), ("expiring", "▲")):
+    for key, symbol in (("no_permit", "⚠"), ("overdue", "⚠"), ("expiring", "▲")):
         card = block.split(f'data-cx-card="{key}"')[1].split("</li>")[0]
         assert symbol in card, key
 

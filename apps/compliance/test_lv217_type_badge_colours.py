@@ -57,35 +57,20 @@ class TestTheTwoScalesDoNotCollide:
         for css in SUBJECT_TONE_CSS.values():
             assert "sev-" not in css
 
-    def test_three_tones_are_bootstrap_pairs_and_one_is_ours(self):
-        """Tres pares de Bootstrap y un color propio, **por medición**.
+    def test_the_four_tones_are_our_kind_tags(self):
+        """`LV-653` (decisión aprobada): icono y texto de color, sin caja.
 
-        La primera versión de este test exigía que los cuatro fueran pares
-        `-subtle`/`-emphasis`, y era la intención del diseño: Bootstrap ya
-        contrasta esos pares en los dos temas y ahorra medir ocho combinaciones.
-        Pero de sus ocho familias, tres están reservadas a la urgencia y de las
-        cinco restantes sólo **dos** son cromáticas — las otras tres son grises
-        que, medidos en el navegador, quedaban a once puntos de canal unos de
-        otros. Con cuatro tipos conviviendo en la misma lista, el cuarto color
-        hubo que definirlo.
-
-        El test sigue igual de estricto por el otro lado: el que no viene de
-        Bootstrap tiene que tener su regla en la hoja **y** su variante de tema
-        oscuro, o la píldora quedaría sin fondo en uno de los dos temas.
+        Los cuatro son clases propias `kind-tag--*` y cada una tiene su color en
+        `labels.css`; el contraste lo mide `test_lv653_labels`.
         """
         from pathlib import Path
 
-        propios = []
-        for tone, css in SUBJECT_TONE_CSS.items():
-            if "-subtle" in css:
-                assert "-emphasis" in css, tone
-            else:
-                propios.append((tone, css))
+        hoja = Path("static/css/labels.css").read_text(encoding="utf-8")
 
-        assert len(propios) == 1, propios
-        _tone, clase = propios[0]
-        hoja = Path("static/css/app.css").read_text(encoding="utf-8")
-        assert f".{clase} {{" in hoja
+        assert len(SUBJECT_TONE_CSS) == 4
+        for tone, css in SUBJECT_TONE_CSS.items():
+            assert css == f"kind-tag kind-tag--{tone}"
+            assert f".kind-tag--{tone}" in hoja
 
     def test_the_tones_are_distinguishable_from_each_other(self):
         """Cuatro tonos, cuatro valores: ninguno repetido.

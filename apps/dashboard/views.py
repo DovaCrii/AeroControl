@@ -378,7 +378,7 @@ _ATTENTION_ACTIONS = {
 }
 _ATTENTION_ROWS = {
     # clave: (grupo, rango, símbolo)
-    "sites_without_permit": ("no_permit", 1, "✕"),
+    "sites_without_permit": ("no_permit", 1, "⚠"),
     "maintenance_to_define": ("define", 2, "●"),
     "awaiting_sigo": ("waiting", 3, "●"),
     "monthly_close": ("define", 4, "●"),
@@ -418,7 +418,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 # Una sola escala de urgencia en toda la app (`digest`): la insignia y el color de la fecha.
                 "tone": item.get("badge_css") or BUCKET_BADGE_CSS["later"],
                 "text_tone": item["tone"],
-                "symbol": "✕" if overdue else "◆",
+                "symbol": "⚠" if overdue else "◷",
                 "status": _bucket_status(item["bucket"], days),
                 # LV-146 y LV-217: la faena va como chip y antes del tipo.
                 "show_cc": True,
@@ -454,7 +454,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 "severity": "critical" if overdue else "warning",
                 "tone": BUCKET_BADGE_CSS[bucket],
                 "text_tone": BUCKET_TEXT_CSS[bucket],
-                "symbol": "✕" if overdue else "◆",
+                "symbol": "⚠" if overdue else "◷",
                 "status": _bucket_status(bucket, (date - today).days),
                 "show_cc": True,
                 "cost_center": center.code if center else "",

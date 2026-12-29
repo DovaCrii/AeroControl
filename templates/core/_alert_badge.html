@@ -4,7 +4,7 @@ both cases the badge hides but stays in the DOM so the HTMX polling chain keeps
 working - a permanent red "0" read as urgency where there was none. aria-live
 announces changes to screen readers, which otherwise never hear the 60s swap.
 {% endcomment %}
-<span id="alert-badge" class="badge bg-danger ms-auto{% if not unresolved_alert_count %} d-none{% endif %}"
+<span id="alert-badge" class="badge alert-count ms-auto{% if not unresolved_alert_count %} d-none{% endif %}"
       role="status" aria-live="polite"
       {% if unresolved_alert_count %}aria-label="{% blocktranslate count counter=unresolved_alert_count %}{{ counter }} critical alert{% plural %}{{ counter }} critical alerts{% endblocktranslate %}"{% endif %}
       hx-get="{% url 'alert-count' %}" hx-trigger="every 60s"

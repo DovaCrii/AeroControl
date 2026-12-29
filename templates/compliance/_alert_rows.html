@@ -42,7 +42,7 @@ pueden decir cosas distintas.{% endcomment %}
   escritorio, fuera de vista en angosto— pasa a ser alcanzable, y el chip dejaba
   de ser la mejor forma: obligaba a leer dos cosas apiladas en una celda para
   responder "¿de qué faena es esto?".{% endcomment %}
-  <td class="wt-c-number" id="alert-entity-{{ object.pk }}">{% with ficha=object.record_url model=object.content_type.model %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}">{% endif %}{% if not object.content_object %}<strong>{% translate "Record unavailable" %}</strong>{% elif model == "aircraft" %}<strong>{% include "generic/_id_ref.html" with kind="aircraft" value=object.content_object only %}</strong>{% elif model == "operator" %}<strong>{% include "generic/_id_ref.html" with kind="person" value=object.content_object only %}</strong>{% elif model == "flightpermission" %}<strong>{% include "generic/_id_ref.html" with kind="permit" value=object.content_object only %}</strong>{% elif model == "document" %}<strong>{% include "generic/_id_ref.html" with kind="document" value=object.content_object only %}</strong>{% else %}<strong>{{ object.content_object }}</strong>{% endif %}{% if ficha %}</a>{% endif %}{% endwith %}<span class="al-kind"><span class="badge {{ object.entity_tone_css }}">{{ object.entity_label }}</span></span></td>
+  <td class="wt-c-number" id="alert-entity-{{ object.pk }}">{% with ficha=object.record_url model=object.content_type.model %}{% if ficha %}<a href="{{ ficha }}" class="table-primary-value" title="{% translate "Open the record: status and documents" %}">{% endif %}{% if not object.content_object %}<strong>{% translate "Record unavailable" %}</strong>{% elif model == "aircraft" %}<strong>{% include "generic/_id_ref.html" with kind="aircraft" value=object.content_object only %}</strong>{% elif model == "operator" %}<strong>{% include "generic/_id_ref.html" with kind="person" value=object.content_object only %}</strong>{% elif model == "flightpermission" %}<strong>{% include "generic/_id_ref.html" with kind="permit" value=object.content_object only %}</strong>{% elif model == "document" %}<strong>{% include "generic/_id_ref.html" with kind="document" value=object.content_object only %}</strong>{% else %}<strong>{{ object.content_object }}</strong>{% endif %}{% if ficha %}</a>{% endif %}{% endwith %}<span class="al-kind">{% include "generic/_kind_tag.html" with css=object.entity_tone_css label=object.entity_label only %}</span></td>
   <td class="wt-c-centre">{{ object.alert_rule.name }}</td>
   {% comment %}Sin faena se dibuja un guion y no una celda vacía: una celda en
   blanco se lee como "todavía no cargó" y el guion dice "no tiene", que en una
@@ -65,12 +65,12 @@ pueden decir cosas distintas.{% endcomment %}
   queda sólo con lo que se puede hacer.{% endcomment %}
   <td class="wt-extra">
     {% if object.is_resolved %}
-    <span class="badge bg-success"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Resolved" %}</span>
+    <span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Resolved" %}</span>
     {% comment %}R7.6 (ISO 10.2): resolver dejó de ser terminal -- nadie volvía a
     preguntar si la acción se sostuvo. La verificación es una segunda afirmación,
     posterior, así que acompaña a "Resuelta" en vez de reemplazarla. Decir que
     **no** se sostuvo es lo que ya hace "Deshacer".{% endcomment %}
-    {% if object.effectiveness_verified_at %}<span class="badge bg-primary-subtle text-primary-emphasis" title="{% blocktranslate with when=object.effectiveness_verified_at|date:'d-m-Y' who=object.effectiveness_verified_by|default:'—' %}Verified on {{ when }} by {{ who }}{% endblocktranslate %}"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Verified" %}</span>{% endif %}
+    {% if object.effectiveness_verified_at %}<span class="id-chip id-chip--ok" title="{% blocktranslate with when=object.effectiveness_verified_at|date:'d-m-Y' who=object.effectiveness_verified_by|default:'—' %}Verified on {{ when }} by {{ who }}{% endblocktranslate %}"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Verified" %}</span>{% endif %}
     {% if object.resolution_reason %}<div class="mt-1 alert-reason">{% include "generic/_signal.html" with kind="hint" text=object.resolution_reason %}</div>{% endif %}
     {% else %}<span class="text-muted">—</span>{% endif %}
   </td>

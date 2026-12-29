@@ -42,10 +42,10 @@ LV-426: sube bajo la cabecera; el historial queda abajo con `hide_steps`.{% endc
     <tr><th scope="row">{% translate "Status" %}</th><td>
       <span class="id-chip id-chip--{{ record.status|status_tone }}">{{ record.get_status_display }}</span>
       {% if record.sent_without_head_office_notice %}<span class="badge sev-caution ms-1" data-intake-badge="no-notice">{% translate "Sent without notice to head office" %}</span>{% endif %}
-      {% if record.workshop_dwell_is_overdue %}<span class="badge bg-danger ms-1">{% blocktranslate count days=record.days_in_current_status %}{{ days }} day in this status{% plural %}{{ days }} days in this status{% endblocktranslate %}</span>{% endif %}
+      {% if record.workshop_dwell_is_overdue %}<span class="badge sev-critical ms-1"><span aria-hidden="true">⚠</span> {% blocktranslate count days=record.days_in_current_status %}{{ days }} day in this status{% plural %}{{ days }} days in this status{% endblocktranslate %}</span>{% endif %}
     </td></tr>
     <tr><th scope="row">{% translate "Description" %}</th><td>{{ record.description }}</td></tr>
-    <tr><th scope="row">{% translate "Scheduled date" %}</th><td>{% if record.scheduled_date %}{{ record.scheduled_date|date:"d-m-Y" }}{% else %}<span class="badge bg-warning text-dark">{% translate "To be defined" %}</span>{% endif %}</td></tr>
+    <tr><th scope="row">{% translate "Scheduled date" %}</th><td>{% if record.scheduled_date %}{{ record.scheduled_date|date:"d-m-Y" }}{% else %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "To be defined" %}</span>{% endif %}</td></tr>
     <tr><th scope="row">{% translate "Completed date" %}</th><td>{{ record.completed_date|date:"d-m-Y"|default:"—" }}</td></tr>
     <tr><th scope="row">{% translate "Performed by" %}</th><td>{{ record.performed_by|default:"—" }}</td></tr>
     {% if record.level %}<tr><th scope="row">{% translate "Level" %}</th><td>{{ record.get_level_display }}</td></tr>{% endif %}

@@ -112,7 +112,7 @@ def test_each_state_carries_symbol_and_text_and_the_count(sites):
     _review(two, month, MonthlyComplianceReview.STATUS_COMPLETED)
     html = _history(_get(login_as("view_monthlycompliancereview")))
     row = html.split(f'data-cx-month="{month:%Y-%m}"')[1].split("</tr>")[0]
-    assert "✕" in row and review_status_label("non_compliant") in row
+    assert "⚠" in row and review_status_label("non_compliant") in row
     assert "●" in row and review_status_label("completed") in row
     assert "id-chip--critical" in row and "id-chip--ok" in row
     # las dos faenas ya tienen revisión: nadie queda «sin revisar» ese mes
@@ -140,7 +140,7 @@ def test_a_review_older_than_six_months_is_not_in_the_history(sites):
     one, _two = sites
     old = closed_months(timezone.localdate(), 8)[-1]
     _review(one, old, MonthlyComplianceReview.STATUS_NON_COMPLIANT)
-    assert "✕" not in _history(_get(login_as("view_monthlycompliancereview")))
+    assert "⚠" not in _history(_get(login_as("view_monthlycompliancereview")))
 
 
 @pytest.mark.django_db
@@ -149,8 +149,8 @@ def test_the_chosen_site_narrows_the_history(sites):
     month = _last_closed()
     _review(two, month, MonthlyComplianceReview.STATUS_NON_COMPLIANT)
     client = login_as("view_monthlycompliancereview")
-    assert "✕" in _history(_get(client))
-    assert "✕" not in _history(_get(client, cost_center=one.pk))
+    assert "⚠" in _history(_get(client))
+    assert "⚠" not in _history(_get(client, cost_center=one.pk))
 
 
 @pytest.mark.django_db
@@ -164,7 +164,7 @@ def test_another_tenants_reviews_and_sites_do_not_count(sites):
     client = login_as("view_monthlycompliancereview", member_of=mine)
     html = _history(_get(client))
     row = html.split(f'data-cx-month="{month:%Y-%m}"')[1].split("</tr>")[0]
-    assert "✕" not in row and review_status_label("non_compliant") not in row
+    assert "⚠" not in row and review_status_label("non_compliant") not in row
     assert "●" in row
     # sólo una faena visible: un mes sin revisión dice «1 sin revisar», no «3»
     older = closed_months(timezone.localdate())[1]
@@ -223,7 +223,7 @@ def test_the_guide_is_a_closed_details_with_the_legend_and_both_scales(sites):
     html = _get(login_as("view_alert"))
     assert '<details class="id-cx-guide" id="cx-guide">' in html  # sin `open`
     guide = _guide(html)
-    for symbol in ("✕", "▲", "◆", "●", "○"):
+    for symbol in ("⚠", "▲", "◷", "●", "○"):
         assert symbol in guide
     # las dos escalas y «hoy» frente al corte del informe: se comparan contra el catálogo, no contra
     # un texto tecleado, así que sirven en cualquier idioma activo (LV-376: sin motivo de negocio inventado)

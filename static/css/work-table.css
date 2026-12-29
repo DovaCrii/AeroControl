@@ -9,7 +9,6 @@
 #main-content .page-header--module::before { display: none; }
 #main-content .page-header--module > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; flex: 1 1 0; min-width: 0; }
 .wt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; color: var(--ac-text-secondary); font-size: var(--id-fs-sm); }
-.wt-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 24px; padding: 0 0.5rem; border: 1px solid var(--ac-border); border-radius: 999px; background: var(--ac-surface); text-decoration: none; }
 
 /* Filtros, vistas y columnas en una fila. */
 .wt-controls { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 0.75rem; }
@@ -23,7 +22,7 @@
 .wt-more > summary { list-style: none; }
 .wt-more > summary::-webkit-details-marker { display: none; }
 .wt-more-count:empty { display: none; }
-.wt-more-count { display: inline-block; min-width: 1.25rem; border: 1px solid currentColor; border-radius: 999px; font-size: var(--id-fs-xs); }
+.wt-more-count { display: inline-block; }
 .wt-more-panel { position: absolute; z-index: 20; top: calc(100% + 0.25rem); right: 0; display: flex; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--ac-border); border-radius: var(--id-r-card); background: var(--ac-surface); box-shadow: var(--id-lift); }
 
 /* LV-515 · Lo que sólo usan las otras listas. Las líneas secundarias, más juntas. */
@@ -32,7 +31,6 @@
 .wt-controls .id-filterbar > :is(.wt-more, .id-filter--action) { flex: 0 0 auto; }
 #table-wrapper .id-worktable .table-primary-sub { line-height: 1rem; }
 .wt-summary ~ .op-quick { gap: 0.25rem; margin: 0; }
-.wt-summary ~ .op-quick .op-quick-chip { min-height: 24px; gap: 0.25rem; padding: 0 0.5rem; font-size: var(--id-fs-xs); }
 .wt-summary ~ .op-quick .op-quick-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .wt-register { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .wt-register .form-select { width: 12rem; }

@@ -12,7 +12,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   (número arriba, folio DGAC como subtítulo).{% endcomment %}
   <td>
     <a href="{% url 'geo-plan-detail' plan.pk %}" class="table-primary-value"><strong>{{ plan.folio|default:"—" }}</strong></a>
-    {% if not plan.is_active %} <span class="badge bg-secondary-subtle text-secondary-emphasis"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}
+    {% if not plan.is_active %} <span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}
   </td>
   {% comment %}LV-149: la columna muestra sólo el nombre del KMZ, que es lo único
   que distingue dos planes de la misma faena -- el código de faena ya está en la
