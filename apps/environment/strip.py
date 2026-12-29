@@ -21,7 +21,7 @@ from apps.weather.models import UserWeatherLocation
 from apps.weather.panel import current_conditions
 
 from . import airspace_near
-from .gnss_day import day_geometry
+from .day_panel import day_panel
 from .levels import LEVEL_ORDER
 from .tabs import TABS_BY_KEY
 from .views import environment_context
@@ -90,9 +90,11 @@ def strip_context(user, now=None):
             "fact": summary.airspace,
             "url": reverse("airspace-map"),
         }
-    gnss_day = (
-        day_geometry(summary.now, summary.sunsets, summary.sunrises)
-        if "gnss" in cells and summary.gnss_line is not None
+    show_gnss = "gnss" in cells and summary.gnss_line is not None
+    current = weather if weather and weather["state"] == "ok" else None
+    day = (
+        day_panel(summary, forecast, weather=current, gnss=show_gnss)
+        if current or show_gnss
         else None
     )
     return {
@@ -101,7 +103,7 @@ def strip_context(user, now=None):
         "city": summary.city,
         "weather": weather,
         "gnss": summary.gnss_line if "gnss" in cells else None,
-        "gnss_day": gnss_day,
+        "day": day,
         "airspace": airspace,
         "hub_url": reverse("environment-hub"),
     }

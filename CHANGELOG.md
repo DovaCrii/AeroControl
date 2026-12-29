@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-661 (2026-12-29) — Entorno hoy: un panel con línea de 24 horas
+
+- En el panel, «Entorno hoy» es una sola superficie: temperatura, condición y viento de la hora elegida, carriles de 24 h desde la hora actual (temperatura, viento, avisos, noche, ventana de centelleo), selector de hora, tabla por hora y espacio aéreo.
+- Se retiran las tres tarjetas teñidas, las chapas e iconos, y el anemómetro, el reloj y la regla.
+- Al volver a la pestaña pasados 30 minutos se pide de nuevo; no hay sondeo.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
+
 ### LV-657 (2026-12-29) — Brechas de cierre
 
 - Cierre mensual: bajo 1680 px la nota va en su renglón y «Cumple» / «No cumple» quedan a la vista.

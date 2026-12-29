@@ -207,6 +207,7 @@ def _hour_rows(forecast, floor, to_kmh, now=None, fold=0):
                 "gust_pct": min(100, round((gust or 0) / 80 * 100)),
                 "rain": _round(prob),
                 "visibility": row.get("visibility"),
+                "weather_code": row.get("weather_code"),
                 "title": _(
                     "%(hour)s:00 · %(temp)s °C · wind %(wind)s km/h · gusts %(gust)s km/h"
                     " · rain %(rain)s%%"

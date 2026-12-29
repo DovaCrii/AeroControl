@@ -1,19 +1,18 @@
-"""LV-537: estilo «Instrumento» de las tarjetas Clima, Centelleo GNSS y Espacio aéreo.
+"""LV-537 (renovado por LV-661): los dibujos de «Entorno hoy» y sus chapas.
 
-Se fija: el anemómetro usa el MISMO viento que la tarjeta completa; la geometría de los tres dibujos; sin
-dirección no hay flecha; la chapa y el instrumento en la franja y las pestañas; que la franja no gane
-consultas; que la hoja nueva quede bajo su techo, sólo use tokens, anime sólo sin «reducir movimiento» y
-no cambie lo impreso; y el contraste, calculado.
+Se fija: la franja usa el MISMO viento que la tarjeta completa; la geometría de los carriles de 24 h;
+que sin dirección no se diga ninguna; que la franja no gane consultas; que la hoja quede bajo su techo,
+sólo use tokens, no anime nada y no imprima los dibujos; y el contraste, calculado.
 """
 
 # ruff: noqa: F811  (los fixtures se importan de otros módulos y se usan como argumentos)
-import math
 import re
 from pathlib import Path
 
 import pytest
 from django.conf import settings
 from django.db import connection
+from django.template.loader import render_to_string
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import translation
@@ -85,14 +84,34 @@ def test_the_anemometer_reads_the_same_wind_as_the_full_card(forecast, on):
     assert (now["wind"], now["gust"], now["wind_dir"]) == (11, 22, 225)
 
 
+def _lane_day(direction=None, **over):
+    """Un día mínimo para dibujar un carril suelto."""
+    slot = {"temp": 14, "wind": 12, "gust": None}
+    day = {
+        "slots": [dict(slot) for _ in range(24)],
+        "temp_high": 14,
+        "temp_low": 14,
+        "wind_high": 12,
+        "gust_high": None,
+        "wind_dir": direction,
+        "alerts": [],
+        "night": [(0.25, 0.75)],
+        "window": [(0.0, 0.25)],
+        "window_label": "21:00–03:00",
+    }
+    day.update(over)
+    return day
+
+
+def _desc(svg):
+    return re.search(r"<desc[^>]*>(.*?)</desc>", svg).group(1)
+
+
 class TestGeometry:
-    def test_the_arrow_comes_from_the_wind_direction(self):
-        svg = gnss_charts.render_anemometer(
-            {"wind": 12, "gust": 25, "wind_dir": 90}, "w"
-        )
-        assert 'transform="rotate(90 28 28)"' in svg
+    def test_the_wind_lane_says_where_the_wind_comes_from(self):
+        svg = gnss_charts.render_lane(_lane_day(90), "wind", "w")
         assert 'role="img"' in svg and "style=" not in svg
-        assert "Wind 12 km/h. Gusts 25 km/h." in svg
+        assert "maximum 12 km/h" in svg and "The wind comes from the east." in svg
 
     @pytest.mark.parametrize(
         "degrees, point",
@@ -111,84 +130,67 @@ class TestGeometry:
         ],
     )
     def test_the_description_says_where_the_wind_comes_from(self, degrees, point):
-        svg = gnss_charts.render_anemometer(
-            {"wind": 12, "gust": None, "wind_dir": degrees}, "w"
-        )
-        desc = re.search(r"<desc[^>]*>(.*?)</desc>", svg).group(1)
-        assert f"The wind comes from the {point}." in desc
+        svg = gnss_charts.render_lane(_lane_day(degrees), "wind", "w")
+        assert f"The wind comes from the {point}." in _desc(svg)
         # Sólo para quien no ve el dibujo: ningún texto visible nuevo.
         assert "wind comes" not in re.sub(r"<desc[^>]*>.*?</desc>", "", svg)
 
     def test_the_wind_origin_is_translated(self):
         with translation.override("es"):
-            svg = gnss_charts.render_anemometer(
-                {"wind": 12, "gust": None, "wind_dir": 225}, "w"
-            )
+            svg = gnss_charts.render_lane(_lane_day(225), "wind", "w")
         assert "El viento viene del suroeste." in svg
 
-    def test_without_a_direction_there_is_no_arrow(self):
-        svg = gnss_charts.render_anemometer(
-            {"wind": 12, "gust": None, "wind_dir": None}, "w"
+    def test_without_a_direction_none_is_claimed(self):
+        svg = gnss_charts.render_lane(_lane_day(None), "wind", "w")
+        assert _desc(svg) == "No wind direction." and "ev-gust" not in svg
+
+    def test_every_lane_shares_the_axis_and_starts_its_cursor_on_now(self):
+        day = _lane_day()
+        for kind in ("temp", "wind", "alerts", "night", "window"):
+            svg = gnss_charts.render_lane(day, kind, kind)
+            assert f'viewBox="0 0 240 {gnss_charts.LANE_HEIGHTS[kind]}"' in svg
+            assert 'data-env-cursor d="M5 0V' in svg and "style=" not in svg
+        assert 'x="60" y="0.5" width="120"' in gnss_charts.render_lane(
+            day, "night", "n"
         )
-        assert "env-arrow" not in svg and "rotate(" not in svg
-        assert "No wind direction." in svg and "Gusts" not in svg
+        window = gnss_charts.render_lane(day, "window", "w")
+        assert 'x="0" y="0.5" width="60"' in window and "21:00–03:00" in window
 
-    def test_the_needle_points_at_now_with_noon_at_the_top(self):
-        day = {
-            "now": 0.25,  # las 18:00 de un tramo 12:00 a 12:00
-            "now_label": "18:00",
-            "night": [(0.3, 0.7)],
-            "night_label": "19:00 - 06:00",
-            "window": [(0.375, 0.625)],
-            "window_label": "21:00 - 03:00",
-            "peak": [],
-            "peak_label": "00:00",
-        }
-        svg = gnss_charts.render_clock(day, "c")
-        assert '<g class="env-needle"><line x1="28" y1="28" x2="51" y2="28"/>' in svg
-        assert svg.count('class="id-gx-night"') == 1
-        assert 'class="id-gx-win"' in svg and 'fill="url(#c-h)"' in svg
-        # El arco de la ventana empieza donde dice su fracción (radio 21).
-        x = 28 + 21 * math.sin(2 * math.pi * 0.375)
-        y = 28 - 21 * math.cos(2 * math.pi * 0.375)
-        assert f"M{gnss_charts._n(x)} {gnss_charts._n(y)}A21" in svg
-        assert "21:00 - 03:00" in svg and "18:00" in svg and "style=" not in svg
-
-    def test_one_diamond_per_zone_at_its_distance(self):
+    def test_one_entry_per_named_zone_with_its_distance(self):
         fact = {
-            "km": 10,
+            "state": "ok",
+            "sites": 1,
+            "count": 4,
             "more": 2,
-            "pairs": [{"distance_km": 0.0}, {"distance_km": 5.0}],
+            "pairs": [
+                {"name": "Z1", "distance_km": 0.0, "permit_site": "CC-1"},
+                {"name": "Z2", "distance_km": 5.0, "permit_site": "CC-1"},
+            ],
         }
-        svg = gnss_charts.render_ruler(fact, "r")
-        assert re.findall(r'env-mark--\d" d="M([\d.]+) 1', svg) == ["6", "60"]
-        assert ">10 km</text>" in svg and "style=" not in svg
-        # Los rombos terminan antes de donde empiezan las cifras (línea base 19, letra de 12 px).
-        assert max(float(y) for y in re.findall(r"L[\d.]+ (\d+)L[\d.]+ \d+Z", svg)) <= 9
-        assert "2 zones within 10 km, at 0.0; 5.0 km." in svg
-        assert "2 more zones are not drawn." in svg
+        airspace = {"line": {"level": "info", "text": "x"}, "fact": fact, "url": "/x/"}
+        html = render_to_string("environment/_strip.html", {"airspace": airspace})
+        assert html.count("env-air-zone") == 2
+        assert "touches the permit area" in html and "5.0 km from" in html
+        assert "and 2 more zones" in html
 
 
 @pytest.mark.django_db
 class TestTheStrip:
-    def test_every_card_has_its_badge_and_instrument(self, on, snapshot, tenants):
+    def test_every_source_has_its_part(self, on, snapshot, tenants):
         content = _strip(_everything(snapshot, tenants))
-        for key, icon, uid, css in (
-            ("weather", "icon-weather", "env-gx-wind", "env-dial"),
-            ("gnss", "icon-satellite", "env-gx-clock", "env-dial"),
-            ("airspace", "icon-zone", "env-gx-ruler", "env-ruler"),
-        ):
-            assert re.search(rf'env-badge--{key}"[^>]*>.*?#{icon}"', content), key
-            _svg(content, css, uid)
+        for key in ("weather", "gnss", "airspace"):
+            assert f"env-cell--{key}" in content, key
+        for kind in ("temp", "wind", "night", "window"):
+            _svg(content, f"ev-svg ev-svg--{kind}", f"env-gx-{kind}")
         assert "11 km/h · gusts 22" in content
-        assert content.count('class="env-mark ') == content.count("env-air-zone") > 0
+        assert content.count("env-air-zone") > 0
 
     def test_the_instruments_add_no_query(self, on, snapshot, tenants):
         client = _everything(snapshot, tenants)
         _strip(client)  # calienta cachés de proceso
         with CaptureQueriesContext(connection) as ctx:
             content = _strip(client)
-        assert "env-gx-ruler" in content and "env-gx-clock" in content
+        assert "env-gx-temp" in content and "env-air-zone" in content
         assert len(ctx) <= QUERIES_WITH_EVERY_CARD
 
     def test_the_sheet_loads_in_the_panel_and_in_the_section_only(self, on):
@@ -218,28 +220,22 @@ class TestTheStylesheet:
     def test_only_tokens_for_colour_and_no_level_or_section_colour(self):
         css = _css()
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsl\(", css)
-        assert "--sev-" not in css and "--id-env-" not in css
-        assert re.search(r"\.env-ring \{[^}]*stroke: var\(--id-edge\)", css)
-        assert re.search(
-            r"\.env-needle line \{[^}]*stroke: var\(--env-ink, var\(--ac-text\)\)", css
-        )
-        assert re.search(
-            r"\.env-arrow \{ stroke: var\(--env-ink, var\(--ac-text-secondary\)\)", css
-        )
+        # Los colores de nivel sólo van en los bloques de avisos y de ventana.
+        for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            if "--sev-" in body or "--id-env-" in body:
+                assert re.search(r"\.ev-(alert|window)", selector), selector
+        assert re.search(r"\.ev-grid \{ stroke: var\(--ac-border\)", css)
+        assert re.search(r"\.ev-cursor \{ stroke: var\(--ac-text\)", css)
+        assert re.search(r"\.ev-bar \{ fill: var\(--id-edge\)", css)
 
-    def test_it_only_moves_without_reduced_motion(self):
+    def test_nothing_moves_and_nothing_fades(self):
         css = _css()
-        motion = css.split("@media (prefers-reduced-motion: no-preference)")[1]
-        inside = motion.split("@keyframes")[0]
-        assert css.count("animation:") == inside.count("animation:") == 2
-        assert "400ms" in inside and "rotate(-30deg)" in css
+        assert not re.search(r"animation|transition|@keyframes|gradient|shadow", css)
 
-    def test_printing_hides_what_is_new(self):
+    def test_printing_hides_the_drawings_and_controls(self):
         printed = _css().split("@media print")[1]
-        assert ".env-badge" in printed and ".env-inst svg" in printed
-        # El ocultado va DESPUÉS de `.env-inst { display: block }`: si no, este lo anula.
-        hide = printed.index(".env-inst--wind, .env-inst--ruler { display: none; }")
-        assert printed.index(".env-inst { display: block; }") < hide
+        for part in (".env-badge", ".ev-chart", ".ev-range", ".ev-table"):
+            assert part in printed, part
 
     @pytest.mark.parametrize("theme", ["light"])
     def test_the_drawings_reach_3_to_1_on_their_surfaces(self, theme):
@@ -276,11 +272,8 @@ class TestSourceHues:
         screen = css.split("@media screen {")[1].split("@media ")[0]
         for key, source in (("weather", "wx"), ("gnss", "gnss"), ("airspace", "air")):
             assert (
-                f".env-cell--{key}, .env-badge--{key} {{ "
-                f"--env-ink: var(--id-inst-{source}); "
-                f"--env-tint: var(--id-inst-{source}-bg); }}"
+                f".env-badge--{key} {{ --env-ink: var(--id-inst-{source}); }}"
             ) in screen
-        assert ".env-cell { background: var(--env-tint, var(--id-tile)); }" in screen
-        # El borde izquierdo es del nivel: la hoja no lo toca.
-        assert "border-left" not in css
+        # LV-661: una sola superficie; ya no hay tarjetas teñidas ni se toca el borde de nivel.
+        assert ".env-cell" not in css and "border-left" not in css
         assert "--env-" not in css.split("@media print")[1]

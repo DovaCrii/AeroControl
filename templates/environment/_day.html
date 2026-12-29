@@ -1,0 +1,45 @@
+{% load i18n gnss_charts %}{% comment %}LV-661: los carriles de 24 horas de «Entorno hoy», sobre un mismo eje que empieza en la hora actual. La tabla es la alternativa textual completa y, con JavaScript, la fuente de la que `environment-day.js` copia la hora elegida.{% endcomment %}
+<div class="env-day">
+  <p class="ev-hour"><b data-env-out="when">{{ day.slots.0.when }}</b> <span data-env-out="notes">{{ day.slots.0.notes }}</span></p>
+  <div class="ev-chart">
+    {% if day.temp_high is not None %}
+    <p class="ev-head"><span>{% translate "Temperature" %}</span> <span>{% blocktranslate with high=day.temp_high low=day.temp_low %}max {{ high }}° · min {{ low }}°{% endblocktranslate %}</span></p>
+    {% env_lane day "temp" %}
+    {% endif %}
+    {% if day.wind_high is not None %}
+    <p class="ev-head"><span>{% translate "Wind" %}</span> <span>{% blocktranslate with wind=day.wind_high %}max {{ wind }} km/h{% endblocktranslate %}{% if day.gust_high is not None %} · {% blocktranslate with gust=day.gust_high %}gusts {{ gust }}{% endblocktranslate %}{% endif %}</span></p>
+    {% env_lane day "wind" %}
+    {% endif %}
+    {% if day.alerts %}
+    <p class="ev-head"><span>{% translate "Weather notices" %}</span></p>
+    {% env_lane day "alerts" %}
+    {% endif %}
+    {% if day.has_night %}
+    <p class="ev-head"><span>{% translate "Night" %}</span></p>
+    {% env_lane day "night" %}
+    {% endif %}
+    {% if day.gnss %}
+    <p class="ev-head"><span>{% if day.window_label %}{% blocktranslate with window=day.window_label %}Typical window: {{ window }}{% endblocktranslate %}{% else %}{% translate "No typical window in the next 24 hours" %}{% endif %}</span></p>
+    {% env_lane day "window" %}
+    {% endif %}
+    <div class="ev-axis" aria-hidden="true">{% for tick in day.ticks %}<span>{{ tick }}</span>{% endfor %}</div>
+  </div>
+  <input type="range" class="ev-range" min="0" max="23" step="1" value="0" data-env-range aria-label="{% translate 'Hour shown' %}" aria-valuetext="{{ day.slots.0.when }}" hidden>
+  <details class="ev-table">
+    <summary>{% translate "Hour by hour" %}</summary>
+    <table>
+      <thead><tr><th scope="col">{% translate "Hour" %}</th>{% if day.temp_high is not None %}<th scope="col">{% translate "Temp." %}</th><th scope="col">{% translate "Wind" %}</th>{% endif %}<th scope="col">{% translate "Detail" %}</th></tr></thead>
+      <tbody>
+        {% for slot in day.slots %}
+        <tr data-env-row data-when="{{ slot.when }}" data-temp="{% if slot.temp is not None %}{{ slot.temp }}°{% else %}–{% endif %}" data-condition="{{ slot.condition }}" data-wind="{% if slot.wind is not None %}{% blocktranslate with wind=slot.wind %}{{ wind }} km/h{% endblocktranslate %}{% if slot.gust is not None %} · {% blocktranslate with gust=slot.gust %}gusts {{ gust }}{% endblocktranslate %}{% endif %}{% endif %}" data-notes="{{ slot.notes }}">
+          <th scope="row">{{ slot.hour }}</th>
+          {% if day.temp_high is not None %}<td>{% if slot.temp is not None %}{{ slot.temp }}°{% else %}–{% endif %}</td>
+          <td>{% if slot.wind is not None %}{{ slot.wind }}{% if slot.gust is not None %} / {{ slot.gust }}{% endif %}{% else %}–{% endif %}</td>{% endif %}
+          <td>{{ slot.condition }}{% if slot.condition and slot.notes %} · {% endif %}{{ slot.notes }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if day.gust_high is not None %}<p class="env-cell-more">{% translate "Wind in km/h: sustained / gusts." %}</p>{% endif %}
+  </details>
+</div>

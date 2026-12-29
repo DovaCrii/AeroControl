@@ -134,17 +134,15 @@ class TestTheTiles:
         assert "env-cell--gnss env-cell--attention" in html
         assert "env-lvl--attention" in self._cell(html, "gnss")
 
-    def test_a_quiet_tile_has_no_info_chip_and_says_so_with_an_icon(
-        self, on, monkeypatch
-    ):
+    def test_a_quiet_tile_has_no_info_chip_and_says_so_in_words(self, on, monkeypatch):
         monkeypatch.setattr(weather_client, "regional_events", lambda f: [])
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
-        weather = self._cell(html, "weather")
+        weather = self._cell(html, "weather").split('class="env-day"')[0]
         assert "env-cell--weather env-cell--info" in html
         assert "env-lvl" not in weather
-        assert "icon-check" in weather and "env-cell-calm" in weather
+        assert "env-cell-calm" in weather and "No notable weather events" in weather
 
     def test_the_tiles_have_no_inline_style_and_the_icons_are_hidden_from_readers(
         self, on
@@ -157,11 +155,14 @@ class TestTheTiles:
         for use in re.findall(r'<svg class="nav-icon"[^>]*>', html):
             assert 'aria-hidden="true"' in use
 
-    def test_the_weather_icon_keeps_its_hidden_wrapper_and_the_temperature(self, on):
+    def test_the_temperature_leads_without_decorative_icons(self, on):
+        # LV-661: sin icono del tiempo ni chapas; la condición va escrita junto a la temperatura.
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
-        assert 'class="env-cell-ico" aria-hidden="true"' in html and "14°" in html
+        assert re.search(r'class="env-cell-temp" data-env-out="temp">14°<', html)
+        assert re.search(r'data-env-out="condition">Partly cloudy<', html)
+        assert "wx-ico" not in html and "env-badge" not in html
 
     def test_the_header_link_is_the_only_link_to_the_hub(self, on):
         client = login_as(VIEW, "view_airspacefeature", "view_flightpermission")
@@ -302,24 +303,21 @@ class TestTheDayGeometry:
 
 
 @pytest.mark.django_db
-class TestTheStripClock:
-    def test_the_gnss_tile_draws_the_clock_without_a_band_and_prints_the_window(
-        self, on
-    ):
+class TestTheStripWindow:
+    def test_the_day_draws_the_window_lane_and_prints_it(self, on):
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
-        cell = html.split("env-cell--gnss")[1]
-        assert 'role="img"' in cell and 'id="env-gx-clock-t"' in cell
-        assert "env-gx-strip" not in cell
-        assert re.search(r"Typical window: \d\d:\d\d - \d\d:\d\d", cell)
+        assert 'role="img"' in html and 'id="env-gx-window-t"' in html
+        assert "env-gx-clock" not in html
+        assert re.search(r"Typical window: \d\d:\d\d–\d\d:\d\d", html)
 
-    def test_the_tile_reads_the_same_window_as_the_header_text(self, on):
+    def test_the_lane_reads_the_same_window_as_the_header_text(self, on):
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
         assert "Typical higher-scintillation window: now, until 03:00" in html
-        label = re.search(r"Typical window: \d\d:\d\d - (\d\d:\d\d)", html).group(1)
+        label = re.search(r"Typical window: \d\d:\d\d–(\d\d:\d\d)", html).group(1)
         assert label == "03:00"
 
     def test_the_weather_only_person_still_gets_no_airspace_tile(self, on):
