@@ -18128,6 +18128,7 @@ msgstr "El borrador del informe mensual está listo para revisión."
 
 msgid "Open it here:"
 msgstr "Ábralo aquí:"
+
 msgid "and split it into requests. This is only needed when its KMZ has more than one circle."
 msgstr "y sepárelo en solicitudes. Sólo hace falta cuando su KMZ trae más de una circunferencia."
 
