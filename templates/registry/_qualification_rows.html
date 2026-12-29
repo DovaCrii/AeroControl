@@ -14,7 +14,7 @@
          hx-get="{% url 'qualification-update' q.pk %}" hx-target="#modal-content"
          data-bs-toggle="modal" data-bs-target="#generic-modal"
          class="badge text-decoration-none me-1 mb-1 {% if q.expiry_date and q.expiry_date < today %}bg-danger{% else %}{{ q.qualification_type.chip_class }}{% endif %}"
-         title="{% translate 'Edit qualification' %}">{{ q.qualification_type.name }}{% if q.expiry_date and q.expiry_date < today %} · {% translate "Expired" %}{% endif %}</a>
+         title="{% translate 'Edit qualification' %}">{{ q.qualification_type.name }}{% if q.expiry_date and q.expiry_date < today %} · {% translate "Expired" context "item status" %}{% endif %}</a>
     {% empty %}<span class="text-muted">—</span>{% endfor %}
   </td>
   {% comment %}LV-57: was "View operator", the only list of the four with a

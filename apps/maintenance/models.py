@@ -254,6 +254,14 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
         )
 
     @property
+    def days_overdue(self):
+        """LV-647: days a still-pending, active record is past its scheduled date
+        (local date). 0 when it is due today or later, undated, started or archived."""
+        if not self.is_active or self.status != "pending" or not self.scheduled_date:
+            return 0
+        return max((timezone.localdate() - self.scheduled_date).days, 0)
+
+    @property
     def sent_without_head_office_notice(self):
         """LV-383 PR 4: True when the active workshop intake says a cost center
         sent the unit by itself. False with no intake (the reverse one-to-one

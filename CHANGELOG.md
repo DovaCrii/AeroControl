@@ -8,6 +8,15 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-644 a LV-648 (2026-12-29) — Estados veraces
+
+- Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde.
+- Seguros, credenciales y evaluaciones vencidos dicen «Vencido» en vez de «Atrasada».
+- La bandeja de alertas avisa cuántas informativas quedan sin mostrar y enlaza a todos los niveles.
+- Una mantención pendiente con fecha pasada muestra «Atrasada N días».
+- La tarjeta de tareas escribe la fecha como día-mes-año.
+- Sin migraciones; con `.mo`.
+
 ### LV-642 (2026-12-28) — Filtros de asignaciones
 
 - «Todos los centros de costo» y el resto de los filtros se leen completos en las asignaciones de aeronave y de operador.

@@ -15,7 +15,7 @@ from datetime import timedelta
 import pytest
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, pgettext
 
 from apps.registry.models import Aircraft, CostCenter, Operator
 
@@ -70,7 +70,7 @@ class TestTheListsUseTheSameMark:
         content = admin_client.get(reverse("operator-list")).content.decode()
         rows = content.split('id="table-body"')[-1]
 
-        assert LAPSED_BADGE + gettext("Overdue") in rows
+        assert LAPSED_BADGE + pgettext("item status", "Expired") in rows
 
     def test_the_aircraft_row(self, admin_client):
         Aircraft.objects.create(
@@ -85,7 +85,7 @@ class TestTheListsUseTheSameMark:
         content = admin_client.get(reverse("aircraft-list")).content.decode()
         rows = content.split('id="table-body"')[-1]
 
-        assert LAPSED_BADGE + gettext("Overdue") in rows
+        assert LAPSED_BADGE + pgettext("item status", "Expired") in rows
 
 
 def test_the_lapsed_badge_class_exists_in_the_stylesheet():

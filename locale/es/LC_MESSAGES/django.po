@@ -16882,6 +16882,40 @@ msgctxt "item status"
 msgid "Expired"
 msgstr "Vencido"
 
+#: templates/compliance/_document_rows.html templates/compliance/document_list.html
+msgctxt "document version"
+msgid "Current"
+msgstr "Actual"
+
+#: templates/compliance/_document_rows.html templates/compliance/document_list.html
+msgctxt "document version"
+msgid "Previous"
+msgstr "Anterior"
+
+#: templates/compliance/document_list.html
+msgctxt "document version"
+msgid "Version"
+msgstr "Versión"
+
+#: templates/maintenance/_record_rows.html
+#, python-format
+msgctxt "maintenance record"
+msgid "Overdue %(days)s day"
+msgid_plural "Overdue %(days)s days"
+msgstr[0] "Atrasada %(days)s día"
+msgstr[1] "Atrasada %(days)s días"
+
+#: templates/compliance/alert_list.html
+#, python-format
+msgid "Critical only · %(counter)s informational alert not shown"
+msgid_plural "Critical only · %(counter)s informational alerts not shown"
+msgstr[0] "Solo críticas · %(counter)s informativa sin mostrar"
+msgstr[1] "Solo críticas · %(counter)s informativas sin mostrar"
+
+#: templates/compliance/alert_list.html
+msgid "Show all levels"
+msgstr "Ver todos los niveles"
+
 #, python-format
 msgid "Action required: %(count)s item expired."
 msgid_plural "Action required: %(count)s items expired."

@@ -12,7 +12,7 @@ from datetime import timedelta
 import pytest
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, pgettext
 
 from apps.core.testing import login_as
 
@@ -146,7 +146,10 @@ class TestTheDocumentListMarksWhatLapsed:
 
         rows = _rows(admin_client.get(reverse("document-list")).content.decode())
 
-        assert 'class="badge sev-critical">⚠ ' + gettext("Expired") in rows
+        assert (
+            'class="badge sev-critical">⚠ ' + pgettext("item status", "Expired") + "<"
+            in rows
+        )
 
 
 @pytest.mark.django_db
