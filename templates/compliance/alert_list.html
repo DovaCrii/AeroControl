@@ -47,6 +47,7 @@ entrar por esa puerta, y que se escribía a mano o faltaba:
   <div class="id-filter id-filter--action"><button class="btn btn-outline-primary">{% translate "Filter" %}</button></div>
 </form>
 {% endblock %}
+{% block worktable_intro %}{% if hidden_info_count %}<p class="small text-muted mb-2" id="hidden-info-notice">{% blocktranslate count counter=hidden_info_count %}Critical only · {{ counter }} informational alert not shown{% plural %}Critical only · {{ counter }} informational alerts not shown{% endblocktranslate %} · <a href="{{ all_levels_url }}">{% translate "Show all levels" %}</a></p>{% endif %}{% endblock %}
 {% block worktable_table_class %}alert-table wt-alerts{% if selected_is_resolved != "false" %} has-resolution{% endif %}{% endblock %}
 {% block worktable_header %}
   {% comment %}LV-641: el vencimiento va primero, porque define la urgencia. «Tipo de

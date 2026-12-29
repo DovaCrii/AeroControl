@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-644 a LV-648 (2026-12-29) — Estados veraces
+
+- Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde. Una versión reemplazada ya no muestra «Vigente» en la ficha ni en la sección de documentos.
+- Los vencidos dicen «Vencido» (seguro, documento) o «Vencida» (credencial, habilitación, evaluación) en vez de «Atrasada».
+- La bandeja de alertas avisa cuántas informativas quedan sin mostrar y enlaza a todos los niveles; sin críticas, ya no dice que no hay alertas abiertas.
+- Una mantención pendiente o en curso con fecha pasada muestra «Atrasada N días».
+- La tarjeta de tareas escribe la fecha como día-mes-año.
+- Sin migraciones; con `.mo`.
 ### LV-650 (2026-12-29) — Panel sobrio
 
 - La cabecera del panel es plana: se retiran el dibujo con el dron (LV-552), el degradado, la caja y el saludo.

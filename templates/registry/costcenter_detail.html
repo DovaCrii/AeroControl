@@ -33,7 +33,7 @@
             <td>{{ a.get_status_display }}</td>
             <td>
               {% if a.operator.pk in expired_operator_ids %}
-                <span class="badge bg-danger">⚠ {% translate "Expired" %}</span>
+                <span class="badge bg-danger">⚠ {% translate "Expired" context "feminine item status" %}</span>
               {% else %}
                 <span class="badge bg-success">{% translate "OK" %}</span>
               {% endif %}
