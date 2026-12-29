@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-650 (2026-12-29) — Panel sobrio
+
+- La cabecera del panel es plana: se retiran el dibujo con el dron (LV-552), el degradado, la caja y el saludo.
+- Las tarjetas son blancas; cada indicador muestra su estado en la placa del icono (rojo por vencidos; ámbar por vencer o bajo la meta; verde; neutra sin registros).
+- «Requiere atención» queda en columnas fijas y rotuladas, con el detalle bajo el nombre.
+- SIGO y SIPA y «Entorno hoy» pierden los filetes laterales; los títulos y cifras del panel usan Archivo.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-643 (2026-12-29) — Color y barra
 
 - El menú lateral y la barra superior usan un azul más vivo, con acentos de sección más saturados; sólo el grupo de la página actual lleva fondo y filo del color de su sección (los demás, color en el icono; uno abierto a mano, una franja azul neutra).
