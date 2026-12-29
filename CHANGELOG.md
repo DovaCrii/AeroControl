@@ -13,6 +13,29 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - En el informe ejecutivo, el gris, el naranja de «por vencer» y el verde de mejora son más oscuros y llegan a 4,5:1; el resumen de alertas usa el mismo gris.
 - En el resumen de alertas, los tramos de 7 y 15 días usan tonos más oscuros en el título y la fecha.
 - Sin migraciones, `.mo` ni estáticos.
+### LV-651 (2026-12-29) — Superficies planas y tipografía
+
+- Las cabeceras de sección son planas (tinte de la sección al 7 % y borde): se retiran los dibujos, `section-heads.js`, los fondos de módulo y sus máscaras, y el título no se parte en dos líneas.
+- Se quitan la cuadrícula de fondo (aplicación, portada y acceso), las rayas y el degradado de la ficha de aeronave, las rayas de la línea de orientación, la retícula y el halo de los estados vacíos, la entrada escalonada y la elevación de las tarjetas que no son enlace.
+- «.btn-link» y la cifra de advertencia usan los colores de la aplicación.
+- Los títulos de página y de tarjeta van en Archivo 700 (sin cambios en el papel ni en las hojas de informe).
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
+### LV-644 a LV-648 (2026-12-29) — Estados veraces
+
+- Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde. Una versión reemplazada ya no muestra «Vigente» en la ficha ni en la sección de documentos.
+- Los vencidos dicen «Vencido» (seguro, documento) o «Vencida» (credencial, habilitación, evaluación) en vez de «Atrasada».
+- La bandeja de alertas avisa cuántas informativas quedan sin mostrar y enlaza a todos los niveles; sin críticas, ya no dice que no hay alertas abiertas.
+- Una mantención pendiente o en curso con fecha pasada muestra «Atrasada N días».
+- La tarjeta de tareas escribe la fecha como día-mes-año.
+- Sin migraciones; con `.mo`.
+### LV-650 (2026-12-29) — Panel sobrio
+
+- La cabecera del panel es plana: se retiran el dibujo con el dron (LV-552), el degradado, la caja y el saludo.
+- Las tarjetas son blancas; cada indicador muestra su estado en la placa del icono (rojo por vencidos; ámbar por vencer o bajo la meta; verde; neutra sin registros).
+- «Requiere atención» queda en columnas fijas y rotuladas, con el detalle bajo el nombre.
+- SIGO y SIPA y «Entorno hoy» pierden los filetes laterales; los títulos y cifras del panel usan Archivo.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
 
 ### LV-643 (2026-12-29) — Color y barra
 

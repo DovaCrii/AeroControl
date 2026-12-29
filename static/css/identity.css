@@ -138,18 +138,7 @@
   padding: 1rem 1.25rem;
   border: 1px solid var(--ac-border);
   border-radius: 20px;
-  background:
-    radial-gradient(
-      420px 220px at 28% 40%,
-      color-mix(in srgb, var(--ac-primary) 18%, transparent),
-      transparent 70%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--ac-border) 55%, transparent) 0 1px,
-      transparent 1px 28px
-    ),
-    var(--ac-surface);
+  background: var(--ac-surface);
 }
 
 /* LV-457: el mismo marco (4:3) para la foto oficial y para la silueta, así todas las fichas se ven
@@ -240,66 +229,14 @@
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.summary-card:hover {
+a.summary-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--id-lift);
   border-color: color-mix(in srgb, var(--ac-primary) 45%, var(--ac-border));
 }
 
-/* ── Cabecera del panel: curvas de nivel y ruta (LV-312, LV-507) ─────────
-   El dibujo es decoración: cielo (degradado con el color primario), curvas de nivel tenues y una
-   ruta corta, todo en `currentColor`/tokens para que siga al tema. Lo que manda es el título, las
-   alertas y los datos; por eso el dibujo vive a la derecha, se desvanece hacia el texto y deja
-   libre la columna del botón. */
-.page-header--hero {
-  position: relative;
-  overflow: hidden;
-  padding: 1.15rem 1.35rem;
-  border: 1px solid var(--ac-border);
-  border-radius: 20px;
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--ac-primary) 14%, var(--ac-surface)),
-    var(--ac-surface) 78%
-  );
-  box-shadow: var(--id-lift);
-}
-
-.page-header--hero > *:not(.hero-sky) {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-sky {
-  position: absolute;
-  top: 0;
-  right: 11rem;
-  /* Deja libres la columna del título (18rem) y la del botón (11rem). */
-  width: min(640px, 100% - 29rem);
-  height: 100%;
-  color: var(--ac-text-secondary);
-  pointer-events: none;
-}
-
-.hero-sky .hero-contours { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: 0.25; }
-.hero-sky .route-base { fill: none; stroke: var(--ac-primary); stroke-width: 1.25; stroke-dasharray: 3 6; opacity: 0.55; }
-.hero-sky .route-draw { fill: none; stroke: var(--ac-primary); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: 0.82; }
-.hero-sky .route-stops { fill: var(--ac-surface); stroke: var(--ac-primary); stroke-width: 1.6; }
-.hero-sky .route-target { fill: none; stroke: var(--ac-primary); stroke-width: 1; opacity: 0.5; }
-
-.hero-greeting {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ac-text);
-}
-
-/* Sobre el fondo con cordillera el gris secundario queda en 4,495:1 en claro (peor caso medido en
-   test_lv312_hero); la descripción de la cabecera usa el color de texto principal. */
+/* ── Cabecera del panel (LV-650: plana, sin dibujo ni caja) ───────────── */
 .page-header--hero .page-description { color: var(--ac-text); }
-
-@media (max-width: 767.98px) {
-  .hero-sky { display: none; }
-}
 
 /* ── Recorrido del permiso (cabecera de la ficha) ───────────────────────── */
 .permit-journey {
@@ -358,19 +295,6 @@
       radial-gradient(720px 440px at 18% 8%, rgb(34 211 197 / 24%), transparent 62%),
       radial-gradient(640px 420px at 92% 92%, rgb(56 189 248 / 20%), transparent 62%),
       linear-gradient(160deg, #0d1c3a, #070f20);
-  }
-
-  /* La cuadrícula técnica de AeroAcademy, que se desvanece hacia abajo. */
-  .login-showcase::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgb(255 255 255 / 6%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(255 255 255 / 6%) 1px, transparent 1px);
-    background-size: 38px 38px;
-    mask-image: linear-gradient(180deg, #000 0%, transparent 88%);
-    pointer-events: none;
   }
 
   .login-showcase > * { position: relative; z-index: 1; }
@@ -620,7 +544,6 @@
     content: ""; flex: 1 1 0; height: 7px; align-self: center; margin-left: var(--id-sp-1);
     background:
       linear-gradient(var(--id-sec) 0 0) 0 50% / 32px 2px no-repeat,
-      repeating-linear-gradient(90deg, #0000 0 7px, var(--ac-border) 7px 8px) 100% 50% / 64px 7px no-repeat,
       linear-gradient(var(--ac-border) 0 0) 0 50% / 100% 1px no-repeat;
   }
   :is(.section-title:not(legend, summary), .wx-h, .admin-section-title) { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
@@ -631,7 +554,6 @@
 @media screen and (scripting: enabled) {
   body:has(.nav-group:not(.nav-admin-zone) .nav-item.active) .ac-orientation { padding-left: 22px; }
 }
-@media screen and (max-width: 575.98px) { .ac-orientation[data-section]::after { background-size: 32px 2px, 0 0, 100% 1px; } }
 
 /* ── Tipografía de AeroAcademy (LV-307) ──────────────────────────────────────
  * Archivo, variable (peso 100–900 y ancho 62–125 %), **servida desde este mismo servidor**: sin
@@ -651,7 +573,8 @@
 /* ── Tipografía de pantalla: IBM Plex Sans (LV-510) ──────────────────────────
  * Pesos 400/500/600, subconjunto latino (ES/EN), servida desde este servidor, licencia OFL 1.1
  * (`static/fonts/IBMPlexSans-LICENSE.txt`). Reemplaza a Archivo y a JetBrains Mono **en pantalla**;
- * Archivo queda sólo para la marca (`.login-title`, `.showcase-brand`) y el papel (`@media print`).
+ * Archivo queda para la marca (`.login-title`, `.showcase-brand`), los títulos y cifras del panel
+ * (`dashboard.css`, LV-650) y el papel (`@media print`).
  * Las cifras de esta fuente ya son tabulares; `zero` da el cero con barra, para folios y series.
  * No trae → ✓ ● ◆ ▲ ✕: esos glifos caen al respaldo, y está bien. Si no carga, `system-ui`. */
 @font-face {
@@ -698,12 +621,15 @@ h1,
 
 .login-title { font-weight: 800; letter-spacing: -0.03em; }
 
-/* ── Fondo de plano técnico, en toda la aplicación ───────────────────────── */
-body {
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--ac-text) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ac-text) 4%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* LV-651: títulos de página y de tarjeta en Archivo 700. Fuera quedan el papel y las hojas de informe. */
+@media screen {
+  :is(h1, h2, h3, .page-title, .card-title, .modal-title, .offcanvas-title, legend.section-title,
+    .card-header :is(h4, h5, h6)):where(:not(.rpt-sheet *, .fr-page *)) { font-family: var(--id-display); }
+  :is(h1, .page-title, .card-title, .modal-title, .offcanvas-title, legend.section-title,
+    .card-header :is(h4, h5, h6)):where(:not(.rpt-sheet *, .fr-page *)),
+  :is(h2, h3):is(.h4, .h5, .h6, .section-title, .admin-section-title):where(:not(.rpt-sheet *)),
+  h2:where(:not([class], .rpt-sheet *)),
+  h3:where(:not([class], .rpt-sheet *)) { font-weight: 700; }
 }
 
 /* ── Indicadores del panel: icono, cifra grande y barra con meta (LV-307) ── */
@@ -1441,7 +1367,6 @@ summary:focus-visible {
   .entity-title h1 { overflow-wrap: break-word; }
   .page-header { flex-wrap: wrap; }
   .page-header h1 { overflow-wrap: break-word; }
-  .page-header--module::before { display: none; }
   .empty-state { padding: 1.25rem 0.75rem; }
 }
 
@@ -1707,7 +1632,6 @@ summary:focus-visible {
 
 /* F1: plano técnico. Trazos con currentColor: el color lo da el contenedor (`.showcase-route`). */
 .bp-blades { transform-box: fill-box; transform-origin: center; }
-.hero-sky { -webkit-mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 27%, #000 90%, transparent); }
 .showcase-route { color: #9fd8f5; }
 
 /* Portada: topografía y telemetría. Capas estáticas bajo el texto en <= 0,2 de opacidad para que el
@@ -1732,86 +1656,6 @@ summary:focus-visible {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-
-/* F2: cabecera por módulo y fondos. El fondo es una máscara de trazo propia (`static/img/modules/*-bg.svg`) pintada con
-   `--ac-text-secondary` a 0,16 (claro) / 0,24 (oscuro) de opacidad, anclado al título: sigue el tema claro y oscuro sin redefinir ningún
-   token del tema y el título (`--ac-text`) conserva >= 4,5:1 (calculado en test_lv324_module_header). */
-
-/* Opacidad de reposo del dibujo por tema (la calcula test_lv324 contra el contraste del texto). */
-:root { --id-module-bg-opacity: 0.16; }
-
-.page-header--module {
-  position: relative;
-  isolation: isolate;
-  min-height: 92px;
-}
-
-.page-header--module::before {
-  content: "";
-  position: absolute;
-  /* Termina 280 px antes del borde derecho: el dibujo nunca llega a los botones de acción. */
-  inset: 0 280px 0 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--ac-text-secondary);
-  opacity: var(--id-module-bg-opacity);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  /* Anclado al título: el motivo de cada máscara arranca hacia el 36 % del lienzo, así que se corre
-     a la izquierda para que empiece junto al rótulo y no flote a media pantalla. */
-  -webkit-mask-position: left -70px center;
-  mask-position: left -70px center;
-  -webkit-mask-size: auto 100%;
-  mask-size: auto 100%;
-}
-
-.page-header--module[data-module="flight"]::before { -webkit-mask-image: url("../img/modules/flight-bg.svg"); mask-image: url("../img/modules/flight-bg.svg"); }
-.page-header--module[data-module="compliance"]::before { -webkit-mask-image: url("../img/modules/compliance-bg.svg"); mask-image: url("../img/modules/compliance-bg.svg"); }
-.page-header--module[data-module="reports"]::before { -webkit-mask-image: url("../img/modules/reports-bg.svg"); mask-image: url("../img/modules/reports-bg.svg"); }
-.page-header--module[data-module="maintenance"]::before { -webkit-mask-image: url("../img/modules/maintenance-bg.svg"); mask-image: url("../img/modules/maintenance-bg.svg"); }
-.page-header--module[data-module="registry"]::before { -webkit-mask-image: url("../img/modules/registry-bg.svg"); mask-image: url("../img/modules/registry-bg.svg"); }
-.page-header--module[data-module="inventory"]::before { -webkit-mask-image: url("../img/modules/inventory-bg.svg"); mask-image: url("../img/modules/inventory-bg.svg"); }
-
-/* LV-631: en un formulario el dibujo del módulo quedaba detrás del título. */
-.form-shell .page-header--module::before { display: none; }
-
-@media (max-width: 767.98px) {
-  .page-header--module::before { display: none; }
-}
-
-/* Estado vacío: retícula de plano y halo detrás de la lámina, sólo con CSS. */
-.empty-art-wrap {
-  position: relative;
-  isolation: isolate;
-}
-
-.empty-art-wrap::before,
-.empty-art-wrap::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: -1;
-  width: min(320px, 96%);
-  aspect-ratio: 1;
-  translate: -50% 0;
-  pointer-events: none;
-}
-
-.empty-art-wrap::before {
-  background-image:
-    linear-gradient(var(--ac-text-secondary) 1px, transparent 1px),
-    linear-gradient(90deg, var(--ac-text-secondary) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.09;
-  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
-  mask-image: radial-gradient(closest-side, #000 35%, transparent);
-}
-
-.empty-art-wrap::after {
-  background: radial-gradient(closest-side, var(--ac-primary), transparent);
-  opacity: 0.12;
 }
 
 /* F3: tiempo (LV-347). Tarjeta informativa del panel. Sólo usa `--id-*`, `--ac-*` y `--sev-*` (no
@@ -2074,18 +1918,6 @@ summary:focus-visible {
 
 /* ── Movimiento: sólo si la persona no pidió reducirlo ──────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-
-  @keyframes ac-rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
-
-  /* La ruta de la cabecera se dibuja UNA vez (nada permanente). */
-  @keyframes ac-draw {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-
   /* El dron recorre la ruta (puntos calculados sobre la propia curva) y entra y sale con
      un desvanecido para que el salto de vuelta al inicio no se vea. */
   @keyframes ac-fly {
@@ -2171,17 +2003,6 @@ summary:focus-visible {
   .wx-head--sky.is-previewing { transition-duration: 0.4s; }
   .sky-sun-wrap, .sky-moon-wrap, .sky-stars, .sky-windows { transition: opacity 1.4s ease; }
 
-  .kpi-grid .summary-card,
-  .readiness-strip .summary-card { animation: ac-rise 0.45s ease-out both; }
-  .kpi-grid .summary-card:nth-child(2),
-  .readiness-strip .summary-card:nth-child(2) { animation-delay: 0.06s; }
-  .kpi-grid .summary-card:nth-child(3),
-  .readiness-strip .summary-card:nth-child(3) { animation-delay: 0.12s; }
-  .kpi-grid .summary-card:nth-child(4),
-  .readiness-strip .summary-card:nth-child(4) { animation-delay: 0.18s; }
-
-  .hero-sky--enter .route-draw { animation: ac-draw 950ms cubic-bezier(0.35, 0.05, 0.4, 1) both; }
-
   /* Movimiento: sólo si la persona no pidió reducirlo. Con `reduce` el grupo se abre de golpe y la
    * burbuja aparece sin fundido. */
 
@@ -2197,22 +2018,14 @@ summary:focus-visible {
   }
 
   /* F2: entradas */
-  /* Una sola vez (300 ms), sin repetición: el fondo de la cabecera aparece con fundido (hasta su
-     opacidad de reposo) y el halo del estado vacío se asienta. */
-  @keyframes ac-module-in { from { opacity: 0; } }
-  @keyframes ac-halo-in { from { opacity: 0; scale: 0.92; } }
-
+  /* Una sola vez, sin repetición: la línea de la orientación. */
   @keyframes ac-sec-in { from { clip-path: inset(0 100% 0 0); } }
   .ac-orientation[data-section]::after { animation: ac-sec-in 260ms ease-out both; }
-
-  .page-header--module::before { animation: ac-module-in 300ms ease-out both; }
-  .empty-art-wrap::before,
-  .empty-art-wrap::after { animation: ac-halo-in 300ms ease-out both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .summary-card { transition: none; }
-  .summary-card:hover { transform: none; }
+  a.summary-card:hover { transform: none; }
   .btn { transition: none; }
   .btn-primary:hover { transform: none; }
   .sidebar a { transition: none; }
