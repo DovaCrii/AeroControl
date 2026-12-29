@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-658 (2026-12-29) — Avisos operativos
+
+- El vigilante mide el borrador del informe mensual por mes calendario: desde el día 2 avisa si no hay una corrida correcta y real; las `--dry-run` no cuentan.
+- Dirección recibe un correo cuando el borrador queda listo y, el día 4, un recordatorio si sigue sin aprobar (dentro del resumen diario; sin timer nuevo).
+- Los vencimientos de aeronaves y operadores sin centro de costo van en un correo aparte a Dirección.
+- Sin migraciones ni estáticos; con `.mo`.
+
 ### LV-655 (2026-12-29) — Ajustes de tablas
 
 - En Documentos, la columna Tipo es más ancha y deja de partirse en tres líneas.

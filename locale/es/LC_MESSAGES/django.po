@@ -18115,3 +18115,33 @@ msgstr "desde el %(date)s"
 #, python-format
 msgid "%(aircraft)s cannot leave maintenance while a maintenance record is open (%(record)s). Close or void that record first."
 msgstr "%(aircraft)s no puede salir de mantención mientras haya una orden de mantención abierta (%(record)s). Primero cierre o anule esa orden."
+
+msgid "AeroControl · expiries without a cost center"
+msgstr "AeroControl · vencimientos sin centro de costo"
+
+msgid "Expiries without a cost center"
+msgstr "Vencimientos sin centro de costo"
+
+msgid ""
+"These aircraft and operators have no cost center, so no cost center summary "
+"includes them. Assign one in their record."
+msgstr ""
+"Estas aeronaves y operadores no tienen centro de costo, así que ningún "
+"resumen por centro los incluye. Asígneles uno en su ficha."
+
+#, python-format
+msgid "AeroControl · monthly report %(period)s still not approved"
+msgstr "AeroControl · informe mensual %(period)s aún sin aprobar"
+
+#, python-format
+msgid "AeroControl · monthly report %(period)s draft ready"
+msgstr "AeroControl · borrador del informe mensual %(period)s listo"
+
+msgid "The monthly report draft is still waiting for approval."
+msgstr "El borrador del informe mensual sigue esperando aprobación."
+
+msgid "The monthly report draft is ready for review."
+msgstr "El borrador del informe mensual está listo para revisión."
+
+msgid "Open it here:"
+msgstr "Ábralo aquí:"
