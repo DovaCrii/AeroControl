@@ -211,61 +211,59 @@ def _light(contrast):
     return [("claro", contrast.load(CSS_FILES)["claro"])]
 
 
-@pytest.mark.parametrize("tone", range(1, 6))
+@pytest.mark.parametrize("tone", range(1, 11))
 def test_each_tone_reads_at_aa_and_its_border_reaches_three_to_one(tone):
     contrast = _contrast()
 
     for theme, tokens in _light(contrast):
         ink, bg, edge = (f"id-cc{tone}{part}" for part in ("i", "b", "e"))
-        # Sobre su fondo (sólida) y sobre la superficie (contorno).
+        # LV-660: texto y borde, sobre blanco y sobre su propio fondo.
         for surface in (bg, "ac-surface"):
             ratio, why = contrast.measure(tokens, ink, surface)
             assert ratio is not None and ratio >= 4.5, (theme, ink, surface, ratio, why)
-        ratio, why = contrast.measure(tokens, edge, "ac-surface")
-        assert ratio is not None and ratio >= 3, (theme, edge, ratio, why)
+            ratio, why = contrast.measure(tokens, edge, surface)
+            assert ratio is not None and ratio >= 3, (theme, edge, surface, ratio, why)
+        # La superficie del tema no es blanca; las tablas y tarjetas sí.
+        for name, floor in ((ink, 4.5), (edge, 3)):
+            ratio, why = contrast.measure(tokens, name, "ac-surface-raised")
+            assert ratio is not None and ratio >= floor, (theme, name, ratio, why)
 
 
-def _luminance(rgb):
-    low, high, cut = 12.92, 1.055, 0.04045
-    linear = [c / low if c <= cut else ((c + 0.055) / high) ** 2.4 for c in rgb]
-    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+def _screen():
+    layer = TECH[TECH.index("LV-530") :]
+    return layer[layer.index("@media screen {") :]
 
 
-def _rgb(value):
-    return [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
-
-
-@pytest.mark.parametrize("tone", range(1, 6))
-def test_the_reinforced_solid_fill_keeps_the_text_readable(tone):
-    percent = int(re.search(r"var\(--id-cce\) (\d+)%, var\(--id-ccb\)", TECH).group(1))
-    values = {
-        part: re.findall(rf"--id-cc{tone}{part}: (#[0-9a-fA-F]{{6}})", TECH)
-        for part in "ibe"
-    }
-    assert all(len(found) == 1 for found in values.values())  # LV-600: un solo tema
-
-    for ink, bg, edge in zip(values["i"], values["b"], values["e"], strict=True):
-        fill = [
-            e * percent / 100 + b * (1 - percent / 100)
-            for e, b in zip(_rgb(edge), _rgb(bg), strict=True)
-        ]
-        high, low = sorted([_luminance(_rgb(ink)), _luminance(fill)], reverse=True)
-        assert (high + 0.05) / (low + 0.05) >= 4.5, (ink, bg, edge)
-
-
-def _slots_of(pattern, prefix=r"\.id-ref\.id-ref--cc:is\("):
-    """Las casillas que nombra la regla que calza con `pattern`."""
-    match = re.search(rf"(?m)^  {prefix}([^{{]*?){pattern}", TECH)
-    assert match, pattern
-    return [int(n) for n in re.findall(r"cc-s(\d+)", match.group(0).split("{")[0])]
-
-
-def test_every_slot_has_its_tone_and_shape_in_the_screen_only_layer():
-    for tone in range(1, 6):
-        rule = rf" \{{ --id-cci: var\(--id-cc{tone}i\)"
-        assert _slots_of(rule, prefix="") == [tone, tone + 5, tone + 10, tone + 15]
+def test_every_slot_has_one_of_ten_tones_in_the_screen_only_layer():
+    for tone in range(1, 11):
+        rule = re.findall(
+            rf"(?m)^  ([^{{}}\n]*?) \{{ --id-cci: var\(--id-cc{tone}i\); "
+            rf"--id-ccb: var\(--id-cc{tone}b\); --id-cce: var\(--id-cc{tone}e\); \}}",
+            TECH,
+        )
+        assert len(rule) == 1, tone
+        assert rule[0] == f".cc-s{tone}, .cc-s{tone + 10}"
     assert '.id-ref.id-ref--cc[class*="cc-s"] { --id-ref-ink: var(--id-cci);' in TECH
-    outline = [*range(6, 11), *range(16, 21)]
-    assert _slots_of(r"\) \{ background: transparent; \}") == outline
-    assert _slots_of(r"\)::before \{") == [*range(11, 21)]
     assert ".cc-s" not in TECH[: TECH.index("@media screen {", TECH.index("LV-530"))]
+
+
+def test_the_cost_center_pill_has_a_single_shape():
+    """LV-660: sin variante hueca, sin cuadrado y sin relleno mezclado."""
+    rules = [line for line in _screen().splitlines() if ".id-ref--cc" in line]
+    assert rules
+    for line in rules:
+        if line.lstrip().startswith(".id-ref:not("):
+            continue
+        assert "transparent" not in line and "::before" not in line, line
+    assert "color-mix(" not in TECH
+
+
+def test_the_pill_without_a_slot_is_a_neutral_fill():
+    rule = re.search(r"(?m)^  \.id-ref\.id-ref--cc \{([^}]*)\}", _screen()).group(1)
+
+    assert "background: var(--id-tile);" in rule
+    assert "border: 1px solid var(--ac-control-border);" in rule
+    contrast = _contrast()
+    for _theme, tokens in _light(contrast):
+        ratio, why = contrast.measure(tokens, "ac-text", "id-tile")
+        assert ratio is not None and ratio >= 4.5, (ratio, why)

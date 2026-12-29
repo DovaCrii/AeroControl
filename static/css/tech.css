@@ -39,6 +39,11 @@
   --id-cc3i: #4b3aa8; --id-cc3b: #ece8fd; --id-cc3e: #7a6bcf;
   --id-cc4i: #74318a; --id-cc4b: #f6e7fb; --id-cc4e: #a45cbb;
   --id-cc5i: #8f2a5e; --id-cc5b: #fce6f1; --id-cc5e: #c0558c;
+  --id-cc6i: #35561a; --id-cc6b: #e8f2dc; --id-cc6e: #6f9148;
+  --id-cc7i: #7d3518; --id-cc7b: #fbe8df; --id-cc7e: #b56a4a;
+  --id-cc8i: #3d4a5c; --id-cc8b: #e6ebf1; --id-cc8e: #6f8096;
+  --id-cc9i: #0b5068; --id-cc9b: #dcf0f8; --id-cc9e: #3d87a3;
+  --id-cc10i: #5e4a08; --id-cc10b: #f5eecd; --id-cc10e: #947d2e;
 }
 .id-ref__ico { display: none; }
 
@@ -91,18 +96,19 @@
   :is(.id-ref--person, .id-ref--document) .id-ref__v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .id-ref__ico { display: block; flex: none; width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .id-ref.id-ref--permit { --id-ref-ink: var(--id-ref-permit); }
-  .id-ref.id-ref--cc { min-height: 1.5rem; padding: 0 0.5rem; border: 1px solid var(--ac-control-border); border-radius: 999px; gap: 4px; font-size: 0.75rem; line-height: 1rem; letter-spacing: 0; }
-  /* LV-534: casilla n: tono (n-1)%5; forma (n-1)//5 (sólida, contorno, y ambas con cuadro). Sin casilla, neutra. */
-  .cc-s1, .cc-s6, .cc-s11, .cc-s16 { --id-cci: var(--id-cc1i); --id-ccb: var(--id-cc1b); --id-cce: var(--id-cc1e); }
-  .cc-s2, .cc-s7, .cc-s12, .cc-s17 { --id-cci: var(--id-cc2i); --id-ccb: var(--id-cc2b); --id-cce: var(--id-cc2e); }
-  .cc-s3, .cc-s8, .cc-s13, .cc-s18 { --id-cci: var(--id-cc3i); --id-ccb: var(--id-cc3b); --id-cce: var(--id-cc3e); }
-  .cc-s4, .cc-s9, .cc-s14, .cc-s19 { --id-cci: var(--id-cc4i); --id-ccb: var(--id-cc4b); --id-cce: var(--id-cc4e); }
-  .cc-s5, .cc-s10, .cc-s15, .cc-s20 { --id-cci: var(--id-cc5i); --id-ccb: var(--id-cc5b); --id-cce: var(--id-cc5e); }
+  .id-ref.id-ref--cc { min-height: 1.5rem; padding: 0 0.5rem; border: 1px solid var(--ac-control-border); border-radius: 999px; gap: 4px; font-size: 0.75rem; line-height: 1rem; letter-spacing: 0; background: var(--id-tile); }
+  /* LV-660: una sola forma. Casilla n: tono (n-1)%10+1; n y n+10 comparten color y las distingue el código. Sin casilla, neutra. */
+  .cc-s1, .cc-s11 { --id-cci: var(--id-cc1i); --id-ccb: var(--id-cc1b); --id-cce: var(--id-cc1e); }
+  .cc-s2, .cc-s12 { --id-cci: var(--id-cc2i); --id-ccb: var(--id-cc2b); --id-cce: var(--id-cc2e); }
+  .cc-s3, .cc-s13 { --id-cci: var(--id-cc3i); --id-ccb: var(--id-cc3b); --id-cce: var(--id-cc3e); }
+  .cc-s4, .cc-s14 { --id-cci: var(--id-cc4i); --id-ccb: var(--id-cc4b); --id-cce: var(--id-cc4e); }
+  .cc-s5, .cc-s15 { --id-cci: var(--id-cc5i); --id-ccb: var(--id-cc5b); --id-cce: var(--id-cc5e); }
+  .cc-s6, .cc-s16 { --id-cci: var(--id-cc6i); --id-ccb: var(--id-cc6b); --id-cce: var(--id-cc6e); }
+  .cc-s7, .cc-s17 { --id-cci: var(--id-cc7i); --id-ccb: var(--id-cc7b); --id-cce: var(--id-cc7e); }
+  .cc-s8, .cc-s18 { --id-cci: var(--id-cc8i); --id-ccb: var(--id-cc8b); --id-cce: var(--id-cc8e); }
+  .cc-s9, .cc-s19 { --id-cci: var(--id-cc9i); --id-ccb: var(--id-cc9b); --id-cce: var(--id-cc9e); }
+  .cc-s10, .cc-s20 { --id-cci: var(--id-cc10i); --id-ccb: var(--id-cc10b); --id-cce: var(--id-cc10e); }
   .id-ref.id-ref--cc[class*="cc-s"] { --id-ref-ink: var(--id-cci); background: var(--id-ccb); border-color: var(--id-cce) !important; }
-  /* Sólidas reforzadas: el borde al 30 % sobre el fondo, para que no se confundan con las de contorno. */
-  .id-ref.id-ref--cc:is(.cc-s1, .cc-s2, .cc-s3, .cc-s4, .cc-s5, .cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15) { background: color-mix(in srgb, var(--id-cce) 30%, var(--id-ccb)); }
-  .id-ref.id-ref--cc:is(.cc-s6, .cc-s7, .cc-s8, .cc-s9, .cc-s10, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20) { background: transparent; }
-  .id-ref.id-ref--cc:is(.cc-s11, .cc-s12, .cc-s13, .cc-s14, .cc-s15, .cc-s16, .cc-s17, .cc-s18, .cc-s19, .cc-s20)::before { content: ""; width: 0.5em; height: 0.5em; background: currentColor; }
   .id-ref.id-ref--aircraft { --id-ref-ink: var(--id-ref-aircraft); font-feature-settings: "zero"; }
   .id-ref.id-ref--document { --id-ref-ink: var(--id-ref-document); }
   .id-ref.id-ref--folio, .id-ref.id-ref--person { min-height: 0; padding: 0; border: 0; border-radius: 0; }

@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-660 (2026-12-29) — Centro de costo con una sola forma
+
+- Las etiquetas de centro de costo son siempre una píldora con relleno pálido y borde del mismo color; se retiran la variante hueca y el cuadrado.
+- Hay diez colores; a partir del undécimo centro activo se repiten y los distingue el código.
+- Sólo cambia la pantalla, no lo impreso. Sin migraciones; con estáticos (`collectstatic` y reinicio).
+
 ### LV-657 (2026-12-29) — Brechas de cierre
 
 - Cierre mensual: bajo 1680 px la nota va en su renglón y «Cumple» / «No cumple» quedan a la vista.
