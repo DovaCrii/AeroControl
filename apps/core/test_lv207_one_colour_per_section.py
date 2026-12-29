@@ -20,9 +20,9 @@ SHELL = Path("static/css/shell.css").read_text(encoding="utf-8")
 
 SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
 # Fondo del bloque. `LV-594`: el menú es pizarra (`--ac-shell-raised`).
-BLOCK_SURFACES = {"light": "#22384b"}
+BLOCK_SURFACES = {"light": "#183a5a"}
 # Borde neutro de los grupos sin sección: `--ac-shell-edge`.
-NEUTRAL = {"light": "#7d93a8"}
+NEUTRAL = {"light": "#8fa9c2"}
 
 
 def _luminance(colour):

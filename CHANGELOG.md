@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-643 (2026-12-29) — Color y barra
+
+- El menú lateral y la barra superior usan un azul más vivo, con acentos de sección más saturados; sólo el grupo de la página actual lleva fondo y filo del color de su sección (los demás, color en el icono; uno abierto a mano, una franja azul neutra).
+- La letra del menú es de 14 px (títulos y fila actual en negrita media), «Navegación» deja las mayúsculas espaciadas y «Ayuda y administración» ya no se ve atenuada.
+- La acción (botones y enlaces) pasa a un petróleo más claro, también en el acceso y en los gráficos del panel; la sección informes del área de trabajo pasa a verde.
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-642 (2026-12-28) — Filtros de asignaciones
 
 - «Todos los centros de costo» y el resto de los filtros se leen completos en las asignaciones de aeronave y de operador.

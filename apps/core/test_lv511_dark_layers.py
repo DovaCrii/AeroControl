@@ -68,16 +68,16 @@ def test_the_shell_layers_have_the_designed_values(shell):
             "--ac-shell-muted",
         )
     } == {
-        "--ac-shell-bg": "#172737",
-        "--ac-shell-raised": "#22384b",
-        "--ac-shell-selected": "#2b4658",
-        "--ac-shell-edge": "#7d93a8",
-        "--ac-shell-muted": "#b4c3cf",
+        "--ac-shell-bg": "#0f2740",
+        "--ac-shell-raised": "#183a5a",
+        "--ac-shell-selected": "#1f5278",
+        "--ac-shell-edge": "#8fa9c2",
+        "--ac-shell-muted": "#c3d3e2",
     }
 
 
 def test_each_shell_layer_is_distinguishable_from_the_one_below(shell):
-    # DESIGN.md: 1,22:1 entre bloque y selección; la fila actual suma marca y negrita.
+    # LV-643: 1,42:1 entre bloque y selección; la fila actual suma marca y negrita.
     assert ratio(shell["--ac-shell-raised"], shell["--ac-shell-bg"]) >= 1.2
     assert ratio(shell["--ac-shell-selected"], shell["--ac-shell-raised"]) >= 1.2
 
