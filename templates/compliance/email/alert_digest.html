@@ -16,13 +16,13 @@
           <td style="padding:7px 0;border-bottom:1px solid #eef1f6;white-space:nowrap;color:{{ group.color }};font-weight:700;">{{ item.expiry_date|date:"d-m-Y" }}</td>
           <td style="padding:7px 10px;border-bottom:1px solid #eef1f6;">
             <a href="{{ base_url }}{{ item.url_path }}" style="color:#1b2a4a;text-decoration:underline;">{{ item.label }}</a>
-            <span style="color:#66748c;"> — {{ item.detail }}</span>
+            <span style="color:#3b505d;"> — {{ item.detail }}</span>
           </td>
         </tr>
         {% endfor %}
       </table>
       {% endif %}{% endfor %}
-      <p style="margin:26px 0 0;font-size:12px;color:#66748c;">{% translate "This is an automated message from AeroControl." %}</p>
+      <p style="margin:26px 0 0;font-size:12px;color:#3b505d;">{% translate "This is an automated message from AeroControl." %}</p>
     </div>
   </div>
 </body>
