@@ -15,6 +15,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Una habilitación ya no usa el verde de «correcto» ni los tonos de estado.
 - Símbolos: ⚠ vencido y reloj por vencer (antes ✕ y ◆ en el panel).
 
+### LV-652 (2026-12-29) — Contraste de los correos
+
+- En el informe ejecutivo, el gris, el naranja de «por vencer» y el verde de mejora son más oscuros y llegan a 4,5:1; el resumen de alertas usa el mismo gris.
+- En el resumen de alertas, los tramos de 7 y 15 días usan tonos más oscuros en el título y la fecha.
+- Sin migraciones, `.mo` ni estáticos.
+
 ### LV-651 (2026-12-29) — Superficies planas y tipografía
 
 - Las cabeceras de sección son planas (tinte de la sección al 7 % y borde): se retiran los dibujos, `section-heads.js`, los fondos de módulo y sus máscaras, y el título no se parte en dos líneas.
