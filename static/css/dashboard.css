@@ -43,11 +43,12 @@
 }
 .pn-kpis .summary-card--kpi::before { display: none; }
 .pn-kpis .kpi-head { gap: 8px; }
-/* LV-650: la placa del icono toma el peor tramo de la barra. Sin ningún tramo medido («0/0») queda
-   neutra: no afirma que todo esté al día (LV-243). */
+/* LV-650: la placa del icono toma el peor tramo de la barra; bajo la meta (`.is-below`, la misma clase
+   del porcentaje) no puede ser verde. Sin ningún tramo medido («0/0») queda neutra: no afirma que todo
+   esté al día (LV-243). El orden manda: rojo al final. */
 .pn-kpis .kpi-ico { width: 32px; height: 32px; border-radius: 8px; background: var(--sev-nominal-bg); color: var(--sev-nominal-text); }
 .pn-kpis .summary-card--kpi:has(.kpi-seg--ok) .kpi-ico { background: var(--id-ok-bg); color: var(--id-ok-text); }
-.pn-kpis .summary-card--kpi:has(.kpi-seg--warn) .kpi-ico { background: var(--sev-warning-bg); color: var(--sev-warning-text); }
+.pn-kpis .summary-card--kpi:has(.kpi-seg--warn, .is-below) .kpi-ico { background: var(--sev-warning-bg); color: var(--sev-warning-text); }
 .pn-kpis .summary-card--kpi:has(.kpi-seg--crit) .kpi-ico { background: var(--sev-critical-bg); color: var(--sev-critical-text); }
 .pn-kpis .kpi-ico .nav-icon { width: 18px; height: 18px; }
 .pn-kpis .kpi-head small { font-size: 0.875rem; font-weight: 500; color: var(--ac-text-secondary); }

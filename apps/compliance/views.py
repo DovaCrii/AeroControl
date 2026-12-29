@@ -1657,6 +1657,11 @@ class AlertList(ComplianceList):
         return self._selected_cost_center
 
     def get_queryset(self):
+        return self._filtered_alerts(self.selected_level())
+
+    def _filtered_alerts(self, level):
+        """The inbox with every filter applied, at `level`: also used by LV-646
+        to count the informational alerts the critical-only view leaves out."""
         # LV-106: `content_object` is a GenericForeignKey, which no
         # `select_related` can reach -- and every row reads it three times (the
         # record's name, `watched_date`, `is_overdue`), so the list cost one
@@ -1692,7 +1697,6 @@ class AlertList(ComplianceList):
         resolved = self.request.GET.get("is_resolved") or self.DEFAULT_RESOLVED
         if resolved in ("true", "false"):
             queryset = queryset.filter(is_resolved=resolved == "true")
-        level = self.selected_level()
         if level != "all":
             queryset = queryset.filter(level=level)
         if self.request.GET.get("entity_type"):
@@ -1785,6 +1789,18 @@ class AlertList(ComplianceList):
             .filter(is_active=True, is_resolved=False, level=Alert.LEVEL_INFO)
             .count()
         )
+        # LV-646: with "critical only", say how many informational alerts match
+        # the other filters and are left out, with a link that keeps them.
+        hidden = 0
+        if context["selected_level"] == Alert.LEVEL_CRITICAL:
+            hidden = self._filtered_alerts(Alert.LEVEL_INFO).count()
+        context["hidden_info_count"] = hidden
+        if hidden:
+            query = self.request.GET.copy()
+            for key in ("page", "export", "view"):
+                query.pop(key, None)
+            query["level"] = "all"
+            context["all_levels_url"] = f"?{query.urlencode()}"
         # LV-146: el selector de faena y el chip de cada fila. El pedido textual
         # fue *"las alarmas y el dashboard debe tener claro a qué centro de costo
         # está siendo afectada, para buscarlo, visualizar más rápido"*.

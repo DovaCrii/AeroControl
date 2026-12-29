@@ -343,4 +343,4 @@ class TestOnThePage:
             .content.decode()
         )
 
-        assert "Vencida" in content or "Lapsed" in content
+        assert "⚠ Vencido</span>" in content

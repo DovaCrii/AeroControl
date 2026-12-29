@@ -1094,15 +1094,10 @@ def test_kanban_card_shows_graduated_urgency_not_colour_alone(auth_client, board
 
 
 @pytest.mark.django_db
-def test_kanban_card_due_date_month_is_localized(auth_client, board):
-    """R1.4: the live review reported a card reading "Vencimiento May 2" --
-    Spanish label, English month. Not reproducible against current code (no
-    override here, so this runs under the project default LANGUAGE_CODE=es):
-    the `|date:"M j"` filter in _card.html goes through Django's own
-    dateformat, which is translated. Locks the correct behaviour in so a
-    future regression (e.g. a raw strftime replacing the template filter,
-    which would bypass Django's i18n and always render in the OS locale)
-    fails a test instead of only showing up in production."""
+def test_kanban_card_due_date_has_no_month_name(auth_client, board):
+    """R1.4 / LV-648: a card once read "Vencimiento May 2" (Spanish label,
+    English month). The card now writes the date as d-m-Y, so no month name
+    can come out in another language."""
     board_obj, todo, _ = board
     KanbanTask.objects.create(
         board=board_obj,
@@ -1113,7 +1108,7 @@ def test_kanban_card_due_date_month_is_localized(auth_client, board):
 
     content = auth_client.get(reverse("kanban")).content.decode()
 
-    assert "Ago" in content
+    assert "05-08-2026" in content
     assert "Aug 5" not in content
 
 
