@@ -97,6 +97,8 @@
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(3) { width: 172px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(2) { width: 100px; }
   #table-wrapper .wt-aircraft colgroup > col:nth-last-child(1) { width: 104px; }
+  /* LV-656: con la barra de desplazamiento, «Presentado en SIGO, esperando la JAC» quedaba a 2 px de caber. */
+  #table-wrapper .wt-aircraft td.wt-c-validity { padding-inline: 4px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(7) { width: 196px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(6) { width: 84px; }
   #table-wrapper .wt-operators colgroup > col:nth-last-child(5) { width: 176px; }

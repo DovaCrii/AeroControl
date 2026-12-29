@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-656 (2026-12-29) — Pendientes visuales
+
+- En el panel, los permisos de vuelo por centro de costo muestran estado y próximo vencimiento al centro; lo mismo el estado en el historial de revisión y el número del día en el calendario mensual. Sólo en pantalla.
+- En Aeronaves a 1366 px, «Presentado en SIGO, esperando la JAC» ya no se parte en dos líneas.
+- Habilitación vencida, resultado de evaluación y respuesta correcta del banco usan la misma etiqueta que el resto, con símbolo además del color.
+
 ### LV-655 (2026-12-29) — Ajustes de tablas
 
 - En Documentos, la columna Tipo es más ancha y deja de partirse en tres líneas.

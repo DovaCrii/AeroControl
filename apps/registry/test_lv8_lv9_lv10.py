@@ -1,5 +1,6 @@
 """Live-review batch: maintenance (LV-8), enriched lists (LV-9), CC prefix (LV-10a)."""
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -555,8 +556,18 @@ class TestQualificationListGroupedByOperator:
         content = admin_client.get(reverse("qualification-list")).content.decode()
 
         # The current chip shows its type colour, the expired one stays red.
-        assert mavic.chip_class in content
-        assert "bg-danger" in content
+        rows = content.split('id="table-body"')[-1]
+        chips = {
+            name: css
+            for css, name in re.findall(
+                r'class="badge ([^"]*)"[^>]*>(?:<span[^>]*>[^<]*</span> )?(Serie \w+)',
+                rows,
+            )
+        }
+        assert mavic.chip_class in chips["Serie Mavic"]
+        assert "sev-critical" not in chips["Serie Mavic"]
+        assert "sev-critical" in chips["Serie Phantom"]
+        assert phantom.chip_class not in chips["Serie Phantom"]
 
     def test_chip_class_is_stable_in_palette_and_never_danger(self):
         """LV-15: the colour is deterministic, drawn from the palette, and

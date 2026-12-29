@@ -29,9 +29,9 @@
       <thead>
         <tr>
           {% worktable_th _("Cost center") "code" %}
-          {% worktable_th _("Status") "status" %}
+          {% worktable_th _("Status") "status" "" "cell-center" %}
           <th scope="col">{% translate "What to do" %}</th>
-          {% worktable_th _("Next expiry") "days" %}
+          {% worktable_th _("Next expiry") "days" "" "cell-center" %}
         </tr>
       </thead>
       <tbody>
@@ -41,7 +41,7 @@
             {% include "generic/_id_ref.html" with kind="cc" value=row.cost_center.code tone=row.cost_center.color_tone extra="cc-chip me-2" only %}{% if row.site_url %}<a class="id-cx-site-name" href="{{ row.site_url }}">{{ row.cost_center.name }}</a>{% else %}<span class="id-cx-site-name">{{ row.cost_center.name }}</span>{% endif %}
             <p class="id-cx-note id-cx-site-counts">{{ row.counts_text }}</p>
           </td>
-          <td class="id-cx-statecell" data-cx-label="{% translate 'Status' %}"><span class="{{ row.chip.css }}"><span aria-hidden="true">{{ row.chip.symbol }}</span> {{ row.chip.label }}</span></td>
+          <td class="id-cx-statecell cell-center" data-cx-label="{% translate 'Status' %}"><span class="{{ row.chip.css }}"><span aria-hidden="true">{{ row.chip.symbol }}</span> {{ row.chip.label }}</span></td>
           <td class="id-cx-todo" data-cx-label="{% translate 'What to do' %}">
             <p class="id-cx-todo-text">{% if row.action.url %}<a href="{{ row.action.url }}">{{ row.action.text }} <span aria-hidden="true">→</span></a>{% else %}{{ row.action.text }}{% endif %}</p>
             {% if row.past_text %}<p class="id-cx-note id-cx-past-note"><a href="{{ row.url }}">{{ row.past_text }} <span aria-hidden="true">→</span></a></p>{% endif %}
@@ -61,7 +61,7 @@
               <p class="id-cx-note"><a href="{{ row.url }}">{% translate "Open the permits" %} <span aria-hidden="true">→</span></a>{% if row.new_url %} · <a href="{{ row.new_url }}">{% translate "New permit for this site" %} <span aria-hidden="true">→</span></a>{% endif %}</p>
             </details>
           </td>
-          <td class="id-cx-expiry" data-cx-label="{% translate 'Next expiry' %}">{% if row.next_expiry %}<span class="id-cx-date"><b>{{ row.next_expiry|date:"d-m-Y" }}</b> <span class="id-cx-in">{{ row.in_text }}</span></span> {% daybar row.days_bar row.chip.tone %}{% else %}<span class="id-cx-zero"><span aria-hidden="true">·</span><span class="visually-hidden">{% translate "No expiry date" %}</span></span>{% endif %}</td>
+          <td class="id-cx-expiry cell-center" data-cx-label="{% translate 'Next expiry' %}">{% if row.next_expiry %}<span class="id-cx-date"><b>{{ row.next_expiry|date:"d-m-Y" }}</b> <span class="id-cx-in">{{ row.in_text }}</span></span> {% daybar row.days_bar row.chip.tone %}{% else %}<span class="id-cx-zero"><span aria-hidden="true">·</span><span class="visually-hidden">{% translate "No expiry date" %}</span></span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

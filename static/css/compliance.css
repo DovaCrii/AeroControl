@@ -133,6 +133,12 @@
 .id-cx-hist thead th { color: var(--ac-text-secondary); font-weight: 600; }
 .id-cx-hist tbody th { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .id-cx-hist .id-cx-levels { margin: 0; }
+/* LV-656 (regla de LV-654): estados y barra de días al centro; sólo pantalla y sin tocar la tarjeta móvil. */
+@media screen and (min-width: 768px) {
+  .id-cx-hist thead th:last-child, .id-cx-hist tbody td { text-align: center; }
+  .id-cx-hist .id-cx-levels { justify-content: center; }
+  .id-cx-permits .id-cx-expiry .id-cx-daybar { margin-inline: auto; }
+}
 .id-cx-guide { margin-top: var(--id-sp-2); border-top: 1px solid var(--ac-border); padding-top: var(--id-sp-1); }
 .id-cx-guide > summary { cursor: pointer; font-weight: 700; font-size: var(--id-fs-md); }
 .id-cx-guide-body { display: grid; gap: var(--id-sp-1); padding-top: var(--id-sp-1); }
