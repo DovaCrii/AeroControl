@@ -329,5 +329,5 @@ class TestTheExpirationRowIsReadableWithoutColour:
             response.context["expirations"][0]["badge_css"]
             == (BUCKET_BADGE_CSS["overdue"])
         )
-        assert "✕" in row
+        assert "⚠" in row
         assert f"pn-st {BUCKET_BADGE_CSS['overdue']}" in row

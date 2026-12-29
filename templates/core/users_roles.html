@@ -33,10 +33,10 @@
           <td>{{ u.get_full_name|default:"—" }}</td>
           <td class="small">{{ u.email|default:"—" }}</td>
           <td>
-            {% if u.is_superuser %}<span class="badge bg-danger">{% translate "Superuser" %}</span>{% endif %}
-            {% for group in u.groups.all %}<span class="badge bg-secondary-subtle text-secondary-emphasis me-1">{{ group.name }}</span>{% empty %}{% if not u.is_superuser %}<span class="text-muted">{% translate "No role" %}</span>{% endif %}{% endfor %}
+            {% if u.is_superuser %}<span class="id-chip id-chip--neutral">{% translate "Superuser" %}</span>{% endif %}
+            {% for group in u.groups.all %}<span class="id-chip id-chip--neutral me-2">{{ group.name }}</span>{% empty %}{% if not u.is_superuser %}<span class="text-muted">{% translate "No role" %}</span>{% endif %}{% endfor %}
           </td>
-          <td>{% if u.is_active %}<span class="badge bg-success">{% translate "Active" %}</span>{% else %}<span class="badge bg-secondary">{% translate "Inactive" %}</span>{% endif %}</td>
+          <td>{% if u.is_active %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>{% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Inactive" %}</span>{% endif %}</td>
         </tr>
         {% empty %}
         <tr><td colspan="5" class="text-center text-muted py-4">{% translate "No users found." %}</td></tr>

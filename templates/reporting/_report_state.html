@@ -12,10 +12,10 @@
     creyéndolo emitido es el peor resultado posible de esta pantalla.{% endcomment %}
     <p class="rpt-state-line {% if run %}is-frozen{% else %}alert-warning is-preview{% endif %}" role="status">
       {% if run %}
-      {% if run.status == "approved" %}<span class="badge text-bg-success"><span aria-hidden="true">✓</span> {% translate "Issued · in force" %}</span>
-      {% elif run.status == "draft" %}<span class="badge text-bg-warning"><span aria-hidden="true">✎</span> {% translate "Draft · not issued" %}</span>
-      {% elif run.approved_at %}<span class="badge text-bg-secondary">{% translate "Issued, later replaced" %}</span>
-      {% else %}<span class="badge text-bg-secondary">{% translate "Replaced draft · never issued" %}</span>{% endif %}
+      {% if run.status == "approved" %}<span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {% translate "Issued · in force" %}</span>
+      {% elif run.status == "draft" %}<span class="id-chip id-chip--warning"><span aria-hidden="true">✎</span> {% translate "Draft · not issued" %}</span>
+      {% elif run.approved_at %}<span class="id-chip id-chip--neutral">{% translate "Issued, later replaced" %}</span>
+      {% else %}<span class="id-chip id-chip--neutral">{% translate "Replaced draft · never issued" %}</span>{% endif %}
       <span class="rpt-meta">{% if run.approved_at %}{{ run.approved_at|date:"d-m-Y" }} · {{ run.approved_by }}{% else %}{{ run.created_at|date:"d-m-Y" }} · {{ run.generated_by }}{% endif %}</span>
       {% elif freeze_available_from %}
       {% blocktranslate with date=freeze_available_from|date:"d-m-Y" %}Preview: the figures change with the database. From {{ date }} you can freeze them as a draft.{% endblocktranslate %}
@@ -112,10 +112,10 @@
         {% for item in revisions_main %}
         <li>
           <a href="?period={{ period_date|date:'Y-m' }}&revision={{ item.revision }}"{% if item.pk == run.pk %} aria-current="page" class="fw-bold"{% endif %}>{% blocktranslate with number=item.revision %}Revision {{ number }}{% endblocktranslate %}</a>
-          {% if item.status == "approved" %}<span class="badge text-bg-success">{% translate "Issued · in force" %}</span>
-          {% elif item.status == "draft" %}<span class="badge text-bg-warning">{% translate "Draft · not issued" %}</span>
-          {% elif item.approved_at %}<span class="badge text-bg-secondary">{% translate "Issued, later replaced" %}</span>
-          {% else %}<span class="badge text-bg-secondary">{% translate "Replaced draft · never issued" %}</span>{% endif %}
+          {% if item.status == "approved" %}<span class="id-chip id-chip--ok">{% translate "Issued · in force" %}</span>
+          {% elif item.status == "draft" %}<span class="id-chip id-chip--warning">{% translate "Draft · not issued" %}</span>
+          {% elif item.approved_at %}<span class="id-chip id-chip--neutral">{% translate "Issued, later replaced" %}</span>
+          {% else %}<span class="id-chip id-chip--neutral">{% translate "Replaced draft · never issued" %}</span>{% endif %}
           {% if item.approved_at %}<span class="rpt-meta">{{ item.approved_at|date:"d-m-Y" }} · {{ item.approved_by }}</span>{% endif %}
         </li>
         {% endfor %}

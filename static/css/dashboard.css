@@ -6,9 +6,8 @@
 
 .pn { display: grid; gap: 16px; min-width: 0; }
 .pn > * { min-width: 0; }
-/* Chips compartidos (`.badge`, `.id-ref`), en la escala del panel. */
-.pn .badge, .pn .id-ref__v { font-size: 0.75rem; }
-.pn .btn, .pn .badge, .pn .id-ref__v { font-weight: 600; }
+/* Las etiquetas toman su forma de `labels.css` (LV-653). */
+.pn .btn { font-weight: 600; }
 .pn .small, .pn .pn-none, .pn .id-cx-link { font-size: 0.875rem; }
 .pn .id-cx-title { font-family: var(--id-display); font-size: 1rem; }
 
@@ -131,12 +130,7 @@
 .pn-row:last-child { border-bottom: 0; border-radius: 0 0 12px 12px; }
 .pn-row:hover { background: var(--ac-surface); color: var(--ac-text); }
 .pn-row b { font-weight: 600; }
-.pn-st { justify-self: center; padding: 2px 8px; border-radius: 6px; border: 1px solid transparent; font-size: 0.75rem; font-weight: 600; line-height: 1rem; white-space: nowrap; }
-.pn-st.sev-critical { background: var(--sev-critical-bg); border-color: var(--sev-critical-border); color: var(--sev-critical-text); }
-.pn-st.sev-caution { background: var(--sev-caution-bg); border-color: var(--sev-caution-border); color: var(--sev-caution-text); }
-.pn-st.sev-advisory { background: var(--sev-advisory-bg); border-color: var(--sev-advisory-border); color: var(--sev-advisory-text); }
-.pn-st.sev-nominal { background: var(--sev-nominal-bg); border-color: var(--sev-nominal-border); color: var(--sev-nominal-text); }
-.pn-st.sev-warning { background: var(--sev-warning-bg); border-color: var(--sev-warning-border); color: var(--sev-warning-text); }
+.pn-st { justify-self: center; white-space: nowrap; }
 .pn-st { grid-column: 1; grid-row: 1 / span 2; }
 .pn-id { display: contents; }
 .pn-cc { grid-column: 2; grid-row: 1 / span 2; justify-self: center; min-width: 0; }

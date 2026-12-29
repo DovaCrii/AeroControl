@@ -1,19 +1,9 @@
 /* LV-504 · Listas de Flota y Permisos: identificadores, cabecera fija y celdas del seguro.
  *
  * Hoja propia, cargada sólo en esas dos listas (`extrahead`). Sólo estilo: sin tokens ni colores
- * nuevos. La placa de los identificadores es `.tk-code` (`tech.css`, ya cargada por `base.html`). */
+ * nuevos. Los identificadores son `.tk-code` (`tech.css`, ya cargada por `base.html`). */
 
-/* Placas de identificador (matrícula, serie y folio), apretadas al mínimo de letra de la app: el
-   folio (12 caracteres) vive en `col-compact`, que a 900 px de tabla deja ~92 px, y un permiso
-   lista varias matrículas. La mono sólo trae 400: sin fijarlo el navegador falsea la negrita. */
-.id-worktable .tk-code {
-  padding-inline: 0.15em;
-  font-size: var(--id-fs-xs);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-/* El subrayado del enlace no entra en una caja `inline-block`: se repite dentro. */
+/* El subrayado del enlace no entra en una caja `inline-block`: se repite dentro. LV-653: sin caja ya. */
 .id-worktable a.table-primary-value .tk-code { text-decoration: underline; }
 
 /* La insignia del seguro (fecha y días) no cabe en una línea en la columna flexible: que parta

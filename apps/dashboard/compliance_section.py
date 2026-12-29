@@ -324,7 +324,7 @@ def summary_cards(rings, permits):
         cards.append(
             _card(
                 "no_permit",
-                "✕",
+                "⚠",
                 "none",
                 permits["no_permit"],
                 "#cx-permits",
@@ -338,7 +338,7 @@ def summary_cards(rings, permits):
         cards.append(
             _card(
                 "overdue",
-                "✕",
+                "⚠",
                 "overdue",
                 sum(r["counts"]["overdue"] for r in counted),
                 "#cx-expiries",

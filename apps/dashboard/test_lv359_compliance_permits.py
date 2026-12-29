@@ -294,10 +294,10 @@ def test_the_detail_of_a_foreign_site_is_not_reachable_by_choosing_it(sites):
     ("days", "symbol", "tone"),
     [
         # LV-376 (G1): hasta 30 días es ámbar «Renovar ya» (el rojo es sólo «sin permiso»)
-        # LV-412: 31 a 60 es ámbar suave (◆), ya no cian
+        # LV-412: 31 a 60 es ámbar suave (◷), ya no cian
         (30, "▲", "warning"),
-        (31, "◆", "warning id-cx-state--soft"),
-        (60, "◆", "warning id-cx-state--soft"),
+        (31, "◷", "warning id-cx-state--soft"),
+        (60, "◷", "warning id-cx-state--soft"),
         (61, "●", "ok"),
     ],
 )
@@ -349,7 +349,7 @@ def test_the_state_cell_says_what_there_is_with_symbol_and_word(sites):
     html = _page(login_as(VIEW)).content.decode()
     body = _permits_block(html).split("<tbody>")[1]
     assert f"◐</span> {gettext('Waiting for the DGAC')}" in body  # CC4
-    assert f"✕</span> {gettext('No permit')}" in body  # CC5
+    assert f"⚠</span> {gettext('No permit')}" in body  # CC5
 
 
 # --- la fila expandible -----------------------------------------------------------------------

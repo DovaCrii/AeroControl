@@ -133,7 +133,8 @@ class TestThePlanListDoesNotShoutAboutARenewedPermit:
         with CaptureQueriesContext(connection) as four:
             html = _plan_page(client)
 
-        assert html.count("id-chip--neutral") == 4
+        # El de la renovación lleva `title`; los estados de plan, también neutros, no.
+        assert html.count('id-chip--neutral" title=') == 4
         assert len(four) == len(one)
 
 

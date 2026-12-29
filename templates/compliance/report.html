@@ -214,7 +214,7 @@ window closed) and renders "—": a 0% there would read as total failure.{% endc
       <tbody>
         {% for alert in report.open_alerts %}
         <tr>
-          <td><strong>{{ alert.entity }}</strong> <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ alert.entity_type }}</span></td>
+          <td><strong>{{ alert.entity }}</strong> <span class="id-chip id-chip--neutral">{{ alert.entity_type }}</span></td>
           <td>{{ alert.rule }}</td>
           <td>{{ alert.triggered_at|date:"d-m-Y" }}</td>
           <td class="text-end">{% blocktranslate count days=alert.age_days %}{{ days }} day{% plural %}{{ days }} days{% endblocktranslate %}</td>

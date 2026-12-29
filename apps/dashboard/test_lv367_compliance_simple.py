@@ -288,7 +288,7 @@ class TestTheSummary:
         block = html.split("data-cx-cards")[1].split("</ul>")[0]
         overdue = block.split('data-cx-card="overdue"')[1].split("</li>")[0]
         assert "id-cx-card--zero" in block.split('data-cx-card="overdue"')[0][-80:]
-        assert "Nothing overdue" in overdue and "✓" in overdue and "✕" not in overdue
+        assert "Nothing overdue" in overdue and "✓" in overdue and "⚠" not in overdue
 
     @pytest.mark.django_db
     def test_the_cards_come_also_in_the_panel_fragment(self, mix):

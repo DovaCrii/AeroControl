@@ -10,7 +10,7 @@ en todo movimiento inicial. El recurso ahora enlaza a su ficha: leer que
     {% if entry.resource_url %}<a href="{{ entry.resource_url }}" class="table-primary-value">{{ entry.resource_label }}</a>{% else %}<span class="table-primary-value">{{ entry.resource_label }}</span>{% endif %}
     <span class="table-primary-sub">{{ entry.get_resource_kind_display }}</span>
   </td>
-  <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ entry.get_movement_display }}</span></td>
+  <td><span class="id-chip id-chip--neutral">{{ entry.get_movement_display }}</span></td>
   {% comment %}La flecha sólo cuando hay **dos** extremos. Un cambio de
   ubicación dentro de una misma faena no tiene centro de costo de destino, y
   pintar "CCDEMO-01 → —" inventa un viaje que no ocurrió; en esas filas el

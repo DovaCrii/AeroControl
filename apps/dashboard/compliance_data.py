@@ -35,9 +35,9 @@ LEVELS = ("overdue", "due_7", "due_15", "due_30", "later")
 # Lo que se lee de cada tramo: símbolo + texto además del color (nunca sólo color). `tone` es la
 # variante de `.id-chip--*` (identity.css): critical/warning/info/neutral.
 LEVEL_SYMBOL = {
-    "overdue": "✕",
+    "overdue": "⚠",
     "due_7": "▲",
-    "due_15": "◆",
+    "due_15": "◷",
     "due_30": "●",
     "later": "○",
 }
@@ -296,7 +296,7 @@ def expiry_data(user, cost_center, today, tenant_ids):
         for key in categories
     ]
     # Encabezados: símbolo + texto, sin depender del color. El símbolo de una semana es el del tramo
-    # al que pertenece su PRIMER día (S3 empieza el día 15: ◆; S6 empieza el 36: ○).
+    # al que pertenece su PRIMER día (S3 empieza el día 15: ◷; S6 empieza el 36: ○).
     wide_columns = [
         {"symbol": LEVEL_SYMBOL["overdue"], "label": level_label("overdue"), "hint": ""}
     ]
@@ -390,7 +390,7 @@ REVIEW_PERMISSION = "compliance.view_monthlycompliancereview"
 # Estado del cierre -> símbolo y tono de `.id-chip--*`. Símbolo + texto además del color.
 REVIEW_STATES = ("non_compliant", "pending", "completed", "unreviewed")
 REVIEW_SYMBOL = {
-    "non_compliant": "✕",
+    "non_compliant": "⚠",
     "pending": "▲",
     "completed": "●",
     "unreviewed": "○",

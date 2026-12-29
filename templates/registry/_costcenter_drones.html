@@ -26,7 +26,7 @@ informe), no una lista propia.{% endcomment %}
             <td><a href="{% url 'aircraft-detail' row.aircraft.pk %}" class="font-monospace">{{ row.aircraft.registration }}</a></td>
             <td>
               {% for reason in row.reasons %}{% if not forloop.first %}; {% endif %}{{ reason.label }}{% if reason.since %} <span class="text-muted">({% blocktranslate with day=reason.since|date:'d-m-Y' %}since {{ day }}{% endblocktranslate %})</span>{% endif %}{% endfor %}
-              {% if row.pending %}<span class="badge bg-info text-dark ms-1">{% translate "Permit in process" %}</span>{% endif %}
+              {% if row.pending %}<span class="id-chip id-chip--info ms-1"><span class="d-print-none" aria-hidden="true">◆</span> {% translate "Permit in process" %}</span>{% endif %}
             </td>
           </tr>
           {% endfor %}

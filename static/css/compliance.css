@@ -154,7 +154,6 @@
 .id-cx-fold > summary { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: var(--id-fs-md); font-weight: 700; }
 .id-cx-fold[open] > summary { margin-bottom: var(--id-sp-1); }
 .id-cx-count { min-width: 1.6rem; padding: 0 0.5rem; border: 1px solid var(--sev-nominal-border); border-radius: var(--id-r-pill); background: var(--sev-nominal-bg); color: var(--sev-nominal-text); font-size: var(--id-fs-sm); text-align: center; font-variant-numeric: tabular-nums; }
-.id-cx .id-chip { font-size: var(--id-fs-sm); }
 .id-cx-zero { color: var(--ac-text-muted); }
 /* LV-376 (fase 2): cuatro tarjetas (2x2 hasta 1199 px, 4 en una fila desde 1200), tiras por categoría y la rejilla. */
 .id-cx-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--id-sp-1); margin: 0 0 var(--id-sp-1); padding: 0; list-style: none; }

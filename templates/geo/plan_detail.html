@@ -87,7 +87,7 @@
     </form>
     {% endif %}
     {% else %}
-    <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Archived" %}</span>
+    <span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>
     {% if perms.geo.change_geoplan %}
     <form method="post" action="{% url 'geo-plan-restore' plan.pk %}" style="display:inline">{% csrf_token %}
       <button type="submit" class="btn btn-sm btn-outline-secondary">{% translate "Restore" %}</button>
@@ -331,7 +331,7 @@ the provider did not answer -- a forecast is context, never a blocker.{% endcomm
           <tbody>
             {% for version in versions %}
             <tr>
-              <td>v{{ version.version_number }}{% if plan.current_version_id == version.id %} <span class="badge bg-secondary">{% translate "Current" %}</span>{% endif %}</td>
+              <td>v{{ version.version_number }}{% if plan.current_version_id == version.id %} <span class="id-chip id-chip--neutral">{% translate "Current" %}</span>{% endif %}</td>
               <td>{{ version.get_source_display }}</td>
               <td>{{ version.feature_count }}</td>
               <td><span class="text-nowrap">{{ version.created_at|date:'d-m-Y H:i' }}</span></td>

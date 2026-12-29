@@ -22,45 +22,10 @@
   margin-right: 0.25rem;
 }
 
-.op-quick-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--id-edge, var(--ac-border));
-  border-radius: 999px;
-  background: var(--ac-surface);
-  color: var(--ac-text);
-  font-size: 0.8125rem;
-  text-decoration: none;
-}
-
-.op-quick-chip:hover {
-  border-color: var(--ac-primary);
-  color: var(--ac-text);
-}
-
+/* La forma del filtro y de su contador está en `labels.css` (LV-653). */
 .op-quick-chip:focus-visible {
   outline: 2px solid var(--ac-primary);
   outline-offset: 2px;
-}
-
-.op-quick-chip.is-active {
-  border-color: var(--ac-primary);
-  background: var(--ac-bg);
-  font-weight: 600;
-}
-
-.op-quick-count {
-  min-width: 1.5rem;
-  padding: 0 0.375rem;
-  border-radius: 999px;
-  background: var(--sev-nominal-bg);
-  color: var(--sev-nominal-text);
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  text-align: center;
 }
 
 /* PDF de la credencial: icono + palabra. */

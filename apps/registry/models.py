@@ -1907,12 +1907,10 @@ class QualificationType(BaseModel):
 
     # LV-15: theme-aware, accessible Bootstrap "subtle" pairs used to colour the
     # equipment chips so each family is visibly differentiable at a glance.
-    # `bg-danger` is deliberately absent -- it is reserved for expired chips.
+    # `bg-danger` is deliberately absent -- it is reserved for expired chips; so are the
+    # success/info/warning pairs, which mean a state (LV-653).
     CHIP_PALETTE = (
         "bg-primary-subtle text-primary-emphasis",
-        "bg-success-subtle text-success-emphasis",
-        "bg-info-subtle text-info-emphasis",
-        "bg-warning-subtle text-warning-emphasis",
         "bg-secondary-subtle text-secondary-emphasis",
         "bg-dark-subtle text-dark-emphasis",
     )

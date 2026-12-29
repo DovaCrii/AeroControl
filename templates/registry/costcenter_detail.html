@@ -33,9 +33,9 @@
             <td>{{ a.get_status_display }}</td>
             <td>
               {% if a.operator.pk in expired_operator_ids %}
-                <span class="badge bg-danger">⚠ {% translate "Expired" context "feminine item status" %}</span>
+                <span class="badge sev-critical">⚠ {% translate "Expired" context "feminine item status" %}</span>
               {% else %}
-                <span class="badge bg-success">{% translate "OK" %}</span>
+                <span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "OK" %}</span>
               {% endif %}
             </td>
           </tr>
@@ -67,14 +67,14 @@
             <td>{{ a.start_date|date:'d-m-Y' }}</td>
             <td>{{ a.get_status_display }}</td>
             <td>
-              {% if a.aircraft.status == "active" %}<span class="badge bg-success">{% translate "Active" %}</span>
-              {% elif a.aircraft.status == "maintenance" %}<span class="badge bg-warning text-dark">{% translate "Maintenance" %}</span>
-              {% else %}<span class="badge bg-secondary">{% translate "Retired" %}</span>{% endif %}
+              {% if a.aircraft.status == "active" %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>
+              {% elif a.aircraft.status == "maintenance" %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "Maintenance" %}</span>
+              {% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Retired" %}</span>{% endif %}
             </td>
             <td>
-              {% if a.aircraft.current_location == "headquarters" %}<span class="badge bg-secondary">{% translate "Headquarters" %}</span>
-              {% elif a.aircraft.current_location == "on_site" %}<span class="badge bg-info text-dark">{% translate "On site" %}{% if a.aircraft.current_site %}: {{ a.aircraft.current_site }}{% endif %}</span>
-              {% else %}<span class="badge bg-warning text-dark">{% translate "In maintenance" %}</span>{% endif %}
+              {% if a.aircraft.current_location == "headquarters" %}<span class="id-chip id-chip--neutral">{% translate "Headquarters" %}</span>
+              {% elif a.aircraft.current_location == "on_site" %}<span class="id-chip id-chip--info"><span class="d-print-none" aria-hidden="true">◆</span> {% translate "On site" %}{% if a.aircraft.current_site %}: {{ a.aircraft.current_site }}{% endif %}</span>
+              {% else %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "In maintenance" %}</span>{% endif %}
             </td>
           </tr>
           {% empty %}

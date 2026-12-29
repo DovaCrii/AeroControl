@@ -15,7 +15,7 @@ de un `ValidationError`.{% endcomment %}
     {% translate "A record with that value already exists:" %}
     <strong>{{ duplicate_hint.label }}</strong>
     {% if duplicate_hint.archived %}
-    <span class="badge bg-secondary-subtle text-secondary-emphasis">{% translate "Archived" %}</span>
+    <span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>
     {% endif %}
   </span>
   <a class="btn btn-sm btn-outline-secondary" href="{{ duplicate_hint.url }}">{% translate "Open the existing record" %}</a>
