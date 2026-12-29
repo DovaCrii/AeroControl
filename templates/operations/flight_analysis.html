@@ -127,7 +127,7 @@
       <table class="table table-sm align-middle" id="fa-events">
         <thead><tr>
           <th scope="col">{% translate "Time" %}</th>
-          <th scope="col">{% translate "Level" %}</th>
+          <th class="cell-center" scope="col">{% translate "Level" %}</th>
           <th scope="col">{% translate "What it means" %}</th>
           <th scope="col">{% translate "Original log text" %}</th>
         </tr></thead>
@@ -135,7 +135,7 @@
         {% for e in event_rows %}
           <tr>
             <td>{{ e.time }}</td>
-            <td><span class="fa-chip fa-chip--sm fa-chip--{{ e.level }}">{{ e.level_label }}</span></td>
+            <td class="cell-center"><span class="fa-chip fa-chip--sm fa-chip--{{ e.level }}">{{ e.level_label }}</span></td>
             <td>{{ e.explanation }}{% if e.inferred %} <span class="fa-chip fa-chip--sm fa-chip--neutral">{% translate "inferred" %}</span>{% endif %}</td>
             <td class="small text-muted">{{ e.raw_text }}</td>
           </tr>

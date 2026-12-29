@@ -30,8 +30,10 @@ from apps.reporting.export import (
 )
 from apps.core.tenancy import scope_queryset_to_visible_tenants
 from .catastro import (
+    AIRCRAFT_CENTRED,
     AIRCRAFT_EXPIRY_COLUMN,
     AIRCRAFT_HEADERS,
+    OPERATOR_CENTRED,
     OPERATOR_EXPIRY_COLUMN,
     OPERATOR_HEADERS,
     CatastroFilters,
@@ -161,6 +163,8 @@ class CatastroReportView(CatastroMixin, TemplateView):
             ),
             aircraft_headers=AIRCRAFT_HEADERS,
             operator_headers=OPERATOR_HEADERS,
+            aircraft_centred=AIRCRAFT_CENTRED,
+            operator_centred=OPERATOR_CENTRED,
             sentences=totals_sentence(catastro),
             closing=closing_total(catastro),
             # LV-355 F2 (S10): el universo, bajo cada tabla.

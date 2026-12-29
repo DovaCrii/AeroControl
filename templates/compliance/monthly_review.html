@@ -34,12 +34,12 @@ la no conformidad sola; la nota escrita pasa a ser su descripción.{% endcomment
     <table class="table table-hover align-middle mb-0 monthly-close">
       <thead><tr>
         <th scope="col">{% translate "Cost center" %}</th>
-        <th scope="col" class="text-end">{% translate "Flights" %}</th>
-        <th scope="col">{% translate "Records this month" %}</th>
+        <th scope="col" class="cell-center">{% translate "Flights" %}</th>
+        <th class="cell-center" scope="col">{% translate "Records this month" %}</th>
         {% comment %}Con contexto: «Review» ya está en el catálogo como verbo
         («Revisar», en la ficha del operador), y acá es el sustantivo.{% endcomment %}
-        <th scope="col">{% translate "Review" context "monthly close column" %}</th>
-        <th scope="col" class="text-end">{% translate "Actions" %}</th>
+        <th class="cell-center" scope="col">{% translate "Review" context "monthly close column" %}</th>
+        <th scope="col" class="cell-center">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
         {% for row in rows %}
@@ -48,12 +48,12 @@ la no conformidad sola; la nota escrita pasa a ser su descripción.{% endcomment
             {% include "generic/_id_ref.html" with kind="cc" value=row.cost_center.code tone=row.cost_center.color_tone title=row.cost_center extra="cc-chip" only %}
             <span class="d-block small text-body-secondary">{{ row.cost_center.name }}</span>
           </td>
-          <td class="text-end">{% if row.flights %}{{ row.flights }}{% else %}<span class="text-body-secondary" title="{% translate 'No flights recorded in the app this month' %}">0</span>{% endif %}</td>
-          <td>
+          <td class="cell-center">{% if row.flights %}{{ row.flights }}{% else %}<span class="text-body-secondary" title="{% translate 'No flights recorded in the app this month' %}">0</span>{% endif %}</td>
+          <td class="cell-center">
             {% comment %}Un chip por tipo de registro, con su cantidad. El que falta
             va punteado y dice «falta»: es lo que alguien viene a buscar a esta
             pantalla, así que se lee sin contar.{% endcomment %}
-            <div class="d-flex flex-wrap gap-1">
+            <div class="d-flex flex-wrap justify-content-center gap-1">
               {% for item in row.records %}
               {% if item.count %}
               <a class="close-chip close-chip-ok" href="{% url 'operational-records' %}?cost_center={{ row.cost_center.pk }}&amp;doc_type={{ item.doc_type.pk }}&amp;month={{ period|date:'Y-m' }}" title="{{ item.doc_type.name }}{% if item.doc_type.reference_code %} · {{ item.doc_type.reference_code }}{% endif %}">{{ item.doc_type.name }} · {{ item.count }}</a>
@@ -65,13 +65,13 @@ la no conformidad sola; la nota escrita pasa a ser su descripción.{% endcomment
               {% endfor %}
             </div>
           </td>
-          <td>
+          <td class="cell-center">
             {% if row.review.status == "completed" %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {{ row.review.get_status_display }}</span>
             {% elif row.review.status == "non_compliant" %}<span class="badge sev-critical">⚠ {{ row.review.get_status_display }}</span>
             {% else %}<span class="id-chip id-chip--neutral">{% translate "Not reviewed" %}</span>{% endif %}
             {% if row.review.reviewed_by %}<span class="d-block small text-body-secondary">{{ row.review.reviewed_by.get_username }} · {{ row.review.reviewed_at|date:"d-m-Y" }}</span>{% endif %}
           </td>
-          <td class="text-end">
+          <td class="cell-center">
             <div class="close-actions">
               {% if can_upload %}
               <a class="btn btn-sm btn-upload-outline" href="{% url 'document-create' %}?entity_type={{ cost_center_content_type_id }}&amp;object_id={{ row.cost_center.pk }}{% if row.missing_types %}&amp;doc_type={{ row.missing_types.0.code }}{% endif %}">{% translate "Upload" %}</a>

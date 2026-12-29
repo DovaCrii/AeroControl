@@ -1,10 +1,10 @@
 {% load aero_tags i18n static %}
 {% for document in documents %}
 <tr data-pk="{{ document.pk }}">
-  <td><a href="{% url 'document-detail' document.pk %}" class="fw-semibold">{{ document.title }}</a></td>
-  <td>{{ document.doc_type }}</td>
-  <td>{% if document.expiry_date %}{{ document.expiry_date|date:"d-m-Y" }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
-  <td class="text-end">
+  <td class="wt-c-number"><a href="{% url 'document-detail' document.pk %}" class="fw-semibold">{{ document.title }}</a></td>
+  <td class="cell-center">{{ document.doc_type }}</td>
+  <td class="cell-center">{% if document.expiry_date %}{{ document.expiry_date|date:"d-m-Y" }}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  <td class="cell-center">
     {% comment %}LV-92: este repositorio sólo ofrecía descargar o reemplazar, así
     que revisar qué dice un procedimiento obligaba a bajarlo al disco. Ahora se
     ve acá mismo, con el mismo modal que la ficha de una aeronave.{% endcomment %}

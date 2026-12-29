@@ -22,8 +22,8 @@ the cost center's detail page.{% endcomment %}
 {% block list_header %}
 {% worktable_th _("Code") "code" %}
 {% worktable_th _("Contract administrator name") "responsible" %}
-<th scope="col" class="cell-numeric">{% translate "Operators" %}</th>
-<th scope="col" class="cell-numeric">{% translate "Aircraft" %}</th>
+<th scope="col" class="cell-center">{% translate "Operators" %}</th>
+<th scope="col" class="cell-center">{% translate "Aircraft" %}</th>
 {% endblock %}
 
 {% block table_body %}{% include "registry/_costcenter_rows.html" %}{% endblock %}

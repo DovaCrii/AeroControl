@@ -10,7 +10,7 @@
   .cost_center` es una FK **obligatoria**, así que un permiso sin faena no
   existe. En `Aircraft` y `Operator` sí es nula, y de ahí viene el guion de esas
   otras vistas.{% endcomment %}
-  <td class="wt-c-centre">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
+  <td class="cell-center wt-c-centre">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
   {% comment %}LV-254 y LV-512: el primero y «+N más», para que la fila quede en 48 px. El
   resto se despliega con teclado (`<details>`) y la nómina entera sigue en el `title` y en la
   ficha. Sale de la precarga de la vista, sin consultas extra.{% endcomment %}
@@ -23,7 +23,7 @@
   líneas deja de poder compararse con el de la fila de arriba — el usuario lo leyó
   como "letras apretadas". La vigencia vencida va en rojo: es la fecha que explica
   el chip de la columna siguiente.{% endcomment %}
-  <td class="wt-c-validity text-nowrap{% if object.has_lapsed %} sev-text-critical{% endif %}">{% if object.valid_from and object.valid_until %}{{ object.valid_from|date:"d-m-Y" }} – {{ object.valid_until|date:"d-m-Y" }}{% else %}<span class="text-body-secondary fst-italic">{% translate "Awaiting the DGAC" %}</span>{% endif %}</td>
+  <td class="cell-center wt-c-validity text-nowrap{% if object.has_lapsed %} sev-text-critical{% endif %}">{% if object.valid_from and object.valid_until %}{{ object.valid_from|date:"d-m-Y" }} – {{ object.valid_until|date:"d-m-Y" }}{% else %}<span class="text-body-secondary fst-italic">{% translate "Awaiting the DGAC" %}</span>{% endif %}</td>
   {% comment %}LV-246: **el permiso vencido en rojo, con marca.** Pedido del usuario:
   *"que sea marcado en ROJO con alguna marca"*. `expired` caía en el `else` y salía
   en `bg-warning` —el mismo ámbar que «Solicitado»—, así que un permiso que ya no
@@ -34,7 +34,7 @@
 
   LV-330: ahora con `.id-chip` (texto + color + icono) en vez de `badge bg-*`, y el
   «Archivado» —que vivía en Acciones— junto al estado, que es donde se lee.{% endcomment %}
-  <td class="wt-c-status text-nowrap">{% if object.has_lapsed %}<span class="id-chip id-chip--critical"><span aria-hidden="true">⚠</span> {% translate "Lapsed" context "flight permission" %}</span>{% elif object.status == 'approved' %}<span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {{ object.get_status_display }}</span>{% elif object.status == 'denied' %}<span class="id-chip id-chip--critical"><span aria-hidden="true">✕</span> {{ object.get_status_display }}</span>{% elif object.status == 'completed' %}<span class="id-chip id-chip--info"><span aria-hidden="true">◆</span> {{ object.get_status_display }}</span>{% else %}<span class="id-chip id-chip--warning"><span aria-hidden="true">●</span> {{ object.get_status_display }}</span>{% endif %}{% if not object.is_active %} <span class="id-chip id-chip--neutral"><span aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
+  <td class="cell-center wt-c-status text-nowrap">{% if object.has_lapsed %}<span class="id-chip id-chip--critical"><span aria-hidden="true">⚠</span> {% translate "Lapsed" context "flight permission" %}</span>{% elif object.status == 'approved' %}<span class="id-chip id-chip--ok"><span aria-hidden="true">✓</span> {{ object.get_status_display }}</span>{% elif object.status == 'denied' %}<span class="id-chip id-chip--critical"><span aria-hidden="true">✕</span> {{ object.get_status_display }}</span>{% elif object.status == 'completed' %}<span class="id-chip id-chip--info"><span aria-hidden="true">◆</span> {{ object.get_status_display }}</span>{% else %}<span class="id-chip id-chip--warning"><span aria-hidden="true">●</span> {{ object.get_status_display }}</span>{% endif %}{% if not object.is_active %} <span class="id-chip id-chip--neutral"><span aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}</td>
   {% comment %}LV-330: «Ver» siempre a la vista; lo demás —renovar, archivar,
   restaurar— va en el menú «⋯». Antes eran hasta tres botones en 110 px fijos y
   «Renovar permiso» se cortaba en cada fila. Los permisos son los de antes: renovar
@@ -42,7 +42,7 @@
   consulta por fila); archivar, `delete_flightpermission` (como la ficha); restaurar,
   `change_flightpermission`. LV-135: sin «Restaurar» el filtro «Archivados» sería
   una lista sin salida. El parcial no dibuja lo que no trae show_* verdadero.{% endcomment %}
-  <td class="wt-c-actions text-end text-nowrap">
+  <td class="cell-center wt-c-actions text-nowrap">
     {% include "generic/_card_more.html" %}
     <div class="id-rowactions">
       <a href="{{ object.pk }}/" class="btn btn-sm btn-outline-secondary">{% translate "View" %}</a>

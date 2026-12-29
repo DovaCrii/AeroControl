@@ -10,7 +10,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   {% comment %}LV-138: el folio es la columna que identifica, y el título pasa a
   ser el comentario debajo -- el mismo reparto que usa el listado de permisos
   (número arriba, folio DGAC como subtítulo).{% endcomment %}
-  <td>
+  <td class="wt-c-number">
     <a href="{% url 'geo-plan-detail' plan.pk %}" class="table-primary-value"><strong>{{ plan.folio|default:"—" }}</strong></a>
     {% if not plan.is_active %} <span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Archived" %}</span>{% endif %}
   </td>
@@ -24,7 +24,7 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   nombre en el `title`. Como texto completo («CC738 - Faena …») se partía en dos
   líneas y duplicaba la altura de cada fila. La FK es obligatoria, así que no hay
   rama sin faena.{% endcomment %}
-  <td>{% include "generic/_id_ref.html" with kind="cc" value=plan.cost_center.code tone=plan.cost_center.color_tone title=plan.cost_center extra="cc-chip" only %}</td>
+  <td class="cell-center">{% include "generic/_id_ref.html" with kind="cc" value=plan.cost_center.code tone=plan.cost_center.color_tone title=plan.cost_center extra="cc-chip" only %}</td>
   {% comment %}LV-246: **el plan aprobado cuyo permiso ya no autoriza.** Pedido del
   usuario mirando esta lista: *"mostrar también cuando el permiso que se cruza con
   el geoespacial está vencido"*. Quince planes decían «Aprobado» en verde y la
@@ -32,10 +32,10 @@ La fila archivada se distingue y ofrece "Restaurar": sin eso, el filtro
   aprobada sobre un permiso caducado se veía lista para volar. El estado del plan
   sigue diciendo lo suyo —el dibujo **está** aprobado—; la marca roja va al lado y
   dice lo otro.{% endcomment %}
-  <td>{% include "geo/_status_badge.html" with status=plan.status label=plan.get_status_display %}{% if plan.permit_has_lapsed and plan.renewed_by_folio %} <span class="id-chip id-chip--neutral" title="{{ plan.flight_permission }}">{% translate "Renewed" %} → {{ plan.renewed_by_folio }}</span>{% elif plan.permit_has_lapsed %} <span class="badge sev-critical" title="{{ plan.flight_permission }}">⚠ {% translate "Permit lapsed" %}</span>{% endif %}</td>
-  <td>{% if plan.current_version %}v{{ plan.current_version.version_number }}{% else %}—{% endif %}</td>
-  <td><span class="text-nowrap">{{ plan.created_at|date:'d-m-Y' }}</span></td>
-  <td class="text-end text-nowrap">
+  <td class="cell-center">{% include "geo/_status_badge.html" with status=plan.status label=plan.get_status_display %}{% if plan.permit_has_lapsed and plan.renewed_by_folio %} <span class="id-chip id-chip--neutral" title="{{ plan.flight_permission }}">{% translate "Renewed" %} → {{ plan.renewed_by_folio }}</span>{% elif plan.permit_has_lapsed %} <span class="badge sev-critical" title="{{ plan.flight_permission }}">⚠ {% translate "Permit lapsed" %}</span>{% endif %}</td>
+  <td class="cell-center">{% if plan.current_version %}v{{ plan.current_version.version_number }}{% else %}—{% endif %}</td>
+  <td class="cell-center"><span class="text-nowrap">{{ plan.created_at|date:'d-m-Y' }}</span></td>
+  <td class="cell-center text-nowrap">
     {% if not plan.is_active and perms.geo.change_geoplan %}
     <form method="post" action="{% url 'geo-plan-restore' plan.pk %}" style="display:inline">{% csrf_token %}
       <button class="btn btn-sm btn-outline-secondary">{% translate "Restore" %}</button>

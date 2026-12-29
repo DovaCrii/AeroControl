@@ -1,16 +1,16 @@
 {% load aero_tags i18n static %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><div><a href="{{ object.pk }}/" class="fw-semibold table-primary-value">{{ object.aircraft.registration }}</a>
+  <td class="wt-c-number"><div><a href="{{ object.pk }}/" class="fw-semibold table-primary-value">{{ object.aircraft.registration }}</a>
     {% if can_see_details %}<span class="as-sub">{{ object.aircraft.model }}{% if object.aircraft.serial_number %} · S/N {{ object.aircraft.serial_number }}{% endif %}</span>{% endif %}</div></td>
-  <td><div>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}
+  <td class="cell-center"><div>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}
     <span class="as-sub">{{ object.cost_center.name }}</span>
     {% if object.purpose %}<span class="as-sub">{% if object.purpose == "other" %}{{ object.purpose_detail }}{% else %}{{ object.get_purpose_display }}{% endif %}</span>{% endif %}</div></td>
-  <td><div><span class="as-situation as-situation--{{ object.situation }}"><span aria-hidden="true">{% if object.situation == "current" %}●{% elif object.situation == "future" %}◷{% elif object.situation == "ended" %}■{% else %}✕{% endif %}</span> {{ object.situation_label }}</span></div></td>
-  <td><div><span class="text-nowrap">{{ object.start_date|date:"d-m-Y" }}</span> → {% if object.end_date %}<span class="text-nowrap">{{ object.end_date|date:"d-m-Y" }}</span>{% else %}{% translate "open-ended" %}{% endif %}</div></td>
+  <td class="cell-center"><div><span class="as-situation as-situation--{{ object.situation }}"><span aria-hidden="true">{% if object.situation == "current" %}●{% elif object.situation == "future" %}◷{% elif object.situation == "ended" %}■{% else %}✕{% endif %}</span> {{ object.situation_label }}</span></div></td>
+  <td class="cell-center"><div><span class="text-nowrap">{{ object.start_date|date:"d-m-Y" }}</span> → {% if object.end_date %}<span class="text-nowrap">{{ object.end_date|date:"d-m-Y" }}</span>{% else %}{% translate "open-ended" %}{% endif %}</div></td>
   <td><div>{% if can_see_details and object.situation != "ended" and object.situation != "cancelled" %}{% with plane=object.aircraft %}{{ plane.get_current_location_display }}{% if plane.current_location == "on_site" and plane.current_site %} · {{ plane.current_site.code }}{% endif %}
     {% if object.situation == "current" %}{% if plane.current_location != "on_site" or plane.current_site_id != object.cost_center_id %}<span class="as-sub">▲ {% translate "Not at this cost center" %}</span>{% endif %}{% endif %}{% endwith %}{% else %}—{% endif %}</div></td>
-  <td class="text-end">
+  <td class="cell-center">
     <div class="as-actions">
     {% with situation=object.situation %}
     {% if situation == "current" or situation == "future" %}{% if can_move %}<a class="btn btn-sm btn-primary" href="{% url 'aircraftassignment-move' %}?resource={{ object.aircraft_id }}&amp;next={{ request.get_full_path|urlencode }}">{% translate "Move" %}</a>{% endif %}{% endif %}

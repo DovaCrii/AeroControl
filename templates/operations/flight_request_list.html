@@ -49,11 +49,11 @@ así que sin esta línea las dos pantallas se parecen más de lo que se diferenc
 
 {% block list_header %}
 {% worktable_th _("Title") "title" %}
-{% worktable_th _("Cost center") "cost_center" %}
-{% worktable_th _("Radius (m)") "radius" %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
+{% worktable_th _("Radius (m)") "radius" "end" %}
 {% worktable_th _("AMC") "amc" %}
-{% worktable_th _("Status") "status" %}
-<th scope="col">{% translate "Permit" %}</th>
+{% worktable_th _("Status") "status" "" "cell-center" %}
+<th class="cell-center" scope="col">{% translate "Permit" %}</th>
 {% endblock %}
 
 {% block table_body %}{% include "operations/_flight_request_rows.html" %}{% endblock %}

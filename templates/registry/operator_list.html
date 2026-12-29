@@ -71,8 +71,8 @@ en el navegador: la habilitación pasa de 281 a 436 px.{% endcomment %}
 {% comment %}LV-57: "RUT" folds into the identity column under the name.{% endcomment %}
 {% block list_header %}
 {% worktable_th _("Name") "name" %}
-{% worktable_th _("DGAC credential") "credential" "" "cell-numeric" %}
-{% worktable_th _("Credential expiry") "expiry" "" "cell-status" %}
+{% worktable_th _("DGAC credential") "credential" "" "cell-center" %}
+{% worktable_th _("Credential expiry") "expiry" "" "cell-center" %}
 {% comment %}LV-87: la insignia "Sin PDF" vivía **dentro** de la celda de la
 fecha, así que una sola celda mezclaba dos hechos distintos -- cuándo vence y si
 el respaldo está adjunto -- y a simple vista parecía calificar a la fecha.
@@ -86,8 +86,8 @@ regalarle espacio a una cruz quitándoselo a la habilitación, que es justo lo q
 texto para lector de pantalla de cada celda, que ya lo decían.{% endcomment %}
 {% comment %}LV-413: «Archivo» no decía de qué; el usuario no sabía qué marcaban la cruz y el
 visto. Vuelve a nombrar el dato.{% endcomment %}
-<th scope="col" class="cell-status" title="{% translate 'DGAC credential file' %}">{% translate "Credential PDF" %}</th>
-{% worktable_th _("Cost center") "cost_center" %}
+<th scope="col" class="cell-center cell-status" title="{% translate 'DGAC credential file' %}">{% translate "Credential PDF" %}</th>
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
 {% comment %}LV-152: decía "Habilitación" y mostraba una insignia verde "Vigente"
 derivada de las habilitaciones estructuradas. Con el vencimiento en `NULL` —como
 quedaron todas las importadas— la anotación las contaba como vigentes, así que la

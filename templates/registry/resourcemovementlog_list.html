@@ -48,9 +48,9 @@ decirlo es peor que uno largo.{% endcomment %}
           con aspecto de orden. Lo que sí ordena es el **tipo** de recurso, que
           es la pregunta real ("muéstrame los movimientos de aeronaves").{% endcomment %}
           {% worktable_th _("Resource") "resource" %}
-          {% worktable_th _("Movement") "movement" %}
+          {% worktable_th _("Movement") "movement" "" "cell-center" %}
           {% worktable_th _("Route") "route" %}
           {% worktable_th _("Changed by") "changed_by" %}
-          {% worktable_th _("Created") "created" %}
+          {% worktable_th _("Created") "created" "" "cell-center" %}
 {% endblock %}
 {% block worktable_rows %}{% include "registry/_resourcemovementlog_rows.html" %}{% endblock %}

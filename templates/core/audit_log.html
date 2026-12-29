@@ -35,10 +35,10 @@
         <tr>
           <th scope="col">{% translate "When" %}</th>
           <th scope="col">{% translate "User" %}</th>
-          <th scope="col">{% translate "Action" %}</th>
-          <th scope="col">{% translate "Model" %}</th>
-          <th scope="col">{% translate "Method" %}</th>
-          <th scope="col">{% translate "Status" %}</th>
+          <th class="cell-center" scope="col">{% translate "Action" %}</th>
+          <th class="cell-center" scope="col">{% translate "Model" %}</th>
+          <th class="cell-center" scope="col">{% translate "Method" %}</th>
+          <th class="cell-center" scope="col">{% translate "Status" %}</th>
           <th scope="col">{% translate "Path" %}</th>
         </tr>
       </thead>
@@ -47,10 +47,10 @@
         <tr>
           <td class="text-muted small">{{ event.created_at|date:"d-m-Y H:i:s" }}</td>
           <td>{{ event.actor.username|default:"—" }}</td>
-          <td><code>{{ event.action }}</code></td>
-          <td class="small">{{ event.model_label|default:"—" }}</td>
-          <td class="small">{{ event.method }}</td>
-          <td class="small">{{ event.status_code }}</td>
+          <td class="cell-center"><code>{{ event.action }}</code></td>
+          <td class="cell-center small">{{ event.model_label|default:"—" }}</td>
+          <td class="cell-center small">{{ event.method }}</td>
+          <td class="cell-center small">{{ event.status_code }}</td>
           <td class="small text-truncate" style="max-width: 20rem;" title="{{ event.path }}">{{ event.path }}</td>
         </tr>
         {% empty %}

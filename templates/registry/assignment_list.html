@@ -47,7 +47,7 @@
   <div class="table-responsive">
     <table class="table table-hover mb-0">
       <thead><tr>
-        <th scope="col">{% translate "Operator" %}</th><th scope="col">{% translate "Aircraft" %}</th><th scope="col">{% translate "Cost center" %}</th><th scope="col">{% translate "Period" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col" class="text-end">{% translate "Actions" %}</th>
+        <th scope="col">{% translate "Operator" %}</th><th scope="col">{% translate "Aircraft" %}</th><th class="cell-center" scope="col">{% translate "Cost center" %}</th><th class="cell-center" scope="col">{% translate "Period" %}</th><th class="cell-center" scope="col">{% translate "Status" %}</th><th scope="col" class="cell-center">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody id="table-body">{% block table_body %}{% include "registry/_assignment_table_body.html" %}{% endblock %}</tbody>
     </table>

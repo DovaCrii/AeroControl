@@ -36,20 +36,20 @@ y del historial de mantenciones completadas; la versión imprimible usa los mism
       <thead><tr>
         <th scope="col">{% translate "Level" %}</th>
         <th scope="col">{% translate "Rule" %}</th>
-        <th scope="col">{% translate "Last done" %}</th>
-        <th scope="col">{% translate "Due date" %}</th>
-        <th scope="col">{% translate "Due hours" %}</th>
-        <th scope="col">{% translate "State" %}</th>
+        <th class="cell-center" scope="col">{% translate "Last done" %}</th>
+        <th class="cell-center" scope="col">{% translate "Due date" %}</th>
+        <th class="text-end" scope="col">{% translate "Due hours" %}</th>
+        <th class="cell-center" scope="col">{% translate "State" %}</th>
       </tr></thead>
       <tbody>
         {% for item in levels %}
         <tr data-level="{{ item.level }}">
           <td>{{ item.level_label }}</td>
           <td class="text-nowrap">{% if item.program.interval_hours %}{{ item.program.interval_hours }} h{% endif %}{% if item.program.interval_hours and item.program.interval_months %} / {% endif %}{% if item.program.interval_months %}{% blocktranslate count n=item.program.interval_months %}{{ n }} month{% plural %}{{ n }} months{% endblocktranslate %}{% endif %}</td>
-          <td class="text-nowrap">{% if item.last %}{{ item.last.completed_date|date:"d-m-Y" }}{% else %}—{% endif %}</td>
-          <td class="text-nowrap">{{ item.due_date|date:"d-m-Y"|default:"—" }}</td>
-          <td class="text-nowrap">{% if item.due_hours is not None %}{{ item.due_hours }} h{% else %}—{% endif %}</td>
-          <td><span class="id-chip id-chip--{{ item.state_tone }}">{{ item.state_label }}</span></td>
+          <td class="cell-center text-nowrap">{% if item.last %}{{ item.last.completed_date|date:"d-m-Y" }}{% else %}—{% endif %}</td>
+          <td class="cell-center text-nowrap">{{ item.due_date|date:"d-m-Y"|default:"—" }}</td>
+          <td class="text-end text-nowrap">{% if item.due_hours is not None %}{{ item.due_hours }} h{% else %}—{% endif %}</td>
+          <td class="cell-center"><span class="id-chip id-chip--{{ item.state_tone }}">{{ item.state_label }}</span></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -68,9 +68,9 @@ y del historial de mantenciones completadas; la versión imprimible usa los mism
     <table class="table table-sm align-middle mb-0">
       <thead><tr>
         <th scope="col">{% translate "Date" %}</th>
-        <th scope="col">{% translate "Level" %}</th>
+        <th class="cell-center" scope="col">{% translate "Level" %}</th>
         <th scope="col">{% translate "Description" %}</th>
-        <th scope="col">{% translate "Aircraft hours" %}</th>
+        <th class="text-end" scope="col">{% translate "Aircraft hours" %}</th>
         <th scope="col">{% translate "Certificate number" %}</th>
         <th scope="col">{% translate "Performed by" %}</th>
       </tr></thead>
@@ -78,9 +78,9 @@ y del historial de mantenciones completadas; la versión imprimible usa los mism
         {% for record in completed %}
         <tr>
           <td class="text-nowrap"><a href="{{ record.get_absolute_url }}">{{ record.completed_date|date:"d-m-Y"|default:"—" }}</a></td>
-          <td>{{ record.get_level_display|default:"—" }}</td>
+          <td class="cell-center">{{ record.get_level_display|default:"—" }}</td>
           <td>{{ record.description }}</td>
-          <td class="text-nowrap">{% if record.hours_at is not None %}{{ record.hours_at }} h{% else %}—{% endif %}</td>
+          <td class="text-end text-nowrap">{% if record.hours_at is not None %}{{ record.hours_at }} h{% else %}—{% endif %}</td>
           <td>{{ record.certificate_number|default:"—" }}</td>
           <td>{{ record.performed_by|default:"—" }}</td>
         </tr>

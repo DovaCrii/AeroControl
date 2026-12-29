@@ -69,6 +69,12 @@ OPERATOR_HEADERS = [
 AIRCRAFT_EXPIRY_COLUMN = len(AIRCRAFT_HEADERS) - 1
 OPERATOR_EXPIRY_COLUMN = len(OPERATOR_HEADERS) - 1
 
+# LV-654: columnas centradas en pantalla (posición desde 0); el resto son identificadores,
+# nombres y textos, a la izquierda. Aeronaves: tipo, año, estado, centro y vigencia.
+# Operadores: credencial, tipo, centro y vigencia.
+AIRCRAFT_CENTRED = (1, 5, 6, 7, 8)
+OPERATOR_CENTRED = (2, 3, 4, 5)
+
 BLANK = "—"
 
 

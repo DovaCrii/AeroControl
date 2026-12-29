@@ -47,14 +47,14 @@ whether a title wrapped, so nothing lined up.{% endcomment %}
         {% for j in situation.jobs %}
           <tr>
             <td><code class="text-break">{{ j.command }}</code></td>
-            <td>
+            <td class="cell-center">
               {% if j.result == "ok" %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> OK</span>
               {% elif j.result == "error" %}<span class="id-chip id-chip--critical"><span class="d-print-none" aria-hidden="true">⚠</span> {% translate "Error" %}</span>
               {% elif j.result == "running" %}<span class="id-chip id-chip--info"><span class="d-print-none" aria-hidden="true">●</span> {% translate "Running" %}</span>
               {% else %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "Never run" %}</span>{% endif %}
               {% if j.stale %} <span class="id-chip id-chip--warning" title="{% translate 'No run in over 48 hours' %}">⚠</span>{% endif %}
             </td>
-            <td class="text-muted small">{% if j.when %}<span class="text-nowrap">{{ j.when|date:"d-m-Y" }}</span> <span class="text-nowrap">{{ j.when|date:"H:i" }}</span>{% else %}—{% endif %}</td>
+            <td class="cell-center text-muted small">{% if j.when %}<span class="text-nowrap">{{ j.when|date:"d-m-Y" }}</span> <span class="text-nowrap">{{ j.when|date:"H:i" }}</span>{% else %}—{% endif %}</td>
           </tr>
         {% endfor %}
         </tbody>

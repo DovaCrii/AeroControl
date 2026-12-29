@@ -40,11 +40,11 @@ que nadie lo supiera.{% endcomment %}
   <div class="table-responsive">
     <table class="table table-sm align-middle mb-0">
       <thead><tr>
-        <th scope="col">#</th>
+        <th class="cell-center" scope="col">#</th>
         <th scope="col">{% translate "Section" %}</th>
-        <th scope="col">{% translate "Area modality" %}</th>
+        <th class="cell-center" scope="col">{% translate "Area modality" %}</th>
         <th scope="col">{% translate "Centre point" %}</th>
-        <th scope="col">{% translate "Radius (m)" %}</th>
+        <th class="text-end" scope="col">{% translate "Radius (m)" %}</th>
         <th scope="col">{% translate "What the KMZ brings" %}</th>
         <th scope="col">{% translate "Still to fill in" %}</th>
         <th scope="col">{% translate "Check" %}</th>
@@ -52,11 +52,11 @@ que nadie lo supiera.{% endcomment %}
       <tbody>
         {% for row in sections %}
         <tr {% if row.warnings %}class="table-warning"{% endif %}>
-          <td class="text-muted">{{ forloop.counter }}</td>
+          <td class="cell-center text-muted">{{ forloop.counter }}</td>
           <td><strong>{{ row.section.name }}</strong></td>
-          <td class="small">{{ row.modality_label }}</td>
+          <td class="cell-center small">{{ row.modality_label }}</td>
           <td class="small text-nowrap">{{ row.lat }}<br>{{ row.lon }}</td>
-          <td class="text-nowrap">{% if row.radius_m %}{{ row.radius_m }} m{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="text-end text-nowrap">{% if row.radius_m %}{{ row.radius_m }} m{% else %}<span class="text-muted">—</span>{% endif %}</td>
           {% comment %}LV-278: lo que se rellena solo (en verde) y lo que ningún KMZ
           puede traer (en ámbar). Se dice en vez de dejar la hoja en blanco.{% endcomment %}
           <td class="small text-success-emphasis">{% for item in row.brings %}<div>✓ {{ item }}</div>{% endfor %}</td>

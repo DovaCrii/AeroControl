@@ -43,10 +43,10 @@
           <th scope="col">{% translate "Code" %}</th>
           <th scope="col">{% translate "Name" %}</th>
           <th scope="col">{% translate "Page" %}</th>
-          <th scope="col">{% translate "State" %}</th>
-          <th scope="col" class="text-end">{% translate "Warnings" %}</th>
+          <th class="cell-center" scope="col">{% translate "State" %}</th>
+          <th scope="col" class="cell-center">{% translate "Warnings" %}</th>
           <th scope="col">{% translate "Against the Google map" %}</th>
-          <th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
+          <th class="cell-center" scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -55,10 +55,10 @@
           <td><strong>{{ row.feature.code|default:"—" }}</strong></td>
           <td>{{ row.feature.name }}</td>
           <td class="text-muted small">{{ row.feature.folder }}</td>
-          <td>{{ row.status }}{% if row.flagged and row.feature.review_status != "approved" and row.feature.review_status != "rejected" %} <span aria-hidden="true">▲</span><span class="visually-hidden">{% translate "carries a warning" %}</span>{% endif %}</td>
-          <td class="text-end">{{ row.warnings }}</td>
+          <td class="cell-center">{{ row.status }}{% if row.flagged and row.feature.review_status != "approved" and row.feature.review_status != "rejected" %} <span aria-hidden="true">▲</span><span class="visually-hidden">{% translate "carries a warning" %}</span>{% endif %}</td>
+          <td class="cell-center">{{ row.warnings }}</td>
           <td class="small">{% if row.check %}{% if row.check.max_vertex_m is not None %}{% blocktranslate with max=row.check.max_vertex_m median=row.check.median_m %}up to {{ max }} m (median {{ median }} m){% endblocktranslate %}{% if row.check.result == "discrepancy" %} · {{ row.check.get_result_display }}{% endif %}{% else %}{{ row.check.get_result_display }}{% endif %}{% else %}—{% endif %}</td>
-          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'airspace-review-zone' snapshot.pk row.feature.pk %}">{% translate "Open" context "button to open a record" %}</a></td>
+          <td class="cell-center"><a class="btn btn-sm btn-outline-primary" href="{% url 'airspace-review-zone' snapshot.pk row.feature.pk %}">{% translate "Open" context "button to open a record" %}</a></td>
         </tr>
         {% empty %}
         <tr><td colspan="7" class="text-muted">{% translate "No zone matches this filter." %}</td></tr>

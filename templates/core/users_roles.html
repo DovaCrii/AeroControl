@@ -22,8 +22,8 @@
           <th scope="col">{% translate "User" %}</th>
           <th scope="col">{% translate "Name" %}</th>
           <th scope="col">{% translate "Email" %}</th>
-          <th scope="col">{% translate "Roles" %}</th>
-          <th scope="col">{% translate "Status" %}</th>
+          <th class="cell-center" scope="col">{% translate "Roles" %}</th>
+          <th class="cell-center" scope="col">{% translate "Status" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -32,11 +32,11 @@
           <td class="fw-semibold">{{ u.username }}</td>
           <td>{{ u.get_full_name|default:"—" }}</td>
           <td class="small">{{ u.email|default:"—" }}</td>
-          <td>
+          <td class="cell-center">
             {% if u.is_superuser %}<span class="id-chip id-chip--neutral">{% translate "Superuser" %}</span>{% endif %}
             {% for group in u.groups.all %}<span class="id-chip id-chip--neutral me-2">{{ group.name }}</span>{% empty %}{% if not u.is_superuser %}<span class="text-muted">{% translate "No role" %}</span>{% endif %}{% endfor %}
           </td>
-          <td>{% if u.is_active %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>{% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Inactive" %}</span>{% endif %}</td>
+          <td class="cell-center">{% if u.is_active %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>{% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Inactive" %}</span>{% endif %}</td>
         </tr>
         {% empty %}
         <tr><td colspan="5" class="text-center text-muted py-4">{% translate "No users found." %}</td></tr>

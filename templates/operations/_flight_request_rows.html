@@ -7,11 +7,11 @@ La columna de espera es la que hace visible lo que el usuario pidió seguir: una
 solicitud presentada en SIGO que nadie contestó.{% endcomment %}
 {% for object in objects %}
 <tr data-pk="{{ object.pk }}">
-  <td><a href="{% url 'flight-request-detail' object.pk %}" class="table-primary-value"><strong>{{ object.title }}</strong></a></td>
-  <td>{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
-  <td class="text-nowrap">{{ object.radius_m|default:"—" }}{% if object.radius_m %} m{% endif %}</td>
+  <td class="wt-c-number"><a href="{% url 'flight-request-detail' object.pk %}" class="table-primary-value"><strong>{{ object.title }}</strong></a></td>
+  <td class="cell-center">{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}</td>
+  <td class="text-end text-nowrap">{{ object.radius_m|default:"—" }}{% if object.radius_m %} m{% endif %}</td>
   <td>{% if object.amc %}<span class="text-nowrap">{{ object.amc.code }}</span> <span class="text-body-secondary">{{ object.amc_distance_km }} km</span>{% else %}<span class="text-muted">—</span>{% endif %}</td>
-  <td>
+  <td class="cell-center">
     <span class="badge {% if object.status == 'closed' %}sev-nominal{% elif object.status == 'linked' %}expiry-band-ok{% elif object.status == 'filed' %}sev-advisory{% else %}sev-caution{% endif %}"><span class="d-print-none" aria-hidden="true">{% if object.status == 'closed' %}▣{% elif object.status == 'linked' %}✓{% elif object.status == 'filed' %}◆{% else %}●{% endif %}</span> {{ object.get_status_display }}</span>
     {% with waiting=object.days_waiting %}
     {% if waiting is not None %}
@@ -22,7 +22,7 @@ solicitud presentada en SIGO que nadie contestó.{% endcomment %}
     {% endif %}
     {% endwith %}
   </td>
-  <td>{% if object.flight_permission %}<a href="{% url 'permission-detail' object.flight_permission.pk %}">{{ object.flight_permission.internal_folio }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+  <td class="cell-center">{% if object.flight_permission %}<a href="{% url 'permission-detail' object.flight_permission.pk %}">{{ object.flight_permission.internal_folio }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
 </tr>
 {% empty %}
 {% comment %}LV-131: el estado vacío es el que tiene que explicar de dónde salen

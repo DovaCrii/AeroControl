@@ -29,9 +29,9 @@ argumentos ni citas: el modelo no los guarda.{% endcomment %}
 <div class="card p-4 mb-3">
   <h2 class="h6">{% translate "By day" %}</h2>
   <table class="table table-sm mb-0">
-    <thead><tr><th scope="col">{% translate "Day" %}</th><th scope="col">{% translate "Questions" %}</th><th scope="col">{% translate "Service calls" %}</th><th scope="col">{% translate "Total tokens" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Day" %}</th><th class="cell-center" scope="col">{% translate "Questions" %}</th><th class="cell-center" scope="col">{% translate "Service calls" %}</th><th class="text-end" scope="col">{% translate "Total tokens" %}</th></tr></thead>
     <tbody>
-    {% for d in days %}<tr><td>{{ d.day|date:"d-m-Y" }}</td><td>{{ d.questions }}</td><td>{{ d.calls }}</td><td>{{ d.tokens }}</td></tr>{% endfor %}
+    {% for d in days %}<tr><td>{{ d.day|date:"d-m-Y" }}</td><td class="cell-center">{{ d.questions }}</td><td class="cell-center">{{ d.calls }}</td><td class="text-end">{{ d.tokens }}</td></tr>{% endfor %}
     </tbody>
   </table>
 </div>
@@ -40,15 +40,15 @@ argumentos ni citas: el modelo no los guarda.{% endcomment %}
   <div class="col-lg-6"><div class="card p-4 h-100">
     <h2 class="h6">{% translate "By outcome" %}</h2>
     <table class="table table-sm mb-0">
-      <thead><tr><th scope="col">{% translate "Outcome" %}</th><th scope="col">{% translate "Questions" %}</th></tr></thead>
-      <tbody>{% for o in by_outcome %}<tr><td>{{ o.label }}</td><td>{{ o.questions }}</td></tr>{% empty %}<tr><td colspan="2" class="text-muted">{% translate "No data yet." %}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th scope="col">{% translate "Outcome" %}</th><th class="cell-center" scope="col">{% translate "Questions" %}</th></tr></thead>
+      <tbody>{% for o in by_outcome %}<tr><td>{{ o.label }}</td><td class="cell-center">{{ o.questions }}</td></tr>{% empty %}<tr><td colspan="2" class="text-muted">{% translate "No data yet." %}</td></tr>{% endfor %}</tbody>
     </table>
   </div></div>
   <div class="col-lg-6"><div class="card p-4 h-100">
     <h2 class="h6">{% translate "By user" %}</h2>
     <table class="table table-sm mb-0">
-      <thead><tr><th scope="col">{% translate "User" %}</th><th scope="col">{% translate "Questions" %}</th><th scope="col">{% translate "Service calls" %}</th><th scope="col">{% translate "Total tokens" %}</th></tr></thead>
-      <tbody>{% for u in by_user %}<tr><td>{{ u.user|default:"-" }}</td><td>{{ u.questions }}</td><td>{{ u.calls }}</td><td>{{ u.tokens }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">{% translate "No data yet." %}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th scope="col">{% translate "User" %}</th><th class="cell-center" scope="col">{% translate "Questions" %}</th><th class="cell-center" scope="col">{% translate "Service calls" %}</th><th class="text-end" scope="col">{% translate "Total tokens" %}</th></tr></thead>
+      <tbody>{% for u in by_user %}<tr><td>{{ u.user|default:"-" }}</td><td class="cell-center">{{ u.questions }}</td><td class="cell-center">{{ u.calls }}</td><td class="text-end">{{ u.tokens }}</td></tr>{% empty %}<tr><td colspan="4" class="text-muted">{% translate "No data yet." %}</td></tr>{% endfor %}</tbody>
     </table>
   </div></div>
 </div>

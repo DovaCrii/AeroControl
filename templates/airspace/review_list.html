@@ -24,26 +24,26 @@
       <thead>
         <tr>
           <th scope="col">{% translate "Amendment" %}</th>
-          <th scope="col">{% translate "Imported" %}</th>
-          <th scope="col">{% translate "State" %}</th>
-          <th scope="col" class="text-end">{% translate "Zones" %}</th>
-          <th scope="col" class="text-end">{% translate "Approved" %}</th>
-          <th scope="col" class="text-end">{% translate "Rejected" %}</th>
-          <th scope="col" class="text-end">{% translate "Unresolved" %}</th>
-          <th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
+          <th class="cell-center" scope="col">{% translate "Imported" %}</th>
+          <th class="cell-center" scope="col">{% translate "State" %}</th>
+          <th scope="col" class="cell-center">{% translate "Zones" %}</th>
+          <th scope="col" class="cell-center">{% translate "Approved" %}</th>
+          <th scope="col" class="cell-center">{% translate "Rejected" %}</th>
+          <th scope="col" class="cell-center">{% translate "Unresolved" %}</th>
+          <th class="cell-center" scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>
         </tr>
       </thead>
       <tbody>
         {% for row in rows %}
         <tr>
           <td>AMDT {{ row.snapshot.amdt_number|default:"?" }}{% if row.snapshot.effective_date %} <span class="text-muted small">({{ row.snapshot.effective_date|date:"d-m-Y" }})</span>{% endif %}</td>
-          <td class="text-muted small">{{ row.snapshot.fetched_at|date:"d-m-Y H:i" }}</td>
-          <td>{{ row.snapshot.get_status_display }}</td>
-          <td class="text-end">{{ row.counts.total }}</td>
-          <td class="text-end">{{ row.counts.approved }}</td>
-          <td class="text-end">{{ row.counts.rejected }}</td>
-          <td class="text-end">{{ row.counts.unresolved }}</td>
-          <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'airspace-review-snapshot' row.snapshot.pk %}">{% translate "Review" %}</a></td>
+          <td class="cell-center text-muted small">{{ row.snapshot.fetched_at|date:"d-m-Y H:i" }}</td>
+          <td class="cell-center">{{ row.snapshot.get_status_display }}</td>
+          <td class="cell-center">{{ row.counts.total }}</td>
+          <td class="cell-center">{{ row.counts.approved }}</td>
+          <td class="cell-center">{{ row.counts.rejected }}</td>
+          <td class="cell-center">{{ row.counts.unresolved }}</td>
+          <td class="cell-center"><a class="btn btn-sm btn-primary" href="{% url 'airspace-review-snapshot' row.snapshot.pk %}">{% translate "Review" %}</a></td>
         </tr>
         {% endfor %}
       </tbody>

@@ -1,5 +1,5 @@
 {% extends "generic/worktable.html" %}
-{% load aero_tags i18n %}
+{% load aero_tags i18n static %}
 {% comment %}`UX-07`: entra por la tabla de trabajo compartida. Trae con eso el
 `.page-header` (esta pantalla arrastraba un `d-flex` propio), la barra de
 selección múltiple y el orden por columna — ordenar por vencimiento es la razón
@@ -24,8 +24,8 @@ principal por la que alguien abre esta lista.{% endcomment %}
 </form>
 {% endblock %}
 {% comment %}LV-254: reparto declarado. El título es la flexible —el texto libre más
-largo— y la columna de acciones es la ancha (`col-actions-wide`): esta es la única
-lista con tres botones por fila, y en los 110 px de las demás se apilaban.{% endcomment %}
+largo—. LV-654: las acciones son «Ver» y el menú «⋯», que caben en los 110 px comunes.{% endcomment %}
+{% block extrascripts %}<script defer src="{% static 'js/row-menu.js' %}"></script>{% endblock %}
 {% block worktable_table_class %}table-normalized{% endblock %}
 {% block worktable_colgroup %}
 <colgroup>
@@ -34,18 +34,18 @@ lista con tres botones por fila, y en los 110 px de las demás se apilaban.{% en
   <col class="col-text">
   <col class="col-compact">
   <col class="col-numeric">
-  <col class="col-actions-wide">
+  <col class="col-actions">
 </colgroup>
 {% endblock %}
 {% block worktable_header %}
   {% worktable_th _("Title") "title" %}
-  {% worktable_th _("Type") "type" %}
+  {% worktable_th _("Type") "type" "" "cell-center" %}
   {% comment %}"Entidad" no ordena: es la relación genérica del documento, así
   que no hay columna por la cual ordenar.{% endcomment %}
   {% worktable_th _("Entity") "entity" %}
-  {% worktable_th _("Expiry") "expiry" %}
-  {% translate "Version" context "document version" as version_label %}{% worktable_th version_label "current" %}
-  <th scope="col" class="text-end">{% translate "Actions" %}</th>
+  {% worktable_th _("Expiry") "expiry" "" "cell-center" %}
+  {% translate "Version" context "document version" as version_label %}{% worktable_th version_label "current" "" "cell-center" %}
+  <th scope="col" class="cell-center">{% translate "Actions" %}</th>
 {% endblock %}
 {% block worktable_rows %}{% include "compliance/_document_rows.html" %}{% endblock %}
 {% block worktable_pagination %}{% include "generic/_pagination.html" %}{% endblock %}

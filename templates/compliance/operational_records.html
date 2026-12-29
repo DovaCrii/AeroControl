@@ -48,16 +48,16 @@
   <div class="table-responsive">
     <table class="table table-hover mb-0">
       <thead><tr>
-        <th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Cost center" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Title" %}</th><th scope="col" class="text-end">{% translate "Actions" %}</th>
+        <th scope="col">{% translate "Date" %}</th><th class="cell-center" scope="col">{% translate "Cost center" %}</th><th class="cell-center" scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Title" %}</th><th scope="col" class="cell-center">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
         {% for document in documents %}
         <tr>
           <td>{{ document.issue_date|date:"d-m-Y"|default:"—" }}</td>
-          <td>{% if document.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=document.cost_center.code tone=document.cost_center.color_tone title=document.cost_center extra="cc-chip" only %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
-          <td>{{ document.doc_type }}</td>
+          <td class="cell-center">{% if document.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=document.cost_center.code tone=document.cost_center.color_tone title=document.cost_center extra="cc-chip" only %}{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="cell-center">{{ document.doc_type }}</td>
           <td><a href="{% url 'document-detail' document.pk %}" class="fw-semibold">{{ document.title }}</a></td>
-          <td class="text-end">
+          <td class="cell-center">
             {% comment %}LV-92: revisar una bitácora o un check list era bajarlo
             al disco. Mismo modal que el resto.{% endcomment %}
             <a href="{% url 'document-preview' document.pk %}" class="btn btn-sm btn-outline-secondary"

@@ -42,12 +42,12 @@ are different statements.{% endcomment %}
   {% if deliverable.acceptance_checks %}
   <div class="table-responsive">
     <table class="table mb-0">
-      <thead><tr><th scope="col">{% translate "Criterion" %}</th><th scope="col" class="text-end">{% translate "Achieved" %}</th><th scope="col" class="text-end">{% translate "Required" %}</th><th scope="col" class="text-end">{% translate "Result" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Criterion" %}</th><th scope="col" class="text-end">{% translate "Achieved" %}</th><th scope="col" class="text-end">{% translate "Required" %}</th><th scope="col" class="cell-center">{% translate "Result" %}</th></tr></thead>
       <tbody>{% for label, achieved, threshold, passed in deliverable.acceptance_checks %}<tr>
         <td>{{ label }}</td>
         <td class="text-end">{{ achieved }}</td>
         <td class="text-end">{{ threshold }}</td>
-        <td class="text-end">{% if passed %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Meets criteria" %}</span>{% else %}<span class="id-chip id-chip--critical"><span class="d-print-none" aria-hidden="true">⚠</span> {% translate "Below criteria" %}</span>{% endif %}</td>
+        <td class="cell-center">{% if passed %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Meets criteria" %}</span>{% else %}<span class="id-chip id-chip--critical"><span class="d-print-none" aria-hidden="true">⚠</span> {% translate "Below criteria" %}</span>{% endif %}</td>
       </tr>{% endfor %}</tbody>
     </table>
   </div>

@@ -44,24 +44,24 @@
   <div class="table-responsive mb-4">
     <table class="table table-sm align-middle">
       <thead><tr>
-        <th scope="col">{% translate "No." %}</th>
-        <th scope="col">{% translate "Date" %}</th>
-        <th scope="col">{% translate "Start time" %}</th>
-        <th scope="col">{% translate "End time" %}</th>
+        <th class="cell-center" scope="col">{% translate "No." %}</th>
+        <th class="cell-center" scope="col">{% translate "Date" %}</th>
+        <th class="cell-center" scope="col">{% translate "Start time" %}</th>
+        <th class="cell-center" scope="col">{% translate "End time" %}</th>
         <th scope="col">{% translate "Operator" %}</th>
         <th scope="col">{% translate "Aircraft (serial no.)" %}</th>
-        <th scope="col">{% translate "Actions" %}</th>
+        <th class="cell-center" scope="col">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
       {% for n, r in rows %}
         <tr>
-          <td>{{ n }}</td>
-          <td>{{ r.actual_date|date:"d-m-Y" }}</td>
-          <td>{{ r.departure_time|time:"H:i" }}</td>
-          <td>{{ r.arrival_time|time:"H:i" }}</td>
+          <td class="cell-center">{{ n }}</td>
+          <td class="cell-center">{{ r.actual_date|date:"d-m-Y" }}</td>
+          <td class="cell-center">{{ r.departure_time|time:"H:i" }}</td>
+          <td class="cell-center">{{ r.arrival_time|time:"H:i" }}</td>
           <td>{{ r.pilot }}</td>
           <td>{{ r.aircraft.serial_number|default:r.aircraft }}</td>
-          <td class="d-flex gap-2">
+          <td class="cell-center d-flex justify-content-center gap-2">
             <a class="btn btn-sm btn-outline-primary" href="{% url 'record-detail' r.pk %}">{% translate "View" %}</a>
             {% if can_archive %}
             <form method="post" action="{% url 'record-delete' r.pk %}" class="d-inline">
@@ -87,15 +87,15 @@
     <table class="table table-sm align-middle">
       <thead><tr>
         <th scope="col">{% translate "Name" %}</th>
-        <th scope="col">{% translate "Size" %}</th>
-        <th scope="col">{% translate "Actions" %}</th>
+        <th class="text-end" scope="col">{% translate "Size" %}</th>
+        <th class="cell-center" scope="col">{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
       {% for item in flight_logs %}
         <tr>
           <td><a href="{% url 'document-detail' item.document.pk %}">{{ item.document.title }}</a></td>
-          <td>{% if item.size is not None %}{{ item.size|filesizeformat }}{% else %}—{% endif %}</td>
-          <td class="d-flex gap-2">
+          <td class="text-end">{% if item.size is not None %}{{ item.size|filesizeformat }}{% else %}—{% endif %}</td>
+          <td class="cell-center d-flex justify-content-center gap-2">
             <a class="btn btn-sm btn-outline-primary" href="{% url 'document-download' item.document.pk %}">{% translate "Download" %}</a>
             {% if item.analysis and perms.operations.view_flightrecord %}<a class="btn btn-sm btn-outline-primary" href="{% url 'flight-analysis' item.analysis.pk %}">{% translate "Flight analysis" %}</a>{% endif %}
           </td>

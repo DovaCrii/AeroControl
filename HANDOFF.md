@@ -1,5 +1,13 @@
 # HANDOFF — AeroControl
 
+## 2026-12-29 — producción en `203fe90`; rediseño visual pendiente de desplegar
+
+**Producción (`p340`) corre `203fe904`** (RESUMEN pegado 2026-12-29: `DEPLOY OK ad51f16 -> 203fe904`, 2 migraciones `registry 0049` y `0050` con respaldo restorable, 26 estáticos, health 200). Después se ejecutó `sync_current_assignments` (1 cambio aplicado) y se entregaron los comandos del timer `aerocontrol-sync-assignments` (**sin confirmar instalado**; si lo está, agregarlo a `WATCHED_JOBS`).
+
+**Pendiente de desplegar, en un solo recorrido:** PR #376, #372 y #375 (boto3, pip, ruff: **cambian dependencias**) y #400 a #406 más `LV-654` (`LV-643` a `LV-654`: barra, panel, superficies, etiquetas, tablas, textos de estado, contraste de correos). **Sin migraciones; con estáticos, plantillas y `.mo`.** Revisar tras desplegar: impresión de habilitaciones (no probada).
+
+**Abierto:** confirmar la copia de respaldos al disco externo (`aerocontrol-copia-externa`); baterías desde registros DJI (falta visto bueno y registros de muestra); selectores de movimientos; lectura automática de documentos; informes A4 con letra pequeña (diferido); cuatro insignias Bootstrap que exigen pruebas antiguas.
+
 ## 2026-12-24 — producción en `7fae4c7`; pendiente de desplegar
 
 **Producción (`p340`) corre `7fae4c7`** (desplegada 2026-12-23). **Pendiente de desplegar, en un solo recorrido y antes del 2027-01-01** (`LV-544` corrige la portada del informe y diciembre se congela entre el 1 y el 5 de enero): `LV-544` a `LV-547` y `LV-550` a `LV-554`. **Sin migraciones del proyecto; cambian dependencias** (django-axes 9.1.1; requiere `uv sync`) **y estáticos**. En este despliegue usar `bash scripts/deploy.sh --backup`: el respaldo por cambio de dependencias (`LV-554`) rige desde el siguiente. **Abierto:** `LV-548`; `LV-549` (puente de baterías, operación del usuario); gunicorn 27 sin tomar (probar antes en Linux); PR nuevos de Dependabot (#372, #375, #376) sin revisar. Las entradas de abajo quedan como historial.

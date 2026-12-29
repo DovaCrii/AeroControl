@@ -30,10 +30,10 @@
 
 {% block list_header %}
 {% worktable_th _("Operator") "operator" %}
-{% worktable_th _("Cost center") "cost_center" %}
-{% worktable_th _("Situation") "status" %}
-{% worktable_th _("Period") "since" %}
-{% if can_see_details %}<th scope="col">{% translate "DGAC credential" %}</th>{% endif %}
+{% worktable_th _("Cost center") "cost_center" "" "cell-center" %}
+{% worktable_th _("Situation") "status" "" "cell-center" %}
+{% worktable_th _("Period") "since" "" "cell-center" %}
+{% if can_see_details %}<th class="cell-center" scope="col">{% translate "DGAC credential" %}</th>{% endif %}
 {% endblock %}
 
 {% block table_body %}{% include "registry/_operatorassignment_rows.html" %}{% endblock %}

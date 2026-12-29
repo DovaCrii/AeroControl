@@ -16,13 +16,13 @@
   izquierda como texto, con cifras de ancho variable. Alineado a la derecha y con
   `tabular-nums`, comparar dos folios de la lista deja de exigir leerlos
   dígito por dígito.{% endcomment %}
-  <td class="cell-truncate cell-numeric wt-extra">{% if object.dgac_credential %}{% include "generic/_id_ref.html" with kind="folio" value=object.dgac_credential nolabel=1 only %}{% else %}—{% endif %}</td>
+  <td class="cell-center cell-truncate wt-extra">{% if object.dgac_credential %}{% include "generic/_id_ref.html" with kind="folio" value=object.dgac_credential nolabel=1 only %}{% else %}—{% endif %}</td>
   {% comment %}LV-413: el semáforo. Antes toda fecha futura iba en ámbar —también una que
   vence en 2029—, así que el color no distinguía nada. La banda sale de
   `Operator.credential_state` (cortes 30/60 de la escala de documento) y cada una se dice
   con forma, palabra y color a la vez: ⚠ vencida en rojo, ◷ ≤30 días en ámbar, ◔ 31–60 en
   azul, ✓ vigente en verde, y «Sin fecha» neutro.{% endcomment %}
-  <td class="wt-c-validity cell-status">
+  <td class="cell-center wt-c-validity cell-status">
     {% translate "Credential in force" as in_force %}{% include "registry/_expiry_badge.html" with state=object.credential_state expiry=object.credential_expiry in_force_label=in_force feminine=True %}
   </td>
   {% comment %}LV-87 (refina R4.7): columna propia, y una figura de sí/no en vez
@@ -34,7 +34,7 @@
   para ver documentos); sin PDF, «Cargar» lleva al formulario de la ficha (LV-368) para
   quien puede subirla. Lo que el icono afirma lo dice además el texto oculto, para lector
   de pantalla.{% endcomment %}
-  <td class="cell-status wt-extra">
+  <td class="cell-center cell-status wt-extra">
     {% if object.has_credential_pdf %}
     {% if can_view_documents and object.credential_pdf_id %}<a class="credential-file is-present" href="{% url 'document-detail' object.credential_pdf_id %}" title="{% translate 'DGAC credential PDF on file' %}">{% else %}<span class="credential-file is-present" title="{% translate 'DGAC credential PDF on file' %}">{% endif %}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6.5 9.6 17 4 11.4"/></svg>
@@ -51,7 +51,7 @@
   </td>
   {% comment %}LV-413: «Sin asignar» iba en `text-muted` y se perdía; ahora en el color
   secundario del texto (contraste calculado ≥ 4,5:1 en los dos temas).{% endcomment %}
-  <td class="cell-truncate wt-c-centre">{% if object.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}{% else %}<span class="op-unassigned">{% translate "Unassigned" %}</span>{% endif %}</td>
+  <td class="cell-center cell-truncate wt-c-centre">{% if object.cost_center %}{% include "generic/_id_ref.html" with kind="cc" value=object.cost_center.code tone=object.cost_center.color_tone title=object.cost_center extra="cc-chip" only %}{% else %}<span class="op-unassigned">{% translate "Unassigned" %}</span>{% endif %}</td>
   {% comment %}LV-152: la habilitación, tal como la escribe la DGAC. Era una
   insignia derivada de las habilitaciones estructuradas que decía "Vigente"
   siempre que el vencimiento fuera nulo, o sea para todas las importadas — un
@@ -67,7 +67,7 @@
     {% if object.authorizations %}{% with items=object.authorization_items %}<span class="op-quals" title="{{ object.authorizations }}">{% for item in items|slice:":4" %}<span class="op-qual">{{ item }}</span>{% endfor %}{% if items|length > 4 %}<span class="op-qual op-qual--more">+{{ items|length|add:"-4" }}</span>{% endif %}</span>{% endwith %}
     {% else %}<span class="text-muted">—</span>{% endif %}
   </td>
-  <td class="wt-c-actions text-end">
+  <td class="cell-center wt-c-actions">
     {% include "generic/_card_more.html" %}
     {% if object.is_active %}
     {% comment %}LV-369: la salida de la empresa, en el menú «⋯» de la fila. Un segundo
