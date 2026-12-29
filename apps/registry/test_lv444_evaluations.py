@@ -788,8 +788,8 @@ class TestPermissions:
 
         assert plain.status_code == 200
         assert b"Invented marker question" in plain.content
-        assert b"badge bg-success" not in plain.content
-        assert b"badge bg-success" in keyed.content
+        assert b"id-chip id-chip--ok" not in plain.content
+        assert b"id-chip id-chip--ok" in keyed.content
 
     def test_an_empty_bank_list_says_it_is_not_loaded(self):
         response = login_as("view_assessmentquestion").get(reverse("assessment-bank"))

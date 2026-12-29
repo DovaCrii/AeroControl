@@ -14,3 +14,6 @@
 .fc .fc-icon-chevron-left::before { content: "\2039"; }
 .fc .fc-icon-chevron-right::before { content: "\203A"; }
 .fc .fc-icon-x::before { content: "\00D7"; }
+
+/* LV-656 (regla de LV-654): el número del día, al centro como el nombre del día. */
+@media screen { .fc .fc-daygrid-day-top { justify-content: center; } }
