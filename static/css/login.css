@@ -51,13 +51,11 @@
   border-top: 4px solid var(--login-accent);
 }
 
-/* LV-596: la chapa Pizarra & Niebla: fondo niebla con la cuadrícula de plano, filo ámbar y el
+/* LV-596: la chapa Pizarra & Niebla: fondo niebla, filo ámbar y el
  * botón en el petróleo de la acción. */
 html:root .login-page {
   background:
     radial-gradient(520px 360px at 85% 8%, rgb(0 112 138 / 16%), transparent 70%),
-    linear-gradient(rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
-    linear-gradient(90deg, rgb(23 39 55 / 6%) 1px, transparent 1px) 0 0 / 34px 34px,
     #e8edf0;
 }
 html:root .login-card {

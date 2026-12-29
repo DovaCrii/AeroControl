@@ -8,6 +8,14 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-651 (2026-12-29) — Superficies planas y tipografía
+
+- Las cabeceras de sección son planas (tinte de la sección al 7 % y borde): se retiran los dibujos, `section-heads.js`, los fondos de módulo y sus máscaras, y el título no se parte en dos líneas.
+- Se quitan la cuadrícula de fondo (aplicación, portada y acceso), las rayas y el degradado de la ficha de aeronave, las rayas de la línea de orientación, la retícula y el halo de los estados vacíos, la entrada escalonada y la elevación de las tarjetas que no son enlace.
+- «.btn-link» y la cifra de advertencia usan los colores de la aplicación.
+- Los títulos de página y de tarjeta van en Archivo 700 (sin cambios en el papel ni en las hojas de informe).
+- Sin migraciones ni `.mo`; con estáticos (`collectstatic` y reinicio).
+
 ### LV-644 a LV-648 (2026-12-29) — Estados veraces
 
 - Un documento vencido dice «Vencido»; su versión se lee «Actual» o «Anterior», sin verde. Una versión reemplazada ya no muestra «Vigente» en la ficha ni en la sección de documentos.

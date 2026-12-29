@@ -927,6 +927,8 @@ main {
 }
 
 .btn-sm { min-height: 34px; }
+/* LV-651: Bootstrap pinta `.btn-link` con su azul. */
+.btn-link { --bs-btn-color: var(--ac-primary-hover); --bs-btn-hover-color: var(--ac-primary); --bs-btn-active-color: var(--ac-primary-hover); }
 .btn-primary { background: var(--ac-primary); border-color: var(--ac-primary); color: #fff; }
 .btn-primary:hover, .btn-primary:focus-visible { background: var(--ac-primary-hover); border-color: var(--ac-primary-hover); color: #fff; }
 .btn-outline-primary { color: var(--ac-primary); border-color: var(--ac-primary); }
@@ -993,7 +995,7 @@ input[type="file"]:hover:not(:disabled):not([readonly])::file-selector-button { 
 .summary-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.65rem 0.85rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-surface); box-shadow: var(--ac-shadow); }
 .summary-card span { color: var(--ac-text-secondary); font-size: 0.78rem; font-weight: 700; }
 .summary-card strong { color: var(--ac-primary); line-height: 1; }
-.summary-card-warning strong { color: #d97706; }
+.summary-card-warning strong { color: var(--sev-warning-text); }
 
 .empty-state {
   display: grid;
@@ -2745,7 +2747,7 @@ main h1[class],
  * orientación, de alto fijo; la cabecera (`.head-box`) va sin marco, así el título no se corre y nada
  * sobresale de las tarjetas. La portada conserva su foto. Sólo en pantalla: el papel no cambia. */
 @media screen {
-  main h1, main h1[class], .page-title { margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.75rem; }
+  main h1, main h1[class], .page-title { margin: 0; font-size: var(--fs-title); line-height: 1.75rem; }
   #main-content { padding-top: 0.75rem !important; }
   .ac-orientation { height: 1rem; margin-bottom: 0.5rem; overflow: hidden; white-space: nowrap; font-size: var(--fs-xs); line-height: 1rem; }
   .ac-orientation :is(p, ol) { flex-wrap: nowrap; margin: 0; }

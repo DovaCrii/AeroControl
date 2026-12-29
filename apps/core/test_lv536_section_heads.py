@@ -150,8 +150,8 @@ def test_the_mark_exists_only_with_a_section_and_only_on_screen():
 
     assert ".ac-orientation[data-section]::after" in block
     assert not re.search(r"\.ac-orientation::after", CSS)
-    assert "32px 2px no-repeat" in block and "64px 7px no-repeat" in block
-    assert "background-size: 32px 2px, 0 0, 100% 1px" in block
+    assert "32px 2px no-repeat" in block
+    assert "repeating-linear-gradient" not in block  # LV-651: sin rayas
     rules = re.sub(r"/\*.*?(\*/|\Z)", "", block, flags=re.S)
     top_level = re.findall(r"(?m)^[^\s}].*$", rules)
     assert top_level and all(line.startswith("@media screen") for line in top_level)
