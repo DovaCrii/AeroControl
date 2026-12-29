@@ -240,11 +240,6 @@ def test_header_and_cell_share_the_alignment(client, admin_user, world, name, ex
 
     assert response.status_code == 200
     head, row = _table(response.content.decode())
-    # Solicitudes hereda de `generic/list.html` un encabezado «Acciones» sin celda (previo a
-    # LV-654, pregunta abierta): se compara hasta donde hay celdas.
-    if url_name == "flight-request-list":
-        assert head == expected + "C"
-        head = head[: len(row)]
     assert head == row, f"{name}: encabezado {head}, celdas {row}"
     assert head == expected, name
 

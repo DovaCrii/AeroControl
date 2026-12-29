@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-655 (2026-12-29) — Ajustes de tablas
+
+- En Documentos, la columna Tipo es más ancha y deja de partirse en tres líneas.
+- Solicitudes SIGO ya no muestra un encabezado «Acciones» sin columna debajo.
+
 ### LV-654 (2026-12-29) — Tablas alineadas
 
 - Encabezado y celda llevan la misma alineación en listas, fichas, reporte, catastro, auditoría y administración: nombres y texto a la izquierda; estados, centro de costo, fechas, conteos y acciones al centro; medidas y totales a la derecha.

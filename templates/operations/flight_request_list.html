@@ -56,4 +56,7 @@ así que sin esta línea las dos pantallas se parecen más de lo que se diferenc
 <th class="cell-center" scope="col">{% translate "Permit" %}</th>
 {% endblock %}
 
+{% comment %}LV-655: las filas no tienen acciones; sin esto quedaba un encabezado sin columna.{% endcomment %}
+{% block list_actions_header %}{% endblock %}
+
 {% block table_body %}{% include "operations/_flight_request_rows.html" %}{% endblock %}
