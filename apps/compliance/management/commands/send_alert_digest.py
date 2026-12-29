@@ -24,8 +24,8 @@ BUCKET_TITLES = {
     # Distinct from the "Overdue" badge in the alert list: this labels a section
     # of several items, so it needs plural wording of its own.
     "overdue": (_("Already expired"), "#c0392b"),
-    "due_7": (_("Due within 7 days"), "#d97706"),
-    "due_15": (_("Due within 15 days"), "#b7791f"),
+    "due_7": (_("Due within 7 days"), "#a8440a"),
+    "due_15": (_("Due within 15 days"), "#7a4a00"),
     "due_30": (_("Due within 30 days"), "#2a7f78"),
 }
 
