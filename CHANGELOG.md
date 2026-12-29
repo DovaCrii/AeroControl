@@ -11,7 +11,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-652 (2026-12-29) — Contraste de los correos
 
 - En el informe ejecutivo, el gris, el naranja de «por vencer» y el verde de mejora son más oscuros y llegan a 4,5:1; el resumen de alertas usa el mismo gris.
-- Pendiente: los colores de título y fecha por tramo del resumen de alertas (se definen en `send_alert_digest.py`) no se tocaron.
+- En el resumen de alertas, los tramos de 7 y 15 días usan tonos más oscuros en el título y la fecha.
 - Sin migraciones, `.mo` ni estáticos.
 
 ### LV-643 (2026-12-29) — Color y barra

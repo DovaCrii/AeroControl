@@ -1,8 +1,8 @@
 """LV-652: the colours written in the HTML mails reach WCAG AA (4.5:1).
 
 The templates are read as source, so every branch of a conditional colour is
-checked. A colour that arrives from the context (``{{ group.color }}`` in the
-alert digest, defined in ``send_alert_digest.py``) is NOT covered here.
+checked. The per-bucket colours of the alert digest (``{{ group.color }}``) come
+from the command, so they are checked there, on the white card.
 """
 
 import re
@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 from django.conf import settings
+
+from apps.compliance.management.commands.send_alert_digest import BUCKET_TITLES
 
 EMAIL_DIR = Path(settings.BASE_DIR) / "templates" / "compliance" / "email"
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
@@ -77,3 +79,10 @@ def test_mail_text_colours_reach_aa(name):
         if _ratio(colour, background, opacity) < 4.5
     }
     assert not failing
+
+
+@pytest.mark.parametrize("bucket", BUCKET_TITLES)
+def test_digest_bucket_colours_reach_aa_on_the_white_card(bucket):
+    _, colour = BUCKET_TITLES[bucket]
+
+    assert _ratio(colour, "#ffffff", 1.0) >= 4.5
