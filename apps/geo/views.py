@@ -13,7 +13,7 @@ from django.utils.translation import gettext_lazy, ngettext
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView
 
-from apps.compliance.alerts import close_alerts_of_archived
+from apps.compliance.alerts import close_alerts_of_archived, sync_permit_alerts
 from apps.compliance.models import Document, DocumentType
 from apps.operations.models import FlightPermission
 from apps.compliance.views import save_uploaded_file, uploaded_file_cleanup
@@ -437,6 +437,7 @@ class GeoPlanArchive(ModelPermissionRequiredMixin, View):
             permission.is_active = False
             permission.save(update_fields=["is_active", "updated_at"])
             close_alerts_of_archived(permission)
+            sync_permit_alerts(permission)
             add_audit_sibling(request, permission, action="archived")
             count += 1
         return count

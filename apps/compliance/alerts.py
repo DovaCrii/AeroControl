@@ -314,6 +314,62 @@ def _subjects_of(record):
     )
 
 
+def _permit_alerts(permit_ids):
+    """Alertas de esos permisos y de sus documentos."""
+    from apps.operations.models import FlightPermission
+
+    permit_ct = ContentType.objects.get_for_model(FlightPermission)
+    return Alert.objects.filter(
+        Q(content_type=permit_ct, object_id__in=permit_ids)
+        | Q(
+            content_type=ContentType.objects.get_for_model(Document),
+            object_id__in=Document.objects.filter(
+                content_type=permit_ct, object_id__in=permit_ids
+            ).values("pk"),
+        ),
+        is_active=True,
+    )
+
+
+def sync_permit_alerts(permit, revived=False):
+    """LV-678: llevar los avisos al estado del permiso sin esperar al trabajo nocturno.
+
+    Cierra lo que dejó de ser trabajo en su faena (él mismo, o el vencido que él
+    ahora cubre), reabre lo que se cerró así y ya no lo es, atiende a su
+    antecesor y recalcula los niveles. `revived` es una corrección de estado o una
+    restauración: una renovación que revive vuelve a cerrar los avisos del anterior.
+    """
+    from apps.operations.models import FlightPermission
+
+    of_the_centre = FlightPermission.objects.filter(
+        cost_center_id=permit.cost_center_id
+    )
+    finished = of_the_centre.filter(pk__in=finished_permit_ids()).values("pk")
+    for alert in list(_permit_alerts(finished).filter(is_resolved=False)):
+        alert.resolve(
+            reason=_("Record already finished or replaced (automatic closure)"),
+            kind=Alert.KIND_FINISHED,
+            track_effectiveness=False,
+        )
+    reopen_if_still_due(
+        _permit_alerts(of_the_centre.values("pk")).filter(
+            is_resolved=True, resolution_kind=Alert.KIND_FINISHED
+        )
+    )
+    if permit.renews_id:
+        dead = permit.status == FlightPermission.STATUS_DENIED or not permit.is_active
+        if dead:
+            reopen_alerts_resolved_by(permit, (Alert.KIND_RENEWAL,))
+        elif revived:
+            resolve_expiry_alerts_for(
+                permit.renews,
+                reason=_("Renewal started: %(folio)s")
+                % {"folio": permit.internal_folio},
+                source=permit,
+            )
+    reclassify_open_alerts()
+
+
 def _resolve_archived(alert, source):
     alert.resolve(
         reason=_("Record archived (automatic closure)"),

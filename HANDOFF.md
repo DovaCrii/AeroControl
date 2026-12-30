@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-30 — alertas (`LV-675` a `LV-678`), sin push ni PR; lleva migración
+
+Ramas apiladas, un commit cada una, en el worktree `.claude/worktrees/alertas`: `codex/alertas-constancia` (`LV-675`), `codex/alertas-motor-vigente` (`LV-676`), `codex/alertas-archivo` (`LV-677`) y `codex/alertas-permisos` (`LV-678`). **Con migración `compliance/0035_alert_resolution_source`** (requiere `migrate`, con respaldo) **y `.mo`; sin estáticos ni dependencias.** La primera corrida de `generate_alerts` tras desplegar puede cerrar muchas alertas de una vez y eso cuenta como «resueltas en el período»: desplegar **después** de enviar el informe de diciembre. **No se reparan solas** las alertas cerradas antes (no guardan con qué se cerraron).
+
 ## ⏳ 2026-12-30 — producción en `d0130992`; pendiente `LV-663` a `LV-666`
 
 Producción corre `d0130992` (`DEPLOY OK`, health 200, 17 timers): `LV-658` a `LV-662` quedaron desplegados. **Pendiente de desplegar, DESPUÉS de enviar el informe de diciembre,** en un solo recorrido: `LV-663` y `LV-664` (formulario del permiso), `LV-665` (resolución JAC reconocida desde cualquier carga) y `LV-666` (asignar documento a aeronave; reemplazo de resolución). **Sin migraciones ni dependencias; con estáticos (por `LV-663`/`LV-664`) y `.mo`.** `LV-665` y `LV-666` están en la rama `codex/jac-por-contenido`, **sin push ni PR**. El borrador de diciembre se crea el **2027-01-01** (la entrada siguiente dice 2026-01-01 por error y queda como historial).
