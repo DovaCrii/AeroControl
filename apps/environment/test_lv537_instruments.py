@@ -98,6 +98,7 @@ def _lane_day(direction=None, **over):
         "night": [(0.25, 0.75)],
         "window": [(0.0, 0.25)],
         "window_label": "21:00–03:00",
+        "gnss": True,
     }
     day.update(over)
     return day
@@ -146,15 +147,15 @@ class TestGeometry:
 
     def test_every_lane_shares_the_axis_and_starts_its_cursor_on_now(self):
         day = _lane_day()
-        for kind in ("temp", "wind", "alerts", "night", "window"):
+        for kind in ("temp", "wind", "alerts", "sky"):
             svg = gnss_charts.render_lane(day, kind, kind)
             assert f'viewBox="0 0 240 {gnss_charts.LANE_HEIGHTS[kind]}"' in svg
             assert 'data-env-cursor d="M5 0V' in svg and "style=" not in svg
-        assert 'x="60" y="0.5" width="120"' in gnss_charts.render_lane(
-            day, "night", "n"
-        )
-        window = gnss_charts.render_lane(day, "window", "w")
-        assert 'x="0" y="0.5" width="60"' in window and "21:00–03:00" in window
+        sky = gnss_charts.render_lane(day, "sky", "s")
+        # La noche a todo el alto y, dentro, la ventana.
+        assert 'class="ev-night" x="60" y="0.5" width="120" height="13"' in sky
+        assert 'class="ev-window" x="0" y="3.5" width="60" height="7"' in sky
+        assert "21:00–03:00" in sky
 
     def test_one_entry_per_named_zone_with_its_distance(self):
         fact = {
@@ -180,7 +181,7 @@ class TestTheStrip:
         content = _strip(_everything(snapshot, tenants))
         for key in ("weather", "gnss", "airspace"):
             assert f"env-cell--{key}" in content, key
-        for kind in ("temp", "wind", "night", "window"):
+        for kind in ("temp", "wind", "sky"):
             _svg(content, f"ev-svg ev-svg--{kind}", f"env-gx-{kind}")
         assert "11 km/h · gusts 22" in content
         assert content.count("env-air-zone") > 0

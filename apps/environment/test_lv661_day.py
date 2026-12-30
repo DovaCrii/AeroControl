@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 from django.conf import settings as django_settings
+from django.template.loader import render_to_string
 from django.utils import translation
 
 from apps.core.testing import login_as, pin_now
@@ -78,7 +79,7 @@ class TestTheAxis:
         assert day["window"] == [] and day["window_label"] == ""
         assert all(s["temp"] is None and s["wind"] is None for s in day["slots"])
         assert day["night"] == [] and day["alerts"] == []
-        assert "No typical window" in gnss_charts.render_lane(day, "window", "w")
+        assert "No typical window" in gnss_charts.render_lane(day, "sky", "w")
 
 
 class TestTheForecast:
@@ -143,11 +144,34 @@ class TestThePanelBlock:
         html = _strip(client)
         assert re.search(r'<input type="range"[^>]*max="23"[^>]*hidden>', html)
         assert html.count("data-env-row") == 24
-        for kind in ("temp", "wind", "night", "window"):
+        for kind in ("temp", "wind", "sky"):
             assert f"ev-svg--{kind}" in html, kind
         assert html.count("data-env-cursor") == html.count('class="ev-svg ')
         assert 'hx-trigger="env-refresh"' in html and "every " not in html
         assert "env-badge" not in html and "wx-ico" not in html
+        # El centelleo se dice una sola vez, junto a su carril.
+        assert html.count("env-cell--gnss") == 1
+        assert html.index('class="env-day"') < html.index("env-cell--gnss")
+        assert html.index("env-cell--gnss") < html.index('class="ev-axis"')
+
+    def test_each_named_zone_is_one_line_and_keeps_its_data(self):
+        pair = {
+            "name": "Zona larga de prueba",
+            "code": "SC-D1",
+            "kind_label": "Danger zone",
+            "distance_km": 5.6,
+            "permit_site": "CC-1",
+            "permit_number": "77",
+        }
+        fact = {"state": "ok", "sites": 1, "count": 1, "more": 0, "pairs": [pair]}
+        airspace = {"line": {"level": "info", "text": "x"}, "fact": fact, "url": "/"}
+        html = render_to_string("environment/_strip.html", {"airspace": airspace})
+        assert 'title="Danger zone · Zona larga de prueba"' in html
+        assert "5.6 km · CC-1</span>" in html and "Permit 77" in html
+        css = (
+            Path(django_settings.BASE_DIR) / "static" / "css" / "dashboard.css"
+        ).read_text("utf-8")
+        assert "flex-wrap: nowrap" in css.split(".pn-env .env-air-pairs li {")[1][:80]
 
     def test_it_never_uses_an_inline_style(self, on):
         client = login_as(VIEW)

@@ -308,7 +308,7 @@ class TestTheStripWindow:
         client = login_as(VIEW)
         _city(client)
         html = _strip(client)
-        assert 'role="img"' in html and 'id="env-gx-window-t"' in html
+        assert 'role="img"' in html and 'id="env-gx-sky-t"' in html
         assert "env-gx-clock" not in html
         assert re.search(r"Typical window: \d\d:\d\d–\d\d:\d\d", html)
 

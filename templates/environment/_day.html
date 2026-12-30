@@ -1,6 +1,6 @@
 {% load i18n gnss_charts %}{% comment %}LV-661: los carriles de 24 horas de «Entorno hoy», sobre un mismo eje que empieza en la hora actual. La tabla es la alternativa textual completa y, con JavaScript, la fuente de la que `environment-day.js` copia la hora elegida.{% endcomment %}
 <div class="env-day">
-  <p class="ev-hour"><b data-env-out="when">{{ day.slots.0.when }}</b> <span data-env-out="notes">{{ day.slots.0.notes }}</span></p>
+  <p class="ev-hour"><b data-env-out="when">{{ day.slots.0.when }}</b><span data-env-out="notes">{{ day.slots.0.notes }}</span></p>
   <div class="ev-chart">
     {% if day.temp_high is not None %}
     <p class="ev-head"><span>{% translate "Temperature" %}</span> <span>{% blocktranslate with high=day.temp_high low=day.temp_low %}max {{ high }}° · min {{ low }}°{% endblocktranslate %}</span></p>
@@ -14,13 +14,16 @@
     <p class="ev-head"><span>{% translate "Weather notices" %}</span></p>
     {% env_lane day "alerts" %}
     {% endif %}
-    {% if day.has_night %}
-    <p class="ev-head"><span>{% translate "Night" %}</span></p>
-    {% env_lane day "night" %}
-    {% endif %}
     {% if day.gnss %}
-    <p class="ev-head"><span>{% if day.window_label %}{% blocktranslate with window=day.window_label %}Typical window: {{ window }}{% endblocktranslate %}{% else %}{% translate "No typical window in the next 24 hours" %}{% endif %}</span></p>
-    {% env_lane day "window" %}
+    <div class="env-cell env-cell--gnss env-cell--{{ gnss.level }}">
+      <h3 class="visually-hidden">{% translate "GNSS scintillation" %}</h3>
+      <p class="env-cell-line">{% if gnss.level != "info" %}<span class="env-lvl env-lvl--{{ gnss.level }}"><span aria-hidden="true">{{ gnss.symbol }}</span> {{ gnss.level_label }}</span> {% endif %}<span>{{ gnss.text }}</span></p>
+      <p class="ev-head">{% if day.has_night %}<span><i class="ev-key ev-key--night" aria-hidden="true"></i>{% translate "Night" %}</span> {% endif %}<span>{% if day.window_label %}<i class="ev-key ev-key--window" aria-hidden="true"></i>{% blocktranslate with window=day.window_label %}Typical window: {{ window }}{% endblocktranslate %}{% else %}{% translate "No typical window in the next 24 hours" %}{% endif %}</span></p>
+      {% env_lane day "sky" %}
+    </div>
+    {% elif day.has_night %}
+    <p class="ev-head"><span><i class="ev-key ev-key--night" aria-hidden="true"></i>{% translate "Night" %}</span></p>
+    {% env_lane day "sky" %}
     {% endif %}
     <div class="ev-axis" aria-hidden="true">{% for tick in day.ticks %}<span>{{ tick }}</span>{% endfor %}</div>
   </div>

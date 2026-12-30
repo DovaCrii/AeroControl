@@ -153,16 +153,17 @@ def wind_origin(direction):
 
 
 # Alto (px, 1:1 con el viewBox) de cada carril de las 24 horas (LV-661). El ancho se estira.
-LANE_HEIGHTS = {"temp": 48, "wind": 32, "alerts": 12, "night": 10, "window": 10}
+# «sky» junta la noche y la ventana típica de centelleo en un solo carril.
+LANE_HEIGHTS = {"temp": 36, "wind": 24, "alerts": 10, "sky": 14}
 
 
 def _slot_x(index):
     return index * SLOT_WIDTH + SLOT_WIDTH / 2
 
 
-def _blocks(spans, css_class, height):
+def _blocks(spans, css_class, height, top=0):
     return "".join(
-        f'<rect class="{css_class}" x="{_n(x0 * DAY_WIDTH)}" y="0.5" '
+        f'<rect class="{css_class}" x="{_n(x0 * DAY_WIDTH)}" y="{top + 0.5}" '
         f'width="{_n((x1 - x0) * DAY_WIDTH)}" height="{height - 1}"/>'
         for x0, x1 in spans
     )
@@ -176,7 +177,7 @@ def _temp_points(day, height):
         return []
     low, high = day["temp_low"], day["temp_high"]
     span = (high - low) or 1
-    return [(i, 6 + (high - temp) / span * (height - 18)) for i, temp in known]
+    return [(i, 5 + (high - temp) / span * (height - 11)) for i, temp in known]
 
 
 def _temp_lane(day, height):
@@ -241,15 +242,17 @@ def render_lane(day, kind, uid):
         title = _("Alerts: %(names)s.") % {
             "names": ", ".join(str(a["label"]) for a in day["alerts"]) or _("none")
         }
-    elif kind == "night":
-        body, title = _blocks(day["night"], "ev-night", height), _("Night hours")
-    else:
-        body = _blocks(day["window"], "ev-window", height)
-        title = (
-            _("Typical window: %(window)s.") % {"window": day["window_label"]}
-            if day["window_label"]
-            else _("No typical window in these 24 hours.")
-        )
+    else:  # «sky»: la noche y, dentro de ella, la ventana típica
+        body = _blocks(day["night"], "ev-night", height)
+        body += _blocks(day["window"], "ev-window", height - 6, 3)
+        parts = [_("Night hours")] if day["night"] else []
+        if day["window_label"]:
+            parts.append(
+                _("Typical window: %(window)s.") % {"window": day["window_label"]}
+            )
+        elif day["gnss"]:
+            parts.append(_("No typical window in these 24 hours."))
+        title = " · ".join(str(part) for part in parts)
     grid = "".join(
         f'<path class="ev-grid" d="M{x} 0V{height}"/>' for x in (60, 120, 180)
     )
