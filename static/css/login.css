@@ -51,26 +51,20 @@
   border-top: 4px solid var(--login-accent);
 }
 
-/* LV-596: la chapa Pizarra & Niebla: fondo niebla, filo ámbar y el
- * botón en el petróleo de la acción. */
-html:root .login-page {
-  background:
-    radial-gradient(520px 360px at 85% 8%, rgb(0 112 138 / 16%), transparent 70%),
-    #e8edf0;
-}
+/* LV-596 / LV-679: la chapa Pizarra & Niebla: fondo niebla y botón en el petróleo de la acción. */
+html:root .login-page { background-color: #dbe4e9; }
 html:root .login-card {
   border-color: #c1ccd3;
-  border-top: 6px solid var(--login-amber);
-  box-shadow: 0 24px 48px -20px rgb(23 39 55 / 45%);
+  border-top: 1px solid #c1ccd3;
+  box-shadow: 0 12px 28px -16px rgb(23 39 55 / 35%);
 }
 html:root .login-card .btn-primary { background: #00708a; color: #ffffff; }
 html:root .login-card .btn-primary:hover { background: #005a70; color: #ffffff; }
 
 .login-logo { text-align: center; margin-bottom: 1rem; }
 .login-logo img { width: 64px; height: 64px; }
-/* El emblema completo (acceso y bloqueo) necesita tamaño para que se vean anillo, hélices y marcas.
-   El margen negativo come relleno de la tarjeta: en un teléfono la página no gana desplazamiento. */
-.login-logo img.brand-logo { width: clamp(6rem, 26vw, 7.5rem); height: auto; margin-top: -1.5rem; }
+/* El emblema completo (acceso y bloqueo) necesita tamaño para que se vean anillo, hélices y marcas. */
+.login-logo img.brand-logo { width: clamp(6rem, 26vw, 7.5rem); height: auto; }
 .login-title {
   font-weight: 700;
   font-size: 1.85rem;
@@ -127,7 +121,6 @@ html:root .login-card .btn-primary:hover { background: #005a70; color: #ffffff; 
 .login-card input:focus {
   border-color: var(--login-accent);
   outline: 0;
-  box-shadow: 0 0 0 0.2rem rgb(8 127 120 / 18%);
 }
 .login-card input:focus-visible,
 .login-card .btn-primary:focus-visible {
@@ -202,4 +195,64 @@ html:root .login-card .btn-primary:hover { background: #005a70; color: #ffffff; 
   margin-top: 1.25rem;
   font-size: 0.85rem;
   color: var(--login-footer);
+}
+
+/* Acceso y bloqueo: banda pizarra con curvas de nivel, franja de entorno, formulario y pie.
+   `html:root` gana a identity.css e imagery.css, que cargan después. */
+html:root .login-card--banded { max-width: 448px; padding: 0; overflow: hidden; }
+html:root .login-page--single { grid-template-columns: minmax(0, 1fr); }
+
+.login-band { padding: 1.5rem 2rem 1.25rem; background-color: #0f2740; color: #f0f5f8; }
+.login-id { display: flex; align-items: center; gap: 1rem; }
+html:root .login-band .login-logo { flex: none; margin: 0; }
+html:root .login-band :is(.login-title, .login-name) {
+  margin: 0; color: #f0f5f8; text-align: left;
+  font-family: var(--id-display, system-ui, sans-serif);
+  font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+}
+html:root .login-band .login-subtitle {
+  margin: 0.25rem 0 0; color: #c3d3e2; text-align: left;
+  font-size: 0.85rem; font-weight: 600; line-height: 1.4;
+}
+html:root .login-heading {
+  margin: 0.25rem 0 0; color: #f0f5f8;
+  font-family: var(--id-display, system-ui, sans-serif); font-stretch: 90%;
+  font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2;
+}
+.login-band::after { content: ""; display: block; width: 4rem; height: 4px; margin-top: 0.75rem; background: #ffb938; }
+
+html:root .login-card--banded .login-where {
+  flex-wrap: wrap; justify-content: flex-start; margin: 0; padding: 0.5rem 2rem;
+  background: var(--login-help-bg); border-bottom: 1px solid #c1ccd3;
+}
+html:root .login-card--banded .login-where--test { background: #fdf1dc; border-bottom-color: #d9a24d; }
+html:root .login-where code { background: #ffffff; overflow-wrap: anywhere; }
+
+.login-body { padding: 1.5rem 2rem 1.25rem; }
+html:root .login-body .form-label { margin-bottom: 0.35rem; font-size: 0.92rem; }
+html:root .login-body :is(input, .btn-primary) { min-height: 48px; }
+html:root .login-body .login-reveal { bottom: 6px; }
+html:root .login-body .login-help {
+  margin-top: 1rem; padding: 0.75rem 0 0; background: none;
+  border-top: 1px solid #c1ccd3; border-radius: 0; font-size: 0.85rem;
+}
+html:root .login-card--banded .login-footer {
+  margin: 0; padding: 1rem 2rem 0.75rem;
+  background: var(--login-help-bg); border-top: 1px solid #c1ccd3;
+}
+
+@media (forced-colors: none) {
+  .login-band { background-image: url("../img/surface/contour-dark.svg"); background-size: 480px 360px; }
+}
+@media (min-width: 769px) and (forced-colors: none) {
+  html:root .login-page { background-image: url("../img/surface/contour-light.svg"); background-size: 640px 480px; }
+}
+@media (prefers-contrast: more) {
+  html:root :is(.login-page, .login-band) { background-image: none; }
+}
+@media (max-width: 575.98px) {
+  html:root .login-main { padding: 1rem; }
+  .login-band { padding: 1.25rem 1.25rem 1rem; }
+  html:root .login-heading { margin-top: 0.75rem; font-size: 1.5rem; }
+  html:root .login-card--banded :is(.login-where, .login-body, .login-footer) { padding-inline: 1.25rem; }
 }

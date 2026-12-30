@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-679 (2026-12-30) — Acceso y bloqueo rediseñados
+
+- La tarjeta del acceso tiene una banda con el saludo «Acceso a operaciones», una franja que dice en qué entorno se está, el formulario y el pie. El bloqueo sigue la misma forma.
+- El botón «Mostrar» ya no se desplaza cuando aparece el aviso de Bloq Mayús.
+- Sin migraciones; con estáticos y `.mo` (`collectstatic` y reinicio).
+
 ### LV-671 (2026-12-30) — Fondo con curvas de nivel
 
 - El área de trabajo, la barra superior y el menú llevan curvas de nivel tenues en pantallas anchas. No aparecen al imprimir, en teléfonos ni con contraste alto.

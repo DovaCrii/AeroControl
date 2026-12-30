@@ -11,6 +11,7 @@
         crossorigin="anonymous">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <link rel="stylesheet" href="{% static 'css/identity.css' %}">
   <link rel="stylesheet" href="{% static 'css/imagery.css' %}">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/aerocontrol-mark.svg' %}">
   <script src="{% static 'js/theme-init.js' %}"></script>
@@ -28,15 +29,18 @@ depende de ningún context processor — la lección de `LV-215`, donde una pág
 de error terminó apoyada en el orden de los middleware.{% endcomment %}
 
 <body>
-  <div class="login-page">
-    <div class="login-card">
-      <div class="login-logo">
-        <img class="brand-logo brand-logo--on-light" src="{% static 'img/aerocontrol-emblem-on-light.svg' %}" alt="AeroControl">
-        <img class="brand-logo brand-logo--on-dark" src="{% static 'img/aerocontrol-emblem-on-dark.svg' %}" alt="AeroControl">
+  <div class="login-page login-page--single">
+    <div class="login-main">
+    <div class="login-card login-card--banded">
+      <div class="login-band">
+        <div class="login-id">
+          <div class="login-logo"><img class="brand-logo" src="{% static 'img/aerocontrol-emblem-on-dark.svg' %}" alt="" width="96" height="96"></div>
+          <p class="login-name">AeroControl</p>
+        </div>
+        <h1 class="login-heading">{% translate "Account held" %}</h1>
+        <div class="login-subtitle">{% translate "Too many failed sign-in attempts." %}</div>
       </div>
-      <h1 class="login-title">{% translate "Account held" %}</h1>
-      <div class="login-subtitle">{% translate "Too many failed sign-in attempts." %}</div>
-
+      <div class="login-body">
       <div class="alert alert-warning login-alert" role="alert">
         {% blocktranslate count minutes=cooloff_minutes %}Try again in {{ minutes }} minute.{% plural %}Try again in {{ minutes }} minutes.{% endblocktranslate %}
       </div>
@@ -53,8 +57,9 @@ de error terminó apoyada en el orden de los middleware.{% endcomment %}
         <br>{% translate "If you need it lifted sooner, the administrator can clear it from the administration centre." %}
         {% endif %}
       </div>
-
+      </div>
       <div class="login-footer">{% translate "Internal system" %} · J.E.J. Ingeniería S.A.</div>
+    </div>
     </div>
   </div>
 </body>
