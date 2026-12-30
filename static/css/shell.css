@@ -31,7 +31,7 @@ html:root .sidebar {
   --ac-focus-ring: var(--ac-shell-focus);
   --ac-primary: var(--ac-shell-muted);
   --ac-primary-soft: var(--ac-shell-selected);
-  --id-sec-flight: #4db5ff; --id-sec-compliance: #a18bff; --id-sec-fleet: #db7dff; --id-sec-sites: #ff6fb5; --id-sec-reports: #3fd6b8;
+  --id-sec-flight: #4db5ff; --id-sec-compliance: #a18bff; --id-sec-documents: #93d465; --id-sec-fleet: #db7dff; --id-sec-sites: #ff6fb5; --id-sec-reports: #3fd6b8;
   color-scheme: dark;
   background: var(--ac-shell-bg);
   color: var(--ac-shell-text);

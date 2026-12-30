@@ -105,6 +105,7 @@ def test_the_menu_order():
     assert [group.key for group in NAV_GROUPS] == [
         "flight",
         "compliance",
+        "documents",
         "fleet",
         "sites",
         "reports",

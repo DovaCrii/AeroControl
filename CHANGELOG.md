@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-669 (2026-12-30) — «Todos los documentos» vuelve al menú
+
+- El menú lateral tiene un grupo «Documentos» con «Todos los documentos» y «Documentos de la empresa» (antes en Cumplimiento). Ambos piden `view_document`.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
+
 ### LV-668 (2026-12-30) — Un solo vigente por serie de la aeronave
 
 - En la resolución de la JAC, el certificado de inscripción y la inspección del dron, un documento vencido ya no deja la aeronave «no operativa» si otro de la misma serie sigue en vigor. Los demás tipos no cambian.
