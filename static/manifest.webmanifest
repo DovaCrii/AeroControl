@@ -18,7 +18,7 @@
       "purpose": "any"
     },
     {
-      "src": "/static/img/aerocontrol-mark.svg",
+      "src": "/static/img/aerocontrol-maskable.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"

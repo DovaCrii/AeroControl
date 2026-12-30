@@ -18361,5 +18361,9 @@ msgstr "La aeronave %(registration)s no pertenece al centro de costo %(code)s."
 msgid "The resolution names several DGAC registries (%(registries)s); choose the aircraft."
 msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la aeronave."
 
+#: templates/registration/login.html
+msgid "Access to operations"
+msgstr "Acceso a operaciones"
+
 msgid "The token has expired."
 msgstr "El token venció."

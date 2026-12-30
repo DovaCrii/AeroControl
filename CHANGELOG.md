@@ -8,6 +8,24 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-679 (2026-12-30) — Acceso y bloqueo rediseñados
+
+- La tarjeta del acceso tiene una banda con el saludo «Acceso a operaciones», una franja que dice en qué entorno se está, el formulario y el pie. El bloqueo sigue la misma forma.
+- El botón «Mostrar» ya no se desplaza cuando aparece el aviso de Bloq Mayús.
+- Sin migraciones; con estáticos y `.mo` (`collectstatic` y reinicio).
+
+### LV-671 (2026-12-30) — Fondo con curvas de nivel
+
+- El área de trabajo, la barra superior y el menú llevan curvas de nivel tenues en pantallas anchas. No aparecen al imprimir, en teléfonos ni con contraste alto.
+- Sin migraciones; con estáticos (`collectstatic` y reinicio).
+
+### LV-670 (2026-12-30) — Nuevo símbolo de AeroControl
+
+- El símbolo pasa a un ala de despegue vertical dentro del anillo de su espacio aéreo. En la pestaña, la barra, las páginas de error y el ícono instalable va reducido; en el acceso y el bloqueo, completo.
+- El emblema del acceso y del bloqueo se ve más grande, para que se distingan el anillo, las hélices y las marcas.
+- El ícono instalable recortable (`maskable`) tiene su propio archivo, para que el recorte no corte el dibujo.
+- Sin migraciones; con estáticos (`collectstatic` y reinicio).
+
 ### LV-673 (2026-12-30) — Tokens de API con vencimiento y revocación
 
 - `API_TOKEN_MAX_AGE_DAYS` (0 = sin vencimiento) y `API_TOKEN_ENDPOINT_ENABLED`.

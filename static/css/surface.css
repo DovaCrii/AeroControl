@@ -1,0 +1,16 @@
+/* LV-671: curvas de nivel. Sólo pantalla (media="screen" en base.html). Sin degradado, sombra ni
+   animación. La línea se aleja del color del texto: clara en el área de trabajo, oscura en barra y menú. */
+@media (min-width: 769px) and (forced-colors: none) {
+  html:root #main-content {
+    background-image: url("../img/surface/contour-light.svg");
+    background-size: 480px 360px;
+  }
+  html:root .navbar.navy,
+  html:root .sidebar {
+    background-image: url("../img/surface/contour-dark.svg");
+    background-size: 480px 360px;
+  }
+}
+@media (prefers-contrast: more) {
+  html:root :is(#main-content, .navbar.navy, .sidebar) { background-image: none; }
+}
