@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-664 (2026-12-30) — Selector de aeronaves y operadores
+
+- En el permiso de vuelo, las aeronaves van en filas con matrícula, modelo, número de serie y seguro; los operadores siguen en rejilla. Lo elegido aparece en etiquetas que permiten quitarlo, con lo vencido destacado (avisa, no bloquea).
+- Cada selector es un grupo con nombre accesible y `id` propio, así que el enlace del resumen de errores llega. En angosto cada fila se apila.
+- Sin migraciones ni consultas nuevas; con `.mo` y estáticos (`collectstatic` y reinicio).
 ### LV-663 (2026-12-30) — Permiso de vuelo a todo el ancho
 
 - El formulario del permiso (alta y edición) usa todo el ancho: rejilla de 12 columnas (`css/forms.css`, reutilizable), secciones numeradas con filete y un resumen lateral fijo con «Falta completar» / «Con errores», y Guardar, Guardar borrador y Cancelar (enlace).

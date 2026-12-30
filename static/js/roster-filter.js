@@ -100,6 +100,68 @@
       scopeToggle.setAttribute('aria-pressed', showOthers ? 'true' : 'false');
     }
 
+    // LV-664: lo elegido como botones que lo quitan. Todo por `textContent`.
+    var chips = roster.querySelector('[data-roster-chips]');
+    var chipSignature = null;
+
+    function addText(parent, className, text, decorative) {
+      var span = document.createElement('span');
+      span.className = className;
+      span.textContent = text;
+      if (decorative) span.setAttribute('aria-hidden', 'true');
+      parent.appendChild(span);
+    }
+
+    function removeChip(box, index) {
+      box.checked = false;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      // El botón pulsado ya no existe: el foco pasa al siguiente, al anterior o
+      // al buscador, nunca se pierde en el `body`.
+      var left = chips.querySelectorAll('button');
+      var next = left[index] || left[index - 1] || search;
+      if (next) next.focus();
+    }
+
+    function paintChips() {
+      if (!chips) return;
+      var chosen = items.filter(function (item) {
+        var box = item.querySelector('input[type="checkbox"]');
+        return box && box.checked;
+      });
+      var signature = chosen
+        .map(function (item) {
+          return item.querySelector('input').value;
+        })
+        .join(' ');
+      if (signature === chipSignature) return;
+      chipSignature = signature;
+      chips.replaceChildren();
+      chips.hidden = !chosen.length;
+      chosen.forEach(function (item, index) {
+        var box = item.querySelector('input[type="checkbox"]');
+        var name = item.dataset.rosterChip;
+        var expired = item.dataset.rosterExpired;
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'roster-chip' + (expired ? ' is-expired' : '');
+        button.disabled = box.disabled;
+        var label = format(chips.dataset.rosterRemoveLabel, { name: name });
+        button.setAttribute('aria-label', expired ? label + ' · ' + expired : label);
+        if (expired) {
+          button.title = expired;
+          addText(button, 'roster-chip-mark', '⚠', true);
+        }
+        addText(button, 'roster-chip-name', name);
+        addText(button, 'roster-chip-remove', '×', true);
+        button.addEventListener('click', function () {
+          removeChip(box, index);
+        });
+        var entry = document.createElement('li');
+        entry.appendChild(button);
+        chips.appendChild(entry);
+      });
+    }
+
     function apply() {
       var needle = fold(search ? search.value : '');
       var wantSelected = Boolean(onlySelected && onlySelected.checked);
@@ -144,6 +206,7 @@
             });
       }
       paintScope(scope);
+      paintChips();
     }
 
     if (scopeSource) {

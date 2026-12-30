@@ -18257,3 +18257,9 @@ msgstr "Con errores"
 
 msgid "See the errors"
 msgstr "Ver los errores"
+
+msgid "Chosen"
+msgstr "Elegidos"
+
+msgid "Remove {name}"
+msgstr "Quitar {name}"
