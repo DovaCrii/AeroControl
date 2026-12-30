@@ -1,0 +1,153 @@
+/* LV-663: formularios a todo el ancho. Reutilizable: `.form-shell.fx-form` > `form` >
+   `.fx-layout` > (`.fx-main` con `.fx-grid`/`.fx-cell--N`) + `.fx-aside`.
+   El ancho se decide por el del **contenedor** (la barra lateral cambia de tamaño), no por la ventana. */
+
+/* `overflow: visible`: la tarjeta recorta y eso anula el `position: sticky` de la barra y del resumen.
+   El contador se reinicia en `.fx-main`: `container-type` aísla los contadores de la tarjeta. */
+main .form-shell.fx-form { max-width: none; container-type: inline-size; overflow: visible; }
+.fx-form .fx-main { counter-reset: id-section; min-width: 0; }
+
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1rem;
+  align-items: start;
+}
+.fx-cell { grid-column: span 12; min-width: 0; }
+
+@container (min-width: 36rem) {
+  .fx-cell--3 { grid-column: span 6; }
+  .fx-cell--4 { grid-column: span 6; }
+  .fx-cell--6 { grid-column: span 6; }
+}
+
+/* Angosto: la columna lateral se disuelve y las acciones quedan fijas abajo (sticky respecto de
+   `.fx-layout`, así no tapan el final de la página). */
+.fx-aside { display: contents; }
+.fx-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 0.6rem 0.75rem;
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius) var(--ac-radius) 0 0;
+  box-shadow: var(--ac-shadow);
+}
+
+@container (max-width: 57.98rem) {
+  .fx-actions { padding-inline: 0.5rem; }
+  .fx-actions .btn { padding-inline: 0.55rem; font-size: 0.875rem; }
+}
+
+@container (min-width: 58rem) {
+  .fx-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: 2rem;
+    align-items: start;
+  }
+  .fx-cell--3 { grid-column: span 3; }
+  .fx-cell--4 { grid-column: span 4; }
+  .fx-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    position: sticky;
+    top: calc(var(--ac-sidebar-top, 61px) + 1rem);
+    max-height: calc(100vh - var(--ac-sidebar-top, 61px) - 2rem);
+    overflow-y: auto;
+  }
+  .fx-aside .form-draft { margin-top: 0 !important; }
+  .fx-actions {
+    position: static;
+    flex-direction: column;
+    align-items: stretch !important;
+    margin-top: 0 !important;
+    border-radius: var(--ac-radius);
+    box-shadow: none;
+  }
+}
+
+/* Que el campo con foco no quede bajo la barra fija (WCAG 2.4.11). */
+@media (max-width: 1199.98px) {
+  html:has(.fx-form) { scroll-padding-bottom: 6rem; }
+}
+
+/* Resumen lateral. */
+.fx-summary {
+  margin-top: 1rem;
+  padding: 0.85rem 0.9rem;
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+}
+@container (min-width: 58rem) {
+  .fx-summary { margin-top: 0; box-shadow: var(--ac-shadow); }
+}
+.fx-summary-title { margin-bottom: 0.5rem; font-weight: 700; }
+.fx-summary-errors { margin-bottom: 0.5rem; font-size: var(--id-fs-sm); }
+.fx-summary ol { list-style: none; margin: 0; padding: 0; counter-reset: fx-item; }
+.fx-summary li {
+  counter-increment: fx-item;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: baseline;
+  padding-block: 0.4rem;
+  border-top: 1px solid var(--ac-border);
+  font-size: 0.875rem;
+}
+.fx-summary li::before {
+  content: counter(fx-item, decimal-leading-zero);
+  color: var(--ac-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.fx-summary li a { color: var(--ac-text); text-decoration: none; }
+.fx-summary li a:hover, .fx-summary li a:focus-visible { text-decoration: underline; }
+.fx-summary [data-fx-state] { grid-column: 2; font-size: 0.78rem; font-weight: 700; }
+.fx-summary [data-fx-state]:empty { display: none; }
+.fx-summary .fx-count { grid-column: 2; font-size: 0.78rem; color: var(--ac-text-secondary); }
+.fx-summary .fx-count:empty { display: none; }
+.fx-summary [data-fx-state="missing"] { color: var(--sev-warning-text); }
+.fx-summary [data-fx-state="error"] { color: var(--sev-critical-text); }
+
+/* Secciones: número y filete, sobre una sola superficie. */
+.fx-form .cc-form-section > legend.section-title,
+.fx-form .permit-form-optional > summary.section-title {
+  counter-increment: id-section;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ac-text);
+}
+.fx-form .cc-form-section > legend.section-title::before,
+.fx-form .permit-form-optional > summary.section-title::before {
+  content: counter(id-section, decimal-leading-zero);
+  color: var(--ac-primary);
+  font-variant-numeric: tabular-nums;
+}
+.fx-form .cc-form-section > legend.section-title::after,
+.fx-form .permit-form-optional > summary.section-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--ac-border);
+}
+/* `display: flex` quita el triángulo nativo del `summary`: se dibuja uno propio. */
+.fx-form .permit-form-optional > summary.section-title { list-style: none; }
+.fx-form .permit-form-optional > summary.section-title::-webkit-details-marker { display: none; }
+.fx-chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.permit-form-optional[open] .fx-chevron { transform: rotate(45deg); }
+.fx-form [data-fx-section] { scroll-margin-top: calc(var(--ac-sidebar-top, 61px) + 1rem); }

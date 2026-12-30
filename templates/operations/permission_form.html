@@ -12,7 +12,10 @@ Misma forma que `LV-36` le dio al centro de costo: `fieldset` con `legend`, los
 campos ordinarios por `as_crispy_field` y los dos rosters por su propio partial.
 No se toca `Meta.fields` ni el orden de guardado; lo que cambia es dónde se lee
 cada cosa.{% endcomment %}
-<div class="form-shell card p-4 head-box">
+{% comment %}LV-663: a todo el ancho, con rejilla de 12 columnas y un resumen lateral
+(`css/forms.css`, reutilizable). El resumen va **después** de los campos en el DOM y dentro del mismo
+`form`; en angosto se disuelve (`display: contents`) y las acciones quedan fijas abajo.{% endcomment %}
+<div class="form-shell fx-form card p-4 head-box">
   <div class="page-header">
     <h1 class="h3">{% if title %}{{ title }}{% elif view.object %}{{ view.object }}{% else %}{% translate "New record" %}{% endif %}</h1>
   </div>
@@ -36,26 +39,33 @@ cada cosa.{% endcomment %}
     {% include "generic/_form_errors.html" %}
     {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
 
-    <fieldset class="cc-form-section mb-4">
+    <div class="fx-layout">
+    <div class="fx-main">
+
+    <fieldset class="cc-form-section mb-4" id="fx-permit" data-fx-section>
       <legend class="h6 section-title mb-3">{% translate "The permit" %}</legend>
       {% comment %}LV-101 saca `status` del formulario de edición, así que el
       tramo se pregunta por el campo en vez de asumirlo.{% endcomment %}
-      {% if "status" in form.fields %}{{ form.status|as_crispy_field }}{% endif %}
-      {{ form.permission_number|as_crispy_field }}
+      <div class="fx-grid">
+      {% if "status" in form.fields %}<div class="fx-cell fx-cell--6">{{ form.status|as_crispy_field }}</div>{% endif %}
+      <div class="fx-cell fx-cell--{% if "status" in form.fields %}6{% else %}12{% endif %}">{{ form.permission_number|as_crispy_field }}</div>
+      </div>
     </fieldset>
 
     {% comment %}LV-453: el contrato va **antes** de quién vuela, porque el centro de
     costo acota los dos rosters: se ven primero los drones y operadores asignados a
     esa faena, y un botón muestra los de otros centros de costo (`roster-filter.js`).
     {% endcomment %}
-    <fieldset class="cc-form-section mb-4">
+    <fieldset class="cc-form-section mb-4" id="fx-contract" data-fx-section>
       <legend class="h6 section-title mb-3">{% translate "Contract and purpose" %}</legend>
-      {{ form.cost_center|as_crispy_field }}
-      {{ form.purpose|as_crispy_field }}
-      {{ form.purpose_detail|as_crispy_field }}
+      <div class="fx-grid">
+      <div class="fx-cell fx-cell--6">{{ form.cost_center|as_crispy_field }}</div>
+      <div class="fx-cell fx-cell--6">{{ form.purpose|as_crispy_field }}</div>
+      <div class="fx-cell fx-cell--12">{{ form.purpose_detail|as_crispy_field }}</div>
+      </div>
     </fieldset>
 
-    <fieldset class="cc-form-section mb-4">
+    <fieldset class="cc-form-section mb-4" id="fx-who" data-fx-section>
       <legend class="h6 section-title mb-3">{% translate "Who flies" %}</legend>
       {% include "operations/_roster_field.html" with field=form.aircraft_fleet scope_from="#id_cost_center" %}
       {% include "operations/_roster_field.html" with field=form.operators scope_from="#id_cost_center" %}
@@ -66,10 +76,11 @@ cada cosa.{% endcomment %}
     hay un error —el resumen de arriba enlaza a estas casillas y un enlace a algo cerrado no se ve— o
     si ya hay un valor, para que editar un permiso nunca esconda lo que tiene. No se movió ningún
     campo: sólo cambia el contenedor.{% endcomment %}
-    <details class="cc-form-section permit-form-optional mb-4"{% if form.valid_from.errors or form.valid_until.errors or form.validity_override_reason.errors or form.valid_from.value or form.valid_until.value or form.validity_override_reason.value %} open{% endif %}>
-      <summary class="h6 section-title mb-3">{% translate "Validity" %}</summary>
-      {{ form.valid_from|as_crispy_field }}
-      {{ form.valid_until|as_crispy_field }}
+    <details class="cc-form-section permit-form-optional mb-4" id="fx-validity" data-fx-section{% if form.valid_from.errors or form.valid_until.errors or form.validity_override_reason.errors or form.valid_from.value or form.valid_until.value or form.validity_override_reason.value %} open{% endif %}>
+      <summary class="h6 section-title mb-3">{% translate "Validity" %}<span class="fx-chevron" aria-hidden="true"></span></summary>
+      <div class="fx-grid">
+      <div class="fx-cell fx-cell--3">{{ form.valid_from|as_crispy_field }}</div>
+      <div class="fx-cell fx-cell--3">{{ form.valid_until|as_crispy_field }}</div>
       {% comment %}LV-224: el motivo de excepción va **dentro de este bloque**, y
       está aquí por dos razones distintas.
 
@@ -82,10 +93,11 @@ cada cosa.{% endcomment %}
       costo borraba cinco campos que el formulario declaraba y la plantilla no
       dibujaba. Esta plantilla lista campo por campo, así que agregar uno al
       formulario **obliga** a agregarlo acá.{% endcomment %}
-      {{ form.validity_override_reason|as_crispy_field }}
+      <div class="fx-cell fx-cell--6">{{ form.validity_override_reason|as_crispy_field }}</div>
+      </div>
     </details>
 
-    <fieldset class="cc-form-section mb-4">
+    <fieldset class="cc-form-section mb-4" id="fx-where" data-fx-section>
       <legend class="h6 section-title mb-3">{% translate "Where it flies" %}</legend>
       {% comment %}LV-153: el atajo va **arriba** del bloque que rellena, no al
       final: leído después de tipear las ocho casillas a mano, llega tarde. Sólo
@@ -115,7 +127,9 @@ cada cosa.{% endcomment %}
         {% endif %}
       </div>
       {% endif %}
-      {{ form.location|as_crispy_field }}
+      <div class="fx-grid">
+      <div class="fx-cell fx-cell--12">{{ form.location|as_crispy_field }}</div>
+      </div>
       {% comment %}LV-166: lo que el plan provee no se vuelve a pedir. El
       formulario dice **qué** se sacó y **de dónde**, porque una casilla que
       desaparece sin explicación se lee como un campo que falta. El enlace es la
@@ -144,15 +158,45 @@ cada cosa.{% endcomment %}
       vacía y `as_crispy_field` recibe basura. El bucle con un filtro propio sería
       más corto y agregaría dos filtros al proyecto para ahorrar cinco líneas.
       {% endcomment %}
-      {% if "region" in form.fields %}{{ form.region|as_crispy_field }}{% endif %}
-      {% if "commune" in form.fields %}{{ form.commune|as_crispy_field }}{% endif %}
-      {% if "area_name" in form.fields %}{{ form.area_name|as_crispy_field }}{% endif %}
-      {% if "latitude" in form.fields %}{{ form.latitude|as_crispy_field }}{% endif %}
-      {% if "longitude" in form.fields %}{{ form.longitude|as_crispy_field }}{% endif %}
-      {% if "radius_km" in form.fields %}{{ form.radius_km|as_crispy_field }}{% endif %}
-      {{ form.max_altitude_m|as_crispy_field }}
-      {{ form.area_type|as_crispy_field }}
+      <div class="fx-grid">
+      {% if "region" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.region|as_crispy_field }}</div>{% endif %}
+      {% if "commune" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.commune|as_crispy_field }}</div>{% endif %}
+      {% if "area_name" in form.fields %}<div class="fx-cell fx-cell--6">{{ form.area_name|as_crispy_field }}</div>{% endif %}
+      {% if "latitude" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.latitude|as_crispy_field }}</div>{% endif %}
+      {% if "longitude" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.longitude|as_crispy_field }}</div>{% endif %}
+      {% if "radius_km" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.radius_km|as_crispy_field }}</div>{% endif %}
+      <div class="fx-cell fx-cell--6">{{ form.max_altitude_m|as_crispy_field }}</div>
+      <div class="fx-cell fx-cell--6">{{ form.area_type|as_crispy_field }}</div>
+      </div>
     </fieldset>
+
+    </div>
+    <div class="fx-aside">
+    {% comment %}LV-663: estado por sección. Sólo se marca lo obligatorio vacío («falta completar») y lo
+    que el servidor rechazó; nunca «válido», que el navegador no puede saber. Sin JS queda como índice.
+    Los rótulos viajan en `data-*` y `form-summary.js` no lleva texto.{% endcomment %}
+    <nav class="fx-summary" aria-labelledby="fx-summary-title" data-fx-summary
+         data-fx-missing-label="{% translate 'Needs completing' %}"
+         data-fx-error-label="{% translate 'Has errors' %}">
+      <p class="fx-summary-title" id="fx-summary-title">{% translate "Summary" %}</p>
+      {% if form.errors %}<p class="fx-summary-errors"><a href="#form-error-summary">{% translate "See the errors" %}</a></p>{% endif %}
+      <ol>
+        <li><a href="#fx-permit">{% translate "The permit" %}</a><span data-fx-state></span></li>
+        <li><a href="#fx-contract">{% translate "Contract and purpose" %}</a><span data-fx-state></span></li>
+        {% blocktranslate asvar aircraft_one count counter=1 %}{n} aircraft chosen{% plural %}{n} aircraft chosen{% endblocktranslate %}
+        {% blocktranslate asvar aircraft_many count counter=2 %}{n} aircraft chosen{% plural %}{n} aircraft chosen{% endblocktranslate %}
+        {% blocktranslate asvar operators_one count counter=1 %}{n} operator chosen{% plural %}{n} operators chosen{% endblocktranslate %}
+        {% blocktranslate asvar operators_many count counter=2 %}{n} operator chosen{% plural %}{n} operators chosen{% endblocktranslate %}
+        <li><a href="#fx-who">{% translate "Who flies" %}</a><span data-fx-state></span>
+          <span class="fx-count" data-fx-count="aircraft_fleet" data-one="{{ aircraft_one }}" data-many="{{ aircraft_many }}"
+                data-expired="{% translate '{n} with expired insurance' %}"></span>
+          <span class="fx-count" data-fx-count="operators" data-one="{{ operators_one }}" data-many="{{ operators_many }}"
+                data-expired="{% translate '{n} with expired credential' %}"></span>
+        </li>
+        <li><a href="#fx-validity">{% translate "Validity" %}</a><span data-fx-state></span></li>
+        <li><a href="#fx-where">{% translate "Where it flies" %}</a><span data-fx-state></span></li>
+      </ol>
+    </nav>
 
     {% comment %}LV-154: el borrador vive en **este navegador**, decisión del
     usuario. Un borrador de verdad —una fila incompleta en la base— habría
@@ -183,19 +227,22 @@ cada cosa.{% endcomment %}
       <span class="form-draft-saved small text-body-secondary" data-form-draft-saved hidden></span>
     </div>
 
-    <div class="form-actions d-flex gap-2 mt-3 flex-wrap align-items-center">
+    <div class="form-actions fx-actions d-flex gap-2 mt-3 flex-wrap align-items-center">
       <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
       <button type="button" class="btn btn-outline-primary" data-form-draft-save
               data-saved-label="{% translate 'Draft saved in this browser.' %}"
               data-failed-label="{% translate 'This browser is not letting the draft be saved.' %}"
               title="{% translate 'It stays in this browser until you save or discard it. Nobody else sees it.' %}">{% translate "Save draft" %}</button>
-      <a href="{% url 'permission-list' %}" data-history-back class="btn btn-outline-secondary">{% translate "Cancel" %}</a>
+      <a href="{% url 'permission-list' %}" data-history-back class="btn btn-link">{% translate "Cancel" %}</a>
+    </div>
+    </div>
     </div>
   </form>
 </div>
 {% endblock %}
 
 {% block extrahead %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/forms.css' %}">
 {% if "source_plan" in form.fields and form.can_pick_plan and form.can_preview_plan %}
 <link rel="stylesheet" href="{% static 'css/geo-mini-map.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"
@@ -214,4 +261,5 @@ cada cosa.{% endcomment %}
 {% endif %}
 <script defer src="{% static 'js/roster-filter.js' %}"></script>
 <script defer src="{% static 'js/form-draft.js' %}"></script>
+<script defer src="{% static 'js/form-summary.js' %}"></script>
 {% endblock %}

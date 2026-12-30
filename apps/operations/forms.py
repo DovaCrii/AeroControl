@@ -34,11 +34,14 @@ class CostCenterRosterWidget(forms.CheckboxSelectMultiple):
     cost_centers = None
     # LV-657: `{pk: rótulo}` de lo vencido. Sólo se muestra: no impide elegirlo.
     expired_marks = None
+    # LV-664: `{pk: {matrícula, modelo, serie, seguro}}`; con esto la opción se dibuja en filas.
+    facts = None
 
     def create_option(self, name, value, *args, **kwargs):
         option = super().create_option(name, value, *args, **kwargs)
         key = str(getattr(value, "value", value))
         option["expired_mark"] = (self.expired_marks or {}).get(key, "")
+        option["facts"] = (self.facts or {}).get(key)
         if self.cost_centers is not None and key:
             option["attrs"]["data-roster-cc"] = self.cost_centers.get(key, "")
         return option
@@ -343,11 +346,20 @@ class FlightPermissionForm(AeroModelForm):
             if person.credential_is_overdue
         }
         fleet = self.fields["aircraft_fleet"]
-        fleet.widget.expired_marks = {
-            str(aircraft.pk): pgettext("item status", "Expired")
-            for aircraft in fleet.queryset
-            if aircraft.insurance_is_overdue
-        }
+        marks, facts = {}, {}
+        for aircraft in fleet.queryset:
+            key = str(aircraft.pk)
+            expiry = aircraft.insurance_expiry
+            facts[key] = {
+                "registration": aircraft.registration,
+                "model": aircraft.model,
+                "serial": aircraft.serial_number or "",
+                "insurance": expiry.strftime("%d-%m-%Y") if expiry else "",
+            }
+            if aircraft.insurance_is_overdue:
+                marks[key] = pgettext("item status", "Expired")
+        fleet.widget.expired_marks = marks
+        fleet.widget.facts = facts
 
     def _mark_roster_cost_centers(self):
         """LV-453: el centro de costo va primero y acota los dos rosters.

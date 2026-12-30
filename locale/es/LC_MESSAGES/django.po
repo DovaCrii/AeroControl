@@ -18248,3 +18248,34 @@ msgstr "Foto desactualizada"
 msgctxt "attention rows"
 msgid "Showing %(shown)s of %(total)s"
 msgstr "Se muestran %(shown)s de %(total)s"
+
+msgid "Needs completing"
+msgstr "Falta completar"
+
+msgid "Has errors"
+msgstr "Con errores"
+
+msgid "See the errors"
+msgstr "Ver los errores"
+
+msgid "Chosen"
+msgstr "Elegidos"
+
+msgid "Remove {name}"
+msgstr "Quitar {name}"
+
+msgid "{n} aircraft chosen"
+msgid_plural "{n} aircraft chosen"
+msgstr[0] "{n} aeronave elegida"
+msgstr[1] "{n} aeronaves elegidas"
+
+msgid "{n} operator chosen"
+msgid_plural "{n} operators chosen"
+msgstr[0] "{n} operador elegido"
+msgstr[1] "{n} operadores elegidos"
+
+msgid "{n} with expired insurance"
+msgstr "{n} con seguro vencido"
+
+msgid "{n} with expired credential"
+msgstr "{n} con credencial vencida"
