@@ -14,6 +14,19 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Flota y Operadores listan sólo asignaciones vigentes y futuras. El respaldo por vínculo directo (LV-33) es por recurso: no entra quien tenga asignación vigente ni revive una terminada en la faena.
 - «Credenciales» marca vencida si la credencial DGAC venció y ya no cuenta habilitaciones archivadas.
 - Sin migraciones, `.mo` ni estáticos; requiere reinicio.
+### LV-666 (2026-12-30) — Asignar un documento a una aeronave
+
+- La ficha del documento ofrece «Asignar a una aeronave»: mueve el mismo documento y deja registro de origen y destino. No aplica a versiones antiguas, registros operacionales, revisiones de misión ni documentos que usan mantenimiento, un plan o un análisis de vuelo.
+- Si es una resolución de la JAC, se relee y se confirma antes de moverla.
+- Al reemplazar una resolución de la JAC ya no aparecen las fechas de la anterior: se leen del PDF nuevo.
+- Sin migraciones; con `.mo` (reinicio).
+
+### LV-665 (2026-12-30) — La resolución JAC se reconoce desde cualquier carga
+
+- Cargar la resolución desde un centro de costo, sin elegir tipo, con otro tipo, desde el cuadro emergente o como único archivo de «Subir varios» lleva a la revisión, con fechas y aeronave propuestas.
+- Las aeronaves del centro de costo van primero; se avisa si la elegida es de otro, o si el papel nombra varios registros. Se puede conservar lo elegido sin leer el documento.
+- Sin migraciones ni dependencias; con `.mo` (reinicio).
+
 ### LV-664 (2026-12-30) — Selector de aeronaves y operadores
 
 - En el permiso de vuelo, las aeronaves van en filas con matrícula, modelo, número de serie y seguro; los operadores siguen en rejilla. Lo elegido aparece en etiquetas que permiten quitarlo, con lo vencido destacado (avisa, no bloquea).

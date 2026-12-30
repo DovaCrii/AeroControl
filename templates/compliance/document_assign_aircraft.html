@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags i18n %}
+{% block title %}{{ title }} - AeroControl{% endblock %}
+{% block content %}
+<div class="card p-4">
+  {% translate "The document is moved, not copied: it leaves the record it is on now." as page_description %}
+  <div class="page-header">
+    {% include "generic/_page_header.html" with page_title=title page_description=page_description %}
+  </div>
+  <dl class="row">
+    <dt class="col-sm-3">{% translate "Document" %}</dt><dd class="col-sm-9">{{ document.title }}</dd>
+    <dt class="col-sm-3">{% translate "Entity" %}</dt><dd class="col-sm-9">{{ document.content_object|default:document.object_id }}</dd>
+  </dl>
+  <form method="post" hx-boost="false">
+    {% csrf_token %}
+    {% include "generic/_form_errors.html" %}
+    {{ form.aircraft|as_crispy_field }}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">{% translate "Continue" %}</button>
+      <a class="btn btn-outline-secondary" href="{% url 'document-detail' document.pk %}">{% translate "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

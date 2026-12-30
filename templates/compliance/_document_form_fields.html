@@ -16,6 +16,11 @@ no puede volver por copia desactualizada.
 su vigencia— y recién al final lo opcional. El título estaba primero, aunque su
 propia ayuda dice que se genera a partir de las tres respuestas que venían
 después.{% endcomment %}
+{% comment %}LV-665: quien volvió de la revisión para conservar lo elegido no pasa otra vez
+por el reconocimiento de la resolución JAC.{% endcomment %}
+{% if request.GET.skip_recognition == "1" or request.POST.skip_recognition == "1" %}
+<input type="hidden" name="skip_recognition" value="1">
+{% endif %}
 {% if form.non_field_errors %}
 <div class="alert alert-danger">{{ form.non_field_errors }}</div>
 {% endif %}
