@@ -15,6 +15,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - Al volver a la pestaña pasados 30 minutos se pide de nuevo; no hay sondeo.
 - Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
 
+### LV-658 (2026-12-29) — Avisos operativos
+
+- El vigilante mide el borrador del informe mensual por mes calendario: desde el día 2 avisa si no hay una corrida correcta y real; las `--dry-run` no cuentan.
+- Dirección recibe un correo cuando el borrador queda listo y, el día 4, un recordatorio si sigue sin aprobar (dentro del resumen diario; sin timer nuevo).
+- Los vencimientos de aeronaves y operadores sin centro de costo van en un correo aparte a Dirección.
+- Sin migraciones ni estáticos; con `.mo`.
+
 ### LV-657 (2026-12-29) — Brechas de cierre
 
 - Cierre mensual: bajo 1680 px la nota va en su renglón y «Cumple» / «No cumple» quedan a la vista.

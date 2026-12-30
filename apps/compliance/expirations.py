@@ -27,6 +27,7 @@ Lo que este módulo garantiza y la recolección del digest no tenía:
 """
 
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -40,6 +41,7 @@ from apps.compliance.reports import (
 )
 from apps.compliance.watchables import terminal_statuses
 from apps.core.tenancy import scope_queryset_to_visible_tenants
+from apps.maintenance.models import MaintenanceRecord
 from apps.operations.models import FlightPermission
 from apps.registry.models import (
     Aircraft,
@@ -128,7 +130,30 @@ EXPIRATION_SUBJECT_TONES = {
 }
 
 
-def upcoming_expirations(today, cutoff, cost_center=None, user=None):
+def _documents_without_cost_center(queryset):
+    """LV-658: los documentos de una aeronave o un operador sin centro de costo, y los
+    de lo que cuelga de ellos. Sólo sujetos activos, como el filtro por faena."""
+    subjects = (
+        (Aircraft, "cost_center"),
+        (Operator, "cost_center"),
+        (Qualification, "operator__cost_center"),
+        (KnowledgeAssessment, "operator__cost_center"),
+        (MaintenanceRecord, "aircraft__cost_center"),
+    )
+    scope = Q(pk__in=[])
+    for model, path in subjects:
+        scope |= Q(
+            content_type=ContentType.objects.get_for_model(model),
+            object_id__in=model.objects.filter(
+                is_active=True, **{f"{path}__isnull": True}
+            ).values("pk"),
+        )
+    return queryset.filter(scope)
+
+
+def upcoming_expirations(
+    today, cutoff, cost_center=None, user=None, *, without_cost_center=False
+):
     """Lo que expira **hasta** `cutoff`, incluido lo que ya expiró (T5.4/U4):
     habilitaciones, credenciales DGAC, seguros JAC, documentos y permisos. Cada
     ítem lleva su enlace para que el panel deje al usuario donde puede actuar.
@@ -141,6 +166,10 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     pendientes" de la misma pantalla ya usa. Elegir una faena recortaba cuatro
     fuentes y dejaba los documentos de las otras en la lista: el mismo defecto
     que LV-129 arregló en la tarjeta y no en la lista de al lado.
+
+    LV-658: `without_cost_center` deja sólo lo de aeronaves y operadores sin centro
+    de costo (un permiso siempre tiene faena, y un documento de empresa no es de
+    ninguno de los dos). No se combina con `cost_center`.
 
     "Sin faena" es un caso real y se dice: `Aircraft.cost_center` y
     `Operator.cost_center` son nulos, y un documento de empresa cuelga del
@@ -282,6 +311,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     ).select_related("operator__cost_center", "qualification_type")
     if cost_center:
         quals = quals.filter(operator__cost_center=cost_center)
+    if without_cost_center:
+        quals = quals.filter(operator__cost_center__isnull=True)
     for qual in quals:
         add(
             Qualification,
@@ -307,6 +338,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     ).select_related("cost_center")
     if cost_center:
         credentials = credentials.filter(cost_center=cost_center)
+    if without_cost_center:
+        credentials = credentials.filter(cost_center__isnull=True)
     for operator in credentials:
         add(
             Operator,
@@ -332,6 +365,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     )
     if cost_center:
         insured = insured.filter(cost_center=cost_center)
+    if without_cost_center:
+        insured = insured.filter(cost_center__isnull=True)
     for aircraft in insured:
         add(
             Aircraft,
@@ -375,6 +410,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     )
     if cost_center:
         assessments = assessments.filter(operator__cost_center=cost_center)
+    if without_cost_center:
+        assessments = assessments.filter(operator__cost_center__isnull=True)
     seen_operators = set()
     for assessment in assessments:
         if assessment.operator_id in seen_operators:
@@ -420,6 +457,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     # en la lista de al lado.
     if cost_center:
         document_qs = documents_for_cost_center(cost_center, document_qs)
+    if without_cost_center:
+        document_qs = _documents_without_cost_center(document_qs)
     documents = list(document_qs)
     # Una vuelta para todos los documentos, no una por documento: el sujeto de
     # cada uno se resuelve con el mismo mapa que usa la bandeja de alertas.
@@ -463,6 +502,8 @@ def upcoming_expirations(today, cutoff, cost_center=None, user=None):
     )
     if cost_center:
         permissions = permissions.filter(cost_center=cost_center)
+    if without_cost_center:
+        permissions = permissions.none()
     for permission in permissions:
         add(
             FlightPermission,
