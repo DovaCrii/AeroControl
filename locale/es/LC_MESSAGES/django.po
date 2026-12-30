@@ -18248,3 +18248,12 @@ msgstr "Foto desactualizada"
 msgctxt "attention rows"
 msgid "Showing %(shown)s of %(total)s"
 msgstr "Se muestran %(shown)s de %(total)s"
+
+msgid "Needs completing"
+msgstr "Falta completar"
+
+msgid "Has errors"
+msgstr "Con errores"
+
+msgid "See the errors"
+msgstr "Ver los errores"

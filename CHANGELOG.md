@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-663 (2026-12-30) — Permiso de vuelo a todo el ancho
+
+- El formulario del permiso (alta y edición) usa todo el ancho: rejilla de 12 columnas (`css/forms.css`, reutilizable), secciones numeradas con filete y un resumen lateral fijo con «Falta completar» / «Con errores», y Guardar, Guardar borrador y Cancelar (enlace).
+- En angosto el resumen queda tras los campos y las acciones quedan fijas abajo. Sin JS el formulario funciona igual.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
 ### LV-661 (2026-12-29) — Entorno hoy: un panel con línea de 24 horas
 
 - En el panel, «Entorno hoy» es una sola superficie: temperatura, condición y viento de la hora elegida, carriles de 24 h desde la hora actual (temperatura, viento, avisos, noche, ventana de centelleo), selector de hora, tabla por hora y espacio aéreo.

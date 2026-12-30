@@ -22,7 +22,7 @@ página, así que buscar no debería costar una petición. Los rótulos viajan e
 duplica los `%` de una cadena de plantilla (`%%(x)s` en el catálogo), así que la
 búsqueda en tiempo de ejecución no la encontraría nunca y el rótulo saldría en
 inglés sin que ningún test lo notara. Las llaves pasan intactas.{% endcomment %}
-<div class="roster mb-3" data-roster
+<div class="roster mb-3" data-roster{% if field.field.required %} data-roster-required{% endif %}
      data-roster-count-label="{% translate '{selected} of {total} selected' %}"
      data-roster-matches-label="{% translate '{matches} of {total} shown' %}"
      {% if scope_from %}data-roster-scope-from="{{ scope_from }}"
