@@ -67,9 +67,7 @@
             <td class="cell-center">{{ a.start_date|date:'d-m-Y' }}</td>
             <td class="cell-center">{{ a.get_status_display }}</td>
             <td class="cell-center">
-              {% if a.aircraft.status == "active" %}<span class="id-chip id-chip--ok"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Active" %}</span>
-              {% elif a.aircraft.status == "maintenance" %}<span class="id-chip id-chip--warning"><span class="d-print-none" aria-hidden="true">●</span> {% translate "Maintenance" %}</span>
-              {% else %}<span class="id-chip id-chip--neutral"><span class="d-print-none" aria-hidden="true">▣</span> {% translate "Retired" %}</span>{% endif %}
+              <span class="id-chip id-chip--{{ a.aircraft.status|status_tone }}"><span class="d-print-none" aria-hidden="true">{% if a.aircraft.status == "active" %}✓{% elif a.aircraft.status == "damaged" %}✕{% elif a.aircraft.status == "maintenance" %}●{% else %}▣{% endif %}</span> {{ a.aircraft.get_status_display }}</span>
             </td>
             <td>
               {% if a.aircraft.current_location == "headquarters" %}<span class="id-chip id-chip--neutral">{% translate "Headquarters" %}</span>

@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-667 (2026-12-30) — La ficha del centro de costo dice la verdad
+
+- La pestaña Flota muestra la condición propia de cada aeronave: un dron dañado figura «Mal estado» y ya no «Retirada».
+- Flota y Operadores listan sólo asignaciones vigentes y futuras. El respaldo por vínculo directo (LV-33) es por recurso: no entra quien tenga asignación vigente ni revive una terminada en la faena.
+- «Credenciales» marca vencida si la credencial DGAC venció y ya no cuenta habilitaciones archivadas.
+- Sin migraciones, `.mo` ni estáticos; requiere reinicio.
 ### LV-664 (2026-12-30) — Selector de aeronaves y operadores
 
 - En el permiso de vuelo, las aeronaves van en filas con matrícula, modelo, número de serie y seguro; los operadores siguen en rejilla. Lo elegido aparece en etiquetas que permiten quitarlo, con lo vencido destacado (avisa, no bloquea).
