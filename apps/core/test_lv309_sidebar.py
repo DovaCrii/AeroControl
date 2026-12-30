@@ -74,7 +74,7 @@ class TestTheGroups:
     def test_the_html_still_degrades_to_everything_open(self):
         toggles = re.findall(r"<button[^>]*nav-group-toggle[^>]*>", _sidebar_markup())
 
-        assert len(toggles) == 6  # cinco grupos y, desde LV-516, ayuda y administración
+        assert len(toggles) == 7  # seis grupos y, desde LV-516, ayuda y administración
         assert all('aria-expanded="true"' in toggle for toggle in toggles)
 
 

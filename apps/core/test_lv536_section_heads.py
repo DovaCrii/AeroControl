@@ -31,6 +31,8 @@ NODE = shutil.which("node")
     [
         ("permission-list", "flight"),
         ("monthly-review", "compliance"),
+        ("document-list", "documents"),
+        ("company-documents", "documents"),
         ("aircraft-list", "fleet"),
         ("costcenter-list", "sites"),
         ("compliance-report", "reports"),
