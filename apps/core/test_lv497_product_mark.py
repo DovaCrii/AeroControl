@@ -1,4 +1,5 @@
-"""`LV-497` / `LV-670`: la marca de producto, hoy «Fajas» (antes «Cordillera»).
+"""`LV-497` / `LV-670`: la marca de producto, hoy «Ala VTOL en zona de control»
+(antes «Cordillera»).
 
 La marca se reemplaza en el sitio (misma ruta), así que las plantillas, el
 manifest y las instantáneas de informes la toman sin cambiar. Lo que se vigila
@@ -69,10 +70,12 @@ def test_the_maskable_icon_bleeds_and_keeps_the_drawing_in_the_safe_circle():
         r"translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)\)", group.get("transform")
     ).groups()
     mark = ElementTree.fromstring(MARK.read_bytes())
-    drawn = [child.attrib for child in mark if child.tag == f"{SVG}path"]
-    assert [child.attrib for child in group] == drawn
-    # Puntos extremos del trazo y de la aeronave, con medio grosor de línea.
-    for x, y in ((5.5, 43), (10.5, 43), (38, 5), (45, 18), (31, 18), (15.5, 7.5)):
+    skip = {f"{SVG}title", f"{SVG}rect"}
+    drawn = [(child.tag, child.attrib) for child in mark if child.tag not in skip]
+    assert drawn
+    assert [(child.tag, child.attrib) for child in group] == drawn
+    # Puntos extremos: el anillo con medio grosor de línea y el punto de control.
+    for x, y in ((3.25, 24), (44.75, 24), (24, 3.25), (24, 46.5), (20.5, 46.5)):
         dx, dy = (float(move) + float(scale) * v - 24 for v in (x, y))
         assert (dx * dx + dy * dy) ** 0.5 <= 0.4 * 48, (x, y)
 
