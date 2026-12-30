@@ -18280,6 +18280,9 @@ msgstr "{n} con seguro vencido"
 msgid "{n} with expired credential"
 msgstr "{n} con credencial vencida"
 
+msgid "All documents"
+msgstr "Todos los documentos"
+
 msgid "Other aircraft"
 msgstr "Otras aeronaves"
 

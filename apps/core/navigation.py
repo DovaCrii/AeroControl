@@ -203,11 +203,27 @@ COMPLIANCE = NavGroup(
             active_url_names=("nonconformity-create", "nonconformity-update"),
             detail_url_names=("nonconformity-detail",),
         ),
+    ),
+)
+
+# LV-669 (decisión del usuario): los documentos tienen su grupo. «Todos los documentos»
+# vuelve al menú (LV-D8 lo había retirado) junto a los de la empresa.
+DOCUMENTS = NavGroup(
+    "documents",
+    _("Documents"),
+    (
+        NavItem(
+            "document-list",
+            _("All documents"),
+            "document-list",
+            "documents",
+            permissions=("compliance.view_document",),
+        ),
         NavItem(
             "company-documents",
             _("Company documents"),
             "company-documents",
-            "compliance",
+            "documents",
             permissions=("compliance.view_document",),
         ),
     ),
@@ -345,7 +361,14 @@ SITES = NavGroup(
     ),
 )
 
-NAV_GROUPS: tuple[NavGroup, ...] = (FLIGHT, COMPLIANCE, FLEET, SITES, REPORTS)
+NAV_GROUPS: tuple[NavGroup, ...] = (
+    FLIGHT,
+    COMPLIANCE,
+    DOCUMENTS,
+    FLEET,
+    SITES,
+    REPORTS,
+)
 
 # --- Al final: ayuda y administración ----------------------------------------
 
@@ -439,16 +462,6 @@ RETIRED: tuple[RetiredItem, ...] = (
         "y sus tests siguen enteros.",
         "Si nadie lo echa de menos, se congela y al final se borra; devolverlo es "
         "pasarlo al grupo de Vuelo.",
-    ),
-    RetiredItem(
-        "document-list",
-        "Documents",
-        "document-list",
-        "LV-D8 (2026-08-03, decisión de producto)",
-        "La carga ya está dividida por sección (ficha de cada entidad, Documentos "
-        "de la empresa, Registros operacionales); una pestaña transversal encima "
-        "se sentía redundante. La vista y la URL siguen vivas.",
-        "Sin fecha: es la auditoría de todos los documentos juntos.",
     ),
     RetiredItem(
         "kanban",
