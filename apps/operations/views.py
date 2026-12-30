@@ -28,7 +28,11 @@ from django.views.generic import (
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import capfirst, slugify
 
-from apps.compliance.alerts import resolve_expiry_alerts_for
+from apps.compliance.alerts import (
+    close_alerts_of_archived,
+    reopen_alerts_archived_with,
+    resolve_expiry_alerts_for,
+)
 from apps.core.list_summary import DATE, list_summary
 from apps.core.audit import add_audit_sibling, set_audit_context
 from apps.core.dates import parse_safe_date, parse_safe_month
@@ -1421,6 +1425,7 @@ class FlightPermissionArchive(ModelPermissionRequiredMixin, View):
         # omisión, peor que un estado equivocado porque no se ve.
         permission.archived_at = timezone.now()
         permission.save(update_fields=["is_active", "archived_at", "updated_at"])
+        close_alerts_of_archived(permission)
         set_audit_context(
             request,
             permission,
@@ -1457,6 +1462,7 @@ class FlightPermissionRestore(ModelPermissionRequiredMixin, View):
         # a esa fecha -- justo el defecto al revés.
         permission.archived_at = None
         permission.save(update_fields=["is_active", "archived_at", "updated_at"])
+        reopen_alerts_archived_with(permission)
         set_audit_context(request, permission, action="restored")
         messages.success(request, _("Permit restored."))
         return redirect("permission-detail", pk=permission.pk)

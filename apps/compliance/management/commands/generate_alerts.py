@@ -8,9 +8,11 @@ from django.utils import timezone
 from django.utils.translation import gettext
 
 from apps.compliance.alerts import (
+    archived_ids,
     classify_subject,
     close_alerts_of_finished_subjects,
     covered_series_document_ids,
+    documents_of_archived_records,
     finished_permit_ids,
     reclassify_open_alerts,
     redundant_document_ids,
@@ -279,6 +281,11 @@ class Command(BaseCommand):
                 records = records.filter(is_current_version=True).exclude(
                     pk__in=covered_series_document_ids(today)
                 )
+                # LV-677: ni los de un registro archivado.
+                records = records.exclude(pk__in=documents_of_archived_records())
+            if model is not Document:
+                # LV-677: ni lo que cuelga de un registro archivado.
+                records = records.exclude(pk__in=archived_ids(model))
             # The field is known to be watchable at this point, so branch on its
             # actual type rather than guessing from the name.
             if isinstance(model._meta.get_field(field), models.DateField):

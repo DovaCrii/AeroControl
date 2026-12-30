@@ -18427,3 +18427,6 @@ msgstr "Resuelta por:"
 #, python-format
 msgid "Replaced by the alert of the new value (%(value)s)"
 msgstr "Sustituida por la alerta del valor nuevo (%(value)s)"
+
+msgid "Record archived (automatic closure)"
+msgstr "Registro archivado (cierre automático)"

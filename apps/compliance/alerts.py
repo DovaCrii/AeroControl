@@ -222,6 +222,143 @@ def close_covered_series_alerts(alerts, track_effectiveness=True):
     return closed
 
 
+# LV-677: de quién cuelga cada registro vigilado; archivar al padre lo deja sin trabajo.
+ARCHIVE_PARENTS = {
+    "registry.qualification": "operator",
+    "registry.knowledgeassessment": "operator",
+    "maintenance.maintenancerecord": "aircraft",
+    "compliance.missionreview": "cost_center",
+    "compliance.monthlycompliancereview": "cost_center",
+}
+
+
+def _record_models():
+    """Los modelos vigilables y la faena, que son lo que lleva documentos."""
+    from apps.registry.models import CostCenter
+
+    from .watchables import WATCHABLE_MODELS, resolve_model
+
+    models = [resolve_model(key) for key in WATCHABLE_MODELS]
+    return [m for m in models if m is not None and m is not Document] + [CostCenter]
+
+
+def archived_ids(model):
+    """Pks de `model` archivados, o cuyo padre lo está (subconsulta)."""
+    condition = Q(is_active=False)
+    parent = ARCHIVE_PARENTS.get(model._meta.label_lower)
+    if parent:
+        condition |= Q(**{f"{parent}__is_active": False})
+    return model._default_manager.filter(condition).values("pk")
+
+
+def documents_of_archived_records():
+    """Documentos que cuelgan de un registro archivado (subconsulta de pks)."""
+    scope = Q(pk__in=[])
+    for model in _record_models():
+        scope |= Q(
+            content_type=ContentType.objects.get_for_model(model),
+            object_id__in=archived_ids(model),
+        )
+    return Document.objects.filter(scope).values("pk")
+
+
+def archived_owner(subject):
+    """El registro archivado que deja a `subject` sin trabajo, o `None`."""
+    if subject is None:
+        return None
+    if isinstance(subject, Document):
+        if not subject.is_active:
+            return subject
+        return archived_owner(subject.content_object)
+    parent_name = ARCHIVE_PARENTS.get(subject._meta.label_lower)
+    parent = getattr(subject, parent_name) if parent_name else None
+    if parent is not None and not parent.is_active:
+        return parent
+    return None if subject.is_active else subject
+
+
+def _subjects_of(record):
+    """El registro y lo que cuelga de él, como filtro de alertas."""
+    from apps.compliance.models import MissionReview, MonthlyComplianceReview
+    from apps.maintenance.models import MaintenanceRecord
+    from apps.registry.models import (
+        Aircraft,
+        CostCenter,
+        KnowledgeAssessment,
+        Operator,
+        Qualification,
+    )
+
+    groups = [(type(record), [record.pk])]
+    children = {
+        Aircraft: ((MaintenanceRecord, "aircraft"),),
+        Operator: ((Qualification, "operator"), (KnowledgeAssessment, "operator")),
+        CostCenter: (
+            (MissionReview, "cost_center"),
+            (MonthlyComplianceReview, "cost_center"),
+        ),
+    }
+    for model, field in children.get(type(record), ()):
+        groups.append(
+            (model, model._default_manager.filter(**{field: record}).values("pk"))
+        )
+    documents = Q(pk__in=[])
+    scope = Q(pk__in=[])
+    for model, pks in groups:
+        content_type = ContentType.objects.get_for_model(model)
+        documents |= Q(content_type=content_type, object_id__in=pks)
+        scope |= Q(content_type=content_type, object_id__in=pks)
+    return scope | Q(
+        content_type=ContentType.objects.get_for_model(Document),
+        object_id__in=Document.objects.filter(documents).values("pk"),
+    )
+
+
+def _resolve_archived(alert, source):
+    alert.resolve(
+        reason=_("Record archived (automatic closure)"),
+        kind=Alert.KIND_ARCHIVED,
+        source=source,
+        track_effectiveness=False,
+    )
+
+
+def close_alerts_of_archived(record):
+    """LV-677: archivar un registro cierra sus alertas y las de sus documentos."""
+    closed = 0
+    for alert in Alert.objects.filter(
+        _subjects_of(record), is_resolved=False, is_active=True
+    ):
+        _resolve_archived(alert, record)
+        closed += 1
+    return closed
+
+
+def reopen_alerts_archived_with(record):
+    """Restaurar reabre lo que el archivo cerró, si sigue teniendo razón de ser."""
+    return reopen_alerts_resolved_by(record, (Alert.KIND_ARCHIVED,))
+
+
+def _close_left_open_on_archived():
+    """La red nocturna: archivos hechos por el admin o por un import (`update()`)."""
+    scope = Q(
+        content_type=ContentType.objects.get_for_model(Document),
+        object_id__in=Document.objects.filter(
+            Q(is_active=False) | Q(pk__in=documents_of_archived_records())
+        ).values("pk"),
+    )
+    for model in _record_models():
+        scope |= Q(
+            content_type=ContentType.objects.get_for_model(model),
+            object_id__in=archived_ids(model),
+        )
+    closed = 0
+    for alert in Alert.objects.filter(scope, is_resolved=False, is_active=True):
+        _resolve_archived(alert, archived_owner(alert.content_object))
+        closed += 1
+    return closed
+
+
 def is_still_due(alert, today=None):
     """¿Sigue teniendo razón de ser una alerta que se cerró sola?
 
@@ -229,8 +366,19 @@ def is_still_due(alert, today=None):
     cambió, el motor crea la alerta correcta) y, en un documento, sigue vigente y
     nadie más lo cubre.
     """
+    from apps.compliance.watchables import terminal_statuses
+    from apps.operations.models import FlightPermission
+
     subject = alert.content_object
-    if subject is None or not subject.is_active:
+    if subject is None or archived_owner(subject) is not None:
+        return False
+    terminal = terminal_statuses(type(subject))
+    if terminal and getattr(subject, "status", None) in terminal:
+        return False
+    if (
+        isinstance(subject, FlightPermission)
+        and finished_permit_ids(today).filter(pk=subject.pk).exists()
+    ):
         return False
     value = getattr(subject, alert.alert_rule.field_to_watch, None)
     if ("" if value is None else str(value)) != alert.watched_value:
@@ -297,7 +445,8 @@ def close_alerts_of_finished_subjects(today=None):
     document_ct = ContentType.objects.get_for_model(Document)
     permit_ct = ContentType.objects.get_for_model(FlightPermission)
 
-    closed = 0
+    # LV-677: primero lo archivado, para que su cierre diga que fue por el archivo.
+    closed = _close_left_open_on_archived()
     reasons = (
         (
             open_alerts.filter(

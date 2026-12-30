@@ -33,6 +33,7 @@ from django.utils.translation import gettext as _
 
 from apps.compliance.alerts import (
     covered_series_document_ids,
+    documents_of_archived_records,
     finished_permit_ids,
     redundant_document_ids,
 )
@@ -306,6 +307,7 @@ def upcoming_expirations(
         without_departed(
             Qualification.objects.filter(
                 is_active=True,
+                operator__is_active=True,
                 expiry_date__lte=cutoff,
                 # LV-146: `operator__cost_center` en el `select_related`, o leer la faena
                 # de cada fila costaría una consulta por fila.
@@ -402,6 +404,7 @@ def upcoming_expirations(
             without_departed(
                 KnowledgeAssessment.objects.filter(
                     is_active=True,
+                    operator__is_active=True,
                     passed=True,
                     expires_on__isnull=False,
                     kind__in=("annual", "legacy"),
@@ -453,6 +456,8 @@ def upcoming_expirations(
     document_qs = document_qs.exclude(pk__in=redundant_document_ids(today))
     # LV-676: ni el documento de serie que otro más nuevo ya cubre.
     document_qs = document_qs.exclude(pk__in=covered_series_document_ids(today))
+    # LV-677: ni el que cuelga de un registro archivado.
+    document_qs = document_qs.exclude(pk__in=documents_of_archived_records())
     # LV-146: los documentos **pasan a respetar el filtro por faena**. El
     # docstring de esta función decía que iban siempre "porque cuelgan de una
     # relación genérica sin centro de costo directo", y esa premisa ya no se

@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-677 (2026-12-30) — Archivar cierra sus avisos
+
+- Archivar un registro cierra sus alertas y las de sus documentos; restaurarlo las reabre.
+- Lo archivado ya no genera alertas nuevas ni aparece en los vencimientos.
+- Sin migraciones; con `.mo`.
+
 ### LV-676 (2026-12-30) — Las alertas avisan solo de lo vigente
 
 - Ya no alertan las versiones reemplazadas ni el documento de una serie (resolución JAC, inscripción, inspección) que otro ya renovó: bandeja, panel, correo y lista del asistente.
