@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-673 (2026-12-30) — Tokens de API con vencimiento y revocación
+
+- `API_TOKEN_MAX_AGE_DAYS` (0 = sin vencimiento) y `API_TOKEN_ENDPOINT_ENABLED`.
+- Cambiar la contraseña (web, `/admin/` o consola) revoca el token de la persona.
+- Comando `api_tokens` para listar (sin claves) y revocar.
+- Sin migraciones; con `.mo` (reinicio).
+
 ### LV-672 (2026-12-30) — Limitar /admin/ al tailnet
 
 - Variable nueva `ADMIN_ACCESS`: `all` (por omisión), `tailnet` (solo con la identidad que agrega `tailscale serve`; Funnel recibe 404) u `off`.
