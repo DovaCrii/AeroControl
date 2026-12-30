@@ -317,7 +317,7 @@
   // congelados. Es decorativo (sin JS no hay icono y nada se pierde) y va como
   // hermano del boton para seguir visible en modo icono, donde el rotulo no se
   // dibuja. «Enlaces oficiales» tiene simbolo, pero no color de seccion.
-  var NAV_GROUP_ICONS = ['flight', 'compliance', 'fleet', 'sites', 'reports'];
+  var NAV_GROUP_ICONS = ['flight', 'compliance', 'documents', 'fleet', 'sites', 'reports'];
   function groupIcon(spriteUrl, key, className) {
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var icon = document.createElementNS(SVG_NS, 'svg');

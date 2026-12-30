@@ -18280,6 +18280,9 @@ msgstr "{n} con seguro vencido"
 msgid "{n} with expired credential"
 msgstr "{n} con credencial vencida"
 
+msgid "All documents"
+msgstr "Todos los documentos"
+
 msgid "Other aircraft"
 msgstr "Otras aeronaves"
 
@@ -18361,3 +18364,6 @@ msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la a
 #: templates/registration/login.html
 msgid "Access to operations"
 msgstr "Acceso a operaciones"
+
+msgid "The token has expired."
+msgstr "El token venció."

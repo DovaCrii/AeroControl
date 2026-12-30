@@ -51,6 +51,7 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
+from apps.compliance.series import without_renewed
 from apps.maintenance.levels import OVERDUE
 from apps.operations.grounding import AIRFRAME_CODES
 
@@ -185,7 +186,7 @@ def _check_aircraft(aircraft, today):
         ),
     )
 
-    for document in docs:
+    for document in without_renewed(docs, today):  # LV-668
         if document.expiry_date is None:
             continue
         _add(
@@ -705,7 +706,7 @@ def check_aircraft_for_assistant(aircraft, today):
             flag_for(aircraft.insurance_expiry),
         )
 
-    for document in docs:
+    for document in without_renewed(docs, today):  # LV-668
         if document.expiry_date is None:
             continue
         outcome, _finding = _expiry_finding("", document.expiry_date, today, "", "")

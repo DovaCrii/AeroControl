@@ -29,7 +29,7 @@ PREFIX = "html:root"  # la especificidad con que la hoja se impone a las anterio
 WORKSPACE = ("ac-bg", "ac-surface", "ac-surface-raised", "id-tile")
 TEXTS = ("ac-text", "ac-text-secondary", "ac-text-muted", "ac-primary")
 SEVERITIES = ("critical", "warning", "caution", "advisory", "nominal")
-SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
+SECTIONS = ("flight", "compliance", "documents", "fleet", "sites", "reports")
 
 
 def _tokens():

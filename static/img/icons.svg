@@ -54,6 +54,7 @@
   <!-- LV-508: cabeceras de grupo del menu; las inserta app.js. -->
   <symbol id="icon-group-flight" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="m12 7 3.5 8-3.5-1.7L8.5 15z"/></g></symbol>
   <symbol id="icon-group-compliance" viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 4.3-2.9 7.8-7 10-4.1-2.2-7-5.7-7-10V6z"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="m8.7 11.5 2.2 2.1 4.5-4.6"/></g></symbol>
+  <symbol id="icon-group-documents" viewBox="0 0 24 24"><path d="M8 3.5h7l4 4V17H8zM15 3.5v4h4"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="M5 7.5v13h11"/></g></symbol>
   <symbol id="icon-group-reports" viewBox="0 0 24 24"><path d="M4 4v16h16"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="M8 16v-4m4 4V8m4 8v-6m4 6V6"/></g></symbol>
   <symbol id="icon-group-fleet" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17m-8.5 0v9.5"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="M7 7.2h10m-10.5 7.5H9m6 0h2.5"/></g></symbol>
   <symbol id="icon-group-sites" viewBox="0 0 24 24"><path d="m3 7 5-2.5 8 2.5 5-2.5v13L16 20l-8-2.5L3 20zM8 4.5v13m8-10.5v13"/><g class="ac-icon-detail" stroke="var(--id-icon-detail, currentColor)"><path d="m10.5 10 3 .8v4l-3-.8z"/></g></symbol>

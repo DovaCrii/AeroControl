@@ -49,7 +49,9 @@ def test_a_document_result_opens_the_document_itself(docs):
         .content.decode()
     )
     assert reverse("document-detail", args=[docs["mine"].pk]) in body
-    assert f'href="{reverse("document-list")}"' not in body
+    # LV-669: el menú vuelve a enlazar la lista; lo que se mira son los resultados.
+    results = body[body.index("<main") : body.index("</main>")]
+    assert f'href="{reverse("document-list")}"' not in results
 
 
 @pytest.mark.django_db
