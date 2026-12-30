@@ -64,12 +64,19 @@ def groups():
     return {group.key: {item.url_name for item in group.items} for group in NAV_GROUPS}
 
 
-def test_the_five_groups_are_there(groups):
+def test_the_six_groups_are_there(groups):
     """`LV-381` F2 (D2 del diseño): de seis grupos a cinco, con los mismos
     veinticuatro destinos. «Mantenimiento» tenía una sola entrada; «Padrón» e
     «Inventario y movimientos» se reparten entre *Flota y personal* (lo que se
     opera y se mantiene) y *Faenas y movimientos* (dónde está cada cosa)."""
-    assert set(groups) == {"flight", "compliance", "reports", "fleet", "sites"}
+    assert set(groups) == {
+        "flight",
+        "compliance",
+        "documents",
+        "reports",
+        "fleet",
+        "sites",
+    }
 
 
 def test_reports_holds_the_roster_and_the_compliance_report_together(groups):
@@ -109,8 +116,12 @@ def test_compliance_keeps_the_monthly_close_and_what_backs_it(groups):
     assert groups["compliance"] == {
         "monthly-review",
         "nonconformity-list",
-        "company-documents",
     }
+
+
+def test_documents_holds_all_of_them_and_the_company_ones(groups):
+    """LV-669: «Todos los documentos» vuelve al menú, en su propio grupo."""
+    assert groups["documents"] == {"document-list", "company-documents"}
 
 
 def test_fleet_and_personnel_hold_what_is_operated_and_maintained(groups):
@@ -139,7 +150,7 @@ def test_the_menu_keeps_exactly_the_same_destinations(groups):
     everything = {item.url_name for item in (*NAV_TOP, *NAV_FOOTER)}
     everything |= set().union(*groups.values())
 
-    assert len(everything) == 26
+    assert len(everything) == 27  # LV-669: «Todos los documentos»
 
 
 def test_no_menu_row_is_left_outside_a_group(markup, groups):
@@ -172,7 +183,7 @@ def test_no_menu_row_is_left_outside_a_group(markup, groups):
 def test_every_toggle_points_at_the_container_it_folds(markup):
     """Un `aria-controls` mal escrito deja el botón sin efecto y sin aviso."""
     toggles = re.findall(r"<button[^>]*nav-group-toggle[^>]*>", markup)
-    assert len(toggles) == 6  # cinco grupos y ayuda y administración (LV-516)
+    assert len(toggles) == 7  # seis grupos y ayuda y administración (LV-516)
     for toggle in toggles:
         controls = re.search(r'aria-controls="([^"]+)"', toggle).group(1)
         assert f'id="{controls}"' in markup

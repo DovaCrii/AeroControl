@@ -725,6 +725,37 @@ for _cc_view in (CostCenterCreate, CostCenterUpdate):
     _cc_view.htmx_template_name = "registry/_costcenter_form_content.html"
 
 
+def _cost_center_roster(assignment_model, resource_model, cost_center, today, label):
+    """LV-667: the cost center's current and upcoming assignments, plus the LV-33
+    backup: resources linked by `cost_center` directly (imports that never ran the
+    backfill) as unsaved rows. The backup is per resource: it skips whoever holds a
+    current assignment anywhere, and never revives one that ended in this center.
+    """
+    field = assignment_model.resource_field
+    assignments = assignment_model.objects.filter(is_active=True)
+    rows = list(
+        assignments.filter(
+            situation_filter("current", today) | situation_filter("future", today),
+            cost_center=cost_center,
+        ).select_related(field)
+    )
+    current = assignments.filter(situation_filter("current", today))
+    ended_here = assignments.filter(
+        situation_filter("ended", today), cost_center=cost_center
+    )
+    backup = (
+        resource_model.objects.filter(cost_center=cost_center, is_active=True)
+        .exclude(pk__in=[getattr(row, f"{field}_id") for row in rows])
+        .exclude(pk__in=current.values(f"{field}_id"))
+        .exclude(pk__in=ended_here.values(f"{field}_id"))
+    )
+    rows += [
+        assignment_model(cost_center=cost_center, status="active", **{field: resource})
+        for resource in backup
+    ]
+    return sorted(rows, key=lambda row: getattr(getattr(row, field), label))
+
+
 class CostCenterDetail(RegistryDetail):
     """OPS-2: the contract's own page, with equipment/fleet/permits/documents/
     history as tabs instead of one mixed table (the SIGO screen this mirrors
@@ -756,57 +787,31 @@ class CostCenterDetail(RegistryDetail):
         today = timezone.localdate()
 
         if user.has_perm("registry.view_operatorassignment"):
-            assignments = list(
-                OperatorAssignment.objects.filter(
-                    cost_center=cost_center, is_active=True
-                )
-                .select_related("operator")
-                .order_by("operator__full_name")
+            assignments = _cost_center_roster(
+                OperatorAssignment, Operator, cost_center, today, "full_name"
             )
-            # LV-33: when operators were linked by cost_center directly (a bulk
-            # import that never ran backfill_resource_assignments), there are no
-            # assignment rows and the tab was empty though the contract has a
-            # team. Fall back to those operators as in-memory assignments -- same
-            # template interface, no fabricated DB rows.
-            if not assignments:
-                assignments = [
-                    OperatorAssignment(
-                        operator=operator, cost_center=cost_center, status="active"
-                    )
-                    for operator in Operator.objects.filter(
-                        cost_center=cost_center, is_active=True
-                    ).order_by("full_name")
-                ]
+            operator_ids = [a.operator_id for a in assignments]
+            # LV-667: the DGAC credential counts too, and archived ratings do not.
             expired_operator_ids = set(
                 Qualification.objects.filter(
-                    operator_id__in=[a.operator_id for a in assignments],
+                    operator_id__in=operator_ids,
+                    is_active=True,
                     expiry_date__lt=today,
                 ).values_list("operator_id", flat=True)
-            )
+            ) | {
+                a.operator_id
+                for a in assignments
+                if a.operator.credential_expiry and a.operator.credential_expiry < today
+            }
             context["operator_assignments"] = assignments
             context["expired_operator_ids"] = expired_operator_ids
         else:
             context["operator_assignments"] = None
 
         if user.has_perm("registry.view_aircraftassignment"):
-            aircraft_assignments = list(
-                AircraftAssignment.objects.filter(
-                    cost_center=cost_center, is_active=True
-                )
-                .select_related("aircraft")
-                .order_by("aircraft__registration")
+            context["aircraft_assignments"] = _cost_center_roster(
+                AircraftAssignment, Aircraft, cost_center, today, "registration"
             )
-            if not aircraft_assignments:
-                # LV-33: same fallback for the fleet tab.
-                aircraft_assignments = [
-                    AircraftAssignment(
-                        aircraft=aircraft, cost_center=cost_center, status="active"
-                    )
-                    for aircraft in Aircraft.objects.filter(
-                        cost_center=cost_center, is_active=True
-                    ).order_by("registration")
-                ]
-            context["aircraft_assignments"] = aircraft_assignments
         else:
             context["aircraft_assignments"] = None
 

@@ -38,7 +38,7 @@
   --id-tile: #eef2f5;
   /* LV-550: matiz por fuente de «Entorno hoy». */
   --id-inst-wx: #2f5bb8; --id-inst-wx-bg: #edf3fd; --id-inst-gnss: #6345c2; --id-inst-gnss-bg: #f4f2fd; --id-inst-air: #a3326e; --id-inst-air-bg: #fcf1f7;
-  --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #1f7a6e;
+  --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-documents: #4f7d2a; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #1f7a6e;
 
   --id-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --id-t-fast: 120ms;
@@ -493,6 +493,7 @@ a.summary-card:hover {
 }
 .nav-group.nav-flight { --nav-section: var(--id-sec-flight); }
 .nav-group.nav-compliance { --nav-section: var(--id-sec-compliance); }
+.nav-group.nav-documents { --nav-section: var(--id-sec-documents); }
 .nav-group.nav-fleet { --nav-section: var(--id-sec-fleet); }
 .nav-group.nav-sites { --nav-section: var(--id-sec-sites); }
 .nav-group.nav-reports { --nav-section: var(--id-sec-reports); }
@@ -533,6 +534,7 @@ a.summary-card:hover {
 @media screen {
   main:has([data-section="flight"]) { --id-sec: var(--id-sec-flight); }
   main:has([data-section="compliance"]) { --id-sec: var(--id-sec-compliance); }
+  main:has([data-section="documents"]) { --id-sec: var(--id-sec-documents); }
   main:has([data-section="fleet"]) { --id-sec: var(--id-sec-fleet); }
   main:has([data-section="sites"]) { --id-sec: var(--id-sec-sites); }
   main:has([data-section="reports"]) { --id-sec: var(--id-sec-reports); }
@@ -1241,7 +1243,7 @@ form.is-submitting-slow .btn-primary::after {
 
   /* LV-523 (R5): papel claro; ver `app.css`. */
   html body {
-      --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
+      --id-sec-flight: #4a78b5; --id-sec-compliance: #7a6bcf; --id-sec-documents: #4f7d2a; --id-sec-fleet: #a45cbb; --id-sec-sites: #c0558c; --id-sec-reports: #44526a;
     --id-ok-bg: #e4f6ea;
     --id-ok-border: #a7d9b8;
     --id-ok-text: #1f7a43;

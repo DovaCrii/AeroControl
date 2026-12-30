@@ -65,7 +65,8 @@ class TestThereIsOneSpriteAndTheMenuUsesIt:
         # 32 desde `LV-431`: «Logs de vuelo» (una hoja con la traza de un vuelo).
         # 37 desde `LV-508`: cinco símbolos de cabecera de grupo.
         # 38 desde `LV-599`: «Enlaces oficiales» tiene símbolo de grupo.
-        assert len(_symbol_ids()) == 38
+        # 39 desde `LV-669`: símbolo del grupo «Documentos».
+        assert len(_symbol_ids()) == 39
 
     def test_the_menu_no_longer_draws_the_icons_itself(self):
         """El criterio de la fila: `base.html` pierde los `path` de navegación.
@@ -184,7 +185,7 @@ class TestNoTwoSymbolsDrawTheSameThing:
         symbols = re.findall(
             r'<symbol id="([^"]+)"[^>]*>(.*?)</symbol>', _sprite(), re.DOTALL
         )
-        assert len(symbols) == 38
+        assert len(symbols) == 39
 
         by_drawing = {}
         for sid, drawing in symbols:

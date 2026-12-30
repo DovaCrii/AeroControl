@@ -18,7 +18,7 @@ CSS = Path("static/css/app.css").read_text(encoding="utf-8")
 IDENTITY = Path("static/css/identity.css").read_text(encoding="utf-8")
 SHELL = Path("static/css/shell.css").read_text(encoding="utf-8")
 
-SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
+SECTIONS = ("flight", "compliance", "documents", "fleet", "sites", "reports")
 # Fondo del bloque. `LV-594`: el menú es pizarra (`--ac-shell-raised`).
 BLOCK_SURFACES = {"light": "#183a5a"}
 # Borde neutro de los grupos sin sección: `--ac-shell-edge`.

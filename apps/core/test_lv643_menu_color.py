@@ -13,7 +13,7 @@ import pytest
 from apps.core.test_lv207_one_colour_per_section import contrast
 
 CSS_DIR = Path(__file__).resolve().parents[2] / "static" / "css"
-SECTIONS = ("flight", "compliance", "fleet", "sites", "reports")
+SECTIONS = ("flight", "compliance", "documents", "fleet", "sites", "reports")
 OPEN = 'html:root .sidebar:not(.is-collapsed) .nav-group-toggle[aria-expanded="true"]'
 STRIP = (
     "html:root .sidebar:not(.is-collapsed) .nav-group.has-current > "
