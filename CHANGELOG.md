@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-667 (2026-12-30) — La ficha del centro de costo dice la verdad
+
+- La pestaña Flota muestra la condición propia de cada aeronave: un dron dañado figura «Mal estado» y ya no «Retirada».
+- Flota y Operadores listan sólo asignaciones vigentes y futuras. El respaldo por vínculo directo (LV-33) es por recurso: no entra quien tenga asignación vigente ni revive una terminada en la faena.
+- «Credenciales» marca vencida si la credencial DGAC venció y ya no cuenta habilitaciones archivadas.
+- Sin migraciones, `.mo` ni estáticos; requiere reinicio.
 ### LV-666 (2026-12-30) — Asignar un documento a una aeronave
 
 - La ficha del documento ofrece «Asignar a una aeronave»: mueve el mismo documento y deja registro de origen y destino. No aplica a versiones antiguas, registros operacionales, revisiones de misión ni documentos que usan mantenimiento, un plan o un análisis de vuelo.
