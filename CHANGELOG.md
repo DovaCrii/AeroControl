@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-672 (2026-12-30) — Limitar /admin/ al tailnet
+
+- Variable nueva `ADMIN_ACCESS`: `all` (por omisión), `tailnet` (solo con la identidad que agrega `tailscale serve`; Funnel recibe 404) u `off`.
+- Sin migraciones ni estáticos; con reinicio.
+
 ### LV-666 (2026-12-30) — Asignar un documento a una aeronave
 
 - La ficha del documento ofrece «Asignar a una aeronave»: mueve el mismo documento y deja registro de origen y destino. No aplica a versiones antiguas, registros operacionales, revisiones de misión ni documentos que usan mantenimiento, un plan o un análisis de vuelo.

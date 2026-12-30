@@ -20,6 +20,20 @@ bloqueo 15 min, ajustable por entorno (`AXES_FAILURE_LIMIT`,
 `AXES_COOLOFF_MINUTES`). La app ya trae además HTTPS + HSTS, cookies seguras,
 CSP, sesión que caduca al cerrar el navegador (tope 12 h) y permisos por rol.
 
+## Recomendado antes de abrir: cerrar `/admin/` a internet
+
+Variable de entorno `ADMIN_ACCESS`:
+
+| Valor | Efecto |
+|---|---|
+| `all` (por omisión) | `/admin/` responde a cualquiera, como siempre |
+| `tailnet` | Solo responde a quien entra por el tailnet (cabecera `Tailscale-User-Login`); el resto recibe 404 |
+| `off` | 404 para todos; los usuarios ya no se pueden crear desde la web |
+
+Con `tailnet`, los equipos etiquetados (*tagged*) no envían la identidad y quedan fuera, y la
+sección 4 de este documento hay que hacerla desde un equipo del tailnet. La protección supone que
+gunicorn escucha solo en `127.0.0.1`. Un valor mal escrito cierra `/admin/`.
+
 ## 1. Habilitar el atributo `funnel` en la policy (panel web de Tailscale)
 
 En <https://login.tailscale.com/admin/acls>, agregar (si no existe) el bloque
