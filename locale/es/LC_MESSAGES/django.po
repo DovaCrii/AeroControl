@@ -18428,6 +18428,9 @@ msgstr "Resuelta por:"
 msgid "Replaced by the alert of the new value (%(value)s)"
 msgstr "Sustituida por la alerta del valor nuevo (%(value)s)"
 
+msgid "Record archived (automatic closure)"
+msgstr "Registro archivado (cierre automático)"
+
 #: templates/registration/login.html
 msgid "Access to operations"
 msgstr "Acceso a operaciones"

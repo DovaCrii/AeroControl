@@ -44,6 +44,10 @@ from .models import (
     QualificationType,
     ResourceMovementLog,
 )
+from apps.compliance.alerts import (
+    close_alerts_of_archived,
+    reopen_alerts_archived_with,
+)
 from apps.core.audit import set_audit_context
 from apps.core.models import ImportBatch, JobRun
 from apps.core.imports import CsvImportSpec
@@ -281,6 +285,9 @@ class RegistryArchive(ModelPermissionRequiredMixin, View):
         movement = self.before_archive(request, obj)
         obj.is_active = False
         obj.save(update_fields=["is_active", "updated_at"])
+        # LV-677: llamada explícita y no señal: una señal se adelantaría a la
+        # salida de la empresa y `rejoin` no encontraría sus alertas.
+        close_alerts_of_archived(obj)
         set_audit_context(request, obj, action="archived", metadata=movement or None)
         warning = self.archive_warning(obj)
         if warning:
@@ -349,6 +356,7 @@ class RegistryRestore(ModelPermissionRequiredMixin, View):
         )
         obj.is_active = True
         obj.save(update_fields=["is_active", "updated_at"])
+        reopen_alerts_archived_with(obj)
         set_audit_context(request, obj, action="restored")
         messages.success(
             request,
@@ -583,6 +591,8 @@ class OperatorRestore(RegistryRestore):
         if not obj.has_left_company:
             return super().post(request, pk)
         metadata = obj.rejoin(user=request.user)
+        # LV-677: quien se archivó antes de registrar la salida.
+        reopen_alerts_archived_with(obj)
         set_audit_context(request, obj, action="operator_rejoined", metadata=metadata)
         messages.success(
             request,
