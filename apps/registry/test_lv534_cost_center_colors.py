@@ -1,5 +1,6 @@
 """LV-534: cada Centro de Costo tiene un color guardado y distinguible, hasta 20 activos."""
 
+import colorsys
 import importlib
 import importlib.util
 import re
@@ -227,6 +228,17 @@ def test_each_tone_reads_at_aa_and_its_border_reaches_three_to_one(tone):
         for name, floor in ((ink, 4.5), (edge, 3)):
             ratio, why = contrast.measure(tokens, name, "ac-surface-raised")
             assert ratio is not None and ratio >= floor, (theme, name, ratio, why)
+
+
+def test_the_tenth_tone_stays_away_from_the_amber_and_red_of_expiries():
+    for part in "ibe":
+        value = re.search(rf"--id-cc10{part}: (#[0-9a-fA-F]{{6}})", TECH).group(1)
+        hue = colorsys.rgb_to_hsv(*_rgb(value))[0] * 360
+        assert 90 <= hue <= 180, (part, value, hue)
+
+
+def _rgb(value):
+    return [int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)]
 
 
 def _screen():
