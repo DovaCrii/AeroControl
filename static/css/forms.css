@@ -106,6 +106,8 @@ main .form-shell.fx-form { max-width: none; container-type: inline-size; overflo
 .fx-summary li a:hover, .fx-summary li a:focus-visible { text-decoration: underline; }
 .fx-summary [data-fx-state] { grid-column: 2; font-size: 0.78rem; font-weight: 700; }
 .fx-summary [data-fx-state]:empty { display: none; }
+.fx-summary .fx-count { grid-column: 2; font-size: 0.78rem; color: var(--ac-text-secondary); }
+.fx-summary .fx-count:empty { display: none; }
 .fx-summary [data-fx-state="missing"] { color: var(--sev-warning-text); }
 .fx-summary [data-fx-state="error"] { color: var(--sev-critical-text); }
 

@@ -27,6 +27,27 @@
     );
   }
 
+  function fill(template, n) {
+    return (template || '').replace('{n}', n);
+  }
+
+  // Cuántos hay elegidos en un roster y cuántos de ellos están vencidos.
+  function paintCount(form, node) {
+    var chosen = Array.prototype.slice.call(
+      form.querySelectorAll('input[name="' + node.dataset.fxCount + '"]:checked')
+    );
+    var expired = chosen.filter(function (box) {
+      var item = box.closest('[data-roster-item]');
+      return item && item.dataset.rosterExpired;
+    }).length;
+    var text = fill(
+      chosen.length === 1 ? node.dataset.one : node.dataset.many,
+      chosen.length
+    );
+    if (expired) text += ' · ' + fill(node.dataset.expired, expired);
+    node.textContent = text;
+  }
+
   function setUp(summary) {
     var form = summary.closest('form');
     if (!form) return;
@@ -42,7 +63,12 @@
       }
     );
 
+    var counts = summary.querySelectorAll('[data-fx-count]');
+
     function paint() {
+      Array.prototype.forEach.call(counts, function (node) {
+        paintCount(form, node);
+      });
       rows.forEach(function (row) {
         if (!row.section || !row.state) return;
         var kind = '';

@@ -47,8 +47,8 @@ cada cosa.{% endcomment %}
       {% comment %}LV-101 saca `status` del formulario de edición, así que el
       tramo se pregunta por el campo en vez de asumirlo.{% endcomment %}
       <div class="fx-grid">
-      {% if "status" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.status|as_crispy_field }}</div>{% endif %}
-      <div class="fx-cell fx-cell--4">{{ form.permission_number|as_crispy_field }}</div>
+      {% if "status" in form.fields %}<div class="fx-cell fx-cell--6">{{ form.status|as_crispy_field }}</div>{% endif %}
+      <div class="fx-cell fx-cell--{% if "status" in form.fields %}6{% else %}12{% endif %}">{{ form.permission_number|as_crispy_field }}</div>
       </div>
     </fieldset>
 
@@ -162,10 +162,10 @@ cada cosa.{% endcomment %}
       {% if "region" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.region|as_crispy_field }}</div>{% endif %}
       {% if "commune" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.commune|as_crispy_field }}</div>{% endif %}
       {% if "area_name" in form.fields %}<div class="fx-cell fx-cell--6">{{ form.area_name|as_crispy_field }}</div>{% endif %}
-      {% if "latitude" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.latitude|as_crispy_field }}</div>{% endif %}
-      {% if "longitude" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.longitude|as_crispy_field }}</div>{% endif %}
-      {% if "radius_km" in form.fields %}<div class="fx-cell fx-cell--3">{{ form.radius_km|as_crispy_field }}</div>{% endif %}
-      <div class="fx-cell fx-cell--4">{{ form.max_altitude_m|as_crispy_field }}</div>
+      {% if "latitude" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.latitude|as_crispy_field }}</div>{% endif %}
+      {% if "longitude" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.longitude|as_crispy_field }}</div>{% endif %}
+      {% if "radius_km" in form.fields %}<div class="fx-cell fx-cell--4">{{ form.radius_km|as_crispy_field }}</div>{% endif %}
+      <div class="fx-cell fx-cell--6">{{ form.max_altitude_m|as_crispy_field }}</div>
       <div class="fx-cell fx-cell--6">{{ form.area_type|as_crispy_field }}</div>
       </div>
     </fieldset>
@@ -183,7 +183,16 @@ cada cosa.{% endcomment %}
       <ol>
         <li><a href="#fx-permit">{% translate "The permit" %}</a><span data-fx-state></span></li>
         <li><a href="#fx-contract">{% translate "Contract and purpose" %}</a><span data-fx-state></span></li>
-        <li><a href="#fx-who">{% translate "Who flies" %}</a><span data-fx-state></span></li>
+        {% blocktranslate asvar aircraft_one count counter=1 %}{n} aircraft chosen{% plural %}{n} aircraft chosen{% endblocktranslate %}
+        {% blocktranslate asvar aircraft_many count counter=2 %}{n} aircraft chosen{% plural %}{n} aircraft chosen{% endblocktranslate %}
+        {% blocktranslate asvar operators_one count counter=1 %}{n} operator chosen{% plural %}{n} operators chosen{% endblocktranslate %}
+        {% blocktranslate asvar operators_many count counter=2 %}{n} operator chosen{% plural %}{n} operators chosen{% endblocktranslate %}
+        <li><a href="#fx-who">{% translate "Who flies" %}</a><span data-fx-state></span>
+          <span class="fx-count" data-fx-count="aircraft_fleet" data-one="{{ aircraft_one }}" data-many="{{ aircraft_many }}"
+                data-expired="{% translate '{n} with expired insurance' %}"></span>
+          <span class="fx-count" data-fx-count="operators" data-one="{{ operators_one }}" data-many="{{ operators_many }}"
+                data-expired="{% translate '{n} with expired credential' %}"></span>
+        </li>
         <li><a href="#fx-validity">{% translate "Validity" %}</a><span data-fx-state></span></li>
         <li><a href="#fx-where">{% translate "Where it flies" %}</a><span data-fx-state></span></li>
       </ol>

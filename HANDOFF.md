@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-30 — producción en `d0130992`; pendiente `LV-663` y `LV-664`
+
+Producción corre `d0130992` (`DEPLOY OK`, health 200, 17 timers): `LV-658` a `LV-662` quedaron desplegados. **Pendiente de desplegar, DESPUÉS de enviar el informe de diciembre:** `LV-663` y `LV-664` (formulario del permiso de vuelo). **Sin migraciones ni dependencias; con estáticos y `.mo`.** El borrador de diciembre se crea el **2027-01-01** (la entrada siguiente dice 2026-01-01 por error y queda como historial).
+
 ## ⏳ 2026-12-30 — desplegar antes del 2026-01-01 (antes de que se cree el borrador de diciembre)
 
 Producción corre `c89b191a`. Pendiente, en un solo despliegue: `LV-658` (avisos), `LV-659` (panel), `LV-660` (centro de costo), `LV-661` (Entorno hoy) y `LV-662` (Anexo B sin «Cumplida»). **Sin migraciones ni dependencias; con estáticos y `.mo`.** Reemplaza la indicación de esperar al envío del informe.

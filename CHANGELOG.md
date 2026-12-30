@@ -12,6 +12,9 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 - En el permiso de vuelo, las aeronaves van en filas con matrícula, modelo, número de serie y seguro; los operadores siguen en rejilla. Lo elegido aparece en etiquetas que permiten quitarlo, con lo vencido destacado (avisa, no bloquea).
 - Cada selector es un grupo con nombre accesible y `id` propio, así que el enlace del resumen de errores llega. En angosto cada fila se apila.
+- El resumen lateral cuenta en vivo las aeronaves y operadores elegidos y los que tienen seguro o credencial vencidos.
+- Estado, número, altitud y tipo de área ocupan todo el ancho.
+- Al recuperar un borrador, las casillas que se desmarcan actualizan las etiquetas y los contadores.
 - Sin migraciones ni consultas nuevas; con `.mo` y estáticos (`collectstatic` y reinicio).
 ### LV-663 (2026-12-30) — Permiso de vuelo a todo el ancho
 

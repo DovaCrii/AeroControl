@@ -168,3 +168,52 @@ class TestTheSideSummaryAndActions:
         assert "textContent = '" not in script.read_text(encoding="utf-8").replace(
             "textContent = '';", ""
         )
+
+
+def _grid_rows(inside):
+    """Anchos (en columnas de 12) de las celdas de cada `.fx-grid`, en orden."""
+    grids = {}
+    for tag, attrs, ancestors in inside:
+        if "fx-cell" not in classes(attrs):
+            continue
+        grid = next(a for _, a in reversed(ancestors) if "fx-grid" in classes(a))
+        width = next(c for c in classes(attrs) if c.startswith("fx-cell--"))
+        grids.setdefault(id(grid), []).append(int(width.rsplit("-", 1)[1]))
+    return list(grids.values())
+
+
+@pytest.mark.django_db
+class TestNoEmptyColumns:
+    def test_every_row_of_every_grid_adds_up_to_twelve(self, permit):
+        for url, response in _pages(permit):
+            for widths in _grid_rows(Page(response.content.decode()).in_permit_form()):
+                used = 0
+                for width in widths:
+                    used += width
+                    assert used <= 12, (url, widths)
+                    used %= 12
+                assert used == 0, (url, widths)
+
+
+@pytest.mark.django_db
+class TestTheLiveCounts:
+    def test_both_rosters_are_counted_with_their_plural_forms(self, permit):
+        for url, response in _pages(permit):
+            inside = Page(response.content.decode()).in_permit_form()
+            counts = {
+                a["data-fx-count"]: a for _, a, _ in inside if "data-fx-count" in a
+            }
+            assert set(counts) == ROSTERS, url
+            assert counts["aircraft_fleet"]["data-one"] == "{n} aeronave elegida", url
+            assert counts["aircraft_fleet"]["data-many"] == "{n} aeronaves elegidas"
+            assert counts["operators"]["data-one"] == "{n} operador elegido", url
+            assert counts["operators"]["data-many"] == "{n} operadores elegidos"
+            assert counts["aircraft_fleet"]["data-expired"] == "{n} con seguro vencido"
+
+    def test_restoring_a_draft_announces_the_boxes_it_unchecks(self):
+        source = (
+            Path(settings.BASE_DIR) / "static" / "js" / "form-draft.js"
+        ).read_text(encoding="utf-8")
+        branch = source.split("if (saved === undefined) {", 1)[1].split("return;", 1)[0]
+
+        assert "dispatchEvent" in branch

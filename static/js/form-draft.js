@@ -91,8 +91,10 @@
     fields(form).forEach(function (field) {
       var saved = values[field.name];
       if (saved === undefined) {
-        if (field.type === 'checkbox' || field.type === 'radio') {
+        if ((field.type === 'checkbox' || field.type === 'radio') && field.checked) {
           field.checked = false;
+          // Sin el aviso, las etiquetas y los contadores seguían mostrándola elegida.
+          field.dispatchEvent(new Event('change', { bubbles: true }));
         }
         return;
       }
