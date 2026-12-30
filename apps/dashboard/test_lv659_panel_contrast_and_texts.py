@@ -73,6 +73,17 @@ def test_control_borders_are_visible(selector, token):
     assert re.search(rf"border(-color)?: [^;]*var\({token}\)", rule)
 
 
+@pytest.mark.django_db
+def test_the_target_sits_under_the_bar_so_the_bars_stay_aligned():
+    # Junto a la cifra saltaba de línea a 390 px y bajaba sólo la barra de flota.
+    _aircraft(1)
+
+    html = login_as("view_aircraft").get(reverse("dashboard")).content.decode()
+
+    fleet = html.split("kpi-fleet")[1].split("</a>")[0]
+    assert "kpi-goal" in fleet.split('<small class="kpi-note">')[1]
+
+
 def test_the_row_action_never_wraps():
     assert "white-space: nowrap" in _rule(".pn-go")
 

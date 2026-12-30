@@ -54,7 +54,7 @@
 .pn-kpis strong { display: block; margin: 4px 0 8px; font-family: var(--id-display); font-size: 1.75rem; line-height: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ac-text); }
 .pn-kpis .readiness-pct { font-family: var(--id-sans); font-size: 1rem; font-weight: 400; color: var(--ac-text-secondary); }
 .pn-kpis .readiness-pct.is-below { color: var(--sev-warning-text); }
-.pn-kpis .kpi-goal { margin-left: 8px; font-family: var(--id-sans); font-size: 0.75rem; font-weight: 400; color: var(--ac-text-secondary); white-space: nowrap; }
+.pn-kpis .kpi-goal { white-space: nowrap; }
 .pn-kpis .kpi-note { display: block; font-size: 0.75rem; line-height: 1.125rem; color: var(--ac-text-secondary); min-height: 2.25rem; }
 .kpi-bar { display: block; width: 100%; height: 6px; margin: 0 0 8px; }
 .kpi-seg { fill: var(--ac-text-muted); }

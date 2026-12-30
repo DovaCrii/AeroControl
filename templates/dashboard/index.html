@@ -58,10 +58,10 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
     <strong>
       {{ item.count }}/{{ item.total }}
       {% if item.pct is not None %}<span class="readiness-pct{% if item.target and item.pct < item.target %} is-below{% endif %}">{{ item.pct|floatformat:0 }}%</span>{% endif %}
-      {% if item.target %}<span class="kpi-goal">{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }} %{% endblocktranslate %}</span>{% endif %}
     </strong>
     {% if item.segments %}<svg class="kpi-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for seg in item.segments %}<rect class="kpi-seg kpi-seg--{{ seg.kind }}" x="{{ seg.x }}" y="0" width="{{ seg.w }}" height="6" rx="1"/>{% endfor %}</svg>{% endif %}
     <small class="kpi-note">
+      {% if item.target %}<span class="kpi-goal">{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }} %{% endblocktranslate %}</span> ·{% endif %}
       {% if item.lapsed or item.missing or item.awaiting or item.not_started %}
         {% if item.key == "permits" %}
         {% if item.lapsed_open %}{% blocktranslate count counter=item.lapsed_open %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
