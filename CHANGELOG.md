@@ -14,6 +14,15 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 - El estado dice el tramo («Hasta 15 días»); «1 no operativa»; acciones cortas; «Se muestran N de M» con enlace a la bandeja; «Foto desactualizada» en Espacio aéreo.
 - Los títulos de documento generados usan dd-mm-aaaa; los guardados no cambian y el panel los muestra así.
 - Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
+### LV-662 (2026-12-30) — El Anexo B no da fases por cumplidas
+
+- Informe mensual, diseño 5: las fases cuyo mes ya pasó no llevan estado (se retiran «Cumplida» y el borde verde). La fase en curso dice «En curso» y, en el cierre del año, «En curso: ver sección N».
+- Sin migraciones, `.mo` ni estáticos; no cambia el payload ni los datos congelados.
+### LV-660 (2026-12-29) — Centro de costo con una sola forma
+
+- Las etiquetas de centro de costo son siempre una píldora con relleno pálido y borde del mismo color; se retiran la variante hueca y el cuadrado.
+- Hay diez colores; a partir del undécimo centro activo se repiten y los distingue el código. Ninguno se parece al ámbar de «Vence» ni al rojo de «Vencido».
+- Sólo cambia la pantalla, no lo impreso. Sin migraciones; con estáticos (`collectstatic` y reinicio).
 
 ### LV-658 (2026-12-29) — Avisos operativos
 
