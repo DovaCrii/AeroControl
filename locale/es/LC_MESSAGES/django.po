@@ -18360,3 +18360,6 @@ msgstr "La aeronave %(registration)s no pertenece al centro de costo %(code)s."
 #, python-format
 msgid "The resolution names several DGAC registries (%(registries)s); choose the aircraft."
 msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la aeronave."
+
+msgid "The token has expired."
+msgstr "El token venció."

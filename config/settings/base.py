@@ -147,7 +147,8 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
     },
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    # LV-673: the stock rule, plus revoking the API tokens on a password change.
+    {"NAME": "apps.core.password_validation.RevokingMinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
@@ -452,7 +453,7 @@ SITE_BASE_URL = config("SITE_BASE_URL", default="http://localhost:8000").rstrip(
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework.authentication.TokenAuthentication",
+        "apps.core.api_tokens.ExpiringTokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ),
     "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
@@ -479,6 +480,12 @@ REST_FRAMEWORK = {
         "padron": config("API_THROTTLE_PADRON", default="120/min"),
     },
 }
+# LV-673: days an API token lasts, counted from its creation (0 = never expires), and
+# whether /api-token/ hands tokens out at all. See apps/core/api_tokens.py.
+API_TOKEN_MAX_AGE_DAYS = config("API_TOKEN_MAX_AGE_DAYS", default=0, cast=int)
+API_TOKEN_ENDPOINT_ENABLED = config(
+    "API_TOKEN_ENDPOINT_ENABLED", default=True, cast=bool
+)
 LOGIN_URL = "/accounts/login/"
 # LV-672: who reaches /admin/. "all" (default), "tailnet" (only requests carrying the identity
 # header of `tailscale serve`, never Funnel visitors) or "off". Anything else closes it.
