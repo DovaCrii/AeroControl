@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-659 (2026-12-29) — Panel: contraste y textos
+
+- Barras de indicadores y bordes de pestañas y marcas más visibles; «meta 90 %» escrita en vez de la muesca; sin fondo rosado en la columna «Vencido».
+- El estado dice el tramo («Hasta 15 días»); «1 no operativa»; acciones cortas; «Se muestran N de M» con enlace a la bandeja; «Foto desactualizada» en Espacio aéreo.
+- Los títulos de documento generados usan dd-mm-aaaa; los guardados no cambian y el panel los muestra así.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
 ### LV-662 (2026-12-30) — El Anexo B no da fases por cumplidas
 
 - Informe mensual, diseño 5: las fases cuyo mes ya pasó no llevan estado (se retiran «Cumplida» y el borde verde). La fase en curso dice «En curso» y, en el cierre del año, «En curso: ver sección N».

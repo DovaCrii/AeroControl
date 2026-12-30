@@ -59,8 +59,9 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
       {{ item.count }}/{{ item.total }}
       {% if item.pct is not None %}<span class="readiness-pct{% if item.target and item.pct < item.target %} is-below{% endif %}">{{ item.pct|floatformat:0 }}%</span>{% endif %}
     </strong>
-    {% if item.segments %}<svg class="kpi-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for seg in item.segments %}<rect class="kpi-seg kpi-seg--{{ seg.kind }}" x="{{ seg.x }}" y="0" width="{{ seg.w }}" height="6" rx="1"/>{% endfor %}{% if item.target_x %}<rect class="kpi-target" x="{{ item.target_x }}" y="0" width="0.8" height="6"/>{% endif %}</svg>{% endif %}
+    {% if item.segments %}<svg class="kpi-bar" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">{% for seg in item.segments %}<rect class="kpi-seg kpi-seg--{{ seg.kind }}" x="{{ seg.x }}" y="0" width="{{ seg.w }}" height="6" rx="1"/>{% endfor %}</svg>{% endif %}
     <small class="kpi-note">
+      {% if item.target %}<span class="kpi-goal">{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }} %{% endblocktranslate %}</span> ·{% endif %}
       {% if item.lapsed or item.missing or item.awaiting or item.not_started %}
         {% if item.key == "permits" %}
         {% if item.lapsed_open %}{% blocktranslate count counter=item.lapsed_open %}{{ counter }} lapsed{% plural %}{{ counter }} lapsed{% endblocktranslate %}{% endif %}
@@ -70,7 +71,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
         {% if item.missing %}{% blocktranslate count counter=item.missing %}{{ counter }} with no date on file{% plural %}{{ counter }} with no date on file{% endblocktranslate %}{% endif %}
         {% if item.awaiting %}{% if item.lapsed or item.missing %}·{% endif %} {% blocktranslate count counter=item.awaiting %}{{ counter }} awaiting approval{% plural %}{{ counter }} awaiting approval{% endblocktranslate %}{% endif %}
         {% if item.not_started %}{% if item.lapsed or item.missing or item.awaiting %}·{% endif %} {% blocktranslate count counter=item.not_started %}{{ counter }} not started yet{% plural %}{{ counter }} not started yet{% endblocktranslate %}{% endif %}
-      {% elif not item.total %}{% translate "no records" %}{% elif item.shortfall %}{{ item.shortfall }} {{ item.shortfall_label }}{% elif item.target %}{% blocktranslate with target=item.target|floatformat:0 %}target {{ target }}%{% endblocktranslate %}{% else %}{% translate "all up to date" %}{% endif %}
+      {% elif not item.total %}{% translate "no records" %}{% elif item.shortfall %}{{ item.shortfall }} {{ item.shortfall_label }}{% else %}{% translate "all up to date" %}{% endif %}
       {% if item.soon %}· {% blocktranslate count counter=item.soon %}{{ counter }} expires within 30 days{% plural %}{{ counter }} expire within 30 days{% endblocktranslate %}{% endif %}
     </small>
   </a>
@@ -104,7 +105,7 @@ Estilo en `static/css/dashboard.css`. Todo sale de lo que la vista ya calcula; n
     </a>
     {% endfor %}
   </div>
-  {% if attention_rows_hidden %}<p class="pn-more">{% blocktranslate count counter=attention_rows_hidden %}and {{ counter }} more not shown{% plural %}and {{ counter }} more not shown{% endblocktranslate %}</p>{% endif %}
+  {% if attention_rows_hidden %}<p class="pn-more">{% blocktranslate context "attention rows" with shown=attention_rows|length total=attention_rows_total %}Showing {{ shown }} of {{ total }}{% endblocktranslate %}{% if perms.compliance.view_alert %} · <a href="{% url 'alert-list' %}">{% translate "Open the alert tray" %}</a>{% endif %}</p>{% endif %}
   {% else %}
   <p class="attention-clear pn-clear" id="upcoming-expirations"><span aria-hidden="true">✓</span> {% translate "No critical pending items" %}</p>
   {% endif %}

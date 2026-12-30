@@ -1420,7 +1420,9 @@ msgstr "Flota disponible"
 
 #: .\apps\dashboard\views.py:359
 msgid "not flyable"
-msgstr "no operativas"
+msgid_plural "not flyable"
+msgstr[0] "no operativa"
+msgstr[1] "no operativas"
 
 #: .\apps\dashboard\views.py:364
 msgid "Insurance up to date"
@@ -5692,8 +5694,8 @@ msgstr[1] "%(counter)s sin fecha cargada"
 
 #: .\templates\dashboard\index.html:83
 #, python-format
-msgid "target %(target)s%%"
-msgstr "meta %(target)s%%"
+msgid "target %(target)s %%"
+msgstr "meta %(target)s %%"
 
 #: .\templates\dashboard\index.html:83
 msgid "all up to date"
@@ -18141,3 +18143,42 @@ msgstr "No archivados"
 msgctxt "can I fly button"
 msgid "Check"
 msgstr "Comprobar"
+
+msgctxt "attention status"
+msgid "Up to 7 days"
+msgstr "Hasta 7 días"
+
+msgctxt "attention status"
+msgid "Up to 15 days"
+msgstr "Hasta 15 días"
+
+msgctxt "attention status"
+msgid "Up to 30 days"
+msgstr "Hasta 30 días"
+
+msgctxt "attention action"
+msgid "Review"
+msgstr "Revisar"
+
+msgctxt "attention action"
+msgid "Plan"
+msgstr "Planificar"
+
+msgctxt "attention action"
+msgid "Follow up"
+msgstr "Seguir"
+
+msgctxt "attention action"
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Open the alert tray"
+msgstr "Abrir la bandeja de alertas"
+
+msgid "Outdated snapshot"
+msgstr "Foto desactualizada"
+
+#, python-format
+msgctxt "attention rows"
+msgid "Showing %(shown)s of %(total)s"
+msgstr "Se muestran %(shown)s de %(total)s"

@@ -90,7 +90,7 @@ class TestDatesFromThePermit:
         form = _form(FlightPermission, permit, authorization)
 
         assert form.is_valid(), form.errors
-        assert "2026-10-10" in form.cleaned_data["title"]
+        assert "10-10-2026" in form.cleaned_data["title"]
 
     def test_another_entity_still_needs_its_issue_date(self, centre, authorization):
         aircraft = Aircraft.objects.create(

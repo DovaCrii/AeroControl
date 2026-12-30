@@ -313,7 +313,7 @@ def test_expiring_soon_kpi_tile_links_to_the_panel_with_severity(auth_client):
     # afirmándose acá es que la sección existe y que la fila dice la urgencia.
     assert 'id="upcoming-expirations"' in content
     assert "Due Soon Operator" in content
-    assert "Vence en 7 días" in content
+    assert "Hasta 7 días" in content
 
 
 @pytest.mark.django_db

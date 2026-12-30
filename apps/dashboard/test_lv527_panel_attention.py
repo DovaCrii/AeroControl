@@ -36,7 +36,7 @@ def test_what_expires_today_says_today_and_not_within_seven_days(monkeypatch):
         rows = build_attention_rows([], [_expiry(today, 0), _expiry(today, 3)], today)
         statuses = [str(row["status"]) for row in rows]
 
-    assert statuses == ["Vence hoy", "Vence en 7 días"]
+    assert statuses == ["Vence hoy", "Hasta 7 días"]
 
 
 @pytest.mark.django_db

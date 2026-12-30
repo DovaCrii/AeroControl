@@ -915,7 +915,8 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         parts = [str(doc_type)] if doc_type else []
         parts.append(str(record))
         if issue_date:
-            parts.append(issue_date.isoformat())
+            # LV-659: dd-mm-aaaa, como el resto de la pantalla.
+            parts.append(issue_date.strftime("%d-%m-%Y"))
         return " · ".join(parts)[:200]
 
     def save(self, commit=True):
