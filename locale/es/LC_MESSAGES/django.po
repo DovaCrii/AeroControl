@@ -18361,6 +18361,69 @@ msgstr "La aeronave %(registration)s no pertenece al centro de costo %(code)s."
 msgid "The resolution names several DGAC registries (%(registries)s); choose the aircraft."
 msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la aeronave."
 
+msgid "Resolved by hand"
+msgstr "Resuelta a mano"
+
+msgid "Validity renewed"
+msgstr "Vigencia renovada"
+
+msgid "Watched value changed"
+msgstr "Cambió el valor vigilado"
+
+msgid "Replaced document"
+msgstr "Documento reemplazado"
+
+msgid "Newer document of the same series"
+msgstr "Documento más nuevo de la misma serie"
+
+msgid "Work completed"
+msgstr "Trabajo completado"
+
+msgid "Record finished"
+msgstr "Registro terminado"
+
+msgid "Record archived"
+msgstr "Registro archivado"
+
+msgid "Renewal started"
+msgstr "Renovación iniciada"
+
+msgid "Left the company"
+msgstr "Salió de la empresa"
+
+msgid "Follow-up task completed"
+msgstr "Tarea de seguimiento completada"
+
+msgid "Document replaced or archived (automatic closure)"
+msgstr "Documento reemplazado o archivado (cierre automático)"
+
+msgid "Monthly review signed (automatic closure)"
+msgstr "Revisión mensual firmada (cierre automático)"
+
+msgid "Mission record reviewed (automatic closure)"
+msgstr "Registro de misión revisado (cierre automático)"
+
+msgid "Follow-up task completed (automatic closure)"
+msgstr "Tarea de seguimiento completada (cierre automático)"
+
+msgid "Newer document of the same series (automatic closure)"
+msgstr "Hay un documento más nuevo de la misma serie (cierre automático)"
+
+msgid "Maintenance completed (automatic closure)"
+msgstr "Mantención completada (cierre automático)"
+
+msgid "Maintenance record voided (automatic closure)"
+msgstr "Registro de mantención anulado (cierre automático)"
+
+msgid "Replaced by a newer version (automatic closure)"
+msgstr "Reemplazado por una versión más nueva (cierre automático)"
+
+msgid "Document archived (automatic closure)"
+msgstr "Documento archivado (cierre automático)"
+
+msgid "Resolved by:"
+msgstr "Resuelta por:"
+
 #: templates/registration/login.html
 msgid "Access to operations"
 msgstr "Acceso a operaciones"

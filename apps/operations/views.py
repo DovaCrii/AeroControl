@@ -527,6 +527,7 @@ class FlightPermissionCreate(OCreate):
                     previous,
                     reason=_("Renewal started: %(folio)s")
                     % {"folio": self.object.internal_folio},
+                    source=self.object,
                 )
                 set_audit_context(
                     self.request,

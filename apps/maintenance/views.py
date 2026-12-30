@@ -415,7 +415,9 @@ class MaintenanceComplete(StatusTransitionView):
             # "aircraft needs maintenance" warning does not linger once resolved.
             from apps.compliance.alerts import resolve_open_alerts_for
 
-            resolve_open_alerts_for(completed)
+            resolve_open_alerts_for(
+                completed, reason=_("Maintenance completed (automatic closure)")
+            )
         # Auditoría #13: este `post` reemplaza al de `StatusTransitionView` y se
         # había quedado sin su `set_audit_context`; cerrar una mantención (que
         # puede devolver la aeronave al servicio) no dejaba evento de auditoría.

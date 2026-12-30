@@ -85,7 +85,9 @@ def resolve_alerts_when_watched_date_is_renewed(sender, instance, **kwargs):
         # fails on an accent in a source literal (it caught this one).
         alert.resolve(
             reason=_("Validity renewed to %(date)s (automatic closure)")
-            % {"date": value.isoformat()}
+            % {"date": value.isoformat()},
+            kind=Alert.KIND_RENEWED,
+            source=instance,
         )
 
 

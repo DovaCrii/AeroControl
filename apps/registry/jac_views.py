@@ -848,7 +848,6 @@ class JacResolutionConfirm(JacFlowMixin, View):
                     is_current_version=False, updated_at=timezone.now()
                 )
                 old_version.is_current_version = False
-                old_version.resolve_related_alerts()
                 document._supersedes = old_version
             document.full_clean(exclude=["file_path"])
             document.save()
@@ -874,10 +873,13 @@ class JacResolutionConfirm(JacFlowMixin, View):
                 setattr(resolution, name, values[name])
             resolution.full_clean()
             resolution.save()
+            superseded = _("Replaced by a newer version (automatic closure)")
+            if replacing:
+                old_version.resolve_related_alerts(reason=superseded, source=document)
             for old in previous:
                 old.is_current_version = False
                 old.save(update_fields=["is_current_version", "updated_at"])
-                old.resolve_related_alerts()
+                old.resolve_related_alerts(reason=superseded, source=document)
             transaction.on_commit(lambda: _discard(payload["p"]))
 
         read = {

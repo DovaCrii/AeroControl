@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-675 (2026-12-30) — Cada alerta cerrada dice por qué
+
+- La alerta guarda cómo se cerró, quién y con qué registro; los cierres automáticos ya no quedan sin motivo.
+- La bandeja de resueltas muestra «Resuelta por»; el nombre y el enlace solo para quien puede ver ese registro.
+- **Con migración** (`compliance/0035_alert_resolution_source`) y `.mo`. Las alertas cerradas antes quedan como estaban.
 ### LV-679 (2026-12-30) — Acceso y bloqueo rediseñados
 
 - La tarjeta del acceso tiene una banda con el saludo «Acceso a operaciones», una franja que dice en qué entorno se está, el formulario y el pie. El bloqueo sigue la misma forma.

@@ -16,6 +16,7 @@ second post_save re-entry (from that inner save) from resolving twice.
 """
 
 from django.contrib.contenttypes.models import ContentType
+from django.utils.translation import gettext
 
 
 def resolve_alert_when_task_completes(sender, instance, **kwargs):
@@ -35,4 +36,8 @@ def resolve_alert_when_task_completes(sender, instance, **kwargs):
         )
     except Alert.DoesNotExist:
         return
-    alert.resolve()
+    alert.resolve(
+        reason=gettext("Follow-up task completed (automatic closure)"),
+        kind=Alert.KIND_TASK,
+        source=instance,
+    )

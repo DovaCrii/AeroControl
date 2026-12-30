@@ -513,7 +513,9 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
                 record._complete_with_certificate(data, number, notes, user)
                 outcome = cls.CERTIFICATE_CLOSED
             record.schedule_next_in_level()
-            resolve_open_alerts_for(record)
+            resolve_open_alerts_for(
+                record, reason=gettext("Maintenance completed (automatic closure)")
+            )
         return record, outcome
 
     @classmethod
@@ -596,6 +598,7 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
         Raises `ValidationError` when there is no active intake to annul.
         """
         from apps.compliance.alerts import resolve_open_alerts_for
+        from apps.compliance.models import Alert
 
         with transaction.atomic():
             record = type(self).objects.select_for_update().get(pk=self.pk)
@@ -610,7 +613,11 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
             intake.save(update_fields=["is_active", "updated_at"])
             record.is_active = False
             record.save(update_fields=["is_active", "updated_at"])
-            resolve_open_alerts_for(record)
+            resolve_open_alerts_for(
+                record,
+                reason=gettext("Maintenance record voided (automatic closure)"),
+                kind=Alert.KIND_ARCHIVED,
+            )
             outcome = record._release_aircraft(user)
         self.is_active = False
         return outcome
@@ -654,6 +661,7 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
         `ValidationError` when the record cannot be annulled.
         """
         from apps.compliance.alerts import resolve_open_alerts_for
+        from apps.compliance.models import Alert
 
         kind = self.void_kind()
         if kind == self.VOID_KIND_INTAKE:
@@ -665,7 +673,11 @@ class MaintenanceRecord(StatusHistoryMixin, BaseModel):
                     raise ValidationError(_("This record cannot be voided."))
                 record.is_active = False
                 record.save(update_fields=["is_active", "updated_at"])
-                resolve_open_alerts_for(record)
+                resolve_open_alerts_for(
+                    record,
+                    reason=gettext("Maintenance record voided (automatic closure)"),
+                    kind=Alert.KIND_ARCHIVED,
+                )
             self.is_active = False
             return kind, self.VOID_AIRCRAFT_UNTOUCHED
         raise ValidationError(_("This record cannot be voided."))
