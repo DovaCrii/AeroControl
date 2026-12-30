@@ -24,6 +24,7 @@ trabajo clara gris fría y acciones en azul petróleo. El tema oscuro se retiró
 - **Los iconos de las demás filas van en gris claro** (`--ac-shell-muted`); el ámbar queda para la fila actual.
 - **El estado siempre lleva texto o símbolo,** nunca sólo color.
 - **Los colores de sección sobre el área de trabajo son figura, no texto** (3,62 a 4,38:1).
+- **Superficie (`LV-671`, `surface.css`):** curvas de nivel en el área de trabajo, la barra superior y el menú, sólo en pantalla desde 769 px. La línea se aleja del color del texto (blanca sobre claro, `#061326` sobre pizarra). Sin degradado, sombra ni animación; se apaga con `forced-colors` y `prefers-contrast: more`. La cabecera de página sigue plana.
 
 ## Shell
 
