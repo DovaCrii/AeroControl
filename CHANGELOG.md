@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-678 (2026-12-30) — Los avisos del permiso al momento
+
+- Aprobar, denegar, completar, corregir, archivar o restaurar un permiso actualiza sus alertas sin esperar al trabajo nocturno.
+- Si una renovación se deniega o se archiva, vuelven los avisos del permiso anterior.
+- Sin migraciones ni `.mo`.
+
 ### LV-677 (2026-12-30) — Archivar cierra sus avisos
 
 - Archivar un registro cierra sus alertas y las de sus documentos; restaurarlo las reabre.

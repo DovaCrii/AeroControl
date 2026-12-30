@@ -32,6 +32,7 @@ from apps.compliance.alerts import (
     close_alerts_of_archived,
     reopen_alerts_archived_with,
     resolve_expiry_alerts_for,
+    sync_permit_alerts,
 )
 from apps.core.list_summary import DATE, list_summary
 from apps.core.audit import add_audit_sibling, set_audit_context
@@ -1291,7 +1292,21 @@ class RequireValidityWindowMixin:
         return super().post(request, pk)
 
 
+class SyncPermitAlertsMixin:
+    """LV-678: tras una transición efectiva, los avisos se ponen al día."""
+
+    def post(self, request, pk):
+        with transaction.atomic():
+            before = self.get_object(pk).status
+            response = super().post(request, pk)
+            permit = self.get_object(pk)
+            if permit.status != before:
+                sync_permit_alerts(permit)
+        return response
+
+
 class FlightPermissionApprove(
+    SyncPermitAlertsMixin,
     RequireDgacPermitPdfMixin,
     CrossCheckDgacWindowMixin,
     RequireDgacFolioMixin,
@@ -1323,7 +1338,7 @@ class FlightPermissionApprove(
     )
 
 
-class FlightPermissionDeny(StatusTransitionView):
+class FlightPermissionDeny(SyncPermitAlertsMixin, StatusTransitionView):
     model = FlightPermission
     tenant_scope = PERMISSION_TENANT_PATH
     target_status = "denied"
@@ -1331,7 +1346,9 @@ class FlightPermissionDeny(StatusTransitionView):
     success_message = gettext_lazy("Permission denied.")
 
 
-class FlightPermissionComplete(RequireDgacPermitPdfMixin, StatusTransitionView):
+class FlightPermissionComplete(
+    SyncPermitAlertsMixin, RequireDgacPermitPdfMixin, StatusTransitionView
+):
     model = FlightPermission
     tenant_scope = PERMISSION_TENANT_PATH
     target_status = "completed"
@@ -1426,6 +1443,7 @@ class FlightPermissionArchive(ModelPermissionRequiredMixin, View):
         permission.archived_at = timezone.now()
         permission.save(update_fields=["is_active", "archived_at", "updated_at"])
         close_alerts_of_archived(permission)
+        sync_permit_alerts(permission)
         set_audit_context(
             request,
             permission,
@@ -1463,6 +1481,7 @@ class FlightPermissionRestore(ModelPermissionRequiredMixin, View):
         permission.archived_at = None
         permission.save(update_fields=["is_active", "archived_at", "updated_at"])
         reopen_alerts_archived_with(permission)
+        sync_permit_alerts(permission, revived=True)
         set_audit_context(request, permission, action="restored")
         messages.success(request, _("Permit restored."))
         return redirect("permission-detail", pk=permission.pk)
@@ -1551,6 +1570,7 @@ class FlightPermissionCorrectStatus(ModelPermissionRequiredMixin, View):
                 "reason": reason
             }
             permission.save(update_fields=["status", "updated_at"])
+            sync_permit_alerts(permission, revived=True)
         set_audit_context(
             request,
             permission,
