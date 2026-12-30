@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-671 (2026-12-30) — Fondo con curvas de nivel
+
+- El área de trabajo, la barra superior y el menú llevan curvas de nivel tenues en pantallas anchas. No aparecen al imprimir, en teléfonos ni con contraste alto.
+- Sin migraciones; con estáticos (`collectstatic` y reinicio).
+
 ### LV-670 (2026-12-30) — Nuevo símbolo de AeroControl
 
 - El símbolo pasa a «Fajas»: las pasadas de un levantamiento aéreo que terminan en la aeronave. Cambia en la pestaña, la barra superior, el acceso, las páginas de error y el ícono instalable.
