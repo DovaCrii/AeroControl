@@ -62,6 +62,7 @@ from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
 
+from apps.compliance.series import AIRCRAFT_SERIES_CODES
 from apps.maintenance.levels import OVERDUE, level_statuses
 
 REGISTRATION_CODE = "aircraft-registration"
@@ -144,12 +145,14 @@ def load_documents(pks, at=None):
     """`{str(pk): [Document]}` de los documentos vigentes de las aeronaves, en 1 consulta.
 
     Con `at` (fecha) son los vigentes **al corte**: los creados hasta ese día
-    (`created_at`), la última versión por aeronave y tipo; un reemplazo posterior no
-    los tapa ni uno cargado después los agrega.
+    (`created_at`), uno por aeronave y tipo; un reemplazo posterior no los tapa ni uno
+    cargado después los agrega. En las series (`LV-668`) elige `pick_current`; en los
+    demás tipos, el último cargado.
     """
     from django.contrib.contenttypes.models import ContentType
 
     from apps.compliance.models import Document
+    from apps.compliance.series import pick_current
     from apps.registry.models import Aircraft
 
     pks = list(pks)
@@ -165,14 +168,18 @@ def load_documents(pks, at=None):
         for document in documents.filter(is_current_version=True):
             found.setdefault(str(document.object_id), []).append(document)
         return found
-    latest = {}
+    grouped = {}
     for document in documents.filter(created_at__date__lte=at).order_by(
         "created_at", "pk"
     ):
-        # orden ascendente: la última versión por aeronave y tipo es la que queda
-        latest[(str(document.object_id), document.doc_type_id)] = document
-    for (object_id, _type), document in latest.items():
-        found.setdefault(object_id, []).append(document)
+        key = (str(document.object_id), document.doc_type_id)
+        grouped.setdefault(key, []).append(document)
+    for (object_id, _type), versions in grouped.items():
+        # orden ascendente: fuera de las series manda el último cargado
+        chosen = versions[-1]
+        if chosen.doc_type.code in AIRCRAFT_SERIES_CODES:
+            chosen = pick_current(versions)
+        found.setdefault(object_id, []).append(chosen)
     return found
 
 
@@ -250,10 +257,19 @@ def grounding_reasons(
     ):
         reasons.append(Reason("registration_missing", None))
 
+    # LV-668: en las series, un vencido no cuenta si hay otro de la misma en vigor.
+    renewed = {
+        document.doc_type.code
+        for document in docs
+        if document.doc_type.code in AIRCRAFT_SERIES_CODES
+        and (document.expiry_date is None or document.expiry_date >= today)
+    }
     expired = [
         document.expiry_date
         for document in docs
-        if document.expiry_date is not None and document.expiry_date < today
+        if document.expiry_date is not None
+        and document.expiry_date < today
+        and document.doc_type.code not in renewed
     ]
     if expired:
         reasons.append(Reason("document_expired", min(expired)))

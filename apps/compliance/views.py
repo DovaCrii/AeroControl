@@ -1209,7 +1209,10 @@ class DocumentDetail(
             Document.objects.filter(
                 content_type=self.object.content_type,
                 object_id=self.object.object_id,
+                # LV-668: las versiones son de este mismo tipo de papel, no de la ficha.
+                doc_type=self.object.doc_type,
                 is_current_version=False,
+                is_active=True,
             )
             .exclude(pk=self.object.pk)
             .order_by("-created_at")
