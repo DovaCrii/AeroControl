@@ -133,7 +133,7 @@ def bucket_for(expiry, today):
 # mismo es exactamente cómo el correo terminó diciendo menos que la pantalla.
 
 
-def build_digest(cost_center, today=None):
+def build_digest(cost_center, today=None, *, without_cost_center=False):
     """Return {bucket: [item, ...]} of expiring items for a cost center.
 
     Items are dicts with kind/label/detail/expiry_date/url_path so the email
@@ -174,7 +174,12 @@ def build_digest(cost_center, today=None):
     # que ve. Aquí recortarlo dejaría fuera vencimientos reales sin que nadie
     # sepa por qué, que es la clase de falla silenciosa que este módulo existe
     # para evitar.
-    for item in upcoming_expirations(today, cutoff, cost_center=cost_center):
+    for item in upcoming_expirations(
+        today,
+        cutoff,
+        cost_center=cost_center,
+        without_cost_center=without_cost_center,
+    ):
         key = item["bucket"]
         if not key:
             continue

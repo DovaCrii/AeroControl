@@ -17,6 +17,7 @@ from apps.compliance.digest import (
 from apps.core.groups import direction_emails
 from apps.core.jobs import record_job_run
 from apps.core.mail import send_verb, warn_undelivered_mail
+from apps.reporting.notices import draft_awaiting_approval, send_report_notice
 
 logger = logging.getLogger("aerocontrol.notifications")
 
@@ -47,21 +48,52 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         dry_run = options["dry_run"]
         with record_job_run("send_alert_digest") as run:
+            # LV-658: antes de los resúmenes, porque `_run` levanta si falló algún
+            # envío y el recordatorio no puede perderse por eso.
+            reminded, reminder_error = self._remind_report(dry_run)
             sent, skipped, items = self._run(dry_run)
             # LV-119: `mailed` sólo si de verdad se compuso correo. Un día sin
             # vencimientos no envía nada, y marcarlo "no enviado" sería mentir
             # en la otra dirección.
-            run["mailed"] = bool(sent) and not dry_run
+            run["mailed"] = bool(sent or reminded) and not dry_run
             run["summary"] = (
                 f"{'[dry-run] ' if dry_run else ''}"
                 f"{sent} digests, {items} items, {skipped} skipped"
+                f"{', report reminder' if reminded else ''}"
             )
+            if reminder_error:
+                raise CommandError(
+                    f"The report reminder failed to send ({reminder_error}); "
+                    f"{sent} digests sent."
+                )
         self.stdout.write(
             self.style.SUCCESS(
                 f"{send_verb(dry_run)} {sent} digests "
                 f"({items} items); skipped {skipped} cost centers."
             )
         )
+
+    def _remind_report(self, dry_run):
+        """LV-658: (se envió el recordatorio, nombre del error de envío o "")."""
+        report = draft_awaiting_approval(timezone.localdate())
+        if report is None:
+            return False, ""
+        if dry_run:
+            self.stdout.write(f"[dry-run] report reminder: {report.code}")
+            return False, ""
+        try:
+            sent = send_report_notice(self, report, reminder=True)
+        except (smtplib.SMTPException, OSError) as exc:
+            logger.error("report_reminder_failed", extra={"reason": type(exc).__name__})
+            return False, type(exc).__name__
+        if not sent:
+            self.stdout.write(
+                self.style.WARNING(
+                    f"{report.code} is still a draft but the Dirección group has no "
+                    "email; reminder not sent."
+                )
+            )
+        return sent, ""
 
     def _run(self, dry_run):
         today = timezone.localdate()
@@ -94,17 +126,20 @@ class Command(BaseCommand):
         # respaldo es el grupo Dirección, el mismo que ya recibe lo de
         # infraestructura. Una sola consulta, no una por faena.
         fallback = direction_emails()
-        for cost_center in cost_centers_to_notify():
-            buckets = build_digest(cost_center, today=today)
+        # LV-658: el último es `None`, lo que no tiene faena (drones y operadores sin
+        # centro de costo). Ningún resumen por faena lo lleva, así que va sólo a
+        # Dirección y sin repetir nada.
+        for cost_center in [*cost_centers_to_notify(), None]:
+            buckets = build_digest(
+                cost_center, today=today, without_cost_center=cost_center is None
+            )
             item_count = sum(len(items) for items in buckets.values())
             if not item_count:
                 continue
-            recipients = (
-                [cost_center.notification_email]
-                if (cost_center.notification_email)
-                else fallback
-            )
-            unassigned = not cost_center.notification_email
+            responsible = cost_center.notification_email if cost_center else None
+            recipients = [responsible] if responsible else fallback
+            unassigned = cost_center is not None and not responsible
+            code = cost_center.code if cost_center else "no cost center"
             recipient = ", ".join(recipients)
             if not recipients:
                 skipped += 1
@@ -121,7 +156,7 @@ class Command(BaseCommand):
                 )
                 self.stdout.write(
                     self.style.WARNING(
-                        f"{cost_center.code}: {item_count} expiring items but no "
+                        f"{code}: {item_count} expiring items but no "
                         "reachable responsible operator or contact, and the "
                         "Dirección group has no email either; skipped."
                     )
@@ -130,12 +165,15 @@ class Command(BaseCommand):
 
             context = self._context(cost_center, buckets, item_count)
             context["unassigned"] = unassigned
-            subject = _("AeroControl · expiry summary for %(center)s") % {
-                "center": cost_center.name
-            }
+            if cost_center:
+                subject = _("AeroControl · expiry summary for %(center)s") % {
+                    "center": cost_center.name
+                }
+            else:
+                subject = _("AeroControl · expiries without a cost center")
             if dry_run:
                 self.stdout.write(
-                    f"[dry-run] {recipient} <- {cost_center.code}: {item_count} items"
+                    f"[dry-run] {recipient} <- {code}: {item_count} items"
                     f"{' (fallback)' if unassigned else ''}"
                 )
             else:
@@ -158,7 +196,7 @@ class Command(BaseCommand):
                 except (smtplib.SMTPException, OSError) as exc:
                     # LV-418: one center's SMTP failure must not cut the mail of
                     # the rest. Center code and error type only: no recipients.
-                    failed.append(cost_center.code)
+                    failed.append(code)
                     logger.error(
                         "digest_send_failed",
                         extra={
@@ -166,12 +204,12 @@ class Command(BaseCommand):
                             "item_count": item_count,
                             "send_result": "failed",
                             "reason": type(exc).__name__,
-                            "cost_center": cost_center.code,
+                            "cost_center": code,
                         },
                     )
                     self.stdout.write(
                         self.style.ERROR(
-                            f"{cost_center.code}: the digest could not be sent "
+                            f"{code}: the digest could not be sent "
                             f"({type(exc).__name__})."
                         )
                     )

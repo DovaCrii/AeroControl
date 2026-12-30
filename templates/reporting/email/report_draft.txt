@@ -1,0 +1,8 @@
+{% load i18n %}{% if reminder %}{% translate "The monthly report draft is still waiting for approval." %}{% else %}{% translate "The monthly report draft is ready for review." %}{% endif %}
+
+{{ code }} · rev. {{ revision }} · {% translate "Period" %}: {{ period }}
+
+{% translate "Open it here:" %}
+{{ url }}
+--
+{% translate "This is an automated message from AeroControl." %}
