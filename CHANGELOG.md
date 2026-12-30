@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-676 (2026-12-30) — Las alertas avisan solo de lo vigente
+
+- Ya no alertan las versiones reemplazadas ni el documento de una serie (resolución JAC, inscripción, inspección) que otro ya renovó: bandeja, panel, correo y lista del asistente.
+- Cargar la inscripción o inspección nueva cierra de inmediato el aviso de la anterior. La resolución JAC anterior no se cierra antes de vencer si sigue vigente junto a la nueva.
+- Al cambiar una fecha dentro de la ventana queda una sola alerta abierta; reprogramar una mantención cierra la suya.
+- Sin migraciones; con `.mo`. La primera corrida de `generate_alerts` tras desplegar puede cerrar varias alertas de una vez.
+
 ### LV-675 (2026-12-30) — Cada alerta cerrada dice por qué
 
 - La alerta guarda cómo se cerró, quién y con qué registro; los cierres automáticos ya no quedan sin motivo.

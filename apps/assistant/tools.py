@@ -253,6 +253,7 @@ def _upcoming_maintenance(user, arguments):
 def _expiring_company_documents(user, arguments):
     from django.contrib.contenttypes.models import ContentType
 
+    from apps.compliance.alerts import covered_series_document_ids
     from apps.compliance.models import Document
     from apps.registry.models import Aircraft, CostCenter
 
@@ -275,6 +276,8 @@ def _expiring_company_documents(user, arguments):
             user,
             "tenant_id",
         )
+        # LV-676: la misma regla de serie que la bandeja y «¿Puedo volar?».
+        .exclude(pk__in=covered_series_document_ids(today))
         .select_related("doc_type")
         .order_by("expiry_date", "pk")[: MAX_ROWS + 1]
     )
