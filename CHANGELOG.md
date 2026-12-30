@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-665 (2026-12-30) — La resolución JAC se reconoce desde cualquier carga
+
+- Cargar la resolución desde un centro de costo, sin elegir tipo, con otro tipo, desde el cuadro emergente o como único archivo de «Subir varios» lleva a la revisión, con fechas y aeronave propuestas.
+- Las aeronaves del centro de costo van primero; se avisa si la elegida es de otro, o si el papel nombra varios registros. Se puede conservar lo elegido sin leer el documento.
+- Sin migraciones ni dependencias; con `.mo` (reinicio).
+
 ### LV-664 (2026-12-30) — Selector de aeronaves y operadores
 
 - En el permiso de vuelo, las aeronaves van en filas con matrícula, modelo, número de serie y seguro; los operadores siguen en rejilla. Lo elegido aparece en etiquetas que permiten quitarlo, con lo vencido destacado (avisa, no bloquea).

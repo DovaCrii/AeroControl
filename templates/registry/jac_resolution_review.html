@@ -13,6 +13,19 @@
     <input type="hidden" name="token" value="{{ token }}">
   </form>
 
+  {% if chosen_type %}
+  <div class="alert alert-warning" role="status" data-jac-chosen-type>▲ {% blocktranslate with type=chosen_type.name %}You chose "{{ type }}"; the document looks like a JAC resolution.{% endblocktranslate %}</div>
+  {% endif %}
+  {% if can_keep %}
+  <p data-jac-keep>
+    <button type="submit" form="jac-cancel-form" name="keep" value="1" class="btn btn-sm btn-upload-outline" formnovalidate>{% if chosen_type %}{% blocktranslate with type=chosen_type.name %}Keep it as "{{ type }}"{% endblocktranslate %}{% else %}{% translate "Upload it to the cost center without reading it" %}{% endif %}</button>
+    <span class="small text-body-secondary">{% translate "You will have to choose the file again." %}</span>
+  </p>
+  {% endif %}
+  {% if other_cost_center %}
+  <div class="alert alert-warning" role="status" data-jac-other-cost-center>▲ {% blocktranslate with registration=aircraft.registration code=cost_center.code %}Aircraft {{ registration }} does not belong to cost center {{ code }}.{% endblocktranslate %}</div>
+  {% endif %}
+
   {% comment %}Esta plantilla dibuja campo por campo (LV-211): un campo del formulario
   que no esté acá llega vacío. Lo vigila `test_the_template_draws_every_field`.{% endcomment %}
   {% if readable %}
@@ -24,7 +37,9 @@
   <p role="status" data-jac-unreadable>▲ {% translate "The document could not be read as a JAC insurance resolution; fill in the details by hand." %}</p>
   {% endif %}
 
-  {% if registry_state == "mismatch" %}
+  {% if registry_state == "several" %}
+  <div class="alert alert-warning" role="status" data-jac-registry="several">▲ {% blocktranslate %}The resolution names several DGAC registries ({{ registries }}); choose the aircraft.{% endblocktranslate %}</div>
+  {% elif registry_state == "mismatch" %}
   <div class="alert alert-danger" role="alert" data-jac-registry="mismatch">
     {% blocktranslate with registry=registry registration=aircraft.registration %}The resolution names DGAC registry {{ registry }}, which does not match aircraft {{ registration }}.{% endblocktranslate %}
   </div>

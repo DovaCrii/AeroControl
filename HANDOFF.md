@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ⏳ 2026-12-30 — producción en `d0130992`; pendiente `LV-663` a `LV-665`
+
+Pendiente de desplegar, **DESPUÉS de enviar el informe de diciembre**, en un solo recorrido: `LV-663` y `LV-664` (formulario del permiso), y `LV-665` (resolución JAC reconocida desde cualquier carga). **Sin migraciones ni dependencias; con estáticos (por `LV-663`/`LV-664`) y `.mo`.** `LV-665` está en la rama `codex/jac-por-contenido`, **sin push ni PR**.
+
 ## ⏳ 2026-12-30 — producción en `d0130992`; pendiente `LV-663` y `LV-664`
 
 Producción corre `d0130992` (`DEPLOY OK`, health 200, 17 timers): `LV-658` a `LV-662` quedaron desplegados. **Pendiente de desplegar, DESPUÉS de enviar el informe de diciembre:** `LV-663` y `LV-664` (formulario del permiso de vuelo). **Sin migraciones ni dependencias; con estáticos y `.mo`.** El borrador de diciembre se crea el **2027-01-01** (la entrada siguiente dice 2026-01-01 por error y queda como historial).

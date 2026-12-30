@@ -70,6 +70,11 @@ LABELS = {
 LABEL_AT = re.compile(
     "|".join(rf"(?P<{key}>{pattern})\s*:" for key, pattern in LABELS.items())
 )
+REGISTRY_NUMBER = r"\d[\d.]*\d|\d"
+# «N° 1.234, 1.235 y RPA-1236»: los que siguen al primero en la misma línea.
+MORE_REGISTRIES = re.compile(
+    rf"\s*(?:,|/|;|\by\b|\be\b)\s*(?:RPA[\s-]*|{NUMBER_SIGN})?({REGISTRY_NUMBER})"
+)
 # Donde termina el último valor del bloque.
 BLOCK_END = re.compile(r"\sSer[aá]\s+de\s+responsabilidad|\s2\.\s")
 
@@ -109,12 +114,20 @@ class JacProposal:
     activity: str | None = None
     authorized_zones: str | None = None
     third_party_cover: bool | None = None
+    # LV-665: todos los registros distintos que nombra; con más de uno,
+    # `dgac_registry` queda en `None` porque no hay una respuesta.
+    dgac_registries: tuple = ()
     # Sólo para cotejar; no se anuncian como «no leídos» porque no suelen venir.
     serial_number: str | None = None
     registration: str | None = None
 
     def missing(self):
-        return [name for name in READ_FIELDS if getattr(self, name) is None]
+        several = len(self.dgac_registries) > 1
+        return [
+            name
+            for name in READ_FIELDS
+            if getattr(self, name) is None and not (several and name == "dgac_registry")
+        ]
 
 
 def spanish_date(text):
@@ -152,6 +165,41 @@ def _block_values(text):
     return values
 
 
+def _registries(resolved):
+    """Todos los registros DGAC distintos del bloque de términos, en orden."""
+    marks = list(LABEL_AT.finditer(resolved))
+    found = {}
+    for index, mark in enumerate(marks):
+        if mark.lastgroup != "registry":
+            continue
+        end = marks[index + 1].start() if index + 1 < len(marks) else len(resolved)
+        value = resolved[mark.end() : end]
+        cut = BLOCK_END.search(value)
+        if cut:
+            value = value[: cut.start()]
+        match = re.search(REGISTRY_NUMBER, value)
+        while match:
+            number = match.group(match.lastindex or 0)
+            found.setdefault(registry_digits(number), number[:30])
+            match = MORE_REGISTRIES.match(value, match.end())
+    return tuple(found.values())
+
+
+def is_strong_match(text, proposal):
+    """LV-665: ¿es una resolución JAC aunque se haya cargado como otra cosa?
+
+    Pide la frase de aprobación, el encabezado «RESOLUCIÓN EXENTA» y algo que el
+    papel autorice (término de vigencia o algún registro).
+    """
+    flat = " ".join((text or "").split())
+    return bool(
+        proposal
+        and RECOGNIZED.search(flat)
+        and HEADING.search(flat)
+        and (proposal.valid_until or proposal.dgac_registries)
+    )
+
+
 def read_resolution(text, signed_date=None):
     """La propuesta de una resolución de seguro RPA, o `None` si no es una."""
     flat = " ".join((text or "").split())
@@ -169,7 +217,7 @@ def read_resolution(text, signed_date=None):
     elif re.match(r"no\b", answer):
         third_party = False
 
-    registry = re.search(r"\d[\d.]*\d|\d", block.get("registry", ""))
+    registries = _registries(resolved)
     insurer = INSURER.search(resolved)
 
     valid_from = spanish_date(block.get("valid_from"))
@@ -185,7 +233,8 @@ def read_resolution(text, signed_date=None):
         certificate_number=_cut(_only(CERTIFICATE, resolved), 50),
         policy_number=_cut(_only(POLICY, resolved), 50),
         insurer=_cut(insurer.group(1).strip() if insurer else None, 150),
-        dgac_registry=_cut(registry.group(0) if registry else None, 30),
+        dgac_registry=registries[0] if len(registries) == 1 else None,
+        dgac_registries=registries,
         activity=_cut(block.get("activity") or None, 150),
         authorized_zones=_cut(block.get("zones") or None, 300),
         third_party_cover=third_party,
@@ -260,6 +309,15 @@ def resolution_from_pdf(data):
     if text is None:
         return None
     return read_resolution(text, signature_date(data))
+
+
+def recognize_pdf(data):
+    """`(propuesta, es_fuerte)` de los bytes de un PDF. Nunca levanta."""
+    text = text_from_pdf(io.BytesIO(data), pages=PAGES_TO_READ)
+    if text is None:
+        return None, False
+    proposal = read_resolution(text, signature_date(data))
+    return proposal, is_strong_match(text, proposal)
 
 
 def registry_digits(value):

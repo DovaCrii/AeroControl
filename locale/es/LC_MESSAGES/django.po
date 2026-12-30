@@ -18279,3 +18279,43 @@ msgstr "{n} con seguro vencido"
 
 msgid "{n} with expired credential"
 msgstr "{n} con credencial vencida"
+
+msgid "Other aircraft"
+msgstr "Otras aeronaves"
+
+#, python-format
+msgid "The aircraft chosen does not belong to cost center %(code)s."
+msgstr "La aeronave elegida no pertenece al centro de costo %(code)s."
+
+#, python-format
+msgid "Aircraft of %(code)s"
+msgstr "Aeronaves de %(code)s"
+
+#, python-format
+msgid "These files look like JAC resolutions and were saved without being read: %(names)s. Upload each one on its own to read it."
+msgstr "Estos archivos parecen resoluciones JAC y se guardaron sin leerlos: %(names)s. Para leerlos, cargue cada uno por separado."
+
+msgid "This file looks like a JAC resolution and was saved without being read: reading it needs permission to view aircraft."
+msgstr "Este archivo parece una resolución JAC y se guardó sin leerlo: para leerlo se necesita permiso para ver aeronaves."
+
+msgid "Upload it to the cost center without reading it"
+msgstr "Cargarlo en el centro de costo sin leerlo"
+
+msgid "You will have to choose the file again."
+msgstr "Habrá que elegir el archivo de nuevo."
+
+#, python-format
+msgid "You chose \"%(type)s\"; the document looks like a JAC resolution."
+msgstr "Eligió «%(type)s»; el documento parece una resolución JAC."
+
+#, python-format
+msgid "Keep it as \"%(type)s\""
+msgstr "Conservarlo como «%(type)s»"
+
+#, python-format
+msgid "Aircraft %(registration)s does not belong to cost center %(code)s."
+msgstr "La aeronave %(registration)s no pertenece al centro de costo %(code)s."
+
+#, python-format
+msgid "The resolution names several DGAC registries (%(registries)s); choose the aircraft."
+msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la aeronave."
