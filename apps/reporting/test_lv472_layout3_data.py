@@ -386,6 +386,9 @@ class TestFrozenReportsDoNotChange:
             # regeneran a propósito (tipos reales en el XLSX, membrete del Word, fechas
             # DD-MM-AAAA). Lo congelado es el informe mensual: `monthly_*`, `payload_*`, `brief_*`.
             ":(exclude)apps/reporting/snapshots/exports/*",
+            # LV-662: el HTML del diseño 5 cambia a propósito (el Anexo B ya no dice «Cumplida»);
+            # no es del diseño 2 y lo vigila su propia instantánea (`test_lv529_layout5.py`).
+            ":(exclude)apps/reporting/snapshots/monthly_2026_12_v5.html",
             "templates/reporting/v2",
             "static/css/report-a4-v2.css",
         ]

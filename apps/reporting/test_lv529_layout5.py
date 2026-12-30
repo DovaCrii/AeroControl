@@ -318,7 +318,7 @@ def test_the_document_numbers_its_sheets_and_keeps_every_block(client):
         "Compromisos del informe de noviembre",
         "Cierre del año 2026",
         "Cómo leer este informe",
-        "Cumplida: ver sección 5",
+        "En curso: ver sección 5",
         "Elaborado por Levantamiento Digital",
     ):
         assert heading in html, heading
@@ -338,7 +338,26 @@ def test_the_year_section_is_only_in_december(client):
     html = _render(client, data).content.decode()
 
     assert "Cierre del año" not in html
-    assert "Cumplida: ver sección" not in html
+    assert "ver sección 5" not in html
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("closes_the_year", [True, False])
+def test_a_past_month_of_the_plan_is_not_called_fulfilled(client, closes_the_year):
+    """LV-662: que el mes de una fase haya pasado no prueba que la fase se cumpliera."""
+    login(client)
+    data = v5_case.payload()
+    assert [p["state"] for p in data["plan"]["phases"]] == ["done"] * 3 + ["current"]
+    if not closes_the_year:
+        del data["year_close"]
+
+    html = _render(client, data).content.decode()
+
+    assert "Anexo B · Plan de normalización" in html
+    assert "Cumplida" not in html
+    # El verde del borde decía lo mismo que la palabra.
+    assert "rpt-phase rpt-phase-done" not in html
+    assert "En curso" in html
 
 
 @pytest.mark.skipif(_edge() is None, reason="sin Edge/Chrome")

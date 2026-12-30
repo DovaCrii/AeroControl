@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-662 (2026-12-30) — El Anexo B no da fases por cumplidas
+
+- Informe mensual, diseño 5: las fases cuyo mes ya pasó no llevan estado (se retiran «Cumplida» y el borde verde). La fase en curso dice «En curso» y, en el cierre del año, «En curso: ver sección N».
+- Sin migraciones, `.mo` ni estáticos; no cambia el payload ni los datos congelados.
+
 ### LV-658 (2026-12-29) — Avisos operativos
 
 - El vigilante mide el borrador del informe mensual por mes calendario: desde el día 2 avisa si no hay una corrida correcta y real; las `--dry-run` no cuentan.
