@@ -72,6 +72,7 @@ from .forms import (
     OwnerForm,
 )
 from .monthly import MONTHLY_RECORD_CODES, filed_on
+from .reassign import CHANGE_PERMISSIONS, blocking_reason
 from .notices import MAX_NOTICE_ALERTS, build_notice, logo_data_uri
 from .models import (
     Alert,
@@ -1021,14 +1022,24 @@ class DocumentCreate(SaveAndAddAnotherMixin, ComplianceCreate):
                     initial[target] = value
 
     def post(self, request, *args, **kwargs):
-        # LV-622: el PDF de la Resolución de la JAC se lee y se confirma antes de
-        # guardar; el resto de las cargas sigue igual.
+        # LV-622/LV-665: el PDF de la Resolución de la JAC se lee y se confirma
+        # antes de guardar; el resto de las cargas sigue igual.
         from apps.registry.jac_views import intake_from_document_form
 
-        response = intake_from_document_form(request)
+        response = intake_from_document_form(request, prefilled=self._permit_dates())
         if response is not None:
             return response
         return super().post(request, *args, **kwargs)
+
+    def _permit_dates(self):
+        """LV-665: las fechas que la pantalla precargó desde un permiso."""
+        initial = self.get_initial()
+        permit = ContentType.objects.get_by_natural_key(
+            "operations", "flightpermission"
+        )
+        if str(initial.get("entity_type")) != str(permit.pk):
+            return {}
+        return {name: initial.get(name) for name in ("issue_date", "expiry_date")}
 
     def get_success_url(self):
         return document_home_url(self.object)
@@ -1073,7 +1084,29 @@ class DocumentCreate(SaveAndAddAnotherMixin, ComplianceCreate):
                 )
                 % {"title": duplicate.title},
             )
+        _warn_unread_resolutions(self.request)
         return response
+
+
+def _warn_unread_resolutions(request, names=()):
+    """LV-665: decir que algo que parece resolución JAC se guardó sin leerlo."""
+    if names:
+        messages.warning(
+            request,
+            _(
+                "These files look like JAC resolutions and were saved without being "
+                "read: %(names)s. Upload each one on its own to read it."
+            )
+            % {"names": ", ".join(names)},
+        )
+    elif getattr(request, "jac_unread", False):
+        messages.warning(
+            request,
+            _(
+                "This file looks like a JAC resolution and was saved without being "
+                "read: reading it needs permission to view aircraft."
+            ),
+        )
 
 
 class DocumentAttachExisting(ModelPermissionRequiredMixin, View):
@@ -1227,6 +1260,10 @@ class DocumentDetail(
             if content_type is None
             else ("pdf" if content_type == "application/pdf" else "image")
         )
+        context["can_assign_aircraft"] = (
+            self.request.user.has_perms(CHANGE_PERMISSIONS)
+            and blocking_reason(self.object) is None
+        )
         return context
 
 
@@ -1348,9 +1385,27 @@ class DocumentBulkUpload(
         context["cancel_url"] = upload_cancel_url(self.request)
         return context
 
+    def post(self, request, *args, **kwargs):
+        # LV-665: un solo archivo entra igual que en la carga simple.
+        from apps.registry.jac_views import intake_from_document_form
+
+        files = request.FILES.getlist("files")
+        if len(files) == 1:
+            response = intake_from_document_form(request, uploaded=files[0])
+            if response is not None:
+                return response
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
+        from apps.registry.jac_views import looks_like_resolution
+
         record = form.cleaned_data["record"]
         uploads = form.cleaned_data["files"]
+        unread = (
+            [upload.name for upload in uploads if looks_like_resolution(upload)]
+            if len(uploads) > 1
+            else []
+        )
         titles = form.titles_for(record)
         content_type = form.cleaned_data["entity_type"]
         tenant_id = tenant_id_of(record)
@@ -1403,6 +1458,7 @@ class DocumentBulkUpload(
             )
             % {"count": len(created)},
         )
+        _warn_unread_resolutions(self.request, unread)
         self.created = created
         return super().form_valid(form)
 
@@ -1438,14 +1494,28 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
         return kwargs
 
     def get_initial(self):
-        return {
+        from apps.registry.insurance import JAC_APPROVAL_CODE
+
+        initial = {
             "title": self.document.title,
             "doc_type": self.document.doc_type,
             "entity_type": self.document.content_type,
             "object_id": self.document.object_id,
-            "issue_date": self.document.issue_date,
-            "expiry_date": self.document.expiry_date,
         }
+        # LV-666: una resolución JAC nueva trae sus propias fechas; heredar las de
+        # la anterior haría confirmar la vigencia vieja.
+        if self.document.doc_type.code != JAC_APPROVAL_CODE:
+            initial["issue_date"] = self.document.issue_date
+            initial["expiry_date"] = self.document.expiry_date
+        return initial
+
+    def post(self, request, *args, **kwargs):
+        from apps.registry.jac_views import intake_from_replace
+
+        response = intake_from_replace(request, self.document)
+        if response is not None:
+            return response
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         with uploaded_file_cleanup() as stored:

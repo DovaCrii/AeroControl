@@ -18282,3 +18282,81 @@ msgstr "{n} con credencial vencida"
 
 msgid "All documents"
 msgstr "Todos los documentos"
+
+msgid "Other aircraft"
+msgstr "Otras aeronaves"
+
+#, python-format
+msgid "The aircraft chosen does not belong to cost center %(code)s."
+msgstr "La aeronave elegida no pertenece al centro de costo %(code)s."
+
+#, python-format
+msgid "Aircraft of %(code)s"
+msgstr "Aeronaves de %(code)s"
+
+#, python-format
+msgid "The insurance date of aircraft %(registration)s was not changed: check its file."
+msgstr "La fecha del seguro de la aeronave %(registration)s no se modificó: revise su ficha."
+
+#, python-format
+msgid "These files look like JAC resolutions and were saved without being read: %(names)s. Upload each one on its own to read it."
+msgstr "Estos archivos parecen resoluciones JAC y se guardaron sin leerlos: %(names)s. Para leerlos, cargue cada uno por separado."
+
+msgid "This file looks like a JAC resolution and was saved without being read: reading it needs permission to view aircraft."
+msgstr "Este archivo parece una resolución JAC y se guardó sin leerlo: para leerlo se necesita permiso para ver aeronaves."
+
+msgid "Only the current version of a document can be moved."
+msgstr "Sólo se puede mover la versión vigente de un documento."
+
+msgid "An operational record or a mission review cannot be moved."
+msgstr "Un registro operacional o una revisión de misión no se puede mover."
+
+msgid "Maintenance uses this document, so it cannot be moved."
+msgstr "Mantenimiento usa este documento, así que no se puede mover."
+
+msgid "A geospatial plan uses this document, so it cannot be moved."
+msgstr "Un plan geoespacial usa este documento, así que no se puede mover."
+
+msgid "A flight analysis uses this document, so it cannot be moved."
+msgstr "Un análisis de vuelo usa este documento, así que no se puede mover."
+
+msgid "Assign to an aircraft"
+msgstr "Asignar a una aeronave"
+
+msgid "That document can no longer be moved."
+msgstr "Ese documento ya no se puede mover."
+
+#, python-format
+msgid "Document moved to aircraft %(registration)s."
+msgstr "Documento movido a la aeronave %(registration)s."
+
+msgid "The document is moved, not copied: it leaves the record it is on now."
+msgstr "El documento se mueve, no se copia: deja el registro donde está ahora."
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Upload it to the cost center without reading it"
+msgstr "Cargarlo en el centro de costo sin leerlo"
+
+msgid "You will have to choose the file again."
+msgstr "Habrá que elegir el archivo de nuevo."
+
+msgid "Confirming moves this document to the aircraft; nothing changes until then."
+msgstr "Al confirmar, este documento se mueve a la aeronave; hasta entonces nada cambia."
+
+#, python-format
+msgid "You chose \"%(type)s\"; the document looks like a JAC resolution."
+msgstr "Eligió «%(type)s»; el documento parece una resolución JAC."
+
+#, python-format
+msgid "Keep it as \"%(type)s\""
+msgstr "Conservarlo como «%(type)s»"
+
+#, python-format
+msgid "Aircraft %(registration)s does not belong to cost center %(code)s."
+msgstr "La aeronave %(registration)s no pertenece al centro de costo %(code)s."
+
+#, python-format
+msgid "The resolution names several DGAC registries (%(registries)s); choose the aircraft."
+msgstr "La resolución nombra varios registros DGAC (%(registries)s); elija la aeronave."
