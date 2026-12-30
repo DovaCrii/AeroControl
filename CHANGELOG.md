@@ -8,6 +8,10 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-662 (2026-12-30) — El Anexo B no da fases por cumplidas
+
+- Informe mensual, diseño 5: las fases cuyo mes ya pasó no llevan estado (se retiran «Cumplida» y el borde verde). La fase en curso dice «En curso» y, en el cierre del año, «En curso: ver sección N».
+- Sin migraciones, `.mo` ni estáticos; no cambia el payload ni los datos congelados.
 ### LV-660 (2026-12-29) — Centro de costo con una sola forma
 
 - Las etiquetas de centro de costo son siempre una píldora con relleno pálido y borde del mismo color; se retiran la variante hueca y el cuadrado.
