@@ -106,3 +106,14 @@ def test_wide_screens_show_the_product_mark_only_on_the_photo(client):
     rule = ".login-showcase ~ .login-main .login-logo { display: none; }"
     assert re.search(r"@media \(min-width: 992px\) \{\s*" + re.escape(rule), CSS)
     assert CSS.count(".login-logo") == 1  # bajo 992 px la tarjeta la conserva
+
+
+def test_the_emblem_is_large_enough_to_show_its_detail():
+    """A 60-64 px el anillo, las hélices y las marcas del emblema no se distinguían."""
+    login = (TEMPLATES / "registration" / "login.html").read_text(encoding="utf-8")
+    assert re.search(r'emblem-on-dark\.svg[^>]*width="120" height="120"', login)
+    sheet = (ROOT / "static" / "css" / "login.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.login-logo img\.brand-logo \{([^}]*)\}", sheet)
+    assert rule
+    assert "width: clamp(6rem, 26vw, 7.5rem)" in rule.group(1)
+    assert "height: auto" in rule.group(1)

@@ -16,6 +16,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-670 (2026-12-30) — Nuevo símbolo de AeroControl
 
 - El símbolo pasa a un ala de despegue vertical dentro del anillo de su espacio aéreo. En la pestaña, la barra, las páginas de error y el ícono instalable va reducido; en el acceso y el bloqueo, completo.
+- El emblema del acceso y del bloqueo se ve más grande, para que se distingan el anillo, las hélices y las marcas.
 - El ícono instalable recortable (`maskable`) tiene su propio archivo, para que el recorte no corte el dibujo.
 - Sin migraciones; con estáticos (`collectstatic` y reinicio).
 
