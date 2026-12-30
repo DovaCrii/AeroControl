@@ -72,6 +72,7 @@ from .forms import (
     OwnerForm,
 )
 from .monthly import MONTHLY_RECORD_CODES, filed_on
+from .reassign import CHANGE_PERMISSIONS, blocking_reason
 from .notices import MAX_NOTICE_ALERTS, build_notice, logo_data_uri
 from .models import (
     Alert,
@@ -1256,6 +1257,10 @@ class DocumentDetail(
             if content_type is None
             else ("pdf" if content_type == "application/pdf" else "image")
         )
+        context["can_assign_aircraft"] = (
+            self.request.user.has_perms(CHANGE_PERMISSIONS)
+            and blocking_reason(self.object) is None
+        )
         return context
 
 
@@ -1486,14 +1491,28 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
         return kwargs
 
     def get_initial(self):
-        return {
+        from apps.registry.insurance import JAC_APPROVAL_CODE
+
+        initial = {
             "title": self.document.title,
             "doc_type": self.document.doc_type,
             "entity_type": self.document.content_type,
             "object_id": self.document.object_id,
-            "issue_date": self.document.issue_date,
-            "expiry_date": self.document.expiry_date,
         }
+        # LV-666: una resolución JAC nueva trae sus propias fechas; heredar las de
+        # la anterior haría confirmar la vigencia vieja.
+        if self.document.doc_type.code != JAC_APPROVAL_CODE:
+            initial["issue_date"] = self.document.issue_date
+            initial["expiry_date"] = self.document.expiry_date
+        return initial
+
+    def post(self, request, *args, **kwargs):
+        from apps.registry.jac_views import intake_from_replace
+
+        response = intake_from_replace(request, self.document)
+        if response is not None:
+            return response
+        return super().post(request, *args, **kwargs)
 
     def form_valid(self, form):
         with uploaded_file_cleanup() as stored:

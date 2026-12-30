@@ -1,5 +1,5 @@
 from django.urls import path
-from . import report_views, views
+from . import reassign, report_views, views
 from .models import Alert, NonConformity
 
 urlpatterns = [
@@ -108,6 +108,12 @@ urlpatterns = [
         "document/<uuid:pk>/replace/",
         views.DocumentReplace.as_view(),
         name="document-replace",
+    ),
+    # LV-666: mover un documento (la misma fila) a la ficha de una aeronave.
+    path(
+        "document/<uuid:pk>/assign-aircraft/",
+        reassign.DocumentAssignAircraft.as_view(),
+        name="document-assign-aircraft",
     ),
     path(
         "document/<uuid:pk>/delete/",

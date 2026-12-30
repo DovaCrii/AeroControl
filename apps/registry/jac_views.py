@@ -3,7 +3,8 @@
 Mismo patrón que el ingreso a taller (`maintenance.intake_views`):
 
 1. **Subir** (desde la ficha de la aeronave, sin aeronave, o desde cualquier carga
-   de documentos cuando el PDF es la resolución, LV-665): se valida y se guarda en una ruta **provisional**, con un
+   de documentos cuando el PDF es la resolución, LV-665; también al mover o
+   reemplazar un documento, LV-666): se valida y se guarda en una ruta **provisional**, con un
    token firmado en la sesión. No se crea ninguna fila.
 2. **Revisar**: el servidor relee el archivo guardado y prellena el formulario.
 3. **Confirmar**: relee, valida, y recién entonces crea el documento, su
@@ -25,6 +26,7 @@ from django.core import signing
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
+from django.db.models import Q
 from django.forms.models import ModelChoiceIterator
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
@@ -49,6 +51,7 @@ from .jac_reader import recognize_pdf, registry_digits, resolution_from_pdf
 from .models import (
     Aircraft,
     CostCenter,
+    JacInsuranceHold,
     JacInsuranceResolution,
     normalize_serial,
 )
@@ -61,6 +64,8 @@ SESSION_KEY = "jac_resolution_token"
 # Cargar el papel. Mover el seguro pide además `registry.change_aircraft`, y esa regla
 # vive en la señal de `insurance.py`, no acá.
 PERMISSIONS = ("registry.view_aircraft", "compliance.add_document")
+# LV-666: mover o reemplazar modifica un documento que ya existe.
+CHANGE_PERMISSIONS = ("registry.view_aircraft", "compliance.change_document")
 
 
 class JacTokenError(Exception):
@@ -191,11 +196,14 @@ class JacResolutionForm(forms.Form):
         proposal=None,
         can_replace=False,
         cost_center=None,
+        limit=None,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
         self.proposal = proposal
         fleet = scope_queryset_to_tenant(Aircraft.objects.filter(is_active=True), user)
+        if limit is not None:
+            fleet = fleet.filter(limit)
         self.fields["aircraft"].cost_center = cost_center
         self.fields["aircraft"].queryset = fleet.order_by("registration")
         self.fields["issue_date"].required = issue_date_is_required(doc_type)
@@ -426,6 +434,36 @@ def intake_from_document_form(request, *, uploaded=None, prefilled=None):
     return _to_review(request)
 
 
+def intake_from_replace(request, document):
+    """LV-666: la versión nueva de una resolución se lee; no hereda las fechas.
+
+    Con las dos fechas escritas a mano la carga sigue como siempre.
+    """
+    uploaded = request.FILES.get("file")
+    chosen = resolve_doc_type(request.POST.get("doc_type"))
+    if (
+        not _is_pdf(uploaded)
+        or document.doc_type.code != JAC_APPROVAL_CODE
+        or chosen is None
+        or chosen.code != JAC_APPROVAL_CODE
+        or (request.POST.get("issue_date") and request.POST.get("expiry_date"))
+        or document.content_type != ContentType.objects.get_for_model(Aircraft)
+        or not request.user.has_perms(CHANGE_PERMISSIONS)
+    ):
+        return None
+    aircraft = _scoped_aircraft(request.user, document.object_id)
+    if aircraft is None or upload_errors(uploaded):
+        return None
+    stash(
+        request,
+        uploaded,
+        aircraft=aircraft,
+        typed=_typed(request),
+        extra={"r": document.pk},
+    )
+    return _to_review(request)
+
+
 # --- Vistas ----------------------------------------------------------------------
 
 
@@ -436,6 +474,26 @@ class JacPermissionMixin(ModelPermissionRequiredMixin):
     permission_action = "view"
 
     def get_permission_required(self):
+        return PERMISSIONS
+
+
+class JacFlowMixin(JacPermissionMixin):
+    """Revisar, confirmar y cancelar: el permiso depende de qué hace el token.
+
+    Mover o reemplazar (LV-666) modifica un documento; el resto lo crea.
+    """
+
+    def get_permission_required(self):
+        if self.request.method == "POST":
+            token = self.request.POST.get("token", "")
+        else:
+            token = self.request.session.get(SESSION_KEY, "")
+        try:
+            payload = signing.loads(token, salt=SALT)
+        except signing.BadSignature:
+            payload = {}
+        if payload.get("d") or payload.get("r"):
+            return CHANGE_PERMISSIONS
         return PERMISSIONS
 
 
@@ -489,6 +547,8 @@ def _expired(request):
     messages.error(
         request, _("The review expired or is no longer valid. Upload the file again.")
     )
+    if not request.user.has_perm("compliance.add_document"):
+        return redirect("company-documents")
     return redirect("jac-resolution-new")
 
 
@@ -501,9 +561,40 @@ def _not_configured(request):
     return redirect("aircraft-list")
 
 
-def _form_scope(request, payload):
+def _existing_document(request, payload):
+    """El documento que se mueve o reemplaza, vuelto a acotar; `None` si es una carga.
+
+    Levanta `JacTokenError` si dejó de ser movible o reemplazable entretanto.
+    """
+    pk = payload.get("d") or payload.get("r")
+    if not pk:
+        return None
+    document = (
+        scope_queryset_to_tenant(Document.objects.all(), request.user)
+        .filter(pk=pk, is_active=True, is_current_version=True)
+        .first()
+    )
+    if document is None:
+        raise JacTokenError
+    if payload.get("d"):
+        from apps.compliance.reassign import blocking_reason
+
+        if blocking_reason(document):
+            raise JacTokenError
+    return document
+
+
+def _form_scope(request, payload, document):
     """Los argumentos del formulario que dependen de desde dónde se llegó."""
-    return {"cost_center": _scoped_cost_center(request.user, payload.get("c"))}
+    scope = {"cost_center": _scoped_cost_center(request.user, payload.get("c"))}
+    if payload.get("d"):
+        limit = Q(tenant_id=document.tenant_id)
+        if document.content_type == ContentType.objects.get_for_model(Aircraft):
+            limit &= ~Q(pk=document.object_id)
+        scope["limit"] = limit
+    elif payload.get("r"):
+        scope["limit"] = Q(pk=document.object_id)
+    return scope
 
 
 RESOLUTION_FIELDS = (
@@ -518,7 +609,7 @@ RESOLUTION_FIELDS = (
 )
 
 
-def _initial(payload, proposal, aircraft):
+def _initial(payload, proposal, aircraft, document=None):
     """Lo escrito en la carga manda sobre lo leído, como en LV-297."""
     initial = {"aircraft": aircraft, "replace_previous": True}
     if proposal is not None:
@@ -529,6 +620,13 @@ def _initial(payload, proposal, aircraft):
         initial["third_party_cover"] = {True: "yes", False: "no"}.get(
             proposal.third_party_cover, ""
         )
+    if payload.get("d"):
+        initial["notes"] = document.notes
+        # Lo ya confirmado llena lo que la relectura no trae.
+        saved = JacInsuranceResolution.objects.filter(document=document).first()
+        if saved is not None:
+            for name in RESOLUTION_FIELDS:
+                initial[name] = initial.get(name) or getattr(saved, name)
     for name, value in payload.get("t", {}).items():
         if name == "notes":
             initial[name] = value
@@ -583,6 +681,7 @@ def _render_review(request, token, form, proposal, aircraft, payload):
             ),
             "chosen_type": chosen,
             "can_keep": bool(chosen or centre),
+            "moving": bool(payload.get("d")),
         },
     )
 
@@ -591,13 +690,14 @@ def _can_replace(user):
     return user.has_perms(("compliance.change_document", "registry.change_aircraft"))
 
 
-class JacResolutionReview(JacPermissionMixin, View):
+class JacResolutionReview(JacFlowMixin, View):
     """Paso 2: lo leído del archivo provisional, en un formulario editable."""
 
     def get(self, request):
         token = request.session.get(SESSION_KEY)
         try:
             payload, _data, proposal = _load_pending(token, request.user)
+            document = _existing_document(request, payload)
         except JacTokenError:
             return _expired(request)
         doc_type = _doc_type()
@@ -607,16 +707,16 @@ class JacResolutionReview(JacPermissionMixin, View):
             request.user, proposal
         )
         form = JacResolutionForm(
-            initial=_initial(payload, proposal, aircraft),
+            initial=_initial(payload, proposal, aircraft, document),
             user=request.user,
             doc_type=doc_type,
             can_replace=_can_replace(request.user),
-            **_form_scope(request, payload),
+            **_form_scope(request, payload, document),
         )
         return _render_review(request, token, form, proposal, aircraft, payload)
 
 
-class JacResolutionConfirm(JacPermissionMixin, View):
+class JacResolutionConfirm(JacFlowMixin, View):
     """Paso 3: recién aquí se guarda algo."""
 
     http_method_names = ["post", "options"]
@@ -625,6 +725,7 @@ class JacResolutionConfirm(JacPermissionMixin, View):
         token = request.POST.get("token")
         try:
             payload, data, proposal = _load_pending(token, request.user)
+            existing = _existing_document(request, payload)
         except JacTokenError:
             return _expired(request)
         doc_type = _doc_type()
@@ -636,7 +737,7 @@ class JacResolutionConfirm(JacPermissionMixin, View):
             doc_type=doc_type,
             proposal=proposal,
             can_replace=_can_replace(request.user),
-            **_form_scope(request, payload),
+            **_form_scope(request, payload, existing),
         )
         if not form.is_valid():
             return _render_review(
@@ -647,9 +748,12 @@ class JacResolutionConfirm(JacPermissionMixin, View):
                 form.cleaned_data.get("aircraft"),
                 payload,
             )
-        aircraft, replaced, duplicate = self._save(
-            request, form, proposal, payload, data, doc_type
-        )
+        try:
+            document, aircraft, replaced, duplicate = self._save(
+                request, form, proposal, payload, data, doc_type
+            )
+        except JacTokenError:
+            return _expired(request)
         request.session.pop(SESSION_KEY, None)
         self._report(request, aircraft, form, replaced, duplicate)
         centre = _scoped_cost_center(request.user, payload.get("c"))
@@ -659,6 +763,8 @@ class JacResolutionConfirm(JacPermissionMixin, View):
                 _("The aircraft chosen does not belong to cost center %(code)s.")
                 % {"code": centre.code},
             )
+        if payload.get("r"):
+            return redirect("document-detail", pk=document.pk)
         return redirect(_back_url(aircraft))
 
     @staticmethod
@@ -668,12 +774,14 @@ class JacResolutionConfirm(JacPermissionMixin, View):
         values = form.cleaned_data
         aircraft = values["aircraft"]
         content_type = ContentType.objects.get_for_model(Aircraft)
+        moving, replacing = payload.get("d"), payload.get("r")
         duplicate = (
             Document.objects.filter(
                 tenant_id=aircraft.tenant_id,
                 content_sha256=payload["h"],
                 is_active=True,
             )
+            .exclude(pk=moving or replacing)
             .order_by("created_at")
             .first()
         )
@@ -686,11 +794,26 @@ class JacResolutionConfirm(JacPermissionMixin, View):
             )
             if part
         )
+        origin = None
         with uploaded_file_cleanup() as stored, transaction.atomic():
+            old_version = None
+            if moving or replacing:
+                old_version = (
+                    Document.objects.select_for_update()
+                    .filter(
+                        pk=moving or replacing,
+                        is_active=True,
+                        is_current_version=True,
+                    )
+                    .first()
+                )
+                if old_version is None:
+                    raise JacTokenError
             previous = []
             if values.get("replace_previous"):
                 previous = list(
-                    Document.objects.select_for_update().filter(
+                    Document.objects.select_for_update()
+                    .filter(
                         content_type=content_type,
                         object_id=aircraft.pk,
                         doc_type=doc_type,
@@ -698,29 +821,49 @@ class JacResolutionConfirm(JacPermissionMixin, View):
                         is_active=True,
                         expiry_date__lte=values["expiry_date"],
                     )
+                    .exclude(pk=moving or replacing)
                 )
-            document = Document(
-                tenant_id=tenant_id_of(aircraft),
-                title=title[:200],
-                content_sha256=payload["h"],
-                content_type=content_type,
-                object_id=aircraft.pk,
-                doc_type=doc_type,
-                issue_date=values["issue_date"],
-                expiry_date=values["expiry_date"],
-                notes=values["notes"],
-            )
+            if moving:
+                # LV-666: la misma fila cambia de dueño; el archivo no se toca.
+                document = old_version
+                origin = document.content_object
+                if not request.user.has_perm("registry.change_aircraft"):
+                    JacInsuranceHold.objects.filter(document=document).update(
+                        confirmed_at=None, confirmed_by=None
+                    )
+            else:
+                document = Document(
+                    tenant_id=tenant_id_of(aircraft),
+                    title=title[:200],
+                    content_sha256=payload["h"],
+                )
+            document.content_type = content_type
+            document.object_id = aircraft.pk
+            document.doc_type = doc_type
+            document.issue_date = values["issue_date"]
+            document.expiry_date = values["expiry_date"]
+            document.notes = values["notes"]
+            if replacing:
+                Document.objects.filter(pk=old_version.pk).update(
+                    is_current_version=False, updated_at=timezone.now()
+                )
+                old_version.is_current_version = False
+                old_version.resolve_related_alerts()
+                document._supersedes = old_version
             document.full_clean(exclude=["file_path"])
             document.save()
-            stored["path"] = save_uploaded_file(
-                document,
-                SimpleUploadedFile(
-                    "resolution.pdf", data, content_type="application/pdf"
-                ),
-                reuse_of=duplicate,
-            )
+            if not moving:
+                stored["path"] = save_uploaded_file(
+                    document,
+                    SimpleUploadedFile(
+                        "resolution.pdf", data, content_type="application/pdf"
+                    ),
+                    reuse_of=duplicate,
+                )
             signed = getattr(proposal, "signed_date", None)
-            resolution = JacInsuranceResolution(document=document)
+            resolution = JacInsuranceResolution.objects.filter(
+                document=document
+            ).first() or JacInsuranceResolution(document=document)
             resolution.date_from_signature = (
                 bool(signed) and values["issue_date"] == signed
             )
@@ -769,13 +912,32 @@ class JacResolutionConfirm(JacPermissionMixin, View):
                     "registry.change_aircraft"
                 ),
                 "replaced_documents": [str(old.pk) for old in previous],
+                **({"moved_from": str(origin.pk) if origin else ""} if moving else {}),
+                **({"replaced_document_id": str(replacing)} if replacing else {}),
             },
         )
-        add_audit_sibling(request, document, action="uploaded")
+        if moving:
+            if isinstance(origin, Aircraft):
+                messages.warning(
+                    request,
+                    _(
+                        "The insurance date of aircraft %(registration)s was not "
+                        "changed: check its file."
+                    )
+                    % {"registration": origin.registration},
+                )
+            add_audit_sibling(request, document, action="document_reassigned")
+            add_audit_sibling(request, origin, action="document_moved_out")
+        else:
+            add_audit_sibling(
+                request,
+                document,
+                action="document_replaced" if replacing else "uploaded",
+            )
         for old in previous:
             add_audit_sibling(request, old, action="document_replaced")
         aircraft.refresh_from_db()
-        return aircraft, previous, duplicate
+        return document, aircraft, previous, duplicate
 
     @staticmethod
     def _report(request, aircraft, form, replaced, duplicate):
@@ -832,7 +994,7 @@ def _keep_url(payload):
     return f"{reverse('document-create')}?{urlencode(query)}"
 
 
-class JacResolutionCancel(JacPermissionMixin, View):
+class JacResolutionCancel(JacFlowMixin, View):
     http_method_names = ["post", "options"]
 
     def post(self, request):
@@ -842,6 +1004,8 @@ class JacResolutionCancel(JacPermissionMixin, View):
             return redirect("aircraft-list")
         _discard(payload["p"])
         request.session.pop(SESSION_KEY, None)
+        if payload.get("d") or payload.get("r"):
+            return redirect("document-detail", pk=payload.get("d") or payload["r"])
         if request.POST.get("keep"):
             return redirect(_keep_url(payload))
         centre = _scoped_cost_center(request.user, payload.get("c"))

@@ -22,6 +22,9 @@
     <span class="small text-body-secondary">{% translate "You will have to choose the file again." %}</span>
   </p>
   {% endif %}
+  {% if moving %}
+  <p role="status" data-jac-moving>ⓘ {% translate "Confirming moves this document to the aircraft; nothing changes until then." %}</p>
+  {% endif %}
   {% if other_cost_center %}
   <div class="alert alert-warning" role="status" data-jac-other-cost-center>▲ {% blocktranslate with registration=aircraft.registration code=cost_center.code %}Aircraft {{ registration }} does not belong to cost center {{ code }}.{% endblocktranslate %}</div>
   {% endif %}
