@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-670 (2026-12-30) — Nuevo símbolo de AeroControl
+
+- El símbolo pasa a «Fajas»: las pasadas de un levantamiento aéreo que terminan en la aeronave. Cambia en la pestaña, la barra superior, el acceso, las páginas de error y el ícono instalable.
+- El ícono instalable recortable (`maskable`) tiene su propio archivo, para que el recorte no corte el dibujo.
+- Sin migraciones; con estáticos (`collectstatic` y reinicio).
+
 ### LV-666 (2026-12-30) — Asignar un documento a una aeronave
 
 - La ficha del documento ofrece «Asignar a una aeronave»: mueve el mismo documento y deja registro de origen y destino. No aplica a versiones antiguas, registros operacionales, revisiones de misión ni documentos que usan mantenimiento, un plan o un análisis de vuelo.

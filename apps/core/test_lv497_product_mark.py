@@ -1,4 +1,4 @@
-"""`LV-497`: la marca de producto «Cordillera».
+"""`LV-497` / `LV-670`: la marca de producto, hoy «Fajas» (antes «Cordillera»).
 
 La marca se reemplaza en el sitio (misma ruta), así que las plantillas, el
 manifest y las instantáneas de informes la toman sin cambiar. Lo que se vigila
@@ -19,6 +19,7 @@ BASE = Path(settings.BASE_DIR)
 MARK = BASE / "static" / "img" / "aerocontrol-mark.svg"
 # La copia que usa README.md.
 README_MARK = BASE / "assets" / "aerocontrol-mark.svg"
+MASKABLE = BASE / "static" / "img" / "aerocontrol-maskable.svg"
 MANIFEST = BASE / "static" / "manifest.webmanifest"
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -41,7 +42,7 @@ class TestProductMark:
         _, _, width, height = (float(v) for v in root.get("viewBox").split())
         background = root.find(f"{SVG}rect")
         assert background is not None
-        assert background.get("fill") == "#061326"
+        assert background.get("fill") == "#0F2740"
         assert float(background.get("width")) == width
         assert float(background.get("height")) == height
 
@@ -54,6 +55,33 @@ class TestProductMark:
 
 def test_readme_copy_matches_the_served_mark():
     assert README_MARK.read_text(encoding="utf-8") == MARK.read_text(encoding="utf-8")
+
+
+def test_the_maskable_icon_bleeds_and_keeps_the_drawing_in_the_safe_circle():
+    """El sistema recorta el ícono `maskable`: el fondo llega a los bordes y el
+    dibujo cabe en el círculo central del 80 %."""
+    root = ElementTree.fromstring(MASKABLE.read_bytes())
+    background = root.find(f"{SVG}rect")
+    assert (background.get("width"), background.get("height")) == ("48", "48")
+    assert background.get("rx") is None
+    group = root.find(f"{SVG}g")
+    move, scale = re.fullmatch(
+        r"translate\(([\d.]+) [\d.]+\) scale\(([\d.]+)\)", group.get("transform")
+    ).groups()
+    mark = ElementTree.fromstring(MARK.read_bytes())
+    drawn = [child.attrib for child in mark if child.tag == f"{SVG}path"]
+    assert [child.attrib for child in group] == drawn
+    # Puntos extremos del trazo y de la aeronave, con medio grosor de línea.
+    for x, y in ((5.5, 43), (10.5, 43), (38, 5), (45, 18), (31, 18), (15.5, 7.5)):
+        dx, dy = (float(move) + float(scale) * v - 24 for v in (x, y))
+        assert (dx * dx + dy * dy) ** 0.5 <= 0.4 * 48, (x, y)
+
+
+def test_the_manifest_uses_the_maskable_file_for_its_maskable_icon():
+    icons = json.loads(MANIFEST.read_text(encoding="utf-8"))["icons"]
+    by_purpose = {icon["purpose"]: icon["src"] for icon in icons}
+    assert by_purpose["any"] == "/static/img/aerocontrol-mark.svg"
+    assert by_purpose["maskable"] == "/static/img/aerocontrol-maskable.svg"
 
 
 def test_manifest_icons_point_to_existing_files():

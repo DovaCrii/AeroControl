@@ -1,7 +1,7 @@
 """LV-506: en pantalla la marca va como trazo, sin el recuadro; el ícono de pestaña lo conserva.
 
-El trazo es el mismo de `aerocontrol-mark.svg`, en turquesa sobre fondos oscuros y verde azulado sobre
-claros. En el acceso hay una sola marca de producto a la vista a cualquier ancho.
+El trazo es el mismo de `aerocontrol-mark.svg`: claro con la aeronave en ámbar sobre fondos oscuros,
+pizarra con la aeronave en petróleo sobre claros (`LV-670`). En el acceso hay una sola marca de producto a la vista a cualquier ancho.
 """
 
 import re
@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[2]
 IMG = ROOT / "static" / "img"
 TEMPLATES = ROOT / "templates"
 CSS = (ROOT / "static" / "css" / "imagery.css").read_text(encoding="utf-8")
-TURQUOISE, TEAL = "#2EE6D6", "#087f78"
-BOX = '<rect width="64" height="64" rx="14" fill="#061326"/>'
+LIGHT, AMBER = "#F0F5F8", "#FFB938"
+SLATE, PETROL = "#172737", "#00708A"
+BOX = '<rect width="48" height="48" rx="10" fill="#0F2740"/>'
 
 
 def _svg(name):
@@ -33,17 +34,24 @@ def test_the_line_is_the_same_drawing_without_the_box():
     assert BOX in mark
     assert _svg("aerocontrol-line-on-dark.svg") == mark.replace(BOX, "")
     assert _svg("aerocontrol-line-on-light.svg") == mark.replace(BOX, "").replace(
-        TURQUOISE, TEAL
-    )
+        LIGHT, SLATE
+    ).replace(AMBER, PETROL)
 
 
 @pytest.mark.parametrize(
     ("stroke", "background"),
     [
-        (TURQUOISE, "#1b2a4a"),  # barra superior (--ac-navy)
-        (TURQUOISE, "#484e5a"),  # panel de la foto, peor caso bajo el velo
-        (TURQUOISE, "#161f2d"),  # tarjeta, tema oscuro
-        (TEAL, "#ffffff"),  # tarjeta, tema claro
+        *[
+            (colour, background)
+            for colour in (LIGHT, AMBER)
+            for background in (
+                "#0F2740",  # barra superior y recuadro (--ac-shell-bg)
+                "#484e5a",  # panel de la foto, peor caso bajo el velo
+                "#161f2d",  # tarjeta, tema oscuro
+            )
+        ],
+        (SLATE, "#ffffff"),  # tarjeta, tema claro
+        (PETROL, "#ffffff"),
     ],
 )
 def test_the_line_reads_on_every_background(stroke, background):
