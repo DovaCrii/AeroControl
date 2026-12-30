@@ -8,6 +8,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from apps.core.choices import PURPOSE_CHOICES
 from apps.core.changes import EARLIEST_OPERATION_DATE, changed_fields
@@ -1323,10 +1324,17 @@ class Operator(BaseModel):
                 "updated_at",
             ]
         )
+        from apps.compliance.models import Alert
+
         closing = str(_("No longer belongs to the company"))
         resolved = 0
         for alert in self._alerts_of_this_person().filter(is_resolved=False):
-            alert.resolve(reason=closing, track_effectiveness=False)
+            alert.resolve(
+                reason=closing,
+                track_effectiveness=False,
+                kind=Alert.KIND_DEPARTED,
+                source=self,
+            )
             resolved += 1
         metadata = dict(movement or {})
         metadata.setdefault("left_on", left_on.isoformat())
@@ -1684,7 +1692,10 @@ class Operator(BaseModel):
         ).exclude(pk=document.pk):
             previous.is_current_version = False
             previous.save(update_fields=["is_current_version", "updated_at"])
-            previous.resolve_related_alerts()
+            previous.resolve_related_alerts(
+                reason=gettext("Replaced by a newer version (automatic closure)"),
+                source=document,
+            )
         if issue:
             document.issue_date = issue
         document.expiry_date = expiry

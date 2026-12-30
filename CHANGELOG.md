@@ -8,6 +8,12 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-675 (2026-12-30) — Cada alerta cerrada dice por qué
+
+- La alerta guarda cómo se cerró, quién y con qué registro; los cierres automáticos ya no quedan sin motivo.
+- La bandeja de resueltas muestra «Resuelta por»; el nombre y el enlace solo para quien puede ver ese registro.
+- **Con migración** (`compliance/0035_alert_resolution_source`) y `.mo`. Las alertas cerradas antes quedan como estaban.
+
 ### LV-669 (2026-12-30) — «Todos los documentos» vuelve al menú
 
 - El menú lateral tiene un grupo «Documentos» con «Todos los documentos» y «Documentos de la empresa» (antes en Cumplimiento). Ambos piden `view_document`.

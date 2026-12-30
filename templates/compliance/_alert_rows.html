@@ -72,6 +72,7 @@ pueden decir cosas distintas.{% endcomment %}
     **no** se sostuvo es lo que ya hace "Deshacer".{% endcomment %}
     {% if object.effectiveness_verified_at %}<span class="id-chip id-chip--ok" title="{% blocktranslate with when=object.effectiveness_verified_at|date:'d-m-Y' who=object.effectiveness_verified_by|default:'—' %}Verified on {{ when }} by {{ who }}{% endblocktranslate %}"><span class="d-print-none" aria-hidden="true">✓</span> {% translate "Verified" %}</span>{% endif %}
     {% if object.resolution_reason %}<div class="mt-1 alert-reason">{% include "generic/_signal.html" with kind="hint" text=object.resolution_reason %}</div>{% endif %}
+    {% if object.source_kind %}<div class="mt-1 alert-source small">{% translate "Resolved by:" %} {{ object.source_kind }}{% if object.source_label %} · {% if object.source_url %}<a href="{{ object.source_url }}">{{ object.source_label }}</a>{% else %}{{ object.source_label }}{% endif %}{% endif %}</div>{% elif object.is_resolved and object.resolved_by %}<div class="mt-1 alert-source small">{% translate "Resolved by:" %} {{ object.resolved_by.get_full_name|default:object.resolved_by.username }}</div>{% endif %}
     {% else %}<span class="text-muted">—</span>{% endif %}
   </td>
   {% endif %}

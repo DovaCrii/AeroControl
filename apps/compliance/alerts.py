@@ -17,7 +17,7 @@ from .models import Alert, AlertRule, Document
 from .watchables import canonical_entity_type
 
 
-def resolve_open_alerts_for(obj):
+def resolve_open_alerts_for(obj, reason, kind=Alert.KIND_COMPLETED):
     """Resolve every open alert whose subject is `obj`. Returns the count.
 
     Each is closed via Alert.resolve(), so any linked Kanban task closes too.
@@ -31,12 +31,12 @@ def resolve_open_alerts_for(obj):
     )
     resolved = 0
     for alert in open_alerts:
-        alert.resolve()
+        alert.resolve(reason=reason, kind=kind, source=obj)
         resolved += 1
     return resolved
 
 
-def resolve_expiry_alerts_for(obj, reason=""):
+def resolve_expiry_alerts_for(obj, reason, source=None):
     """LV-325: cierra los avisos de vencimiento abiertos de `obj`, con motivo.
 
     Son los de las reglas que vigilan `valid_until` del permiso -- la de 30 días
@@ -58,7 +58,7 @@ def resolve_expiry_alerts_for(obj, reason=""):
     ).select_related("alert_rule")
     resolved = 0
     for alert in open_alerts:
-        alert.resolve(reason=reason)
+        alert.resolve(reason=reason, kind=Alert.KIND_RENEWAL, source=source)
         resolved += 1
     return resolved
 
@@ -201,7 +201,9 @@ def close_alerts_of_finished_subjects(today=None):
         )
     for queryset, reason in reasons:
         for alert in list(queryset):
-            alert.resolve(reason=reason, track_effectiveness=False)
+            alert.resolve(
+                reason=reason, track_effectiveness=False, kind=Alert.KIND_FINISHED
+            )
             closed += 1
     return closed
 

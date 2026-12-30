@@ -8,8 +8,9 @@ con una entrada de auditoría por documento. Las resoluciones JAC con más de un
 from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils.translation import gettext
 
-from apps.compliance.models import Document, DocumentType
+from apps.compliance.models import Alert, Document, DocumentType
 from apps.compliance.series import AIRCRAFT_SERIES_CODES, pick_current
 from apps.core.models import AuditEvent
 from apps.registry.insurance import JAC_APPROVAL_CODE
@@ -93,7 +94,11 @@ class Command(BaseCommand):
     def _retire(document, kept):
         document.is_current_version = False
         document.save(update_fields=["is_current_version", "updated_at"])
-        closed = document.resolve_related_alerts()
+        closed = document.resolve_related_alerts(
+            reason=gettext("Newer document of the same series (automatic closure)"),
+            kind=Alert.KIND_SERIES,
+            source=kept,
+        )
         AuditEvent.objects.create(
             action="document_series_reconciled",
             method="CLI",

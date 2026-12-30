@@ -1530,7 +1530,6 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
                     new_document = None
                 else:
                     self.document.is_current_version = False
-                    self.document.resolve_related_alerts()
                     new_document = form.save(commit=False)
                     new_document.is_current_version = True
                     new_document.tenant_id = self.document.tenant_id
@@ -1544,6 +1543,10 @@ class DocumentReplace(TenantScopedChoicesMixin, ModelPermissionRequiredMixin, Fo
                         new_document,
                         form.cleaned_data["file"],
                         written=stored["paths"],
+                    )
+                    self.document.resolve_related_alerts(
+                        reason=_("Replaced by a newer version (automatic closure)"),
+                        source=new_document,
                     )
         if new_document is None:
             messages.error(
@@ -1626,7 +1629,11 @@ class DocumentDelete(
         self.object.is_active = False
         self.object.save(update_fields=["is_active", "updated_at"])
         # An archived document no longer needs renewing.
-        self.object.resolve_related_alerts()
+        self.object.resolve_related_alerts(
+            reason=_("Document archived (automatic closure)"),
+            kind=Alert.KIND_ARCHIVED,
+            source=self.object,
+        )
         set_audit_context(self.request, self.object, action="archived")
         messages.success(self.request, _("Document archived."))
         return redirect(self.success_url)
@@ -1729,6 +1736,43 @@ class AlertList(ComplianceList):
             self._selected_cost_center = resolved
         return self._selected_cost_center
 
+    def _attach_resolution_sources(self, rows):
+        """LV-675: what closed each resolved alert of the page, one query per model.
+
+        The record is named and linked only for who may view it; anybody else
+        only learns what kind of record it was.
+        """
+        wanted = {}
+        for row in rows:
+            if row.is_resolved and row.resolution_source_type_id:
+                wanted.setdefault(row.resolution_source_type_id, set()).add(
+                    row.resolution_source_id
+                )
+        found = {}
+        for type_id, ids in wanted.items():
+            content_type = ContentType.objects.get_for_id(type_id)
+            model = content_type.model_class()
+            if model is None:
+                continue
+            allowed = self.request.user.has_perm(
+                f"{content_type.app_label}.view_{content_type.model}"
+            )
+            objects = model._default_manager.in_bulk(ids) if allowed else {}
+            found[type_id] = (str(model._meta.verbose_name).capitalize(), objects)
+        for row in rows:
+            entry = found.get(row.resolution_source_type_id)
+            if not row.is_resolved or entry is None:
+                continue
+            row.source_kind, objects = entry
+            record = objects.get(row.resolution_source_id)
+            if record is None:
+                continue
+            row.source_label = str(record)
+            if isinstance(record, Document):
+                row.source_url = reverse("document-detail", args=[record.pk])
+            elif hasattr(record, "get_absolute_url"):
+                row.source_url = record.get_absolute_url()
+
     def get_queryset(self):
         return self._filtered_alerts(self.selected_level())
 
@@ -1753,7 +1797,7 @@ class AlertList(ComplianceList):
             scope_queryset_to_visible_tenants(
                 super().get_queryset(), self.request.user, ALERT_TENANT_PATH
             )
-            .select_related("alert_rule", "content_type")
+            .select_related("alert_rule", "content_type", "resolved_by")
             .prefetch_related(
                 GenericPrefetch("content_object", alert_subject_querysets())
             )
@@ -1901,6 +1945,7 @@ class AlertList(ComplianceList):
                     f"{row.content_type.app_label}.view_{row.content_type.model}"
                 )
                 row.record_url = url() if url and allowed else ""
+            self._attach_resolution_sources(rows)
             context["objects"] = rows
         # LV-69b: this used to resolve each alert's linked KanbanTask in one
         # query, so the row could offer "Create task" vs "View task". Those
@@ -2212,7 +2257,9 @@ class AlertResolve(ModelPermissionRequiredMixin, View):
                 {"form": form, "title": _("Resolve alert")},
                 status=422,
             )
-        moved_task = alert.resolve(reason=form.cleaned_data["reason"])
+        moved_task = alert.resolve(
+            reason=form.cleaned_data["reason"], kind=Alert.KIND_MANUAL
+        )
         metadata = {"reason": form.cleaned_data["reason"]}
         if moved_task:
             metadata["moved_task_id"] = str(moved_task.pk)

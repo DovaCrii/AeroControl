@@ -6,12 +6,14 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 import re
 from pathlib import Path
 from uuid import uuid4
 
+from apps.core.actor import current_actor
 from apps.core.changes import changed_fields
 from apps.core.models import BaseModel, OperationalTenant
 from apps.core.tenancy import get_default_tenant
@@ -238,7 +240,7 @@ class Document(BaseModel):
                 {"expiry_date": _("The expiry date cannot be before the issue date.")}
             )
 
-    def resolve_related_alerts(self):
+    def resolve_related_alerts(self, reason="", kind="", source=None):
         """Resolve open alerts pointing at this document (B1.7).
 
         Invoked when a newer version supersedes this one: the "expiring soon"
@@ -252,9 +254,12 @@ class Document(BaseModel):
             is_resolved=False,
             is_active=True,
         )
+        reason = reason or gettext("Document replaced or archived (automatic closure)")
         resolved = 0
         for alert in open_alerts:
-            alert.resolve()
+            alert.resolve(
+                reason=reason, kind=kind or Alert.KIND_SUPERSEDED, source=source
+            )
             resolved += 1
         return resolved
 
@@ -347,7 +352,9 @@ class MonthlyComplianceReview(BaseModel):
             ]
         )
         if status in self.RESOLVED_STATUSES:
-            resolve_open_alerts_for(self)
+            resolve_open_alerts_for(
+                self, reason=gettext("Monthly review signed (automatic closure)")
+            )
         # LV-262: «no conforme» abre la no conformidad **desde donde se vio**.
         # Antes eran dos pasos en dos pantallas —marcar acá, crear allá— y el
         # segundo era el que se olvidaba: la revisión quedaba roja y la brecha sin
@@ -379,7 +386,6 @@ class MonthlyComplianceReview(BaseModel):
         y de qué mes habla.
         """
         from django.contrib.contenttypes.models import ContentType
-        from django.utils.translation import gettext
 
         content_type = ContentType.objects.get_for_model(self)
         existing = NonConformity.objects.filter(
@@ -567,7 +573,9 @@ class MissionReview(BaseModel):
                 "updated_at",
             ]
         )
-        resolve_open_alerts_for(self)
+        resolve_open_alerts_for(
+            self, reason=gettext("Mission record reviewed (automatic closure)")
+        )
         return self
 
 
@@ -878,6 +886,56 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
     # to ask, and stay reason-less); AlertResolveForm is what actually makes
     # it required for the one place a human clicks "Resolve".
     resolution_reason = models.TextField(blank=True)
+    # LV-675: constancia estructurada de cómo se cerró. Permite decir «resuelta por X» y
+    # reabrir cuando lo que la cerró se revierte (archivo, renovación denegada). Vacíos en
+    # las filas cerradas antes y en las abiertas: no se rellena el pasado.
+    KIND_MANUAL = "manual"
+    KIND_RENEWED = "renewed"
+    KIND_REVALUED = "revalued"
+    KIND_SUPERSEDED = "superseded"
+    KIND_SERIES = "series"
+    KIND_COMPLETED = "completed"
+    KIND_FINISHED = "finished"
+    KIND_ARCHIVED = "archived"
+    KIND_RENEWAL = "renewal"
+    KIND_DEPARTED = "departed"
+    KIND_TASK = "task"
+    KIND_CHOICES = [
+        (KIND_MANUAL, _("Resolved by hand")),
+        (KIND_RENEWED, _("Validity renewed")),
+        (KIND_REVALUED, _("Watched value changed")),
+        (KIND_SUPERSEDED, _("Replaced document")),
+        (KIND_SERIES, _("Newer document of the same series")),
+        (KIND_COMPLETED, _("Work completed")),
+        (KIND_FINISHED, _("Record finished")),
+        (KIND_ARCHIVED, _("Record archived")),
+        (KIND_RENEWAL, _("Renewal started")),
+        (KIND_DEPARTED, _("Left the company")),
+        (KIND_TASK, _("Follow-up task completed")),
+    ]
+    resolution_kind = models.CharField(
+        max_length=20, choices=KIND_CHOICES, blank=True, editable=False
+    )
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+    )
+    resolution_source_type = models.ForeignKey(
+        ContentType,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        editable=False,
+    )
+    resolution_source_id = models.UUIDField(null=True, blank=True, editable=False)
+    resolution_source = GenericForeignKey(
+        "resolution_source_type", "resolution_source_id"
+    )
     # `UX-14`: quién responde por esta alerta. Es lo que convierte una lista en
     # trabajo — sin dueño, una bandeja de veinte filas es de todos y de nadie.
     #
@@ -1198,7 +1256,7 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
         )
 
     @transaction.atomic
-    def resolve(self, reason="", track_effectiveness=True):
+    def resolve(self, reason="", track_effectiveness=True, kind="", source=None):
         """Mark the alert resolved and close its linked task (B1.6).
 
         Moves the linked task (if any, and not already there) to the board's
@@ -1218,6 +1276,10 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
         self.is_resolved = True
         self.resolved_at = timezone.now()
         self.resolution_reason = reason
+        # LV-675: quién (si hay petición), cómo y con qué registro se cerró.
+        self.resolution_kind = kind
+        self.resolved_by = current_actor()
+        self.resolution_source = source
         # R7.6: the clock for "did this actually work?" starts here, for every
         # caller including the automatic ones. An automatic close (a renewed
         # expiry date, a completed maintenance) is still a corrective action
@@ -1249,6 +1311,10 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
                 "is_resolved",
                 "resolved_at",
                 "resolution_reason",
+                "resolution_kind",
+                "resolved_by",
+                "resolution_source_type",
+                "resolution_source_id",
                 "resolved_from_stage",
                 "effectiveness_due_date",
                 "updated_at",
@@ -1278,6 +1344,9 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
         self.is_resolved = False
         self.resolved_at = None
         self.resolution_reason = ""
+        self.resolution_kind = ""
+        self.resolved_by = None
+        self.resolution_source = None
         # R7.6: reopening *is* the answer to "did it work?" -- no. The pending
         # verification goes with it; the alert is open again and will get its
         # own new due date when it is next resolved.
@@ -1289,6 +1358,10 @@ class Alert(EffectivenessVerificationMixin, BaseModel):
                 "is_resolved",
                 "resolved_at",
                 "resolution_reason",
+                "resolution_kind",
+                "resolved_by",
+                "resolution_source_type",
+                "resolution_source_id",
                 "resolved_from_stage",
                 "effectiveness_due_date",
                 "effectiveness_verified_at",
