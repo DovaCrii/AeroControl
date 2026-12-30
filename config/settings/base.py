@@ -58,6 +58,8 @@ MIDDLEWARE = [
     "apps.core.compression.HtmlGZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
+    # LV-672: before CommonMiddleware, or its slash redirect would answer for /admin.
+    "apps.core.admin_access.AdminAccessMiddleware",
     "django.middleware.common.CommonMiddleware",
     "apps.core.middleware.RequestMetricsMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -478,6 +480,10 @@ REST_FRAMEWORK = {
     },
 }
 LOGIN_URL = "/accounts/login/"
+# LV-672: who reaches /admin/. "all" (default), "tailnet" (only requests carrying the identity
+# header of `tailscale serve`, never Funnel visitors) or "off". Anything else closes it.
+# See apps/core/admin_access.py and docs/dev/funnel-public-access.md.
+ADMIN_ACCESS = config("ADMIN_ACCESS", default="all").strip().lower()
 LOGIN_REDIRECT_URL = "/"
 
 

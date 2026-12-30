@@ -8,6 +8,11 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-672 (2026-12-30) — Limitar /admin/ al tailnet
+
+- Variable nueva `ADMIN_ACCESS`: `all` (por omisión), `tailnet` (solo con la identidad que agrega `tailscale serve`; Funnel recibe 404) u `off`.
+- Sin migraciones ni estáticos; con reinicio.
+
 ### LV-669 (2026-12-30) — «Todos los documentos» vuelve al menú
 
 - El menú lateral tiene un grupo «Documentos» con «Todos los documentos» y «Documentos de la empresa» (antes en Cumplimiento). Ambos piden `view_document`.
