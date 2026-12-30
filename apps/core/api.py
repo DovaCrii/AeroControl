@@ -11,12 +11,17 @@ with another system hung off a module marked for removal, which nobody had
 written down. This move is worth doing **even if the board stays**.
 """
 
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.views import View
+from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.permissions import DjangoModelPermissions
+from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
+
+from apps.core.api_tokens import token_expired
 
 
 class ThrottledObtainAuthToken(ObtainAuthToken):
@@ -28,6 +33,22 @@ class ThrottledObtainAuthToken(ObtainAuthToken):
     """
 
     throttle_classes = (AnonRateThrottle,)
+
+    def dispatch(self, request, *args, **kwargs):
+        # LV-673: closed means the address does not exist, whatever the method.
+        if not settings.API_TOKEN_ENDPOINT_ENABLED:
+            raise Http404
+        return super().dispatch(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        token, _ = Token.objects.get_or_create(user=user)
+        if token_expired(token):
+            token.delete()
+            token = Token.objects.create(user=user)
+        return Response({"token": token.key})
 
 
 class ApiIndexView(LoginRequiredMixin, View):

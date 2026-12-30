@@ -25,31 +25,34 @@
     ilustrativa) reemplaza el dibujo animado de la ruta y la ilustración suelta, que competían con ella.{% endcomment %}
     <aside class="login-showcase" aria-hidden="true">
       <div class="showcase-photo"></div>
-      <div class="showcase-brand"><img src="{% static 'img/aerocontrol-line-on-dark.svg' %}" alt="" width="60" height="60"><span>AeroControl</span></div>
+      <div class="showcase-brand"><img src="{% static 'img/aerocontrol-emblem-on-dark.svg' %}" alt="" width="120" height="120"><span>AeroControl</span></div>
       <div class="showcase-caption">
         <p class="showcase-caption-label">{% translate "Aerial survey" %}</p>
         <p class="showcase-caption-title">{% translate "Field operations" %}</p>
       </div>
     </aside>
     <div class="login-main">
-    <div class="login-card">
-      <div class="login-logo">
-        <img class="brand-logo brand-logo--on-light" src="{% static 'img/aerocontrol-line-on-light.svg' %}" alt="AeroControl">
-        <img class="brand-logo brand-logo--on-dark" src="{% static 'img/aerocontrol-line-on-dark.svg' %}" alt="AeroControl">
+    <div class="login-card login-card--banded">
+      <div class="login-band">
+        <div class="login-id">
+          <div class="login-logo"><img class="brand-logo" src="{% static 'img/aerocontrol-emblem-on-dark.svg' %}" alt="" width="96" height="96"></div>
+          <div>
+            <h1 class="login-title">AeroControl</h1>
+            <div class="login-subtitle">{% translate "Air Operations Control Center" %}</div>
+          </div>
+        </div>
+        <h2 class="login-heading">{% translate "Access to operations" %}</h2>
       </div>
-      <h1 class="login-title">AeroControl</h1>
-      <div class="login-subtitle">{% translate "Air Operations Control Center" %}</div>
-
       {% comment %}A qué instancia estás entrando. La demo, el respaldo y
       producción tienen la misma cara, y cargar evidencia en la máquina
       equivocada es la peor equivocación posible de esta pantalla. El host sale
       de la petición y no de un ajuste: un ajuste puede quedar viejo, el host
       es lo que el navegador tiene delante.{% endcomment %}
-      <div class="login-where">
-        {% if debug %}<span class="login-where-warn">{% translate "Test environment" %}</span> ·{% endif %}
+      <div class="login-where{% if debug %} login-where--test{% endif %}">
+        {% if debug %}<span class="login-where-warn">{% translate "Test environment" %}</span>{% endif %}
         <code>{{ request.get_host }}</code>
       </div>
-
+      <div class="login-body">
       <form method="post">
         {% csrf_token %}
         {% if form.errors %}
@@ -59,17 +62,18 @@
           <div class="alert alert-danger login-alert" role="alert" aria-live="assertive">{% translate "Wrong username or password. After several failed attempts the account is held for a while, so check the keyboard layout before trying again." %}</div>
         {% endif %}
         <div class="mb-3"><label for="id_username" class="form-label">{{ form.username.label }}</label>{{ form.username }}</div>
-        <div class="mb-3 login-field">
+        <div class="mb-3">
           <label for="id_password" class="form-label">{{ form.password.label }}</label>
-          {{ form.password }}
-          <button type="button" class="login-reveal" id="login-reveal"
-                  data-show="{% translate 'Show' %}" data-hide="{% translate 'Hide' %}"
-                  aria-controls="id_password" aria-pressed="false">{% translate "Show" %}</button>
+          <div class="login-field">
+            {{ form.password }}
+            <button type="button" class="login-reveal" id="login-reveal"
+                    data-show="{% translate 'Show' %}" data-hide="{% translate 'Hide' %}"
+                    aria-controls="id_password" aria-pressed="false">{% translate "Show" %}</button>
+          </div>
           <div class="login-caps" id="login-caps" hidden role="status">{% translate "Caps Lock is on." %}</div>
         </div>
         <button type="submit" class="btn btn-primary w-100">{% translate "Sign In" %}</button>
       </form>
-
       {% comment %}No hay recuperación por cuenta propia: `password_change`
       existe pero exige estar dentro. La única respuesta honesta es a quién
       pedirle el reinicio, y la dirección sale de la configuración — inventarla
@@ -83,7 +87,7 @@
         {% translate "There is no self-service reset: the administrator resets the password from the administration centre." %}
         {% endif %}
       </div>
-
+      </div>
       {% comment %}LV-502: la firma de Levantamiento Digital (identidad v2), una por tema (`imagery.css`).{% endcomment %}
       <div class="login-footer">
         <div class="login-footer-brand">

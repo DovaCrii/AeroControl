@@ -58,7 +58,7 @@ def test_trail_waypoints_and_radar_move_only_when_ambient():
 def test_the_wordmark_is_big_and_the_card_does_not_repeat_it():
     brand = re.search(r"\.showcase-brand \{([^}]*)\}", CSS).group(1)
     assert float(re.search(r"font-size:\s*([\d.]+)rem", brand).group(1)) >= 1.6
-    assert 'width="60" height="60"><span>AeroControl</span>' in LOGIN
+    assert 'width="120" height="120"><span>AeroControl</span>' in LOGIN
     assert re.search(
         r"@media \(min-width: 992px\) \{\s*\.login-title \{[^}]*clip-path", CSS
     )
