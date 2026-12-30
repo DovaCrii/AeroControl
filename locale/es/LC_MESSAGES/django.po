@@ -18423,3 +18423,10 @@ msgstr "Documento archivado (cierre automático)"
 
 msgid "Resolved by:"
 msgstr "Resuelta por:"
+
+#: templates/registration/login.html
+msgid "Access to operations"
+msgstr "Acceso a operaciones"
+
+msgid "The token has expired."
+msgstr "El token venció."
