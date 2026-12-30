@@ -15,6 +15,7 @@ from apps.compliance.series import pick_current
 from apps.core.models import AuditEvent
 from apps.core.testing import login_as
 from apps.operations.grounding import grounding_reasons, load_documents
+from apps.operations.readiness import aircraft_check, check_aircraft_for_assistant
 from apps.registry.models import Aircraft
 
 pytestmark = pytest.mark.django_db
@@ -129,6 +130,33 @@ class TestExpiredInASeries:
         document(aircraft, INSPECTION, days(-30))
         document(aircraft, INSPECTION, days(-10))
         assert reasons(aircraft)["document_expired"] == days(-30)
+
+
+class TestCanItFly:
+    def test_the_screen_ignores_the_renewed_one_but_not_the_rest(self, aircraft):
+        old = document(aircraft, JAC, days(-10))
+        document(aircraft, JAC, days(200))
+        other = document(aircraft, "airworthiness", days(-5))
+        document(aircraft, "airworthiness", days(200))
+
+        labels = [f.label for f in aircraft_check(aircraft, today()).blockers]
+
+        assert old.title not in labels
+        assert other.title in labels
+
+    def test_the_assistant_reads_the_same_rule(self, aircraft):
+        document(aircraft, JAC, days(-10))
+        document(aircraft, JAC, days(200))
+        document(aircraft, INSPECTION, days(-3))
+
+        found = check_aircraft_for_assistant(aircraft, today())
+
+        expired = {
+            (entry["item"], entry["date"])
+            for entry in found["blockers"]
+            if entry["flag"] == "expired"
+        }
+        assert expired == {(INSPECTION, days(-3).isoformat())}
 
 
 class TestAtTheCutoff:

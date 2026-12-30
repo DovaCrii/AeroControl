@@ -34,3 +34,25 @@ def pick_current(documents):
     reciente y fecha de carga.
     """
     return max(documents, key=_rank, default=None)
+
+
+def without_renewed(documents, today):
+    """Los documentos de UNA aeronave sin los vencidos que su serie ya renovó.
+
+    Un vencido de una serie deja de contar si hay otro de la misma en vigor (sin
+    vencimiento o que no ha vencido). Los demás tipos pasan tal cual.
+    """
+
+    def in_force(document):
+        return document.expiry_date is None or document.expiry_date >= today
+
+    renewed = {
+        document.doc_type.code
+        for document in documents
+        if document.doc_type.code in AIRCRAFT_SERIES_CODES and in_force(document)
+    }
+    return [
+        document
+        for document in documents
+        if in_force(document) or document.doc_type.code not in renewed
+    ]

@@ -62,7 +62,7 @@ from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy
 
-from apps.compliance.series import AIRCRAFT_SERIES_CODES
+from apps.compliance.series import AIRCRAFT_SERIES_CODES, without_renewed
 from apps.maintenance.levels import OVERDUE, level_statuses
 
 REGISTRATION_CODE = "aircraft-registration"
@@ -258,18 +258,10 @@ def grounding_reasons(
         reasons.append(Reason("registration_missing", None))
 
     # LV-668: en las series, un vencido no cuenta si hay otro de la misma en vigor.
-    renewed = {
-        document.doc_type.code
-        for document in docs
-        if document.doc_type.code in AIRCRAFT_SERIES_CODES
-        and (document.expiry_date is None or document.expiry_date >= today)
-    }
     expired = [
         document.expiry_date
-        for document in docs
-        if document.expiry_date is not None
-        and document.expiry_date < today
-        and document.doc_type.code not in renewed
+        for document in without_renewed(docs, today)
+        if document.expiry_date is not None and document.expiry_date < today
     ]
     if expired:
         reasons.append(Reason("document_expired", min(expired)))

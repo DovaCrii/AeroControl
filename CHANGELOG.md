@@ -16,6 +16,7 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 ### LV-668 (2026-12-30) — Un solo vigente por serie de la aeronave
 
 - En la resolución de la JAC, el certificado de inscripción y la inspección del dron, un documento vencido ya no deja la aeronave «no operativa» si otro de la misma serie sigue en vigor. Los demás tipos no cambian.
+- «¿Puedo volar?» y la revisión de una aeronave del asistente aplican la misma regla.
 - El informe mensual, al armarse, elige en esas series el de vencimiento más lejano entre los cargados hasta el corte; los informes ya congelados no se recalculan.
 - La ficha de un documento lista como versiones anteriores sólo las del mismo tipo y sin archivar.
 - Comando nuevo `reconcile_document_series` (simulación por defecto; `--apply` pasa a historial los anteriores, cierra sus alertas y lo audita). Las resoluciones JAC con más de una vigente sólo se listan.
