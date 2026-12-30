@@ -1634,6 +1634,10 @@ class DocumentDelete(
             kind=Alert.KIND_ARCHIVED,
             source=self.object,
         )
+        # LV-676: lo que este documento tapaba de su serie vuelve a avisar.
+        from apps.compliance.alerts import reopen_alerts_resolved_by
+
+        reopen_alerts_resolved_by(self.object, (Alert.KIND_SERIES,))
         set_audit_context(self.request, self.object, action="archived")
         messages.success(self.request, _("Document archived."))
         return redirect(self.success_url)

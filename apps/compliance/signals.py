@@ -91,6 +91,51 @@ def resolve_alerts_when_watched_date_is_renewed(sender, instance, **kwargs):
         )
 
 
+def apply_series_rule(sender, instance, **kwargs):
+    """LV-676: cargar el documento nuevo de una serie cierra el aviso del anterior.
+
+    Y el que se cerró por colgar de algo terminado vuelve si, al moverlo de
+    registro, deja de estar cubierto.
+    """
+    from apps.registry.models import Aircraft
+
+    from .alerts import (
+        close_covered_series_alerts,
+        covered_series_document_ids,
+        reopen_if_still_due,
+    )
+    from .models import Alert
+    from .series import AIRCRAFT_SERIES_CODES
+
+    content_type = ContentType.objects.get_for_model(sender)
+    reopen_if_still_due(
+        Alert.objects.filter(
+            content_type=content_type,
+            object_id=instance.pk,
+            resolution_kind=Alert.KIND_FINISHED,
+            is_resolved=True,
+            is_active=True,
+        )
+    )
+    if instance.content_type_id != ContentType.objects.get_for_model(Aircraft).pk:
+        return
+    if instance.doc_type.code not in AIRCRAFT_SERIES_CODES:
+        return
+    siblings = sender.objects.filter(
+        content_type_id=instance.content_type_id,
+        object_id=instance.object_id,
+        doc_type_id=instance.doc_type_id,
+    ).filter(pk__in=covered_series_document_ids())
+    close_covered_series_alerts(
+        Alert.objects.filter(
+            content_type=content_type,
+            object_id__in=siblings.values("pk"),
+            is_resolved=False,
+            is_active=True,
+        )
+    )
+
+
 def open_mission_review(sender, instance, created, **kwargs):
     """LV-447: cada REG-016 cargado abre su revisión de 24 h, una sola vez.
 

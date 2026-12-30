@@ -18423,3 +18423,7 @@ msgstr "Documento archivado (cierre automático)"
 
 msgid "Resolved by:"
 msgstr "Resuelta por:"
+
+#, python-format
+msgid "Replaced by the alert of the new value (%(value)s)"
+msgstr "Sustituida por la alerta del valor nuevo (%(value)s)"

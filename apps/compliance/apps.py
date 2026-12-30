@@ -10,10 +10,9 @@ class ComplianceConfig(AppConfig):
         """LV-71: renewing a watched date closes its own alert.
 
         Connected to every watchable model that exposes a date rule
-        (`watchables.WATCHABLE_MODELS`), skipping the two whose rules watch
-        `status` instead -- MaintenanceRecord and MonthlyComplianceReview
-        already close their alerts through `resolve_open_alerts_for`, so wiring
-        them here would only duplicate a path that works.
+        (`watchables.WATCHABLE_MODELS`); MonthlyComplianceReview only offers
+        `status` and closes through `resolve_open_alerts_for`. LV-676 added
+        maintenance (`scheduled_date`), mission reviews and assessments.
 
         Resolved by label rather than importing the models, because this runs
         inside `ready()` and importing another app's models at that point is
@@ -30,6 +29,9 @@ class ComplianceConfig(AppConfig):
             "registry.Qualification",
             "operations.FlightPermission",
             "compliance.Document",
+            "compliance.MissionReview",
+            "maintenance.MaintenanceRecord",
+            "registry.KnowledgeAssessment",
         ):
             post_save.connect(
                 resolve_alerts_when_watched_date_is_renewed,
@@ -37,7 +39,13 @@ class ComplianceConfig(AppConfig):
                 dispatch_uid=f"compliance.autoclose.{label}",
             )
 
-        from .signals import open_mission_review
+        from .signals import apply_series_rule, open_mission_review
+
+        post_save.connect(
+            apply_series_rule,
+            sender=django_apps.get_model("compliance.Document"),
+            dispatch_uid="compliance.series_rule",
+        )
 
         post_save.connect(
             open_mission_review,

@@ -5,13 +5,16 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from apps.compliance.alerts import (
     classify_subject,
     close_alerts_of_finished_subjects,
+    covered_series_document_ids,
     finished_permit_ids,
     reclassify_open_alerts,
     redundant_document_ids,
+    reopen_if_still_due,
 )
 from apps.compliance.models import Alert, AlertRule, Document
 from apps.compliance.watchables import (
@@ -58,6 +61,43 @@ class Command(BaseCommand):
             f"Generated {generated} alerts, skipped {duplicates} duplicates, "
             f"created {tasks_created} follow-up tasks"
         )
+
+    @staticmethod
+    def _retire_older(alert):
+        """LV-676: una sola alerta abierta por regla y registro, la del valor de hoy.
+
+        Se hace aquí y no en la señal de guardado para no dejar horas sin aviso
+        entre que cambia la fecha y corre el motor.
+        """
+        older = Alert.objects.filter(
+            alert_rule=alert.alert_rule,
+            content_type=alert.content_type,
+            object_id=alert.object_id,
+            is_resolved=False,
+            is_active=True,
+        ).exclude(pk=alert.pk)
+        for previous in older:
+            previous.resolve(
+                reason=gettext("Replaced by the alert of the new value (%(value)s)")
+                % {"value": alert.watched_value or "-"},
+                kind=Alert.KIND_REVALUED,
+                track_effectiveness=False,
+            )
+
+    def _restore_value(self, rule, content_type, record, watched_value):
+        """La fecha volvió a un valor que ya se había avisado: reabre esa alerta."""
+        previous = Alert.objects.filter(
+            alert_rule=rule,
+            content_type=content_type,
+            object_id=record.pk,
+            watched_value=watched_value,
+            resolution_kind=Alert.KIND_REVALUED,
+            is_resolved=True,
+            is_active=True,
+        )[:1]
+        for alert in previous:
+            if reopen_if_still_due([alert]):
+                self._retire_older(alert)
 
     def _report_repeated(self):
         """LV-118: delatar las alertas repetidas que ya están escritas.
@@ -128,6 +168,12 @@ class Command(BaseCommand):
             Alert.objects.filter(is_active=True).values_list(
                 "alert_rule_id", "object_id", "watched_value"
             )
+        )
+        # LV-676: las que un valor nuevo dio por sustituidas; si el valor vuelve, reabren.
+        revalued_keys = set(
+            Alert.objects.filter(
+                is_active=True, is_resolved=True, resolution_kind=Alert.KIND_REVALUED
+            ).values_list("alert_rule_id", "object_id", "watched_value")
         )
         # LV-78 step 3a: the board is frozen, and a rule that still has card
         # creation switched on keeps filing work into it. Nothing is changed
@@ -228,6 +274,11 @@ class Command(BaseCommand):
                 # LV-476: ni el documento que repite el vencimiento de su permiso
                 # (el aviso es el del permiso) ni el de un permiso/registro terminado.
                 records = records.exclude(pk__in=redundant_document_ids(today))
+                # LV-676: ni una versión ya reemplazada, ni el documento de serie que
+                # otro más nuevo cubre.
+                records = records.filter(is_current_version=True).exclude(
+                    pk__in=covered_series_document_ids(today)
+                )
             # The field is known to be watchable at this point, so branch on its
             # actual type rather than guessing from the name.
             if isinstance(model._meta.get_field(field), models.DateField):
@@ -265,7 +316,10 @@ class Command(BaseCommand):
                 # `str()` acá y al guardar, para que la comparación sea entre
                 # las mismas cosas: una fecha sale en ISO y un estado tal cual.
                 watched_value = "" if value is None else str(value)
-                if (rule.pk, record.pk, watched_value) in alerted_keys:
+                key = (rule.pk, record.pk, watched_value)
+                if key in alerted_keys:
+                    if key in revalued_keys:
+                        self._restore_value(rule, content_type, record, watched_value)
                     duplicates += 1
                     continue
                 # Atomic per alert: if the process dies between creating the
@@ -282,6 +336,7 @@ class Command(BaseCommand):
                         message=f"{rule.name}: {record} ({field}: {value})",
                     )
                     task = alert.ensure_follow_up_task()
+                    self._retire_older(alert)
                 generated += 1
                 if task is not None:
                     tasks_created += 1

@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .models import Alert, AlertRule, Document
+from .series import AIRCRAFT_SERIES_CODES, pick_current
 from .watchables import canonical_entity_type
 
 
@@ -137,6 +138,140 @@ def redundant_document_ids(today=None):
     return Document.objects.filter(scope).values("pk")
 
 
+def _current_series_documents():
+    """Los documentos vigentes de las series de aeronave (`series.py`)."""
+    from apps.registry.models import Aircraft
+
+    return Document.objects.filter(
+        content_type=ContentType.objects.get_for_model(Aircraft),
+        doc_type__code__in=AIRCRAFT_SERIES_CODES,
+        is_active=True,
+        is_current_version=True,
+    )
+
+
+def _siblings():
+    """Otros documentos de la misma serie y aeronave que el de la consulta exterior."""
+    return _current_series_documents().filter(
+        object_id=OuterRef("object_id"),
+        doc_type__code=OuterRef("doc_type__code"),
+    )
+
+
+def renewed_series_document_ids(today=None):
+    """LV-676: vencidos que su serie ya renovó; `series.without_renewed` en subconsulta."""
+    today = today or timezone.localdate()
+    in_force = _siblings().filter(
+        Q(expiry_date__isnull=True) | Q(expiry_date__gte=today)
+    )
+    return (
+        _current_series_documents()
+        .filter(Exists(in_force), expiry_date__lt=today)
+        .values("pk")
+    )
+
+
+def superseded_series_document_ids(today=None):
+    """LV-676: aún vigentes, pero otro de la serie llega más lejos.
+
+    La resolución de la JAC queda fuera: dos vigentes a la vez pueden ser una
+    ampliación de cobertura (la que de verdad reemplaza se marca como historial al
+    confirmarla), así que su aviso sólo se cierra cuando vence.
+    """
+    from apps.registry.insurance import JAC_APPROVAL_CODE
+
+    today = today or timezone.localdate()
+    further = _siblings().filter(
+        Q(expiry_date__isnull=True) | Q(expiry_date__gt=OuterRef("expiry_date"))
+    )
+    return (
+        _current_series_documents()
+        .filter(Exists(further), expiry_date__gte=today)
+        .exclude(doc_type__code=JAC_APPROVAL_CODE)
+        .values("pk")
+    )
+
+
+def covered_series_document_ids(today=None):
+    """LV-676: documentos de serie cuyo aviso ya cubre otro (subconsulta de pks)."""
+    return Document.objects.filter(
+        Q(pk__in=renewed_series_document_ids(today))
+        | Q(pk__in=superseded_series_document_ids(today))
+    ).values("pk")
+
+
+def close_covered_series_alerts(alerts, track_effectiveness=True):
+    """Cierra alertas de documentos cubiertos, nombrando el vigente de su serie."""
+    closed = 0
+    for alert in list(alerts):
+        document = alert.content_object
+        source = pick_current(
+            list(
+                _current_series_documents().filter(
+                    object_id=document.object_id, doc_type_id=document.doc_type_id
+                )
+            )
+        )
+        alert.resolve(
+            reason=_("Newer document of the same series (automatic closure)"),
+            kind=Alert.KIND_SERIES,
+            source=source,
+            track_effectiveness=track_effectiveness,
+        )
+        closed += 1
+    return closed
+
+
+def is_still_due(alert, today=None):
+    """¿Sigue teniendo razón de ser una alerta que se cerró sola?
+
+    El registro existe y no está archivado, el valor vigilado es el mismo (si
+    cambió, el motor crea la alerta correcta) y, en un documento, sigue vigente y
+    nadie más lo cubre.
+    """
+    subject = alert.content_object
+    if subject is None or not subject.is_active:
+        return False
+    value = getattr(subject, alert.alert_rule.field_to_watch, None)
+    if ("" if value is None else str(value)) != alert.watched_value:
+        return False
+    if isinstance(subject, Document):
+        if not subject.is_current_version:
+            return False
+        if redundant_document_ids(today).filter(pk=subject.pk).exists():
+            return False
+        if covered_series_document_ids(today).filter(pk=subject.pk).exists():
+            return False
+    return True
+
+
+def reopen_if_still_due(alerts, today=None):
+    """Reabre las de `alerts` que siguen debidas. Devuelve cuántas."""
+    reopened = 0
+    for alert in list(alerts):
+        if not is_still_due(alert, today):
+            continue
+        alert.reopen()
+        alert.level = classify(alert, today)
+        alert.save(update_fields=["level", "updated_at"])
+        reopened += 1
+    return reopened
+
+
+def reopen_alerts_resolved_by(source, kinds, today=None):
+    """Lo que `source` cerró con esos tipos vuelve a avisar, si aún corresponde."""
+    return reopen_if_still_due(
+        Alert.objects.filter(
+            is_resolved=True,
+            is_active=True,
+            resolution_kind__in=kinds,
+            resolution_source_type=ContentType.objects.get_for_model(source),
+            resolution_source_id=source.pk,
+        ),
+        today,
+    )
+
+
 def close_alerts_of_finished_subjects(today=None):
     """LV-476: resuelve (no borra) las alertas abiertas cuyo sujeto ya no es trabajo.
 
@@ -169,6 +304,7 @@ def close_alerts_of_finished_subjects(today=None):
                 content_type=permit_ct, object_id__in=finished_permit_ids(today)
             ),
             _("Record already finished or replaced (automatic closure)"),
+            Alert.KIND_FINISHED,
         ),
         (
             open_alerts.filter(
@@ -177,6 +313,17 @@ def close_alerts_of_finished_subjects(today=None):
             _(
                 "Document covered by a finished record or by its permit (automatic closure)"
             ),
+            Alert.KIND_FINISHED,
+        ),
+        (
+            open_alerts.filter(
+                content_type=document_ct,
+                object_id__in=Document.objects.filter(is_current_version=False).values(
+                    "pk"
+                ),
+            ),
+            _("Replaced by a newer version (automatic closure)"),
+            Alert.KIND_SUPERSEDED,
         ),
     )
     for key in WATCHABLE_MODELS:
@@ -197,14 +344,19 @@ def close_alerts_of_finished_subjects(today=None):
                     ),
                 ),
                 _("Record already finished or replaced (automatic closure)"),
+                Alert.KIND_FINISHED,
             ),
         )
-    for queryset, reason in reasons:
+    for queryset, reason, kind in reasons:
         for alert in list(queryset):
-            alert.resolve(
-                reason=reason, track_effectiveness=False, kind=Alert.KIND_FINISHED
-            )
+            alert.resolve(reason=reason, track_effectiveness=False, kind=kind)
             closed += 1
+    closed += close_covered_series_alerts(
+        open_alerts.filter(
+            content_type=document_ct, object_id__in=covered_series_document_ids(today)
+        ),
+        track_effectiveness=False,
+    )
     return closed
 
 

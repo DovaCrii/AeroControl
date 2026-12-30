@@ -31,7 +31,11 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from apps.compliance.alerts import finished_permit_ids, redundant_document_ids
+from apps.compliance.alerts import (
+    covered_series_document_ids,
+    finished_permit_ids,
+    redundant_document_ids,
+)
 from apps.compliance.digest import BUCKET_TEXT_CSS, SUBJECT_TONE_CSS, bucket_for
 from apps.compliance.models import Alert, Document
 from apps.compliance.reports import (
@@ -447,6 +451,8 @@ def upcoming_expirations(
     # sale en la lista) ni el de un permiso terminado, reemplazado o de una faena sin
     # operación: era el ruido del panel sin faena elegida.
     document_qs = document_qs.exclude(pk__in=redundant_document_ids(today))
+    # LV-676: ni el documento de serie que otro más nuevo ya cubre.
+    document_qs = document_qs.exclude(pk__in=covered_series_document_ids(today))
     # LV-146: los documentos **pasan a respetar el filtro por faena**. El
     # docstring de esta función decía que iban siempre "porque cuelgan de una
     # relación genérica sin centro de costo directo", y esa premisa ya no se
