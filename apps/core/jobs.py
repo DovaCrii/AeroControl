@@ -31,14 +31,6 @@ SUMMARY_MAX_LENGTH = 300
 # seguidas. Un vigilante que avisa al primer tropiezo se termina ignorando, que
 # es el modo de fallo que este proyecto ya conoce de las alertas.
 #
-# LV-250: `generate_monthly_report` entra con **35 días**. Corre el día 1 de cada
-# mes (pedido del usuario: *"borrador automático el día 1"*), así que un mes y
-# medio sin corrida es un timer caído o uno que nunca se instaló. La holgura sobre
-# los 31 días cubre un mes que corrió tarde por la VM apagada: `Persistent=true`
-# lo recupera al encender, y avisar por eso sería el vigilante que grita al primer
-# tropiezo. El nombre del diccionario dice "diarios" por historia; lo que guarda es
-# la antigüedad máxima de cada uno.
-#
 # LV-267: `check_client_letters` entra con 48 h. Es el escalamiento que el informe
 # promete a la DGAC y existía sin timer ni registro; el vigilante lo da por
 # «nunca corrió» hasta que alguien instale su timer, que es justo lo que debe decir.
@@ -56,11 +48,18 @@ DAILY_JOBS = {
     "backup_documents": 48,
     "check_client_letters": 48,
     "sync_batteries": 48,
-    "generate_monthly_report": 24 * 35,
     # LV-494: el espejo del mapa de espacio aéreo. Diario; 36 h deja pasar una corrida perdida sin
     # gritar y avisa a la segunda. [NEEDS CLARIFICATION: horas máximas; propuesta 36 h]
     "import_airspace_zones": 36,
 }
+# LV-658: el borrador del informe mensual se mide **por mes calendario** y no por
+# antigüedad: desde este día del mes (hora local) tiene que haber una corrida correcta
+# y real del mes. Con la holgura anterior de 35 días, un día 1 fallido recién se
+# avisaba el día 5 del mes siguiente. Las corridas `--dry-run` no congelan nada y no
+# cuentan.
+MONTHLY_JOBS = {"generate_monthly_report": 2}
+DRY_RUN_PREFIX = "[dry-run]"
+
 WATCHED_JOBS = [
     "generate_alerts",
     "send_alert_digest",
@@ -95,7 +94,10 @@ def job_health():
     now = timezone.now()
     rows = []
     for command in WATCHED_JOBS:
-        run = JobRun.objects.filter(command=command).order_by("-started_at").first()
+        runs = JobRun.objects.filter(command=command)
+        if command in MONTHLY_JOBS:
+            runs = runs.exclude(summary__startswith=DRY_RUN_PREFIX)
+        run = runs.order_by("-started_at").first()
         max_age = DAILY_JOBS.get(command)
         if run is None:
             rows.append(
@@ -109,17 +111,33 @@ def job_health():
             )
             continue
         reference = run.finished_at or run.started_at
+        if command in MONTHLY_JOBS:
+            stale = _missing_this_month(runs, MONTHLY_JOBS[command], now)
+        else:
+            stale = max_age is not None and (now - reference) > timedelta(hours=max_age)
         rows.append(
             {
                 "command": command,
                 "result": run.result,
                 "when": run.started_at,
-                "stale": max_age is not None
-                and (now - reference) > timedelta(hours=max_age),
+                "stale": stale,
                 "never_ran": False,
             }
         )
     return rows
+
+
+def _missing_this_month(runs, from_day, now):
+    """True si ya es `from_day` o más y el mes no tiene una corrida correcta."""
+    from apps.core.models import JobRun
+
+    today = timezone.localtime(now)
+    if today.day < from_day:
+        return False
+    month_start = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return not runs.filter(
+        result=JobRun.RESULT_OK, started_at__gte=month_start
+    ).exists()
 
 
 def failing_jobs():

@@ -17,6 +17,7 @@ documento controlado.
 """
 
 import logging
+import smtplib
 from datetime import date
 
 from django.core.exceptions import ValidationError
@@ -25,6 +26,7 @@ from django.utils import timezone
 
 from apps.core.jobs import record_job_run
 from apps.reporting.models import ReportRun
+from apps.reporting.notices import send_report_notice
 from apps.reporting.views import PERIOD, previous_month
 
 logger = logging.getLogger("aerocontrol.notifications")
@@ -80,7 +82,9 @@ class Command(BaseCommand):
                     f"({latest.get_status_display()}). Sin cambios; "
                     f"use --force para emitir la revisión siguiente."
                 )
-                run["summary"] = message
+                # LV-658: un `--dry-run` no cuenta para el vigilante, tampoco cuando
+                # el informe ya existe.
+                run["summary"] = f"[dry-run] {message}" if dry_run else message
                 self.stdout.write(message)
                 return
 
@@ -130,9 +134,9 @@ class Command(BaseCommand):
                     f" Reemplaza a la de corte anticipado "
                     f"({report.payload['meta']['replaces_early_cutoff']})."
                 )
-            run["summary"] = message
             logger.info("monthly_report_frozen", extra={"code": report.code})
             self.stdout.write(self.style.SUCCESS(message))
+            run["summary"] = message + self._announce(report, run)
             # El aviso va después del éxito y no en lugar de él: el informe se
             # congeló igual, y lo que falta es carga de datos, no un fallo del
             # trabajo. `missing_fields` queda guardado y el documento dice qué
@@ -143,6 +147,34 @@ class Command(BaseCommand):
                         "Los campos sin dato salen en ámbar punteado, nunca como cero."
                     )
                 )
+
+    def _announce(self, report, run):
+        """LV-658: avisa a Dirección que el borrador está listo.
+
+        Un fallo de SMTP **no** deja el trabajo en error: el informe ya quedó
+        congelado, y la corrida siguiente diría «ya existe» sin reenviar nada. Se
+        dice en el resumen, y el recordatorio del día 4 vuelve a intentarlo.
+        """
+        try:
+            sent = send_report_notice(self, report)
+        except (smtplib.SMTPException, OSError) as exc:
+            logger.error(
+                "monthly_report_notice_failed",
+                extra={"code": report.code, "reason": type(exc).__name__},
+            )
+            self.stdout.write(
+                self.style.ERROR(f"El aviso no se pudo enviar ({type(exc).__name__}).")
+            )
+            return f" Aviso no enviado ({type(exc).__name__})."
+        if not sent:
+            self.stdout.write(
+                self.style.WARNING(
+                    "Sin correos en el grupo Dirección: no se envió el aviso."
+                )
+            )
+            return " Aviso sin destinatarios."
+        run["mailed"] = True
+        return ""
 
     @staticmethod
     def _period(raw):
