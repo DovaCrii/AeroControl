@@ -18144,6 +18144,72 @@ msgctxt "can I fly button"
 msgid "Check"
 msgstr "Comprobar"
 
+#, python-format
+msgid "Now · %(time)s"
+msgstr "Ahora · %(time)s"
+
+msgid "Scintillation window"
+msgstr "Ventana de centelleo"
+
+msgid "Temperature: no data."
+msgstr "Temperatura: sin datos."
+
+#, python-format
+msgid "Temperature over 24 hours: high %(high)s°, low %(low)s°."
+msgstr "Temperatura en 24 horas: máxima %(high)s°, mínima %(low)s°."
+
+msgid "Wind: no data."
+msgstr "Viento: sin datos."
+
+#, python-format
+msgid "Wind over 24 hours: maximum %(wind)s km/h."
+msgstr "Viento en 24 horas: máximo %(wind)s km/h."
+
+#, python-format
+msgid "Alerts: %(names)s."
+msgstr "Avisos: %(names)s."
+
+msgid "none"
+msgstr "ninguno"
+
+msgid "Night hours"
+msgstr "Horas de noche"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+#, python-format
+msgid "max %(high)s° · min %(low)s°"
+msgstr "máx %(high)s° · mín %(low)s°"
+
+#, python-format
+msgid "max %(wind)s km/h"
+msgstr "máx %(wind)s km/h"
+
+msgid "Weather notices"
+msgstr "Avisos"
+
+msgid "Hour shown"
+msgstr "Hora mostrada"
+
+msgid "Hour by hour"
+msgstr "Hora por hora"
+
+msgid "Hour"
+msgstr "Hora"
+
+msgid "Temp."
+msgstr "Temp."
+
+msgid "Detail"
+msgstr "Detalle"
+
+msgid "Wind in km/h: sustained / gusts."
+msgstr "Viento en km/h: sostenido / ráfagas."
+
+msgid "touches"
+msgstr "toca"
+
 msgctxt "attention status"
 msgid "Up to 7 days"
 msgstr "Hasta 7 días"

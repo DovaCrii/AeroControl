@@ -249,7 +249,8 @@ class TestTheCells:
         client = login_as(VIEW)
         _city(client)
         content = _strip(client)
-        cell = content.split("env-cell--weather")[1].split("env-cell--gnss")[0]
+        # LV-661: el aviso se anuncia sobre las 24 horas; la tabla de abajo sí las nombra hora a hora.
+        cell = content.split("env-cell--weather")[1].split('class="env-day"')[0]
         assert "env-lvl--strong" in cell and "Gusts" in cell
         assert "+2 more events" in cell
         assert "Thunderstorm" not in cell

@@ -8,6 +8,13 @@ está en fase de estabilización (ver [MASTER_PLAN.md](MASTER_PLAN.md)).
 
 ## [Unreleased]
 
+### LV-661 (2026-12-29) — Entorno hoy: un panel con línea de 24 horas
+
+- En el panel, «Entorno hoy» es una sola superficie: temperatura, condición y viento de la hora elegida, carriles de 24 h desde la hora actual (temperatura, viento, avisos, noche, ventana de centelleo), selector de hora, tabla por hora y espacio aéreo.
+- Se retiran las tres tarjetas teñidas, las chapas e iconos, y el anemómetro, el reloj y la regla.
+- Noche y ventana típica comparten carril, el centelleo se dice junto a él y cada zona ocupa una línea (el nombre completo queda en el título).
+- Al volver a la pestaña pasados 30 minutos se pide de nuevo; no hay sondeo.
+- Sin migraciones; con `.mo` y estáticos (`collectstatic` y reinicio).
 ### LV-659 (2026-12-29) — Panel: contraste y textos
 
 - Barras de indicadores y bordes de pestañas y marcas más visibles; «meta 90 %» escrita en vez de la muesca; sin fondo rosado en la columna «Vencido».

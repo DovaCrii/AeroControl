@@ -1,4 +1,4 @@
-{% load i18n static gnss_charts %}{% comment %}LV-358 (E2) y LV-367 (fase 2): la franja «Entorno hoy» del panel. Un fragmento htmx (`/environment/strip/`) con TRES tarjetas, una por fuente (tiempo, centelleo GNSS, espacio aéreo), cada una con un filete izquierdo del color de SU nivel y su cifra grande. Son HECHOS con su nivel (● ▲ ◆): nunca dice si se puede volar. Cada tarjeta se dibuja sólo si la persona tiene el permiso de su fuente y el interruptor está encendido (`cells`). El nivel «Info» no lleva chip (no hay nada que advertir): el chip aparece sólo en ▲ y ◆, y el filete lleva el color siempre. La banda de 24 h del centelleo es SVG de servidor (`gnss_day_band`), sin JS y sin `style=""`. El icono del tiempo es de condición y de día/noche, SIN animación; la escena animada vive en la pestaña Tiempo. Todo texto de la ciudad va escapado por la plantilla (nunca `|safe`). `state="error"` es el estado que `weather-card.js` pone si la petición falla.{% endcomment %}
+{% load i18n static gnss_charts %}{% comment %}LV-358 (E2) y LV-661: «Entorno hoy» del panel. Un fragmento htmx (`/environment/strip/`) que es UN solo panel: la hora elegida (temperatura, condición y viento), los carriles de 24 h sobre un mismo eje que empieza en la hora actual, el selector de hora, el centelleo GNSS y el espacio aéreo. Son HECHOS con su nivel (● ▲ ◆): nunca dice si se puede volar. Cada parte se dibuja sólo si la persona tiene el permiso de su fuente y el interruptor está encendido. Los carriles son SVG de servidor (`env_lane`), sin `style=""`; sin JavaScript quedan el dibujo y la tabla por hora, y `environment-day.js` muestra el selector. Todo texto de la ciudad va escapado por la plantilla (nunca `|safe`). `state="error"` es el estado que `weather-card.js` pone si la petición falla.{% endcomment %}
 {% if state == "error" %}
 <section id="env-strip" class="env-strip env-strip--note" aria-labelledby="env-strip-title">
   <h2 id="env-strip-title" class="env-title">{% translate "Environment today" %}</h2>
@@ -7,7 +7,7 @@
   <button type="button" class="btn btn-sm btn-outline-primary" data-wx-retry hx-get="{% url 'environment-strip' %}" hx-target="#env-strip" hx-swap="outerHTML" hx-disabled-elt="this" hx-request='{"timeout": 10000}'>{% translate "Retry" %}</button>
 </section>
 {% else %}
-<section id="env-strip" class="env-strip" aria-labelledby="env-strip-title">
+<section id="env-strip" class="env-strip" aria-labelledby="env-strip-title" hx-get="{% url 'environment-strip' %}" hx-trigger="env-refresh" hx-swap="outerHTML" hx-request='{"timeout": 10000}'>
   <header class="env-strip-head">
     <h2 id="env-strip-title" class="env-title">{% translate "Environment today" %}</h2>
     {% if city %}<span class="env-strip-city">{{ city }}</span>{% endif %}
@@ -16,17 +16,23 @@
   <div class="env-strip-cells">
     {% if weather %}
     <div class="env-cell env-cell--weather env-cell--{% if weather.event %}{{ weather.event.level }}{% else %}info{% endif %}">
-      <header class="env-cell-head">{% include "environment/_badge.html" with key="weather" %}<h3 class="env-cell-title">{% translate "Weather" %}</h3></header>
+      <h3 class="visually-hidden">{% translate "Weather" %}</h3>
       {% if weather.state == "ok" %}
-      <p class="env-cell-now"><span class="env-cell-ico" aria-hidden="true">{% include "weather/_icons.html" with slug=weather.slug night=weather.is_night size="sm" label=weather.condition %}</span><b class="env-cell-temp"><span class="visually-hidden">{% translate "Now" %}: </span>{% if weather.temp is not None %}{{ weather.temp }}°{% else %}–{% endif %}</b> <span class="env-cell-cond">{{ weather.condition }}{% if weather.feels is not None %} · {% blocktranslate with value=weather.feels %}Feels like {{ value }}°{% endblocktranslate %}{% endif %}</span></p>
-      {% if weather.wind is not None %}
-      <div class="env-inst env-inst--wind">{% env_anemometer weather "env-gx-wind" %}<span class="env-inst-text">{% blocktranslate with wind=weather.wind %}{{ wind }} km/h{% endblocktranslate %}{% if weather.gust is not None %} · {% blocktranslate with gust=weather.gust %}gusts {{ gust }}{% endblocktranslate %}{% endif %}</span></div>
-      {% endif %}
+      {% with slot=day.slots.0 %}
+      <div class="ev-read">
+        <b class="env-cell-temp" data-env-out="temp">{% if slot.temp is not None %}{{ slot.temp }}°{% else %}–{% endif %}</b>
+        <div>
+          <p class="env-cell-cond" data-env-out="condition">{{ slot.condition }}</p>
+          <p class="ev-wind" data-env-out="wind">{% if slot.wind is not None %}{% blocktranslate with wind=slot.wind %}{{ wind }} km/h{% endblocktranslate %}{% if slot.gust is not None %} · {% blocktranslate with gust=slot.gust %}gusts {{ gust }}{% endblocktranslate %}{% endif %}{% endif %}</p>
+          {% if weather.feels is not None %}<p class="ev-wind" data-env-now>{% blocktranslate with value=weather.feels %}Feels like {{ value }}°{% endblocktranslate %}</p>{% endif %}
+        </div>
+      </div>
+      {% endwith %}
       {% with event=weather.event %}
       {% if event %}
       <p class="env-cell-line"><span class="env-lvl env-lvl--{{ event.level }}"><span aria-hidden="true">{{ event.symbol }}</span> {{ event.level_label }}</span> <b>{{ event.label }}</b>{% if event.start %} <span class="env-cell-when">{{ event.start|date:"D H:i" }}</span>{% endif %}{% if weather.more_events %} <span class="env-cell-more">{% blocktranslate count counter=weather.more_events %}+{{ counter }} more event{% plural %}+{{ counter }} more events{% endblocktranslate %}</span>{% endif %}</p>
       {% else %}
-      <p class="env-cell-line env-cell-calm"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'img/icons-ui.svg' %}#icon-check"/></svg><span>{{ weather.line.text }}</span></p>
+      <p class="env-cell-line env-cell-calm"><span>{{ weather.line.text }}</span></p>
       {% endif %}
       {% endwith %}
       {% elif weather.state == "nocity" %}
@@ -37,35 +43,25 @@
       {% endif %}
     </div>
     {% endif %}
-    {% if gnss %}
-    <div class="env-cell env-cell--gnss env-cell--{{ gnss.level }}">
-      <header class="env-cell-head">{% include "environment/_badge.html" with key="gnss" %}<h3 class="env-cell-title">{% translate "GNSS scintillation" %}</h3></header>
-      <div class="env-inst env-inst--clock">{% if gnss_day %}{% env_clock gnss_day "env-gx-clock" %}{% endif %}<p class="env-cell-line">{% if gnss.level != "info" %}<span class="env-lvl env-lvl--{{ gnss.level }}"><span aria-hidden="true">{{ gnss.symbol }}</span> {{ gnss.level_label }}</span> {% endif %}<span>{{ gnss.text }}</span></p></div>
-      {% if gnss_day %}
-      <p class="env-cell-more">{% if gnss_day.window_label %}{% blocktranslate with window=gnss_day.window_label %}Typical window: {{ window }}{% endblocktranslate %}{% else %}{% translate "No typical window in the next 24 hours" %}{% endif %}</p>
-      {% endif %}
-    </div>
-    {% endif %}
+    {% if day %}{% include "environment/_day.html" %}{% endif %}
     {% if airspace %}
     <div class="env-cell env-cell--airspace env-cell--{{ airspace.line.level }}">
-      <header class="env-cell-head">{% include "environment/_badge.html" with key="airspace" %}<h3 class="env-cell-title">{% translate "Airspace" %}</h3></header>
-      {% if airspace.fact.state == "ok" and airspace.fact.sites %}<p class="env-cell-fig" aria-hidden="true"><b class="env-cell-big">{{ airspace.fact.count }}</b> <span class="env-cell-unit">{% blocktranslate count counter=airspace.fact.count %}zone nearby{% plural %}zones nearby{% endblocktranslate %}</span></p>
-      {% if airspace.fact.km %}<span class="env-inst env-inst--ruler">{% env_ruler airspace.fact "env-gx-ruler" %}</span>{% endif %}{% endif %}
+      <header class="ev-air-head"><h3 class="env-cell-title">{% translate "Airspace" %}</h3>
+      {% if airspace.fact.state == "ok" and airspace.fact.sites %}<p class="env-cell-fig" aria-hidden="true"><b class="env-cell-big">{{ airspace.fact.count }}</b> <span class="env-cell-unit">{% blocktranslate count counter=airspace.fact.count %}zone nearby{% plural %}zones nearby{% endblocktranslate %}</span></p>{% endif %}</header>
       <p class="env-cell-line">{% if airspace.line.level != "info" %}<span class="env-lvl env-lvl--{{ airspace.line.level }}"><span aria-hidden="true">{{ airspace.line.symbol }}</span> {{ airspace.line.level_label }}</span> {% endif %}<span>{{ airspace.line.text }}</span></p>
       {% comment %}LV-411: QUÉ zona y QUÉ permiso. Las más cercanas (`pairs`, del mismo cálculo que la cifra), cada una con el mapa centrado en el par y la ficha del permiso; el resto, «y N más».{% endcomment %}
       {% if airspace.fact.pairs %}
       <ul class="env-air-pairs">
         {% for pair in airspace.fact.pairs %}
         <li>
-          <a class="env-strip-link env-air-zone" href="{{ pair.map_url }}">{% if pair.code %}{{ pair.code }} · {% endif %}{{ pair.name }}<span class="visually-hidden"> ({% translate "Show on the map" %})</span></a>
-          <span class="env-cell-more">{{ pair.kind_label }} · {% if pair.distance_km %}{% blocktranslate with km=pair.distance_km|floatformat:1 site=pair.permit_site %}{{ km }} km from the permit area of {{ site }}{% endblocktranslate %}{% else %}{% blocktranslate with site=pair.permit_site %}touches the permit area of {{ site }}{% endblocktranslate %}{% endif %}</span>
-          <a class="env-strip-link env-air-permit" href="{{ pair.permit_url }}">{% blocktranslate with number=pair.permit_number|default:pair.permit_site %}Permit {{ number }}{% endblocktranslate %}</a>
+          <a class="env-strip-link env-air-zone" href="{{ pair.map_url }}" title="{{ pair.kind_label }} · {{ pair.name }}">{% if pair.code %}{{ pair.code }} · {% endif %}{{ pair.name }}<span class="visually-hidden"> ({% translate "Show on the map" %})</span></a>
+          <span class="visually-hidden">{{ pair.kind_label }} · {% if pair.distance_km %}{% blocktranslate with km=pair.distance_km|floatformat:1 site=pair.permit_site %}{{ km }} km from the permit area of {{ site }}{% endblocktranslate %}{% else %}{% blocktranslate with site=pair.permit_site %}touches the permit area of {{ site }}{% endblocktranslate %}{% endif %}</span>
+          <a class="env-strip-link env-air-permit" href="{{ pair.permit_url }}" title="{% blocktranslate with number=pair.permit_number|default:pair.permit_site %}Permit {{ number }}{% endblocktranslate %}"><span aria-hidden="true">{% if pair.distance_km %}{{ pair.distance_km|floatformat:1 }} km{% else %}{% translate "touches" %}{% endif %} · {{ pair.permit_site }}</span><span class="visually-hidden">{% blocktranslate with number=pair.permit_number|default:pair.permit_site %}Permit {{ number }}{% endblocktranslate %}</span></a>
         </li>
         {% endfor %}
       </ul>
-      {% if airspace.fact.more %}<p class="env-cell-more">{% blocktranslate count counter=airspace.fact.more %}and {{ counter }} more zone{% plural %}and {{ counter }} more zones{% endblocktranslate %}</p>{% endif %}
       {% endif %}
-      <p class="env-cell-line"><a class="env-strip-link" href="{{ airspace.url }}">{% translate "Open the map" %} <span aria-hidden="true">→</span></a></p>
+      <p class="ev-air-foot">{% if airspace.fact.more %}<span class="env-cell-more">{% blocktranslate count counter=airspace.fact.more %}and {{ counter }} more zone{% plural %}and {{ counter }} more zones{% endblocktranslate %}</span>{% endif %} <a class="env-strip-link" href="{{ airspace.url }}">{% translate "Open the map" %} <span aria-hidden="true">→</span></a></p>
     </div>
     {% endif %}
   </div>
