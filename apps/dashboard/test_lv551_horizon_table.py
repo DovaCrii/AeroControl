@@ -101,7 +101,12 @@ def test_the_sheet_drops_the_old_rules_and_hides_the_icons_on_a_phone():
 
     assert ".pn-tl td::before" not in css
     assert "border-left: 2px solid var(--ac-primary)" not in css
-    assert ".pn-tl--late .pn-tl-c--overdue" in css
+    # LV-659: sin fondo en la columna de vencidos; el rojo queda en las cifras.
+    assert not re.search(r"pn-tl-[cp]--overdue[^{}]*\{[^}]*background", css)
+    assert (
+        ".pn-tl--late tfoot .pn-tl-c--overdue { color: var(--sev-critical-text); }"
+        in css
+    )
     assert ".pn-tl-ico { display: none; }" in css.split("@media (max-width: 600px)")[1]
 
 

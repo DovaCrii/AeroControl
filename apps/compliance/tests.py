@@ -188,7 +188,7 @@ def test_document_form_autogenerates_title_when_left_blank(settings, tmp_path):
 
     assert form.is_valid(), form.errors
     document = form.save()
-    assert document.title == f"Certificate · {aircraft} · 2026-01-01"
+    assert document.title == f"Certificate · {aircraft} · 01-01-2026"
 
 
 @pytest.mark.django_db

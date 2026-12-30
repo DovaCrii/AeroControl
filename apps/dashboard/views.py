@@ -1,3 +1,4 @@
+import re
 from calendar import monthrange
 from datetime import timedelta
 
@@ -37,7 +38,7 @@ from .selection import resolve_cost_center
 # posiciones se calculan acá y viajan como texto ya formateado: un `float` en una plantilla en español
 # sale con coma y no es un número válido en un atributo SVG (y la CSP prohíbe el `style` en línea).
 BAR_KINDS = ("ok", "warn", "crit", "none")
-BAR_GAP = 0.5  # unidades de 100: la separación visible entre tramos
+BAR_GAP = 1.4  # unidades de 100: la separación visible entre tramos
 
 
 def bar_segments(total, *parts):
@@ -101,8 +102,6 @@ def add_bars(readiness):
                 ("none", 0),
             ]
         row["segments"] = bar_segments(total, *parts)
-        # La meta acordada (hoy sólo la de flota, 90 %) se marca con una muesca sobre la barra.
-        row["target_x"] = f"{row['target']:.2f}" if row.get("target") else ""
     return readiness
 
 
@@ -230,7 +229,9 @@ def panel_readiness(today, cost_center=None, user=None):
                 "pct": round(flyable * 100 / fleet_total, 1) if fleet_total else None,
                 "target": FLEET_AVAILABILITY_TARGET,
                 "shortfall": fleet_total - flyable,
-                "shortfall_label": _("not flyable"),
+                "shortfall_label": ngettext(
+                    "not flyable", "not flyable", fleet_total - flyable
+                ),
                 "url": reverse("aircraft-list"),
             },
             {
@@ -371,10 +372,10 @@ ATTENTION_ROW_LIMIT = 12
 # LV-522: «Requiere atención» es una lista única. `group` alimenta el filtro (pestañas), `rank` el orden:
 # primero lo vencido y lo crítico, después lo que hay que definir o esperar, al final lo que vence pronto.
 _ATTENTION_ACTIONS = {
-    "sites_without_permit": lambda: _("Review permits"),
-    "maintenance_to_define": lambda: _("Plan maintenance"),
-    "awaiting_sigo": lambda: _("Follow up requests"),
-    "monthly_close": lambda: _("Close the month"),
+    "sites_without_permit": lambda: pgettext("attention action", "Review"),
+    "maintenance_to_define": lambda: pgettext("attention action", "Plan"),
+    "awaiting_sigo": lambda: pgettext("attention action", "Follow up"),
+    "monthly_close": lambda: pgettext("attention action", "Close"),
 }
 _ATTENTION_ROWS = {
     # clave: (grupo, rango, símbolo)
@@ -385,9 +386,10 @@ _ATTENTION_ROWS = {
 }
 _BUCKET_STATUS = {
     "overdue": lambda: pgettext("attention status", "Overdue"),
-    "due_7": lambda: _("Due within 7 days"),
-    "due_15": lambda: _("Due within 15 days"),
-    "due_30": lambda: _("Due within 30 days"),
+    # LV-659: es el tramo, no los días que faltan (esos van en la fecha).
+    "due_7": lambda: pgettext("attention status", "Up to 7 days"),
+    "due_15": lambda: pgettext("attention status", "Up to 15 days"),
+    "due_30": lambda: pgettext("attention status", "Up to 30 days"),
 }
 
 
@@ -396,6 +398,15 @@ def _bucket_status(bucket, days):
     if days == 0:
         return _("Due today")
     return _BUCKET_STATUS.get(bucket, lambda: "")()
+
+
+_ISO_PART = re.compile(r"(?<= · )(\d{4})-(\d{2})-(\d{2})(?=$| · )")
+
+
+def screen_title(text):
+    """LV-659: los títulos generados antes llevan la fecha como tramo «· aaaa-mm-dd»; en pantalla se
+    muestra dd-mm-aaaa. Sólo cambia lo que se dibuja: el título guardado queda igual."""
+    return _ISO_PART.sub(r"\3-\2-\1", text)
 
 
 def build_attention_rows(attention, expirations, today, maintenance=(), requests=()):
@@ -426,7 +437,7 @@ def build_attention_rows(attention, expirations, today, maintenance=(), requests
                 "cost_center_tone": item.get("cost_center_tone", ""),
                 "kind": item["kind"],
                 "kind_css": item.get("kind_css", ""),
-                "title": item["label"],
+                "title": screen_title(item["label"]),
                 # LV-527: un folio que el nombre ya dice no se repite al lado.
                 "where": "" if subject in item["label"] else subject,
                 "date": item["date"],
@@ -1096,6 +1107,9 @@ def dashboard(request):
         "log_verdicts": log_verdicts,
         "attention": attention,
         "attention_rows": shown_rows,
+        "attention_rows_total": len(attention_rows)
+        + len(all_expirations)
+        - len(expirations),
         # Incluye los vencimientos que no llegaron a ser fila (`expirations` corta en 10).
         "attention_rows_hidden": len(attention_rows)
         - len(shown_rows)

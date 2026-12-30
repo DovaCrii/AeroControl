@@ -127,13 +127,12 @@ class TestTheDashboardIndicators:
         assert page.count('<svg class="kpi-bar"') == page.count('class="readiness-pct')
         assert page.count('<svg class="kpi-bar"') >= 1
 
-    def test_the_fleet_bar_carries_the_target_the_card_declares(self, page):
+    def test_the_fleet_card_writes_its_target_as_text(self, page):
+        # LV-659: la muesca sobre la barra se fue; la meta se lee.
         fleet = page.split("kpi-fleet")[1].split("</a>")[0]
-        tick = re.search(r'<rect class="kpi-target"[^>]*>', fleet).group(0)
 
-        assert (
-            'x="90.00"' in tick
-        )  # «meta 90 %» de la tarjeta de flota, como muesca sobre la barra
+        assert re.search(r'<span class="kpi-goal">(target|meta) 90 %</span>', fleet)
+        assert "kpi-target" not in page
 
     def test_the_bar_is_decorative_so_the_number_is_not_read_twice(self, page):
         assert re.search(r'<svg class="kpi-bar"[^>]*aria-hidden="true"', page)

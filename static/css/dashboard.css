@@ -4,7 +4,7 @@
    Orden de la página: estado (indicadores) -> qué hacer (requiere atención) -> contexto (entorno) -> futuro (90 días).
    El turquesa (`--ac-primary`) sólo marca acción, selección, foco y enlaces; nunca una cifra ni un estado. */
 
-.pn { display: grid; gap: 16px; min-width: 0; }
+.pn { display: grid; gap: 24px; min-width: 0; }
 .pn > * { min-width: 0; }
 /* Las etiquetas toman su forma de `labels.css` (LV-653). */
 .pn .btn { font-weight: 600; }
@@ -33,7 +33,7 @@
 .pn-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .pn-kpis .summary-card--kpi {
   gap: 0;
-  padding: 12px 16px;
+  padding: 16px;
   border-radius: 12px;
   background: var(--ac-surface-raised);
   border: 1px solid var(--ac-border);
@@ -54,21 +54,23 @@
 .pn-kpis strong { display: block; margin: 4px 0 8px; font-family: var(--id-display); font-size: 1.75rem; line-height: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ac-text); }
 .pn-kpis .readiness-pct { font-family: var(--id-sans); font-size: 1rem; font-weight: 400; color: var(--ac-text-secondary); }
 .pn-kpis .readiness-pct.is-below { color: var(--sev-warning-text); }
+.pn-kpis .kpi-goal { font-weight: 400; white-space: nowrap; }
 .pn-kpis .kpi-note { display: block; font-size: 0.75rem; line-height: 1.125rem; color: var(--ac-text-secondary); min-height: 2.25rem; }
 .kpi-bar { display: block; width: 100%; height: 6px; margin: 0 0 8px; }
 .kpi-seg { fill: var(--ac-text-muted); }
 .kpi-seg--ok { fill: var(--id-ok-text); }
-.kpi-seg--warn { fill: var(--sev-warning-text); }
+/* LV-659: el ámbar de la barra es más claro que el de la letra (`labels.css`); sin esa hoja, al imprimir,
+   queda el de la letra. */
+.kpi-seg--warn { fill: var(--label-warn-fill, var(--sev-warning-text)); }
 .kpi-seg--crit { fill: var(--sev-critical-text); }
-.kpi-target { fill: var(--ac-text); }
-.kpi-seg--none { fill: var(--ac-text-muted); opacity: 0.55; }
+.kpi-seg--none { fill: var(--ac-control-border); }
 .pn-kpis a:hover { border-color: var(--ac-control-border); }
 
 /* ── Tarjetas y la fila de dos columnas ──────────────────────────────────────────────────────────── */
 .pn-card { background: var(--ac-surface-raised); border: 1px solid var(--ac-border); border-radius: 12px; min-width: 0; }
 .pn .card, .pn .id-cx { background: var(--ac-surface-raised); }
 .pn-h2 { margin: 0; font-size: 1rem; line-height: 1.5rem; font-weight: 700; font-family: var(--id-display); letter-spacing: 0; }
-.pn-ch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 12px 16px 8px; }
+.pn-ch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 16px 16px 12px; }
 .pn-lk { font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
 .pn-sub { display: block; font-size: 0.75rem; line-height: 1.125rem; color: var(--ac-text-secondary); }
 .pn-2 { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 16px; align-items: start; }
@@ -79,7 +81,7 @@
    el HTML los accesos van primero, así que en una columna quedan arriba de todo.
    LV-532: «Requiere atención», el aviso y «Próximos 90 días» son un solo elemento (`.pn-main`), de modo que
    el alto de la columna derecha no los separa. */
-.pn-main { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.pn-main { display: grid; gap: 20px; align-content: start; min-width: 0; }
 @media (min-width: 1101px) {
   .pn-2:not(.pn-2--solo) { grid-template-rows: auto auto 1fr; }
   .pn-2:not(.pn-2--solo) > .pn-kpis { grid-column: 1 / -1; grid-row: 1; }
@@ -100,7 +102,7 @@
 /* ── Requiere atención ───────────────────────────────────────────────────────────────────────────── */
 .pn-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px; }
 .pn-tabs[hidden] { display: none; }
-.pn-tab { font: inherit; font-size: 0.875rem; font-weight: 500; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ac-border); background: transparent; color: var(--ac-text-secondary); cursor: pointer; }
+.pn-tab { font: inherit; font-size: 0.875rem; font-weight: 500; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--ac-control-border); background: transparent; color: var(--ac-text-secondary); cursor: pointer; }
 .pn-tab:hover { border-color: var(--ac-control-border); color: var(--ac-text); }
 .pn-tab[aria-pressed="true"] { border-color: var(--ac-primary); background: var(--ac-primary-soft); color: var(--ac-text); }
 .pn-tab-n { font-variant-numeric: tabular-nums; }
@@ -143,7 +145,7 @@
 .pn-row > .pn-detail { align-self: start; }
 .pn-when { grid-column: 5; grid-row: 1; display: block; text-align: center; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ac-text-secondary); }
 .pn-date { display: block; font-size: 0.875rem; font-weight: 600; }
-.pn-go { grid-column: 5; grid-row: 2; text-align: center; font-size: 0.875rem; font-weight: 500; color: var(--ac-primary); }
+.pn-go { grid-column: 5; grid-row: 2; white-space: nowrap; text-align: center; font-size: 0.875rem; font-weight: 500; color: var(--ac-primary); }
 .pn-cols > span { text-align: center; }
 .pn-cols > .pn-cols-text { text-align: left; }
 .pn-cols > .pn-cols-go { display: none; }
@@ -241,11 +243,12 @@
 .pn-tl tbody tr + tr > *, .pn-tl tfoot tr > * { border-top: 1px solid var(--ac-border); }
 .pn-tl tfoot tr > * { height: 32px; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pn-tl-ico { width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; color: var(--ac-text-secondary); }
-.pn-tl--late .pn-tl-c--overdue, .pn-tl--late .pn-tl-p--overdue { background: var(--sev-critical-bg); }
+/* LV-659: sin fondo en la columna; el rojo queda sólo en las cifras (las marcas y el total). */
+.pn-tl--late tfoot .pn-tl-c--overdue { color: var(--sev-critical-text); }
 .pn-none { display: inline-block; min-width: 24px; color: var(--ac-text-muted); }
 .pn-mark { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; border: 1px solid var(--ac-control-border); background: var(--ac-surface); color: var(--ac-text); }
 .pn-mark--critical { min-width: 28px; height: 28px; border-radius: 14px; font-weight: 600; background: var(--sev-critical-text); border-color: var(--sev-critical-text); color: var(--ac-surface); }
-.pn-mark--warning { background: var(--sev-warning-bg); border-color: var(--sev-warning-border); color: var(--sev-warning-text); }
+.pn-mark--warning { background: var(--sev-warning-bg); border-color: var(--sev-warning-text); color: var(--sev-warning-text); }
 .pn-mark--ok { background: var(--id-ok-bg); border-color: var(--id-ok-text); color: var(--id-ok-text); }
 .pn-mark:hover { text-decoration: underline; }
 
@@ -275,7 +278,7 @@
 }
 
 @media (max-width: 600px) {
-  .pn { gap: 12px; }
+  .pn { gap: 16px; }
   .pn-actions { width: 100%; }
   .pn-actions .dash-filter { flex: 1 1 100%; width: 100%; }
   .pn-actions .btn { flex: 1 1 100%; justify-content: center; }

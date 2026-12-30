@@ -1,5 +1,7 @@
 {% load i18n static report_leaf %}{% comment %}Diseño 5 · Anexo B: copia del del 3 (que no se toca) donde
-la fase 3, en el cierre del año, remite a la sección «Cierre del año 2026».{% endcomment %}
+la fase 3, en el cierre del año, remite a la sección «Cierre del año 2026».
+LV-662: nada verifica que una fase se cumpliera, así que un mes pasado no lleva estado (ni la
+palabra ni el borde verde).{% endcomment %}
 <div class="rpt-page">
 
   {% include "reporting/_head.html" %}
@@ -16,9 +18,9 @@ la fase 3, en el cierre del año, remite a la sección «Cierre del año 2026».
 
   <div class="rpt-phases" style="grid-template-columns: repeat({{ payload.plan.phases|length|default:1 }}, minmax(0, 1fr));">
     {% for phase in payload.plan.phases %}
-    <div class="rpt-phase{% if phase.state == 'current' %} rpt-phase-now{% elif phase.state == 'done' %} rpt-phase-done{% endif %}">
+    <div class="rpt-phase{% if phase.state == 'current' %} rpt-phase-now{% endif %}">
       <div class="rpt-phase-head">
-        <span class="rpt-phase-n">Fase {{ phase.number }}{% if year_number and phase.number == 3 and phase.state == 'current' %} · <span class="rpt-phase-state">Cumplida: ver sección {{ year_number }}</span>{% elif phase.state == 'done' %} · <span class="rpt-phase-state">Cumplida</span>{% elif phase.state == 'current' %} · <span class="rpt-phase-state">En curso</span>{% endif %}</span>
+        <span class="rpt-phase-n">Fase {{ phase.number }}{% if phase.state == 'current' %} · <span class="rpt-phase-state">En curso{% if year_number and phase.number == 3 %}: ver sección {{ year_number }}{% endif %}</span>{% endif %}</span>
         <span class="rpt-phase-month">{{ phase.month }}</span>
       </div>
       <div class="rpt-phase-title">{{ phase.title }}</div>

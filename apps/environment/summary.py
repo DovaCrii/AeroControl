@@ -183,6 +183,9 @@ def _airspace_line(fact):
     attention = fact["state"] == "ok" and (fact["stale"] or fact.get("check_failed"))
     level = "attention" if attention else "info"
     symbol, label = level_info(level)
+    if attention:
+        # LV-659: se enciende por foto vieja o comprobación fallida; el rótulo dice cuál es el problema.
+        label = _("Outdated snapshot")
     return SummaryLine(level, symbol, str(label), airspace_text(fact))
 
 
