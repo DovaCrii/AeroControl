@@ -250,6 +250,15 @@ class CategorizedDocumentTypeChoiceField(forms.ModelChoiceField):
         return obj.name
 
 
+def _let_the_server_ask_for_the_type(field):
+    """LV-665: sin `required` en el HTML, el navegador deja enviar sin tipo.
+
+    El servidor lo sigue exigiendo; pero antes mira si el PDF es una resolución JAC,
+    y para eso el archivo tiene que llegar.
+    """
+    field.widget.use_required_attribute = lambda initial: False
+
+
 def issue_date_is_required(doc_type):
     """LV-395: a missing type keeps the old rule (the date is asked for).
 
@@ -482,6 +491,7 @@ class DocumentBulkUploadForm(DocTypeHintMixin, EntityScopeMixin, forms.Form):
             DOCUMENTABLE_MODEL_LABELS[(content_type.app_label, content_type.model)]
         )
         self.fields["doc_type"].queryset = selectable_document_types()
+        _let_the_server_ask_for_the_type(self.fields["doc_type"])
         self.fields["issue_date"].help_text = issue_date_help(
             doc_type=self.selected_doc_type()
         )
@@ -669,6 +679,7 @@ class DocumentForm(DocTypeHintMixin, EntityScopeMixin, AeroModelForm):
         self.fields["doc_type"].queryset = selectable_document_types(
             current_pk=getattr(current_type, "pk", current_type)
         )
+        _let_the_server_ask_for_the_type(self.fields["doc_type"])
         raw_entity_type = self.data.get("entity_type") or self.initial.get(
             "entity_type"
         )
