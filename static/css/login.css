@@ -242,10 +242,10 @@ html:root .login-card--banded .login-footer {
 }
 
 @media (forced-colors: none) {
-  .login-band { background-image: url("../img/surface/contour-dark.svg"); background-size: 480px 360px; }
+  .login-band { background-image: url("../img/surface/contour-dark.svg?v=dc9cd39c"); background-size: 480px 360px; }
 }
 @media (min-width: 769px) and (forced-colors: none) {
-  html:root .login-page { background-image: url("../img/surface/contour-light.svg"); background-size: 640px 480px; }
+  html:root .login-page { background-image: url("../img/surface/contour-light.svg?v=9c63c295"); background-size: 640px 480px; }
 }
 @media (prefers-contrast: more) {
   html:root :is(.login-page, .login-band) { background-image: none; }

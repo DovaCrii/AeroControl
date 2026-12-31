@@ -12,7 +12,7 @@
   height: 18px;
   margin-right: 6px;
   vertical-align: middle;
-  background: url("../img/brand/LD_icono_claro.svg") no-repeat center / contain;
+  background: url("../img/brand/LD_icono_claro.svg?v=3f75ca50") no-repeat center / contain;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
