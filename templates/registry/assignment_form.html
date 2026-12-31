@@ -16,6 +16,7 @@ columnas en escritorio: los campos y, al lado, la situación actual del equipo o
     {% for resource in resources %}<input type="hidden" name="resource" value="{{ resource.pk }}">{% endfor %}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     {% include "generic/_form_errors.html" %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% for heading, fields in form.sections %}
     <fieldset class="as-section">
       <legend class="h6 section-title mb-3">{{ heading }}</legend>

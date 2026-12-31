@@ -68,6 +68,7 @@
     {% csrf_token %}
     <input type="hidden" name="token" value="{{ token }}">
     {% include "generic/_form_errors.html" %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
 
     <fieldset class="mb-4">
       <legend class="h6 section-title mb-3">{% translate "Aircraft" context "workshop intake" %}</legend>
