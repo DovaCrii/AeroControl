@@ -2,7 +2,7 @@
 
 ## ✅ 2026-12-31 — producción en `b64767d6`
 
-RESUMEN pegado: `DEPLOY OK d013099 -> b64767d6` (40 commits, migración `compliance/0035` con respaldo restorable, 20 estáticos, health 200, 17 timers, HEAD == origin/main). `reconcile_document_series` en simulación: 0 cambios. **Pendiente de desplegar:** `LV-680` (solo estáticos; no urge). Las entradas siguientes quedan como historial.
+RESUMEN pegado: `DEPLOY OK d013099 -> b64767d6` (40 commits, migración `compliance/0035` con respaldo restorable, 20 estáticos, health 200, 17 timers, HEAD == origin/main). `reconcile_document_series` en simulación: 0 cambios. **Pendiente de desplegar, en un solo recorrido:** `LV-680` a `LV-682` (imágenes versionadas, símbolo «Frecuencia de torre», errores generales de formulario); **con estáticos; sin migraciones, dependencias ni `.mo`**. No urge. Las entradas siguientes quedan como historial.
 
 ## ⏳ 2026-12-30 — alertas (`LV-675` a `LV-678`), sin push ni PR; lleva migración
 
