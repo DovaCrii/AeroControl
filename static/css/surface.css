@@ -2,12 +2,12 @@
    animación. La línea se aleja del color del texto: clara en el área de trabajo, oscura en barra y menú. */
 @media (min-width: 769px) and (forced-colors: none) {
   html:root #main-content {
-    background-image: url("../img/surface/contour-light.svg");
+    background-image: url("../img/surface/contour-light.svg?v=9c63c295");
     background-size: 480px 360px;
   }
   html:root .navbar.navy,
   html:root .sidebar {
-    background-image: url("../img/surface/contour-dark.svg");
+    background-image: url("../img/surface/contour-dark.svg?v=dc9cd39c");
     background-size: 480px 360px;
   }
 }

@@ -1,5 +1,9 @@
 # HANDOFF — AeroControl
 
+## ✅ 2026-12-31 — producción en `b64767d6`
+
+RESUMEN pegado: `DEPLOY OK d013099 -> b64767d6` (40 commits, migración `compliance/0035` con respaldo restorable, 20 estáticos, health 200, 17 timers, HEAD == origin/main). `reconcile_document_series` en simulación: 0 cambios. **Pendiente de desplegar:** `LV-680` (solo estáticos; no urge). Las entradas siguientes quedan como historial.
+
 ## ⏳ 2026-12-30 — alertas (`LV-675` a `LV-678`), sin push ni PR; lleva migración
 
 Ramas apiladas, un commit cada una, en el worktree `.claude/worktrees/alertas`: `codex/alertas-constancia` (`LV-675`), `codex/alertas-motor-vigente` (`LV-676`), `codex/alertas-archivo` (`LV-677`) y `codex/alertas-permisos` (`LV-678`). **Con migración `compliance/0035_alert_resolution_source`** (requiere `migrate`, con respaldo) **y `.mo`; sin estáticos ni dependencias.** La primera corrida de `generate_alerts` tras desplegar puede cerrar muchas alertas de una vez y eso cuenta como «resueltas en el período»: desplegar **después** de enviar el informe de diciembre. **No se reparan solas** las alertas cerradas antes (no guardan con qué se cerraron).
