@@ -1,5 +1,5 @@
-"""`LV-497` / `LV-670`: la marca de producto, hoy «Ala VTOL en zona de control»
-(antes «Cordillera»).
+"""`LV-497` / `LV-681`: la marca de producto, hoy «Frecuencia de torre»
+(antes «Cordillera» y «Ala VTOL en zona de control»).
 
 La marca se reemplaza en el sitio (misma ruta), así que las plantillas, el
 manifest y las instantáneas de informes la toman sin cambiar. Lo que se vigila
@@ -74,8 +74,8 @@ def test_the_maskable_icon_bleeds_and_keeps_the_drawing_in_the_safe_circle():
     drawn = [(child.tag, child.attrib) for child in mark if child.tag not in skip]
     assert drawn
     assert [(child.tag, child.attrib) for child in group] == drawn
-    # Puntos extremos: el anillo con medio grosor de línea y el punto de control.
-    for x, y in ((3.25, 24), (44.75, 24), (24, 3.25), (24, 46.5), (20.5, 46.5)):
+    # Puntos extremos: las puntas de las ondas exteriores y la base de la torre.
+    for x, y in ((11.65, 2.9), (36.35, 2.9), (12, 22), (36, 22), (19, 44), (29, 44)):
         dx, dy = (float(move) + float(scale) * v - 24 for v in (x, y))
         assert (dx * dx + dy * dy) ** 0.5 <= 0.4 * 48, (x, y)
 
